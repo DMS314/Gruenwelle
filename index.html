@@ -357,7 +357,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='28.11.2026 · 9';
+const APP_VERSION='28.11.2026 · 10';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // ---------- Geometrie ----------
 const RAD=Math.PI/180,ER=6371000;
@@ -432,6 +432,8 @@ var FR={t:0,on:false,tick:0,ph:[0,0,0,0]};
 const FR_COL=['#21b35b','#ff9800','#e53935','#8e1b1b','#6b6b6b'];
 function frClass(p){if(p.road_closure!=null&&p.road_closure!==false)return 4;const l=+p.traffic_level;if(!(l>=0))return-1;return l<.25?3:l<.5?2:l<.75?1:0}
 function flowOnRoute(force){const R=NAV;
+ // Navigation: nur die Route zeigt Verkehr; übrige Straßen unsichtbar (Deckkraft 0, damit die Kacheln weiter laden)
+ const op=R?0:.95;if(FR.op!==op&&mapReady&&map.getLayer('flow')){FR.op=op;try{map.setPaintProperty('flow','line-opacity',op)}catch(e){}}
  if(!R||!flowOn()||!mapReady||!map.getSource('flow')||!R.cum){if(FR.on){src('flowRoute',EMPTY);FR.on=false}return}
  const now=Date.now();if(!force&&now-FR.t<4000)return;FR.t=now;
  let fs;try{fs=map.querySourceFeatures('flow',{sourceLayer:'Traffic flow'})}catch(e){return}
@@ -455,7 +457,7 @@ function flowOnRoute(force){const R=NAV;
 const FR_DASH=[[0,4,3],[.5,4,2.5],[1,4,2],[1.5,4,1.5],[2,4,1],[2.5,4,.5],[3,4,0],[0,.5,3,3.5],[0,1,3,3],[0,1.5,3,2.5],[0,2,3,2],[0,2.5,3,1.5],[0,3,3,1],[0,3.5,3,.5]];
 setInterval(()=>{if(!FR.on||document.hidden||!mapReady)return;FR.tick++;
  for(const c of[1,2,3]){const ev=c===1?1:c===2?2:4;if(FR.tick%ev)continue;FR.ph[c]=(FR.ph[c]+1)%FR_DASH.length;try{map.setPaintProperty('flowRoute-a'+c,'line-dasharray',FR_DASH[FR.ph[c]])}catch(e){}}},90);
-setInterval(()=>flowOnRoute(),2000);
+setInterval(()=>flowOnRoute(),1000);
 const src=(id,data)=>whenMap(()=>{const so=map.getSource(id);if(so)so.setData(data)});
 map.on('error',e=>{mapErr=(e&&e.error&&e.error.message)||'Kartenfehler'});
 map.on('load',()=>{
