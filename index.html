@@ -357,7 +357,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='28.11.2026 · 8';
+const APP_VERSION='28.11.2026 · 9';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // ---------- Geometrie ----------
 const RAD=Math.PI/180,ER=6371000;
@@ -417,8 +417,8 @@ maplibregl.addProtocol('ttflow',async(p,ac)=>{
 function flowUrl(st,z,x,y,k){return k?'https://api.tomtom.com/traffic/map/4/tile/flow/'+st+'/'+z+'/'+x+'/'+y+'.pbf?key='+encodeURIComponent(k):SB.url+'/functions/v1/flow?s='+st+'&f=pbf&z='+z+'&x='+x+'&y='+y}
 function flowTiles(){const so=map.getSource&&map.getSource('flow');if(!so)return;FLOW.st=flowStyle();FLOW.ref=Date.now();so.setTiles(['ttflow://{z}/{x}/{y}?s='+FLOW.st+'&b='+Math.floor(FLOW.ref/FLOW_TTL)])}
 function drawFlow(){const on=flowOn();const a=$('attrTT');if(a)a.style.display=on?'':'none';
- whenMap(()=>{if(!map.getLayer('flow'))return;map.setLayoutProperty('flow','visibility',on?'visible':'none');if(on&&(FLOW.st!==flowStyle()||Date.now()-FLOW.ref>FLOW_TTL))flowTiles()});renderFlowInfo()}
-function flowTheme(){if(flowOn()&&FLOW.st&&FLOW.st!==flowStyle())flowTiles()}
+ whenMap(()=>{if(!map.getLayer('flow'))return;map.setLayoutProperty('flow','visibility',on?'visible':'none');flowOnRoute(true);if(on&&(FLOW.st!==flowStyle()||Date.now()-FLOW.ref>FLOW_TTL))flowTiles()});renderFlowInfo()}
+function flowTheme(){flowOnRoute(true);if(flowOn()&&FLOW.st&&FLOW.st!==flowStyle())flowTiles()}
 setInterval(()=>{if(mapReady&&flowOn()&&!document.hidden&&!FLOW.stop&&Date.now()-FLOW.ref>=FLOW_TTL)flowTiles()},30000);
 function flowState(){if(!set.flow)return'aus';const u=flowUse();
  return(FLOW.stop||(u.n>=FLOW_DAY?'Tageslimit erreicht':u.mn>=FLOW_MON?'Monatslimit erreicht':FLOW.ok?'zuletzt geladen '+new Date(FLOW.ok).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'an'))+(FLOW.err?' · Fehler: '+FLOW.err:'')+(flowKey()?' · eigener Schlüssel':' · über Grünwelle-Server')+` · dieses Gerät heute ${u.n} Kacheln, Monat ${u.mn}`}
@@ -426,6 +426,36 @@ function renderFlowInfo(){const el=$('ttInfo');if(!el)return;const k=flowKey();e
 async function flowTest(){const k=flowKey(),u=flowUse();u.n++;u.mn++;LS.set('gw_flowuse',u);FLOW.stop='';FLOW.pause=0;
  try{const r=await fetch(flowUrl('relative',12,2188,1364,k));
   if(r.ok){FLOW.err='';toast(k?'Eigener Schlüssel funktioniert':'Verkehrsdienst funktioniert');drawFlow()}else{flowFail(r.status,!k);toast('Verkehrsfluss: Fehler HTTP '+r.status)}}catch(e){toast('Verkehrsdienst nicht erreichbar');FLOW.err='nicht erreichbar'}renderFlowInfo()}
+// ---------- Verkehrsfluss auf der Route: nur Fahrtrichtung, Route selbst eingefärbt, Stau animiert ----------
+// Ordnet jedem Routenpunkt (alle 15 m, bis 6 km voraus) das TomTom-Segment derselben Fahrtrichtung zu (≤ 14 m, Richtung ±50°).
+var FR={t:0,on:false,tick:0,ph:[0,0,0,0]};
+const FR_COL=['#21b35b','#ff9800','#e53935','#8e1b1b','#6b6b6b'];
+function frClass(p){if(p.road_closure!=null&&p.road_closure!==false)return 4;const l=+p.traffic_level;if(!(l>=0))return-1;return l<.25?3:l<.5?2:l<.75?1:0}
+function flowOnRoute(force){const R=NAV;
+ if(!R||!flowOn()||!mapReady||!map.getSource('flow')||!R.cum){if(FR.on){src('flowRoute',EMPTY);FR.on=false}return}
+ const now=Date.now();if(!force&&now-FR.t<4000)return;FR.t=now;
+ let fs;try{fs=map.querySourceFeatures('flow',{sourceLayer:'Traffic flow'})}catch(e){return}
+ const cell=.001,G=new Map(),kx=Math.cos(R.ll[0][0]*RAD)*111320,ky=110540;
+ for(const f of fs){const c=frClass(f.properties);if(c<0)continue;const one=f.properties.traffic_road_coverage==='one_side',g=f.geometry;
+  const lines=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
+  for(const ln of lines)for(let i=1;i<ln.length;i++){const a=ln[i-1],b=ln[i],sg={a,b,c,one,br:bearing({lat:a[1],lon:a[0]},{lat:b[1],lon:b[0]})};
+   for(let x=Math.floor(Math.min(a[1],b[1])/cell);x<=Math.floor(Math.max(a[1],b[1])/cell);x++)for(let y=Math.floor(Math.min(a[0],b[0])/cell);y<=Math.floor(Math.max(a[0],b[0])/cell);y++){const k=x+'_'+y;let A=G.get(k);if(!A)G.set(k,A=[]);A.push(sg)}}}
+ const end=R.cum[R.cum.length-1],s0=Math.max(0,R.s||0),s1=Math.min(end,s0+6000),runs=[];let cur=null;
+ for(let s=s0;s<s1;s+=15){const p=routeAt(R,s),q=routeAt(R,Math.min(s+15,end)),br=bearing(p,q);let best=null,bd=14;
+  const cx=Math.floor(p.lat/cell),cy=Math.floor(p.lon/cell);
+  for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){const A=G.get(x+'_'+y);if(!A)continue;
+   for(const sg of A){let dA=Math.abs(((sg.br-br)%360+540)%360-180);if(!sg.one)dA=Math.min(dA,180-dA);if(dA>50)continue;
+    const ax=(sg.a[0]-p.lon)*kx,ay=(sg.a[1]-p.lat)*ky,bx=(sg.b[0]-p.lon)*kx,by=(sg.b[1]-p.lat)*ky,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+    const u=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0,d=Math.hypot(ax+u*dx,ay+u*dy);if(d<bd){bd=d;best=sg}}}
+  const c=best?best.c:-1;
+  if(!cur||cur.c!==c){if(cur)cur.pts.push([p.lon,p.lat]);cur={c,pts:[[p.lon,p.lat]]};runs.push(cur)}else cur.pts.push([p.lon,p.lat])}
+ if(cur){const q=routeAt(R,s1);cur.pts.push([q.lon,q.lat])}
+ src('flowRoute',FR.fc={type:'FeatureCollection',features:runs.filter(r=>r.c>=0&&r.pts.length>1).map(r=>({type:'Feature',geometry:{type:'LineString',coordinates:r.pts},properties:{c:r.c}}))});FR.on=true}
+// Animation: helle Striche wandern in Fahrtrichtung, je dichter der Verkehr desto langsamer
+const FR_DASH=[[0,4,3],[.5,4,2.5],[1,4,2],[1.5,4,1.5],[2,4,1],[2.5,4,.5],[3,4,0],[0,.5,3,3.5],[0,1,3,3],[0,1.5,3,2.5],[0,2,3,2],[0,2.5,3,1.5],[0,3,3,1],[0,3.5,3,.5]];
+setInterval(()=>{if(!FR.on||document.hidden||!mapReady)return;FR.tick++;
+ for(const c of[1,2,3]){const ev=c===1?1:c===2?2:4;if(FR.tick%ev)continue;FR.ph[c]=(FR.ph[c]+1)%FR_DASH.length;try{map.setPaintProperty('flowRoute-a'+c,'line-dasharray',FR_DASH[FR.ph[c]])}catch(e){}}},90);
+setInterval(()=>flowOnRoute(),2000);
 const src=(id,data)=>whenMap(()=>{const so=map.getSource(id);if(so)so.setData(data)});
 map.on('error',e=>{mapErr=(e&&e.error&&e.error.message)||'Kartenfehler'});
 map.on('load',()=>{
@@ -441,9 +471,14 @@ map.on('load',()=>{
  // Verkehrsfluss über der Route: Farbe als Streifen in der Mitte, blauer Rand bleibt sichtbar
  map.addLayer({id:'flow',type:'line',source:'flow','source-layer':'Traffic flow',minzoom:10,layout:{visibility:flowOn()?'visible':'none','line-cap':'round','line-join':'round'},
   paint:{'line-color':['case',['has','road_closure'],'#6b6b6b',['<',['to-number',['get','traffic_level'],1],.25],'#8e1b1b',['<',['to-number',['get','traffic_level'],1],.5],'#e53935',['<',['to-number',['get','traffic_level'],1],.75],'#ff9800','#21b35b'],
-   'line-width':['interpolate',['linear'],['zoom'],10,1,14,1.6,18,3.2],'line-opacity':.95,
+   'line-width':['interpolate',['linear'],['zoom'],10,1.2,14,2.2,18,4.2],'line-opacity':.95,
    // zweispurige Straßen: jede Richtung auf ihrer Seite (Rechtsverkehr), liegt so innerhalb der blauen Route
-   'line-offset':['interpolate',['linear'],['zoom'],10,['case',['==',['get','traffic_road_coverage'],'one_side'],['case',['has','left_hand_traffic'],-.8,.8],0],14,['case',['==',['get','traffic_road_coverage'],'one_side'],['case',['has','left_hand_traffic'],-1.6,1.6],0],18,['case',['==',['get','traffic_road_coverage'],'one_side'],['case',['has','left_hand_traffic'],-3.6,3.6],0]]}},before);
+   'line-offset':['interpolate',['linear'],['zoom'],10,['case',['==',['get','traffic_road_coverage'],'one_side'],['case',['has','left_hand_traffic'],-1,1],0],14,['case',['==',['get','traffic_road_coverage'],'one_side'],['case',['has','left_hand_traffic'],-2,2],0],18,['case',['==',['get','traffic_road_coverage'],'one_side'],['case',['has','left_hand_traffic'],-4.4,4.4],0]]}},before);
+ // Navigation: Route selbst in Verkehrsfarbe (nur eigene Fahrtrichtung), so breit wie die blaue Linie; dunkler Rand bleibt
+ map.addSource('flowRoute',{type:'geojson',data:EMPTY});
+ map.addLayer({id:'flowRoute',type:'line',source:'flowRoute',layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':['match',['get','c'],0,FR_COL[0],1,FR_COL[1],2,FR_COL[2],3,FR_COL[3],FR_COL[4]],'line-width':['interpolate',['linear'],['zoom'],12,4,18,15]}},before);
+ for(const c of[1,2,3])map.addLayer({id:'flowRoute-a'+c,type:'line',source:'flowRoute',filter:['==',['get','c'],c],layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':'rgba(255,255,255,.55)','line-width':['interpolate',['linear'],['zoom'],12,1.5,18,5],'line-dasharray':FR_DASH[0]}},before);
+ map.on('sourcedata',e=>{if(e.sourceId==='flow'&&e.isSourceLoaded&&NAV)flowOnRoute()});
  // Baustellen-Symbole: nahe beieinander liegende zu einer Bake zusammenfassen (Cluster ~46 px), Sperrung gewinnt
  map.addSource('works',{type:'geojson',data:EMPTY});
  map.addSource('worksPt',{type:'geojson',data:EMPTY,cluster:true,clusterRadius:46,clusterMaxZoom:19,clusterProperties:{b:['max',['get','b']],a:['max',['get','a']]}});
@@ -1958,7 +1993,7 @@ async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'
   let n=0;try{n=+sessionStorage.getItem('gw_upd')||0}catch(e){}if(n>2)return;try{sessionStorage.setItem('gw_upd',n+1)}catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
-if(location.hostname=='gw.test')window.__gw={OPS,sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM};
+if(location.hostname=='gw.test')window.__gw={OPS,flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM};
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
 
 }
