@@ -366,7 +366,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='30.11.2026 · 2';
+const APP_VERSION='30.11.2026 · 3';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // ---------- Geometrie ----------
 const RAD=Math.PI/180,ER=6371000;
@@ -1415,7 +1415,7 @@ async function parkingDest(dest){if(!dest||dest.noPark||dest.park||dest.hn||set.
  const kOk=dest.kind&&BIGPOI.some(([k,v])=>new RegExp('^'+k+'=('+v+')$').test(dest.kind));if(dest.kind&&!kOk)return dest;
  const A=`(around:%R,${dest.lat.toFixed(6)},${dest.lon.toFixed(6)})`;
  const q=`[out:json][timeout:15];(${BIGPOI.map(([k,v])=>`nwr["${k}"~"^(${v})$"]${A.replace('%R',kOk?60:120)};`).join('')})->.p;.p out tags center;(way[amenity=parking]${A.replace('%R',400)};relation[amenity=parking]${A.replace('%R',400)};node[amenity=parking_entrance]${A.replace('%R',450)};);out geom;`;
- try{const j=await Promise.race([overpass(q,9000),new Promise((_,r)=>setTimeout(()=>r(new Error('Zeit')),9000))]);const E=j.elements||[];
+ try{const j=await Promise.race([overpass(q,3000),new Promise((_,r)=>setTimeout(()=>r(new Error('Zeit')),3000))]);const E=j.elements||[];
   const poi=E.find(e=>e.tags&&BIGPOI.some(([k,v])=>new RegExp('^('+v+')$').test(e.tags[k]||'')));if(!poi&&!kOk)return dest;
   const P=e=>{const ring=(e.geometry||(e.members||[]).flatMap(m=>m.geometry||[])).map(g=>({lat:g.lat,lon:g.lon}));return ring};
   const area=r=>{if(r.length<3)return 0;const o=r[0];let a=0;for(let i=1;i<r.length-1;i++){const x1=(r[i].lon-o.lon)*69600,y1=(r[i].lat-o.lat)*111000,x2=(r[i+1].lon-o.lon)*69600,y2=(r[i+1].lat-o.lat)*111000;a+=x1*y2-x2*y1}return Math.abs(a)/2};
@@ -1481,28 +1481,37 @@ function critScore(k,m){switch(k){case'short':return m.km;case'sig':return m.sig
  case'calm':return m.t+20*m.turns+25*m.left;case'nohw':return m.hw*10+m.t;case'avoid':return m.incW*3+m.inc.length*120+m.t;case'eco':return(m.fuel||0)*3600+m.t*.2;default:return m.t}}
 function sameRoute(A,B){if(Math.abs(A.total-B.total)>Math.max(150,A.total*.04))return false;let n=0,h=0;for(let s=0;s<A.total;s+=120){n++;const p=routeAt(A,s);if(snap(B,p.lat,p.lon).d<25)h++}return n?h/n>.92:true}
 // Kandidaten holen. Liegt eine Vollsperrung auf einem Vorschlag, wird sie als Sperrfläche an Valhalla gegeben und neu gerechnet (höchstens 2 Runden).
+// Wartet auf alle Anfragen, mit o.soft aber höchstens bis soft ms nach dem Start (mind. 0,6 s nach der ersten Antwort mit Routen).
+// Noch offene Anfragen laufen weiter und liefern später über o.late nach (Vorschau zeigt sich so schon nach 2–3 s).
+function settleSoft(jobs,soft){return new Promise(res=>{const out=jobs.map(()=>({status:'pending'})),t0=Date.now();let left=jobs.length,tm=null,done=false;
+ const fin=()=>{if(done)return;done=true;clearTimeout(tm);res(out.map(x=>({...x})))};if(!left)return fin();
+ jobs.forEach((p,i)=>p.then(v=>{out[i]={status:'fulfilled',value:v}},e=>{out[i]={status:'rejected',reason:e}}).then(()=>{left--;if(!left)return fin();
+  if(soft&&!tm&&out.some(x=>x.status==='fulfilled'&&x.value&&x.value.length))tm=setTimeout(fin,Math.max(600,soft-(Date.now()-t0)))}))})}
 async function routeCands(a,b,o={}){const crit=o.crit,ms=o.ms||15000,L=incidents(),ex=exclPolys(a,b,L),want=k=>!crit||crit===k,BL=L.filter(x=>x.block);
+ const jt=[];let rounds=0,fac=null;const fwOk=R=>{if(o.heading==null)return true;const b0=startBrg(R);return b0==null||Math.abs(adiff(b0,o.heading))<=110};
  const build=list=>{const Rs=[];for(const r of list){try{const R=buildRoute(r,b);R.src=r._src;Rs.push(R)}catch(e){}}return Rs};
  let osrm=null,val=[],blocked=[],t0=Date.now();
  for(let round=0;round<3;round++){const bp=blockPolys(blocked,a,b),jobs=[],E=x=>bp.length?[...bp,...(x||[])]:x,hd=o.heading;
-  if(!crit||!/^(short|nohw|avoid)$/.test(crit))jobs.push(fetchValhalla(a,b,{alt:2,heading:hd,excl:E()},ms));
-  if(want('short'))jobs.push(fetchValhalla(a,b,{shortest:1,heading:hd,excl:E()},ms));
-  if(set.mode!=='rad'&&want('nohw'))jobs.push(fetchValhalla(a,b,{noHw:1,alt:1,heading:hd,excl:E()},ms));
-  if(want('avoid')&&ex.length)jobs.push(fetchValhalla(a,b,{excl:E(ex),alt:1,heading:hd},ms));
-  else if(crit==='avoid')jobs.push(fetchValhalla(a,b,{alt:2,heading:hd,excl:E()},ms));
-  if(!osrm)jobs.push(fetchOsrm(a,b,2,ms,hd));
-  const res=await Promise.allSettled(jobs),nv=[];
-  res.forEach((r,i)=>{if(r.status!=='fulfilled'||!r.value)return;if(!osrm&&i==res.length-1)osrm=build(r.value);else nv.push(...r.value)});
+  const kinds=[],J=(k,p)=>{kinds.push(k);const t1=Date.now();jobs.push(p.then(v=>{jt.push([round,k,Date.now()-t1]);return v},e=>{jt.push([round,k,'Fehler '+(Date.now()-t1)]);throw e}))};
+  if(!crit||!/^(short|nohw|avoid)$/.test(crit))J('val',fetchValhalla(a,b,{alt:2,heading:hd,excl:E()},ms));
+  if(want('short'))J('kurz',fetchValhalla(a,b,{shortest:1,heading:hd,excl:E()},ms));
+  if(set.mode!=='rad'&&want('nohw'))J('ohneAB',fetchValhalla(a,b,{noHw:1,alt:1,heading:hd,excl:E()},ms));
+  if(want('avoid')&&ex.length)J('meiden',fetchValhalla(a,b,{excl:E(ex),alt:1,heading:hd},ms));
+  else if(crit==='avoid')J('val',fetchValhalla(a,b,{alt:2,heading:hd,excl:E()},ms));
+  if(!osrm)J('osrm',fetchOsrm(a,b,2,ms,hd));
+  const oi=kinds.indexOf('osrm'),res=await settleSoft(jobs,o.soft),nv=[];rounds=round+1;
+  res.forEach((r,i)=>{if(r.status==='pending'){if(o.late)jobs[i].then(v=>{if(!v||!v.length)return;let Rs=build(v);if(i===oi&&fac)Rs.forEach(R=>R.duration*=fac);Rs=Rs.filter(fwOk);if(Rs.length)o.late(Rs,kinds[i])}).catch(()=>{});return}
+   if(r.status!=='fulfilled'||!r.value)return;if(i===oi)osrm=build(r.value);else nv.push(...r.value)});
   if(!osrm)osrm=[];
   if(nv.length||!val.length)val=build(nv);
   const hit=new Set(blocked);for(const R of val)for(const x of incOn(R,BL))hit.add(x);
   if(hit.size===blocked.length||!val.length||Date.now()-t0>ms*1.5)break;blocked=[...hit];tripEv('sperre',blocked.map(x=>x.title||x.n))}
  // OSRM-Zeiten an Valhalla angleichen (Valhalla rechnet Stadtverkehr vorsichtiger), damit „schnellste“ fair verglichen wird
- if(val.length&&osrm.length){const f=Math.min(...val.map(r=>r.duration))/Math.min(...osrm.map(r=>r.duration));if(f>.6&&f<2.5)osrm.forEach(R=>R.duration*=f)}
+ if(val.length&&osrm.length){const f=Math.min(...val.map(r=>r.duration))/Math.min(...osrm.map(r=>r.duration));if(f>.6&&f<2.5){fac=f;osrm.forEach(R=>R.duration*=f)}}
  let list=[...val,...osrm];
  // Routen, die gleich zu Beginn wenden (Richtung am Start >110° gegen die Fahrtrichtung), nur nehmen, wenn es keine andere gibt
- if(o.heading!=null&&list.length>1){const fw=list.filter(R=>{const b0=startBrg(R);return b0==null||Math.abs(adiff(b0,o.heading))<=110});if(fw.length&&fw.length<list.length){tripEv('wende',list.length-fw.length);list=fw}}
- return{list,L}}
+ if(o.heading!=null&&list.length>1){const fw=list.filter(fwOk);if(fw.length&&fw.length<list.length){tripEv('wende',list.length-fw.length);list=fw}}
+ return{list,L,jt,rounds}}
 // Richtung der ersten rund 30 m einer Route
 function startBrg(R){const ll=R&&R.ll;if(!ll||ll.length<2)return null;const a={lat:ll[0][0],lon:ll[0][1]};for(let i=1;i<ll.length;i++){const b={lat:ll[i][0],lon:ll[i][1]};if(dist(a,b)>=30||i==ll.length-1)return dist(a,b)<8?null:bearing(a,b)}return null}
 function rankRoutes(Rs0,L){Rs0.forEach(R=>routeMetrics(R,L));const free=Rs0.filter(R=>!R.m.block.length),Rs=free.length?free:Rs0;Rs0.forEach(R=>R.best=[]);const tMin=Math.min(...Rs.map(R=>R.m.t)),best={};
@@ -1547,15 +1556,23 @@ function pickRoute(i,byCrit){const R=PVR[i];if(!R)return;PREVIEW=R;if(!byCrit)PV
 function pickCrit(k){PVC=k;const best=rankRoutes(PVR,incidents());if(best[k])pickRoute(PVR.indexOf(best[k]),true);else renderPreview()}
 $('pvCrit').onclick=e=>{const b=e.target.closest('[data-pcrit]');if(b)pickCrit(b.dataset.pcrit)};
 $('pvRoutes').onclick=e=>{const b=e.target.closest('[data-ri]');if(b)pickRoute(+b.dataset.ri)};
-async function preview(dest){if(!cur){toast('Erst Fahrt starten');return}closeSheets();toast('Routen werden berechnet …');await loadWorks();
- dest=await parkingDest(dest);
- const{list}=await routeCands(cur,dest,{heading:v>3?heading:null});if(!list.length){toast('Keine Route gefunden');return}
+async function preview(dest){if(!cur){toast('Erst Fahrt starten');return}closeSheets();toast('Routen werden berechnet …');const t0=Date.now(),seq=++PVseq;await loadWorks();
+ const tW=Date.now();dest=await parkingDest(dest);const tP=Date.now(),hd0=v>3?heading:null,late=[];let shown=false;
+ const rc=await routeCands(cur,dest,{heading:hd0,soft:2500,late:(Rs,k)=>{tripEv('routeSpaet',k,Date.now()-t0);if(shown)previewAdd(seq,Rs);else late.push(...Rs)}}),{list}=rc;
+ tripEv('routeZeit',tW-t0,tP-tW,Date.now()-tP,rc.rounds,rc.jt);
+ if(seq!==PVseq)return;list.push(...late.splice(0));if(!list.length){toast('Keine Route gefunden');return}
  PVR=[];for(const R of list)if(!PVR.some(x=>sameRoute(x,R)))PVR.push(R);
  PVR.sort((x,y)=>tT(x)-tT(y));PVR=PVR.slice(0,6);PVR.forEach(computeOnRoute);PVman=false;
  let best=rankRoutes(PVR,incidents());PVR=PVR.filter((R,i)=>R.best.length||(i<3&&!R.m.block.length));best=rankRoutes(PVR,incidents());
  PVC=rcrit();PREVIEW=best[PVC]||PVR[0];tripEv('routes',PVR.map(R=>[R.src,Math.round(R.total),Math.round(R.duration),R.best.join('+')]));
  drawAlts();follow=false;
- $('toast').classList.remove('on');$('pvName').textContent=dest.name;$('pvAddr').innerHTML=dest.park?`Ziel: ${esc(dest.park.name)} · <button class="lnk" id="pvBldg">lieber direkt zum Gebäude</button>`:esc(dest.sub||'');if(dest.park)$('pvBldg').onclick=()=>preview({...dest.park.orig,name:dest.name,sub:dest.sub,noPark:true});renderPreview();$('prevSheet').classList.add('on');requestAnimationFrame(fitPreview);loadRouteSignals(PVR);flowPreview(cur,dest,v>3?heading:null)}
+ $('toast').classList.remove('on');$('pvName').textContent=dest.name;$('pvAddr').innerHTML=dest.park?`Ziel: ${esc(dest.park.name)} · <button class="lnk" id="pvBldg">lieber direkt zum Gebäude</button>`:esc(dest.sub||'');if(dest.park)$('pvBldg').onclick=()=>preview({...dest.park.orig,name:dest.name,sub:dest.sub,noPark:true});renderPreview();$('prevSheet').classList.add('on');requestAnimationFrame(fitPreview);loadRouteSignals(PVR);shown=true;flowPreview(cur,dest,v>3?heading:null)}
+// Später eintreffende Routen (langsamer Server) in die offene Vorschau übernehmen
+let PVseq=0;
+async function previewAdd(seq,Rs){if(seq!==PVseq||!PREVIEW||NAV)return;const add=Rs.filter(X=>!PVR.some(Y=>sameRoute(Y,X)));if(!add.length)return;
+ add.forEach(computeOnRoute);if(flowOn())await flowRank(add,5000);if(seq!==PVseq||!PREVIEW||NAV)return;
+ PVR.push(...add);const best=rankRoutes(PVR,incidents());if(PVR.length>6){const keep=PVR.filter(R=>R===PREVIEW||R.best.length);PVR.splice(0,PVR.length,...[...keep,...PVR.filter(R=>!keep.includes(R)).sort((x,y)=>tT(x)-tT(y))].slice(0,Math.max(6,keep.length)))}
+ if(!PVman){const b2=rankRoutes(PVR,incidents());if(b2[PVC])PREVIEW=b2[PVC]}loadRouteSignals(add);renderPreview()}
 // Verkehr nachträglich: Vorschläge bewerten, bei Stau eine Umfahrung ergänzen, dann neu sortieren (ohne eine eigene Auswahl zu überschreiben)
 let PVman=false;
 async function flowPreview(a,b,hd){if(!flowOn()||!PVR.length)return;const my=PVR,same=()=>PVR===my&&PREVIEW&&!NAV;
