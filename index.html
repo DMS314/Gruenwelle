@@ -13,9 +13,9 @@
 :root[data-ui=day]{color-scheme:light}:root[data-ui=night]{color-scheme:dark}
 /* ---------- Erscheinungsbild (data-look): eigenes Grünwelle-Design statt Waze-Farben ---------- */
 /* Comic (Wahl des Nutzers 30.11.): Farben und Tusche-Konturen der Comic-Symbole */
-:root[data-look=comic]{--blue:#40c057;--onblue:#1f1f1f;--green:#40c057;--amber:#ffd43b;--red:#ff5252;--k:#1f1f1f;--acc2:#ff922b}
+:root[data-look=comic]{--blue:#339af0;--onblue:#1f1f1f;--green:#40c057;--amber:#ffd43b;--red:#ff5252;--k:#1f1f1f;--acc2:#ff922b}
 :root[data-look=comic][data-ui=day]{--bg:#f6efdf;--card:#fffdf6;--line:#e9dfc8;--ink:#1f1f1f;--mute:#6e6455}
-:root[data-look=comic][data-ui=night]{--k:#05080b}
+:root[data-look=comic][data-ui=night]{--bg:#16130f;--card:#25211b;--line:#3b352c;--ink:#f3ebd8;--mute:#b0a48c;--k:#000}
 :root[data-look=comic] body{font-family:'Baloo 2',Rubik,system-ui,sans-serif}
 :root[data-look=comic] :is(.pill,.ibtn:not(.app-nav .top .ibtn),#nav,#arr,.alert,.rep,.btn.pri,#wx,#blitz:not(#nav #blitz),.app-nav #drawerTab){border:2.5px solid var(--k);box-shadow:0 3px 0 var(--k)}
 :root[data-look=comic] .panel{border-top:2.5px solid var(--k);box-shadow:0 -3px 0 color-mix(in srgb,var(--k) 25%,transparent)}
@@ -25,7 +25,7 @@
 :root[data-look=comic] .btn.pri{font-weight:800}
 :root[data-look=comic] .spd{border-color:var(--k)}
 :root[data-look=comic] .rcard[aria-pressed=true]{border-color:var(--k);box-shadow:0 3px 0 var(--k);background:color-mix(in srgb,var(--blue) 14%,var(--card))}
-:root[data-look=comic][data-ui=day] .src.trh{color:#2b8a3e}
+:root[data-look=comic][data-ui=day] .src.trh{color:#1c7ed6}:root[data-look=comic][data-ui=night] .src.trh{color:#74c0fc}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
 html{background:var(--card)}body{background:var(--bg)}
@@ -387,7 +387,8 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
 const LOOKS={
  comic:{day:{bg:'#f4ecd8',land:'#efe6cf',park:'#bfe3a2',water:'#8fd0f2',bld:'#e9ddc2',bld3:'#e4d6b6',road:'#ffffff',major:'#ffffff',motor:'#ffd8a8',casing:'#8f8372',text:'#2b2620',halo:'#fffaf0',rcase:'#1f1f1f'},
-  route:'#339af0',rcaseN:'#05080b',car:'#ffd43b',carK:'#1f1f1f',ring:'#339af0',tc:'#fffdf6'},
+  night:{bg:'#1e1b16',land:'#221f19',park:'#25331f',water:'#142b3b',bld:'#2c2821',bld3:'#352f27',road:'#4b4439',major:'#5c5345',motor:'#6e5838',casing:'#0f0d0a',text:'#ece3cf',halo:'#1e1b16',rcase:'#05080b'},
+  route:'#339af0',rcaseN:'#05080b',car:'#ffd43b',carK:'#1f1f1f',ring:'#339af0',tc:'#fffdf6',tcN:'#25211b'},
  alt:{route:'#33ccff',rcaseN:'#0a5576',car:'#33ccff',carK:'#0b1a26',ring:'#33ccff',tc:'#ffffff'}};
 const LOOK_ID='comic',LOOK=LOOKS[LOOK_ID];document.documentElement.dataset.look=LOOK_ID;
 // ---------- Geometrie ----------
@@ -645,7 +646,7 @@ map.on('load',()=>{
 const THEMES={
  day:{bg:'#e9ecef',land:'#e4e7ea',park:'#cdeac3',water:'#a9d8f3',bld:'#dadde1',bld3:'#d3d7dc',road:'#ffffff',major:'#ffe28a',motor:'#f9c04f',casing:'#c4cad0',text:'#3c4852',halo:'#ffffff',rcase:'#127fb0'},
  night:{bg:'#17212b',land:'#1c2732',park:'#1d3a2d',water:'#0d2d43',bld:'#26323e',bld3:'#2c3a47',road:'#3a4a58',major:'#6f5c2b',motor:'#8d6b20',casing:'#10171e',text:'#d6e0e8',halo:'#17212b',rcase:'#0a5576'}};
-if(LOOK.day)THEMES.day=LOOK.day;THEMES.night.rcase=LOOK.rcaseN;
+if(LOOK.day)THEMES.day=LOOK.day;if(LOOK.night)THEMES.night=LOOK.night;THEMES.night.rcase=LOOK.rcaseN;
 // Tag/Nacht automatisch nach Sonnenstand am eigenen Standort (wie im Navi), nicht nach dem iPhone-Design:
 // Nacht, wenn die Sonne tiefer als 2° unter dem Horizont steht (etwa 15 Min nach Sonnenuntergang), Tag ab 1° darunter (Hysterese)
 function sunAlt(lat,lon,t){const R=Math.PI/180,n=(t-946728000000)/864e5,L=(280.46+.9856474*n)%360,g=((357.528+.9856003*n)%360)*R,lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,eps=(23.439-4e-7*n)*R,
@@ -672,7 +673,7 @@ function styleMap(){if(!map.getStyle())return;const T=THEMES[isNight()?'night':'
  try{map.setSky({'sky-color':T.bg,'horizon-color':T.bg,'fog-color':T.bg,'sky-horizon-blend':1,'horizon-fog-blend':1,'fog-ground-blend':0.85,'atmosphere-blend':0})}catch(e){}
  for(const l of map.getStyle().layers){if(l.type==='symbol'&&(l['source-layer']==='poi'||/poi/.test(l.id))&&!/transit|station|bus|rail/.test(l.id)){try{map.setLayoutProperty(l.id,'visibility','none')}catch(e){}}}}
 function applyTheme(){if(set.theme==='auto')sunIsNight();const n=isNight();document.documentElement.dataset.ui=n?'night':'day';
- const tc=n?'#1d2935':LOOK.tc;$('themeColor').setAttribute('content',tc);document.documentElement.style.backgroundColor=tc;if(mapReady||map.isStyleLoaded()){styleMap();flowTheme();if(mapReady)loadIcons(true)}}
+ const tc=n?(LOOK.tcN||'#1d2935'):LOOK.tc;$('themeColor').setAttribute('content',tc);document.documentElement.style.backgroundColor=tc;if(mapReady||map.isStyleLoaded()){styleMap();flowTheme();if(mapReady)loadIcons(true)}}
 // jede Minute prüfen, ob die Sonne den Wechsel ausgelöst hat; Position einmal je 10 Min merken (für den Start ohne GPS)
 let sunPosT=0;setInterval(()=>{if(cur&&Date.now()-sunPosT>6e5){sunPosT=Date.now();LS.set('gw_lastpos',{lat:+cur.lat.toFixed(3),lon:+cur.lon.toFixed(3)})}
  if(set.theme!=='auto')return;const was=sunNight;sunIsNight();if(sunNight!==was){applyTheme();renderSunHint()}},60000);
