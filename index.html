@@ -52,6 +52,9 @@ html{background:var(--card)}body{background:var(--bg)}
 .spd{text-align:center;border:3px solid var(--line);border-radius:50%;width:56px;height:56px;display:grid;place-content:center;line-height:1}
 .spd b{font-size:21px}.spd small{font-size:11px;color:var(--mute)}
 .spdw{display:flex;align-items:center;gap:6px}
+.grn{display:none;min-width:104px;height:64px;border-radius:18px;border:3px solid #0b3d1f;background:var(--green);color:#06210f;font:inherit;font-size:24px;font-weight:900;letter-spacing:.3px;cursor:pointer;box-shadow:0 4px 0 #0b3d1f;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.grn small{display:block;font-size:12px;font-weight:700;line-height:1;margin-top:2px}.grn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b3d1f}.grn.done{background:var(--card);color:var(--ink);font-size:16px;border-color:var(--line);box-shadow:none}
+.spdw.grn-on .grn{display:block}.spdw.grn-on .spd,.spdw.grn-on .vlim{display:none!important}
 .vlim{display:none;width:46px;height:46px;border-radius:50%;border:5px solid #e53935;background:#fff;color:#1d2329;place-items:center;font-weight:800;font-size:18px;letter-spacing:-.5px;box-sizing:border-box;flex:none;box-shadow:0 0 0 1.5px #fff,0 2px 6px -2px #0008}
 .vlim.on{display:grid}.vlim.imp{opacity:.55;border-color:#e5393599}.vlim.w3{font-size:15px}
 .vlim.none{border:2px solid #9aa3aa;background:#fff repeating-linear-gradient(135deg,transparent 0 5px,#4b5359 5px 7px);background-size:100% 100%}
@@ -263,7 +266,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <div class="pilot" id="pilot">
    <div class="sig unk" id="sig" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i><b>?</b></div>
    <div><div class="cd" id="cd">Bereit</div><div class="hint" id="hint">Fahrt starten, um GPS zu nutzen</div><div class="src" id="src"></div><div class="src trh" id="trH"></div></div>
-   <div class="spdw" id="spdW"><div class="vlim" id="vlim" role="img" aria-label="Tempolimit"><b id="vlimN"></b></div><div class="spd"><b id="spd">0</b><small>km/h</small></div></div>
+   <div class="spdw" id="spdW"><div class="vlim" id="vlim" role="img" aria-label="Tempolimit"><b id="vlimN"></b></div><div class="spd"><b id="spd">0</b><small>km/h</small></div><button class="grn" id="grnBtn" aria-label="Bei Rot-Gelb drücken: Grünbeginn melden">Grün!<small>bei Rot-Gelb</small></button></div>
   </div>
   <div class="tape"><div class="band" id="band"></div><div class="ndl" id="ndl"></div></div>
   <div class="tl"><span>0</span><span id="tMax">60 km/h</span></div>
@@ -341,6 +344,9 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <p class="small">Zeigt das erlaubte Tempo der Straße aus OpenStreetMap neben deiner Geschwindigkeit, auch zeitlich begrenzte Limits (z. B. 30 vor Schulen). Fährst du mehr als 3 km/h schneller, wird deine Geschwindigkeit rot. Die Daten können fehlen oder veraltet sein, es gelten immer die Schilder.</p>
  <h3>Tempolimit, wenn unbekannt</h3><div class="row" id="limits"></div>
  <p class="small">Für Tempo-Empfehlungen an Ampeln. Ist das Limit der Straße bekannt, gilt dieses.</p>
+ <h3>Taste „Grün!“ (Test)</h3><div class="row"><button class="chip" data-grn="1">An</button><button class="chip" data-grn="0">Aus</button></div>
+ <p class="small">Stehst du ganz vorne an der Haltelinie einer Ampel, erscheint statt der Geschwindigkeit eine große Taste „Grün!“ (die App merkt sich je Ampel, wie weit vorne man dort stehen kann). Tippe sie, sobald Rot-Gelb aufleuchtet: Rot-Gelb dauert in Deutschland immer 1 s, so rechnet die App den Grünbeginn fast ohne Reaktionszeit aus und kennt ihn genauer als aus dem Losfahren. Drückst du erst bei Grün, ist das 1 s später, zählt aber trotzdem. Gezählt wird nur im Stand vor der Ampel; weicht der Druck mehr als 3 s vom gelernten Takt ab, wird er verworfen. Bei einer Ampel ohne Takt wird er erst vorgemerkt und zählt, sobald der Takt feststeht oder zwei Tasten-Meldungen zueinander passen. Nur auf diesem Gerät, nur im Stand tippen.</p>
+ <p class="small" id="grnInfo"></p>
  <h3>Daten mit allen teilen</h3><div class="row"><button class="chip" data-share="1">An</button><button class="chip" data-share="0">Aus</button></div>
  <p class="small">Geteilt werden nur anonyme Ampel-Ereignisse (Ampel, Richtung, Uhrzeit von Halt, Losfahren oder Durchfahrt bei Grün) und deine Meldungen. Keine Fahrtstrecken, kein Konto, keine Geräte-Kennung. Server: Supabase, Rechenzentrum Frankfurt. Daten älter als 60 Tage werden gelöscht. Bei „Aus“ lernt die App nur auf diesem Gerät und zeigt nur eigene Meldungen.</p>
  <h3>Meine Meldungen</h3><div id="myReps"></div><div class="row" style="margin-top:6px"><button class="btn" id="delAllReps">Alle eigenen löschen</button></div>
@@ -381,7 +387,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='30.11.2026 · 5';
+const APP_VERSION='30.11.2026 · 6';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -399,7 +405,7 @@ const adiff=(a,b)=>((a-b+540)%360)-180;
 const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
-const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,wx:1},LS.get('gw_set',{}));if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
+const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,wx:1,grn:1},LS.get('gw_set',{}));if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
 let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
 // Einmalig: vier Halte an ausgeschalteten Ampeln vom 28.11.2026 05:04–05:26 Uhr entfernen (fälschlich als Rot gelernt)
 if(!LS.get('gw_fix1',0)){const inW=t=>t>=1795838600&&t<=1795840100;
@@ -1192,15 +1198,60 @@ function finishAppr(t){const a=appr;appr=null;if(!a)return;if(a.minD>40){logEv({
  drive.pass++;
  // Halt hinter dem Ampelpunkt (z. B. Vorfahrt gewähren bei ausgeschalteter/gelb blinkender Ampel): kein Rot, nichts lernen.
  // Kurzer Halt (< HALT_KURZ s): Losfahren zählt nur halb als Grünbeginn und ohne Rot-Intervall, voll erst, wenn es zum gelernten Takt passt.
- if(a.stopT&&a.departT&&a.stopD<60&&!a.past){const gs=a.departT-1-Math.max(0,(a.stopD-12)/7)*2;let full=a.departT-a.stopT>=HALT_KURZ;
+ if(a.stopT&&a.departT&&a.stopD<60&&!a.past){(o.sd||(o.sd=[])).push(Math.round(a.stopD));o.sd=o.sd.slice(-12);const gsA=a.departT-1-Math.max(0,(a.stopD-12)/7)*2;let gs=gsA,full=a.departT-a.stopT>=HALT_KURZ;
+  const b=a.btnT?grnJudge(a,gsA,t):null;if(b&&b.st==='übernommen'){gs=b.gb;full=true}
   if(!full){const m=fit(a.key,t);if(m.ok){let dd=mod(gs-m.g0,m.C);if(dd>m.C/2)dd-=m.C;full=Math.abs(dd)<=3}}
-  if(full){o.g.push(+gs.toFixed(1));o.r.push([+a.stopT.toFixed(1),+(gs-0.5).toFixed(1)]);a.full=1}else{(o.q||(o.q=[])).push(+gs.toFixed(1));a.soft=gs;a.short=1}}
+  if(full){o.g.push(+gs.toFixed(1));o.r.push([+a.stopT.toFixed(1),+(gs-0.5).toFixed(1)]);a.full=1}else{(o.q||(o.q=[])).push(+gs.toFixed(1));a.soft=gs;a.short=1}
+  if(b&&b.st==='vorgemerkt'){(o.k||(o.k=[])).push([+b.gb.toFixed(1),+gs.toFixed(1),full?'g':'q']);o.k=o.k.slice(-20)}
+  if(b)grnStat(b);if(o.k&&o.k.length)grnPending(a.key,t,b&&b.st==='vorgemerkt'?b:null)}
+ else if(a.btnT)grnStat(a.btn={st:'verworfen (kein gültiger Halt vor der Ampel)',diff:null});
  if(!a.stopT){drive.green++;o.p.push(+t.toFixed(1))}else if(a.departT&&!a.past)o.p.push(+t.toFixed(1));
  // Ohne Halt, aber vorher fast stehen geblieben und geradeaus weiter: die Ampel wurde vermutlich gerade grün (unsichere Beobachtung)
  if(!a.stopT&&a.vmin!=null&&a.vmin<2.2&&(a.v0||0)>6&&a.dmin<45&&a.h0!=null&&heading!=null&&Math.abs(adiff(heading,a.h0))<30){
   const q=a.tmin-1-Math.max(0,(a.dmin-12)/7)*2;/* langsamster Moment = Grün + ca. 1 s Reaktion */(o.q||(o.q=[])).push(+q.toFixed(1));a.soft=q}
  for(const k of['g','p','r','q'])if(o[k]&&o[k].length>200)o[k]=o[k].slice(-200);
- saveObs();queueObs(a,t);renderLearn();const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':'durch')}
+ saveObs();queueObs(a,t);renderLearn();const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':'durch',...(a.btn?[{taste:a.btn.st,druck:a.btn.druck||null,gruenAusTaste:a.btn.gruen||null,anfahrenMinusTaste:a.btn.diff,taktAbw:a.btn.dd??null,druecke:a.btnN}]:[]))}
+// ---------- Taste „Grün!“ (Test) ----------
+// Im Stand vor einer Ampel meldet der Fahrer den Grünbeginn selbst. Das ist genauer als die Schätzung aus dem Losfahren (Reaktion, Schlange vor einem).
+// Absicherung: nur im Stand vor dem Ampelpunkt, Losfahren muss bis 10 s nach dem Druck folgen, Abweichung vom gelernten Takt höchstens ±3 s.
+// Ohne Takt wird der Druck vorgemerkt (o.k = [[Taste, Anfahr-Wert, 'g'|'q']]) und ersetzt den Anfahr-Wert erst, wenn der Takt feststeht
+// oder mindestens zwei vorgemerkte Drücke zu einem gemeinsamen Takt passen.
+// Gedrückt wird bei Rot-Gelb: das dauert in Deutschland für Autos fest 1 s (RiLSA). Grünbeginn = Druck + 1 s Rot-Gelb - ca. 0,5 s Reaktion.
+// So fällt die Reaktionszeit fast weg; wer erst bei Grün drückt, liegt 1 s daneben und bleibt damit noch innerhalb der ±3 s.
+const GRN_VOR=.5,GRN_TOL=3;
+let GRNS=LS.get('gw_grn',{ok:0,no:0,wait:0,d:[]});
+// Nur ganz vorne an der Haltelinie: OSM-Ampelpunkte liegen mal an der Haltelinie, mal mitten auf der Kreuzung. Darum merkt sich die App je Ampel-Richtung,
+// wie nah man dort schon gestanden hat (kleinster Halteabstand = vorderste Position), und zeigt die Taste nur bis 6 m dahinter (ein Auto ist ca. 5 m lang,
+// das zweite steht ca. 7–8 m weiter hinten). Ohne Erfahrung gilt bis 15 m vor dem Ampelpunkt, nie über 25 m. Bei schlechtem GPS (> 20 m) keine Taste.
+const grnFront=key=>{const L=(OBS[key]||{}).sd;return L&&L.length?Math.min(...L):null};
+function grnAtLine(key,d){if(cur&&cur.acc>20)return false;const f=grnFront(key);return d<=Math.min(25,f!=null?Math.max(f+6,8):15)}
+function grnPress(){const a=appr;if(!set.grn||!a||!a.stopT||a.departT||a.past||v>=1||!a.line)return;const t=Date.now()/1000;
+ a.btnT=t;a.btnN=(a.btnN||0)+1;tripEv('grünTaste',a.id,a.key,{druck:hms(t),gruenBerechnet:hms(t+GRN_VOR),kmh:Math.round(v*36)/10,stehtSeit:Math.round(t-a.stopT)});render()}
+const hms=t=>{const d=new Date(t*1000);return d.toLocaleTimeString('de-DE')+','+Math.floor(d.getMilliseconds()/100)};
+function grnJudge(a,gsA,t){const gb=a.btnT+GRN_VOR,lag=a.departT-a.btnT,b={gb,diff:+(gsA-gb).toFixed(1),druck:hms(a.btnT),gruen:hms(gb)};a.btn=b;
+ if(lag<-1||lag>10){b.st='verworfen (Losfahren passt nicht zum Druck)';return b}
+ const m=fit(a.key,t);if(m.ok){let dd=mod(gb-m.g0,m.C);if(dd>m.C/2)dd-=m.C;b.dd=+dd.toFixed(1);b.st=Math.abs(dd)<=GRN_TOL?'übernommen':'verworfen (passt nicht zum Takt)';return b}
+ b.st='vorgemerkt';return b}
+// Vorgemerkte Drücke prüfen: passende ersetzen ihren Anfahr-Wert (kein doppeltes Zählen), unpassende fallen weg.
+function grnPending(key,t,b){const o=OBS[key];if(!o||!o.k||!o.k.length)return;
+ const nN=sigNight(t),K=o.k.filter(x=>sigNight(x[0])===nN);if(!K.length)return;   // Tag und Nacht getrennt, wie beim Lernen
+ const promote=x=>{const[gb,ga,kind]=x,L=o[kind]||[],i=L.lastIndexOf(ga);if(i>=0)L.splice(i,1);o.g.push(gb)};
+ const near=(x,c,g0)=>{let dd=mod(x[0]-g0,c);if(dd>c/2)dd-=c;return Math.abs(dd)<=GRN_TOL};
+ const m=fit(key,t);let ref=m.ok?m:null;
+ if(!ref&&K.length>=2){const sub=new Set(K.map(x=>x[1])),f0=x=>sigNight(x)===nN&&!sub.has(x);
+  const G=[...o.g.filter(f0).map(x=>[x,1]),...(o.q||[]).filter(f0).map(x=>[x,.5]),...K.map(x=>[x[0],1])];
+  const f=fitCore(G,o.p.filter(x=>sigNight(x)===nN).map(x=>[x,1]),o.r.filter(([x])=>sigNight(x)===nN).map(([x,y])=>[x,y,1]));
+  if(f&&f.conf>.35&&f.wi>=1.8&&!f.amb&&K.filter(x=>near(x,f.C,f.g0)).length>=2)ref=f}
+ if(!ref)return;let n=0,d=0,mine=null;
+ for(const x of K){const okx=near(x,ref.C,ref.g0);if(okx){promote(x);n++}else d++;if(b&&Math.abs(x[0]-b.gb)<.05)mine=okx}
+ o.k=o.k.filter(x=>!K.includes(x));fitCache.clear();if(b&&mine!=null)b.st=mine?'vorgemerkt, jetzt übernommen':'vorgemerkt, verworfen';
+ GRNS.ok+=n;GRNS.no+=d;GRNS.wait=Math.max(0,GRNS.wait-n-d);tripEv('grünTasteVorgemerkt',key,n,d);LS.set('gw_grn',GRNS);grnInfo()}
+function grnStat(b){if(b.st==='übernommen')GRNS.ok++;else if(b.st==='vorgemerkt')GRNS.wait++;else GRNS.no++;
+ if(b.diff!=null&&!/^verworfen/.test(b.st)){GRNS.d.push(b.diff);GRNS.d=GRNS.d.slice(-200)}LS.set('gw_grn',GRNS);grnInfo()}
+function grnInfo(){const el=$('grnInfo');if(!el)return;const D=GRNS.d,n=GRNS.ok+GRNS.no+GRNS.wait;
+ if(!n){el.textContent='Noch keine Tasten-Meldungen.';return}
+ const avg=D.length?D.reduce((s,x)=>s+x,0)/D.length:0,ab=D.length?D.reduce((s,x)=>s+Math.abs(x),0)/D.length:0,f=x=>x.toFixed(1).replace('.',',');
+ el.textContent=`Bisher ${n} Meldungen: ${GRNS.ok} übernommen, ${GRNS.wait} vorgemerkt, ${GRNS.no} verworfen.`+(D.length?` Die Erkennung am Losfahren lag im Mittel ${f(Math.abs(avg))} s ${avg>=0?'später':'früher'} als deine Taste (durchschnittlich ${f(ab)} s Unterschied).`:'')}
 function onFix(pos){
  const c=pos.coords,t=pos.timestamp/1000,p={lat:c.latitude,lon:c.longitude,acc:c.accuracy,t};
  let gv=v;if(prev){const dt=t-prev.t;if(dt>0){const dd=dist(prev,p);gv=c.speed!=null&&c.speed>=0?c.speed:dd/dt;v=v*0.4+gv*0.6}}
@@ -1229,14 +1280,15 @@ function onFix(pos){
 // ---------- Anzeige ----------
 const fmt=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 let lastTgt=null;
+function grnShow(on){const w=$('spdW'),b=$('grnBtn');on=!!on;w.classList.toggle('grn-on',on);if(!on)return;const done=!!(appr&&appr.btnT);b.classList.toggle('done',done);b.innerHTML=done?'Gemerkt ✓':'Grün!<small>bei Rot-Gelb</small>'}
 function render(){
  const now=Date.now()/1000,kmh=Math.round(v*3.6),max=Math.max(effLim()+10,30);
  $('spd').textContent=kmh;$('tMax').textContent=max+' km/h';$('ndl').style.left=Math.min(100,kmh/max*100)+'%';
  const sig=$('sig'),lamps=sig.querySelectorAll('i');
- if(!cur){return}
- if(!tgt||!tgt.s){sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
+ if(!cur){grnShow(false);return}
+ if(!tgt||!tgt.s){grnShow(false);sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
  const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s),m=fit(tgt.key,now);lastTgt=tgt.s.id;if(tgtId!==tgt.s.id){tgtId=tgt.s.id;updateSigs()}
- const waiting=appr&&appr.id===tgt.s.id&&appr.stopT&&!appr.departT&&d<60&&!appr.past;
+ const waiting=appr&&appr.id===tgt.s.id&&appr.stopT&&!appr.departT&&d<60&&!appr.past;if(waiting)appr.line=grnAtLine(appr.key,d);grnShow(waiting&&v<1&&set.grn&&appr.line);
  if(!m.ok){const o=merged(tgt.key)||{g:[],p:[]},gn=o.g.length,pn=o.p.length,qn=(o.q||[]).length,ow=OBS[tgt.key],oth=Math.max(0,gn+pn+qn-(ow?ow.g.length+ow.p.length+(ow.q||[]).length:0));
   if(m.offN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Nachts vermutlich aus · Vorfahrt beachten'}
   else if(waiting){sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));$('cd').textContent='Rot · du wartest';$('hint').textContent='Die App merkt sich, wann es grün wird'}
@@ -2005,6 +2057,7 @@ let tt;const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');
 const closeSheets=()=>{document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));if(typeof healSoon==='function')healSoon()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('searchSheet').addEventListener('click',e=>{if(e.target.matches('[data-close]')){clearTimeout(qt);qn++}});
+$('grnBtn').addEventListener('pointerdown',e=>{e.preventDefault();grnPress()});$('grnBtn').onclick=e=>e.preventDefault();
 $('repBtn').onclick=()=>{if(!cur){toast('Erst Fahrt starten');return}$('repSheet').classList.add('on')};
 $('setBtn').onclick=()=>{renderLearn();renderDiag();renderMyReps();$('setSheet').classList.add('on')};
 const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==set.mode));
@@ -2019,6 +2072,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  document.querySelectorAll('[data-vwd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwd==set.vwd));
  document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.flow==set.flow));renderFlowInfo();
  document.querySelectorAll('[data-vlim]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vlim==set.vlim));
+ document.querySelectorAll('[data-grn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grn==set.grn));grnInfo();
  renderVoices();renderCritSet();
  $('audioInfo').textContent={ton:'Kurze Töne über dem Radio, das Radio läuft weiter. Links abbiegen klingt von links, rechts von rechts.',sprache:'Gesprochene Hinweise. Achtung: iOS hält dabei das Radio oder die Musik an und startet sie danach nicht wieder.',aus:'Keine Ansagen, nur Anzeige.'}[set.audio];
  $('limits').innerHTML=MODES[set.mode].limits.map(l=>`<button class="chip" data-lim="${l}" aria-pressed="${l==set.limit}">${l} km/h</button>`).join('')};
@@ -2030,6 +2084,7 @@ document.addEventListener('click',e=>{const rc=e.target.closest('[data-rcrit]');
  const tr=e.target.closest('[data-tram]');if(tr){set.tram=+tr.dataset.tram;saveSet();renderSet();loadTrams();if(!set.tram)$('trH').classList.remove('on')}
  const wq=e.target.closest('[data-wx]');if(wq){set.wx=+wq.dataset.wx;saveSet();renderSet();fetchWx(cur,true);drawWx()}
  const vw=e.target.closest('[data-vwd]');if(vw){set.vwd=+vw.dataset.vwd;saveSet();renderSet();if(set.vwd)loadVwd(true);else{drawVwd();$('alert').classList.remove('info')}}
+ const gq=e.target.closest('[data-grn]');if(gq){set.grn=+gq.dataset.grn;saveSet();renderSet();render()}
  const fl=e.target.closest('[data-flow]');if(fl){set.flow=+fl.dataset.flow;saveSet();renderSet();drawFlow()}
  if(e.target.closest('#ttSave')){const v=$('ttKey').value.trim();if(!/^[A-Za-z0-9]{20,64}$/.test(v)){toast('Das sieht nicht wie ein TomTom-Schlüssel aus');return}LS.set('gw_ttkey',v);$('ttKey').value='';FLOW.stop='';FLOW.err='';set.flow=1;saveSet();renderSet();drawFlow();flowTest()}
  if(e.target.closest('#ttDel')){LS.set('gw_ttkey','');try{localStorage.removeItem('gw_ttkey')}catch(x){}FLOW.stop='';drawFlow();toast('Schlüssel gelöscht')}
@@ -2066,7 +2121,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=J
  const ns=j.set&&typeof j.set==='object';if(ns){Object.assign(set,j.set);saveSet()}
  saveObs();saveReps();saveFav();fitCache.clear();drawReps();renderLearn();toast(`Daten importiert${nf?` · ${nf} Ort${nf==1?'':'e'}`:''}`);if(ns&&!NAV)setTimeout(()=>location.reload(),1500)}catch(err){toast('Datei nicht lesbar')}};
 $('reload').onclick=()=>{if(cur)loadSignals(cur,true);else toast('Erst Fahrt starten')};
-$('wipe').onclick=()=>{if($('wipe').dataset.sure){OBS={};REPS=[];saveObs();saveReps();fitCache.clear();drawReps();renderLearn();LEARNED=new Set();updateSigs();toast('Gelöscht');delete $('wipe').dataset.sure;$('wipe').textContent='Alle Daten löschen'}
+$('wipe').onclick=()=>{if($('wipe').dataset.sure){OBS={};GRNS={ok:0,no:0,wait:0,d:[]};LS.set('gw_grn',GRNS);REPS=[];saveObs();saveReps();fitCache.clear();drawReps();renderLearn();LEARNED=new Set();updateSigs();toast('Gelöscht');delete $('wipe').dataset.sure;$('wipe').textContent='Alle Daten löschen'}
  else{$('wipe').dataset.sure=1;$('wipe').textContent='Wirklich löschen?';setTimeout(()=>{delete $('wipe').dataset.sure;$('wipe').textContent='Alle Daten löschen'},4000)}};
 // ---------- Vollbild ----------
 const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches;
