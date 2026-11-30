@@ -6,11 +6,26 @@
 <title>Grünwelle Live</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Grünwelle">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef1f4,#121b23);--ink:light-dark(#1d2329,#e9eff4);--mute:light-dark(#66727c,#93a4b2);--card:light-dark(#fff,#1d2935);--line:light-dark(#dfe4e8,#2d3b48);
 --blue:#33ccff;--onblue:#0b1a26;--green:#1fbf5f;--red:#ff4d4f;--amber:#ffc72c;--grey:#8a949b}
 :root[data-ui=day]{color-scheme:light}:root[data-ui=night]{color-scheme:dark}
+/* ---------- Erscheinungsbild (data-look): eigenes Grünwelle-Design statt Waze-Farben ---------- */
+/* Comic (Wahl des Nutzers 30.11.): Farben und Tusche-Konturen der Comic-Symbole */
+:root[data-look=comic]{--blue:#339af0;--onblue:#1f1f1f;--green:#40c057;--amber:#ffd43b;--red:#ff5252;--k:#1f1f1f;--acc2:#ff922b}
+:root[data-look=comic][data-ui=day]{--bg:#f6efdf;--card:#fffdf6;--line:#e9dfc8;--ink:#1f1f1f;--mute:#6e6455}
+:root[data-look=comic][data-ui=night]{--bg:#16130f;--card:#25211b;--line:#3b352c;--ink:#f3ebd8;--mute:#b0a48c;--k:#000}
+:root[data-look=comic] body{font-family:'Baloo 2',Rubik,system-ui,sans-serif}
+:root[data-look=comic] :is(.pill,.ibtn:not(.app-nav .top .ibtn),#nav,#arr,.alert,.rep,.btn.pri,#wx,#blitz:not(#nav #blitz),.app-nav #drawerTab){border:2.5px solid var(--k);box-shadow:0 3px 0 var(--k)}
+:root[data-look=comic] .panel{border-top:2.5px solid var(--k);box-shadow:0 -3px 0 color-mix(in srgb,var(--k) 25%,transparent)}
+:root[data-look=comic] .sheet{border-top:2.5px solid var(--k)}
+:root[data-look=comic] #nav .ni,:root[data-look=comic] #nav .lanes .l.rec{border:2.5px solid var(--k);box-shadow:inset 0 -3px 0 #0002}
+:root[data-look=comic] .rep{background:var(--acc2);color:var(--k);font-weight:800}
+:root[data-look=comic] .btn.pri{font-weight:800}
+:root[data-look=comic] .spd{border-color:var(--k)}
+:root[data-look=comic] .rcard[aria-pressed=true]{border-color:var(--k);box-shadow:0 3px 0 var(--k);background:color-mix(in srgb,var(--blue) 14%,var(--card))}
+:root[data-look=comic][data-ui=day] .src.trh{color:#1c7ed6}:root[data-look=comic][data-ui=night] .src.trh{color:#74c0fc}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
 html{background:var(--card)}body{background:var(--bg)}
@@ -88,8 +103,8 @@ html{background:var(--card)}body{background:var(--bg)}
 #nav[data-dir=l] .main::before{left:auto;right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--blue) 4%,transparent),color-mix(in srgb,var(--blue) 30%,transparent))}
 #nav.near .main::before{background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 12%,transparent),color-mix(in srgb,var(--blue) 46%,transparent))}#nav.near[data-dir=l] .main::before{background:linear-gradient(270deg,color-mix(in srgb,var(--blue) 12%,transparent),color-mix(in srgb,var(--blue) 46%,transparent))}
 #nav .main::after{content:'';position:absolute;top:50%;width:16px;height:20px;margin-top:-10px;left:calc(var(--np,0%) - 13px);z-index:-1;pointer-events:none;
- background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M8%208l12%2012-12%2012%22%20fill%3D%22none%22%20stroke%3D%22%230b1a26%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M8%208l12%2012-12%2012%22%20fill%3D%22none%22%20stroke%3D%22%2333ccff%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--blue) 70%,transparent));transition:left 1s linear,right 1s linear,opacity .3s}
-#nav[data-dir=l] .main::after{left:auto;right:calc(var(--np,0%) - 13px);background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M24%208L12%2020l12%2012%22%20fill%3D%22none%22%20stroke%3D%22%230b1a26%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M24%208L12%2020l12%2012%22%20fill%3D%22none%22%20stroke%3D%22%2333ccff%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+ background:var(--blue);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M8%208l12%2012-12%2012%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M8%208l12%2012-12%2012%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--blue) 70%,transparent));transition:left 1s linear,right 1s linear,opacity .3s}
+#nav[data-dir=l] .main::after{left:auto;right:calc(var(--np,0%) - 13px);-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M24%208L12%2020l12%2012%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M24%208L12%2020l12%2012%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 #nav[data-np="0"] .main::after{opacity:0}#nav.npj .main::before,#nav.npj .main::after{transition:none}
 #nav.near .main::after{animation:npEdge .7s ease-in-out infinite alternate}@keyframes npEdge{to{filter:drop-shadow(0 0 9px var(--blue))}}
 @media (prefers-reduced-motion:reduce){#nav.near .main::after{animation:none}}
@@ -191,11 +206,11 @@ input[type=search]{width:100%;font:inherit;font-size:17px;border:1px solid var(-
 .res button .dk{float:right;color:var(--mute);font-size:13px;margin-left:8px}
 .savebtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;font-size:15px}
 .pin{width:30px;height:40px;pointer-events:none}.pin svg{width:30px;height:40px;filter:drop-shadow(0 2px 3px #0006)}
-.lnk{font:inherit;font-size:inherit;color:#33ccff;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.lnk{font:inherit;font-size:inherit;color:var(--blue);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .rcrit{display:flex;gap:6px;overflow-x:auto;margin:10px -4px 8px;padding:0 4px 4px;scrollbar-width:none}.rcrit::-webkit-scrollbar{display:none}.rcrit .chip{flex:none;min-height:36px;padding:0 12px;font-size:14px}
 .rlist{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px}
 .rcard{font:inherit;text-align:left;color:var(--ink);background:none;border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;display:block;width:100%}
-.rcard[aria-pressed=true]{border:2px solid #33ccff;padding:9px 11px;background:rgba(51,204,255,.08)}
+.rcard[aria-pressed=true]{border:2px solid var(--blue);padding:9px 11px;background:color-mix(in srgb,var(--blue) 8%,transparent)}
 .rcard .r1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rcard .r1 b{font-size:20px}.rcard .r1 span{color:var(--mute);font-size:15px}
 .rcard .bd{display:inline-block;font-style:normal;font-size:12px;border-radius:9px;padding:1px 7px;background:var(--ink);color:var(--bg);margin-left:auto}
 .rcard .bd+.bd{margin-left:0}
@@ -241,7 +256,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <div id="blitz"><div class="lim" id="bLim">–</div><div><b id="bT">Blitzer</b><span id="bD"></span></div></div>
  <div id="simBar"><span id="simT">Simulation</span><button id="simP" aria-label="Pause">❚❚</button><button id="simF">1×</button><button id="simX">Ende</button></div>
  <button id="wx" aria-label="Wetterwarnung anzeigen"></button>
- <div class="top"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="var(--blue)" stroke-width="2.2"/><circle cx="12" cy="12" r="3.5" fill="var(--blue)"/></svg><span id="gps">GPS aus</span></span><span class="pill"><svg viewBox="0 0 24 24"><rect x="7.5" y="2.5" width="9" height="19" rx="3" fill="#1d2329" stroke="currentColor" stroke-width="1.2" stroke-opacity=".35"/><circle cx="12" cy="7" r="1.9" fill="#ff4d4f"/><circle cx="12" cy="12" r="1.9" fill="#ffc72c"/><circle cx="12" cy="17" r="1.9" fill="#1fbf5f"/></svg><span id="sigs">–</span></span><button class="ibtn" id="fsBtn" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl">Vollbild</span></button><button class="ibtn navbtn" id="searchBtn" aria-label="Navigation starten: Ziel eingeben"><svg viewBox="0 0 24 24" class="dir"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3" transform="rotate(45 12 12)" fill="#33ccff" stroke="none"/><path d="M9.2 15.5v-2.6a2 2 0 0 1 2-2h4.3" fill="none" stroke="#0b1a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.6 8.6l2.6 2.3-2.6 2.3" fill="none" stroke="#0b1a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Wohin?</span></button><button class="ibtn" id="setBtn" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M19.46 10.09 L22.06 10.34 L22.06 13.66 L19.46 13.91 L18.63 15.92 L20.29 17.94 L17.94 20.29 L15.92 18.63 L13.91 19.46 L13.66 22.06 L10.34 22.06 L10.09 19.46 L8.08 18.63 L6.06 20.29 L3.71 17.94 L5.37 15.92 L4.54 13.91 L1.94 13.66 L1.94 10.34 L4.54 10.09 L5.37 8.08 L3.71 6.06 L6.06 3.71 L8.08 5.37 L10.09 4.54 L10.34 1.94 L13.66 1.94 L13.91 4.54 L15.92 5.37 L17.94 3.71 L20.29 6.06 L18.63 8.08Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="var(--card)" stroke="none"/></svg><span class="dl">Einstellungen</span></button><div class="volw"><div class="dh">Ansagen</div><div class="vol" role="radiogroup" aria-label="Ansagen"><button data-vol="aus" role="radio" aria-label="Lautlos"><svg viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Lautlos</span></button><button data-vol="wichtig" role="radio" aria-label="Nur wichtige Meldungen"><svg viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M17.5 6.5v7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="17.5" cy="17.3" r="1.5" fill="currentColor" stroke="none"/></svg><span>Wichtige</span></button><button data-vol="alle" role="radio" aria-label="Alle Ansagen"><svg viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Alle</span></button></div></div><button id="drawerTab" aria-label="Menü öffnen" aria-expanded="false"><span>Menü</span><svg class="ti ti-aus" viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><svg class="ti ti-wichtig" viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M17.5 6.5v7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="17.5" cy="17.3" r="1.6" fill="currentColor"/></svg></button></div>
+ <div class="top"><span class="pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" style="stroke:var(--blue)" stroke-width="2.2"/><circle cx="12" cy="12" r="3.5" style="fill:var(--blue)"/></svg><span id="gps">GPS aus</span></span><span class="pill"><svg viewBox="0 0 24 24"><rect x="7.5" y="2.5" width="9" height="19" rx="3" fill="#1d2329" stroke="currentColor" stroke-width="1.2" stroke-opacity=".35"/><circle cx="12" cy="7" r="1.9" fill="#ff4d4f"/><circle cx="12" cy="12" r="1.9" fill="#ffc72c"/><circle cx="12" cy="17" r="1.9" fill="#1fbf5f"/></svg><span id="sigs">–</span></span><button class="ibtn" id="fsBtn" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="dl">Vollbild</span></button><button class="ibtn navbtn" id="searchBtn" aria-label="Navigation starten: Ziel eingeben"><svg viewBox="0 0 24 24" class="dir"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3" transform="rotate(45 12 12)" style="fill:var(--blue)" stroke="none"/><path d="M9.2 15.5v-2.6a2 2 0 0 1 2-2h4.3" fill="none" stroke="#0b1a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.6 8.6l2.6 2.3-2.6 2.3" fill="none" stroke="#0b1a26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Wohin?</span></button><button class="ibtn" id="setBtn" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M19.46 10.09 L22.06 10.34 L22.06 13.66 L19.46 13.91 L18.63 15.92 L20.29 17.94 L17.94 20.29 L15.92 18.63 L13.91 19.46 L13.66 22.06 L10.34 22.06 L10.09 19.46 L8.08 18.63 L6.06 20.29 L3.71 17.94 L5.37 15.92 L4.54 13.91 L1.94 13.66 L1.94 10.34 L4.54 10.09 L5.37 8.08 L3.71 6.06 L6.06 3.71 L8.08 5.37 L10.09 4.54 L10.34 1.94 L13.66 1.94 L13.91 4.54 L15.92 5.37 L17.94 3.71 L20.29 6.06 L18.63 8.08Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="var(--card)" stroke="none"/></svg><span class="dl">Einstellungen</span></button><div class="volw"><div class="dh">Ansagen</div><div class="vol" role="radiogroup" aria-label="Ansagen"><button data-vol="aus" role="radio" aria-label="Lautlos"><svg viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Lautlos</span></button><button data-vol="wichtig" role="radio" aria-label="Nur wichtige Meldungen"><svg viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M17.5 6.5v7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="17.5" cy="17.3" r="1.5" fill="currentColor" stroke="none"/></svg><span>Wichtige</span></button><button data-vol="alle" role="radio" aria-label="Alle Ansagen"><svg viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Alle</span></button></div></div><button id="drawerTab" aria-label="Menü öffnen" aria-expanded="false"><span>Menü</span><svg class="ti ti-aus" viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><svg class="ti ti-wichtig" viewBox="0 0 24 24"><path d="M3.5 9.5h3.6L11.5 5.6v12.8L7.1 14.5H3.5z" fill="currentColor" stroke="none"/><path d="M17.5 6.5v7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="17.5" cy="17.3" r="1.6" fill="currentColor"/></svg></button></div>
  <div class="alert" id="stauBox" style="z-index:556"><div class="dot" style="background:#e53935">!</div><div class="tx"><b id="sbT"></b><span id="sbD"></span></div><button class="btn pri" id="sbYes">Neue Route</button><button class="btn" id="sbNo">Bleiben</button></div>
  <div class="alert" id="alert"><div class="dot" id="aDot">!</div><div class="tx"><b id="aT"></b><span id="aD"></span></div><button class="btn pri" id="aYes">Noch da</button><button class="btn" id="aNo">Weg</button></div>
  <div class="panel">
@@ -368,6 +383,14 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 const $=id=>document.getElementById(id);
 const APP_VERSION='30.11.2026 · 3';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
+// 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
+const LOOKS={
+ comic:{day:{bg:'#f4ecd8',land:'#efe6cf',park:'#bfe3a2',water:'#8fd0f2',bld:'#e9ddc2',bld3:'#e4d6b6',road:'#ffffff',major:'#ffffff',motor:'#ffd8a8',casing:'#8f8372',text:'#2b2620',halo:'#fffaf0',rcase:'#1f1f1f'},
+  night:{bg:'#1e1b16',land:'#221f19',park:'#25331f',water:'#142b3b',bld:'#2c2821',bld3:'#352f27',road:'#4b4439',major:'#5c5345',motor:'#6e5838',casing:'#0f0d0a',text:'#ece3cf',halo:'#1e1b16',rcase:'#05080b'},
+  route:'#339af0',rcaseN:'#05080b',car:'#ffd43b',carK:'#1f1f1f',ring:'#339af0',tc:'#fffdf6',tcN:'#25211b'},
+ alt:{route:'#33ccff',rcaseN:'#0a5576',car:'#33ccff',carK:'#0b1a26',ring:'#33ccff',tc:'#ffffff'}};
+const LOOK_ID='comic',LOOK=LOOKS[LOOK_ID];document.documentElement.dataset.look=LOOK_ID;
 // ---------- Geometrie ----------
 const RAD=Math.PI/180,ER=6371000;
 const dist=(a,b)=>{const dLa=(b.lat-a.lat)*RAD,dLo=(b.lon-a.lon)*RAD,x=Math.sin(dLa/2)**2+Math.cos(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.sin(dLo/2)**2;return 2*ER*Math.asin(Math.sqrt(x))};
@@ -568,8 +591,8 @@ map.on('load',()=>{
  map.addLayer({id:'alt-case',type:'line',source:'alts',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#5f7486','line-width':['interpolate',['linear'],['zoom'],12,6,18,20],'line-opacity':.55}},before);
  map.addLayer({id:'alt-line',type:'line',source:'alts',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#a9bccb','line-width':['interpolate',['linear'],['zoom'],12,4,18,14],'line-opacity':.8}},before);
  map.on('click','alt-line',e=>{const f=e.features&&e.features[0];if(f&&PREVIEW)pickRoute(+f.properties.i)});
- map.addLayer({id:'route-case',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#127fb0','line-width':['interpolate',['linear'],['zoom'],12,6,18,22]}},before);
- map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#33ccff','line-width':['interpolate',['linear'],['zoom'],12,4,18,15]}},before);
+ map.addLayer({id:'route-case',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':LOOK.day?LOOK.day.rcase:'#127fb0','line-width':['interpolate',['linear'],['zoom'],12,6,18,22]}},before);
+ map.addLayer({id:'route-line',type:'line',source:'route',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':LOOK.route,'line-width':['interpolate',['linear'],['zoom'],12,4,18,15]}},before);
  // Verkehrsfluss über der Route: Farbe als Streifen in der Mitte, blauer Rand bleibt sichtbar
  map.addLayer({id:'flow',type:'line',source:'flow','source-layer':'Traffic flow',minzoom:10,layout:{visibility:flowOn()?'visible':'none','line-cap':'round','line-join':'round'},
   paint:{'line-color':['case',['has','road_closure'],'#6b6b6b',['<',['to-number',['get','traffic_level'],1],.25],'#8e1b1b',['<',['to-number',['get','traffic_level'],1],.5],'#e53935',['<',['to-number',['get','traffic_level'],1],.75],'#ff9800','#21b35b'],
@@ -619,10 +642,11 @@ map.on('load',()=>{
  loadIcons();
  styleMap();
  mapReady=true;setTimeout(()=>{try{drawFlow();drawCams();drawAnn();drawVwd();drawWorks();drawTrams();drawFavs()}catch(e){}},0);mapQ.splice(0).forEach(f=>{try{f()}catch(e){}});applyView(true)});
-// Waze-ähnliche Kartenfarben, Tag und Nacht
+// Kartenfarben Tag und Nacht (Tag je nach Erscheinungsbild LOOK, 'alt' = frühere Waze-ähnliche Farben)
 const THEMES={
  day:{bg:'#e9ecef',land:'#e4e7ea',park:'#cdeac3',water:'#a9d8f3',bld:'#dadde1',bld3:'#d3d7dc',road:'#ffffff',major:'#ffe28a',motor:'#f9c04f',casing:'#c4cad0',text:'#3c4852',halo:'#ffffff',rcase:'#127fb0'},
  night:{bg:'#17212b',land:'#1c2732',park:'#1d3a2d',water:'#0d2d43',bld:'#26323e',bld3:'#2c3a47',road:'#3a4a58',major:'#6f5c2b',motor:'#8d6b20',casing:'#10171e',text:'#d6e0e8',halo:'#17212b',rcase:'#0a5576'}};
+if(LOOK.day)THEMES.day=LOOK.day;if(LOOK.night)THEMES.night=LOOK.night;THEMES.night.rcase=LOOK.rcaseN;
 // Tag/Nacht automatisch nach Sonnenstand am eigenen Standort (wie im Navi), nicht nach dem iPhone-Design:
 // Nacht, wenn die Sonne tiefer als 2° unter dem Horizont steht (etwa 15 Min nach Sonnenuntergang), Tag ab 1° darunter (Hysterese)
 function sunAlt(lat,lon,t){const R=Math.PI/180,n=(t-946728000000)/864e5,L=(280.46+.9856474*n)%360,g=((357.528+.9856003*n)%360)*R,lam=(L+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,eps=(23.439-4e-7*n)*R,
@@ -649,7 +673,7 @@ function styleMap(){if(!map.getStyle())return;const T=THEMES[isNight()?'night':'
  try{map.setSky({'sky-color':T.bg,'horizon-color':T.bg,'fog-color':T.bg,'sky-horizon-blend':1,'horizon-fog-blend':1,'fog-ground-blend':0.85,'atmosphere-blend':0})}catch(e){}
  for(const l of map.getStyle().layers){if(l.type==='symbol'&&(l['source-layer']==='poi'||/poi/.test(l.id))&&!/transit|station|bus|rail/.test(l.id)){try{map.setLayoutProperty(l.id,'visibility','none')}catch(e){}}}}
 function applyTheme(){if(set.theme==='auto')sunIsNight();const n=isNight();document.documentElement.dataset.ui=n?'night':'day';
- const tc=n?'#1d2935':'#ffffff';$('themeColor').setAttribute('content',tc);document.documentElement.style.backgroundColor=tc;if(mapReady||map.isStyleLoaded()){styleMap();flowTheme()}}
+ const tc=n?(LOOK.tcN||'#1d2935'):LOOK.tc;$('themeColor').setAttribute('content',tc);document.documentElement.style.backgroundColor=tc;if(mapReady||map.isStyleLoaded()){styleMap();flowTheme();if(mapReady)loadIcons(true)}}
 // jede Minute prüfen, ob die Sonne den Wechsel ausgelöst hat; Position einmal je 10 Min merken (für den Start ohne GPS)
 let sunPosT=0;setInterval(()=>{if(cur&&Date.now()-sunPosT>6e5){sunPosT=Date.now();LS.set('gw_lastpos',{lat:+cur.lat.toFixed(3),lon:+cur.lon.toFixed(3)})}
  if(set.theme!=='auto')return;const was=sunNight;sunIsNight();if(sunNight!==was){applyTheme();renderSunHint()}},60000);
@@ -661,7 +685,7 @@ function renderSunHint(){const el=$('sunHint');if(!el)return;if(set.theme!=='aut
 // lit=false: noch nicht gelernt (graues Gehäuse, matte Lichter); ring: nächste Ampel auf deinem Weg (blauer Schein)
 const AMPEL=(lit,ring)=>{const K='#1f1f1f',L=(cy,on,off)=>`<circle cx="16" cy="${cy}" r="5.2" fill="${K}"/><circle cx="16" cy="${cy}" r="3.9" fill="${lit?on:off}"/>`+(lit?`<circle cx="14.6" cy="${cy-1.4}" r="1.1" fill="#fff" opacity=".9"/>`:'');
  return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="104" viewBox="0 0 32 52" stroke-linejoin="round" stroke-linecap="round">`+
- (ring?'<rect x="1" y="0.5" width="30" height="42" rx="10" fill="#33ccff" opacity=".9"/>':'')+
+ (ring?`<rect x="1" y="0.5" width="30" height="42" rx="10" fill="${LOOK.ring}" opacity=".9"/>`:'')+
  `<ellipse cx="16" cy="50.5" rx="6" ry="1.4" fill="#000" opacity=".25"/><rect x="14" y="38" width="4" height="12" rx="1.2" fill="#adb5bd" stroke="${K}" stroke-width="1.6"/>`+
  `<rect x="5.5" y="3" width="21" height="36" rx="6" fill="${lit?'#ffd43b':'#ced4da'}" stroke="${K}" stroke-width="2.4"/><path d="M21.5 5.2h1.8a3.4 3.4 0 0 1 1.4 2.8v24a3.4 3.4 0 0 1-1.4 2.8h-1.8z" fill="${lit?'#fab005':'#adb5bd'}"/>`+
  L(11.5,'#ff5252','#8c4b4b')+L(21,'#ffd43b','#8c7d3c')+L(30.5,'#40c057','#4b7a57')+
@@ -741,10 +765,14 @@ const ICONS={
  // Vollsperrung: rot-weiße Absperrschranke (gleiche Form wie die Bake)
  'ico-sperr':COMIC.SPERR(),
  'ico-tram':COMIC.C_TRAM,'ico-fav':COMIC.C_FAV,'ico-ziel':COMIC.C_ZIEL};
-function loadIcons(){for(const[name,svg]of Object.entries(ICONS)){if(map.hasImage(name))continue;const img=new Image();
- img.onload=()=>{try{if(!map.hasImage(name))map.addImage(name,img,{pixelRatio:2})}catch(e){}};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}}
+// Nachts bekommen die Kartensymbole einen weißen Aufkleber-Rand (Kontur der Form, per SVG-Filter), damit sie auf der dunklen Karte gut sichtbar sind
+const RIM=svg=>svg.replace(/(<svg[^>]*>)/,'$1<defs><filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#rim)">').replace(/<\/svg>\s*$/,'</g></svg>');
+let iconsNight=null;
+function loadIcons(force){const n=isNight();if(force&&iconsNight===n)return;iconsNight=n;
+ for(const[name,svg]of Object.entries(ICONS)){if(!force&&map.hasImage(name))continue;const img=new Image();
+ img.onload=()=>{try{if(map.hasImage(name))map.updateImage(name,img);else map.addImage(name,img,{pixelRatio:2})}catch(e){}};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(n?RIM(svg):svg)}}
 const carEl=document.createElement('div');carEl.className='car';
-carEl.innerHTML='<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="17" fill="#33ccff" opacity=".25"/><path d="M19 5l10 24-10-6-10 6z" fill="#33ccff" stroke="#0b1a26" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+carEl.innerHTML=`<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="17" fill="${LOOK.car}" opacity=".25"/><path d="M19 5l10 24-10-6-10 6z" fill="${LOOK.car}" stroke="${LOOK.carK}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 const me=new maplibregl.Marker({element:carEl,rotationAlignment:'map',pitchAlignment:'viewport',subpixelPositioning:true}).setLngLat([12.3731,51.3397]);
 let meOn=false;
 let follow=true,freeT=null;
