@@ -1669,10 +1669,12 @@ function updateNav(p){const R=NAV;if(!R)return;
  // Routenposition: im Stand (unter 5 km/h) nie rückwärts (GPS-Drift an der Ampel), in Fahrt höchstens 15 m je Messung zurück
  R.off=q.d;if((q.d>45||(q.d>22&&wrongDir))&&(p.acc||0)<35)R.offN++;else{R.offN=0;R.i=q.i;R.s=Math.max(R.s-(v<1.4?0:15),q.s)}
  // Am Ziel angekommen, auch wenn der Zielpunkt nicht genau erreicht wird (Parkplatz, Werkstor): abseits der Route nahe am Ziel
- // oder 60 s Stillstand in Zielnähe (länger als eine Rotphase) beendet die Navigation, statt immer wieder neu zu berechnen
- const dD=dist(p,R.dest);if(dD<200&&v<1){arrStill=arrStill||p.t;if(p.t-arrStill>60){arrStill=0;arrived('Du bist am Ziel','Ziel erreicht');return}}else arrStill=0;
+ // oder 60 s Stillstand in Zielnähe (länger als eine Rotphase) beendet die Navigation, statt immer wieder neu zu berechnen.
+ // Grenzen eng (100 m), sonst kam die Zielflagge schon an einer Ampel oder nach verpasster Abbiegung 260 m vorm Ziel (Fahrt 30.11. 14:14).
+ const dD=dist(p,R.dest);if(dD<100&&v<1){arrStill=arrStill||p.t;if(p.t-arrStill>60){arrStill=0;arrived('Du bist am Ziel','Ziel erreicht');return}}else arrStill=0;
  if(arrStill)return;   // steht in Zielnähe: nicht neu berechnen
- if(R.offN>=3&&dD<300&&R.total-R.s<600){arrived('Du bist in der Nähe deines Ziels','In der Nähe des Ziels');return}
+ // abseits nahe am Ziel nur, wenn langsam (Parkplatz-/Hofsuche unter ca. 15 km/h) oder schon sehr nah; sonst normal neu berechnen
+ if(R.offN>=3&&R.total-R.s<600&&(dD<50||(dD<100&&v<4))){arrived('Du bist in der Nähe deines Ziels','In der Nähe des Ziels');return}
  if(R.offN>=3&&p.t-R.last>12){reroute(p);return}
  const rem=R.total-R.s;
  if(rem<30||dist(p,R.dest)<30){arrived('Du hast dein Ziel erreicht','Ziel erreicht');return}
