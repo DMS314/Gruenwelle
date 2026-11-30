@@ -381,7 +381,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='30.11.2026 · 4';
+const APP_VERSION='30.11.2026 · 5';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1415,14 +1415,16 @@ function navIcon(st){const m=st.maneuver||{},mod=m.modifier||'straight',left=/le
  const kind=/sharp/.test(mod)?'sharp':/slight/.test(mod)?'slight':/left|right/.test(mod)?'turn':'straight';
  return arrowSvg(kind,left)}
 // lokale Projektion in Meter
-let REF=null;const P=(lat,lon)=>[(lon-REF.lon)*Math.cos(REF.lat*RAD)*111320,(lat-REF.lat)*110540];
+// Jede Route hat ihren eigenen Bezugspunkt (R.ref). Früher gab es nur einen gemeinsamen: Jede neu berechnete Route (z. B. die Stauprüfung
+// unterwegs) verschob ihn, danach passte die Position nicht mehr zur laufenden Route und der Pfeil lief mit 15 m je Sekunde rückwärts.
+let REF=null;const P=(lat,lon,r=REF)=>[(lon-r.lon)*Math.cos(r.lat*RAD)*111320,(lat-r.lat)*110540];
 function projSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let u=l2?((px-ax)*dx+(py-ay)*dy)/l2:0;u=Math.max(0,Math.min(1,u));const x=ax+u*dx,y=ay+u*dy;return{u,d:Math.hypot(px-x,py-y)}}
-function snap(R,lat,lon,from=0,to=R.xy.length-1){const[px,py]=P(lat,lon);let best={d:1e9,s:0,i:from};
+function snap(R,lat,lon,from=0,to=R.xy.length-1){const[px,py]=P(lat,lon,R.ref||REF);let best={d:1e9,s:0,i:from};
  for(let i=Math.max(0,from);i<Math.min(to,R.xy.length-1);i++){const a=R.xy[i],b=R.xy[i+1],q=projSeg(px,py,a[0],a[1],b[0],b[1]);if(q.d<best.d)best={d:q.d,s:R.cum[i]+q.u*(R.cum[i+1]-R.cum[i]),i}}return best}
 function buildRoute(route,dest){
  const ll=route.geometry.coordinates.map(c=>[c[1],c[0]]);REF={lat:ll[0][0],lon:ll[0][1]};
  const xy=ll.map(c=>P(c[0],c[1])),cum=[0];for(let i=1;i<xy.length;i++)cum.push(cum[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));
- const R={dest,ll,xy,cum,total:cum[cum.length-1],duration:route.duration,s:0,i:0,off:0,offN:0,last:0,onRoute:null,steps:[]};
+ const R={dest,ref:REF,ll,xy,cum,total:cum[cum.length-1],duration:route.duration,s:0,i:0,off:0,offN:0,last:0,onRoute:null,steps:[]};
  const steps=route.legs.flatMap(l=>l.steps);let from=0;
  R.lanes=[];
  for(const st of steps){if(!st.name&&st.ref)st.name=st.ref;const[lon,lat]=st.maneuver.location;const q=snap(R,lat,lon,from);from=q.i;R.steps.push({st,s:q.s,text:stepText(st),said:{}});
@@ -1664,7 +1666,8 @@ function updateNav(p){const R=NAV;if(!R)return;
  // abseits: >45 m, oder schon >22 m, wenn man in eine andere Richtung fährt als die Route (abgebogen)
  const rb=(()=>{const a=R.ll[q.i],b=R.ll[Math.min(q.i+1,R.ll.length-1)];return a&&b&&a!==b?bearing({lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}):null})();
  const wrongDir=v>4&&rb!=null&&Math.abs(adiff(heading,rb))>55;
- R.off=q.d;if((q.d>45||(q.d>22&&wrongDir))&&(p.acc||0)<35)R.offN++;else{R.offN=0;R.i=q.i;R.s=Math.max(R.s-15,q.s)}
+ // Routenposition: im Stand (unter 5 km/h) nie rückwärts (GPS-Drift an der Ampel), in Fahrt höchstens 15 m je Messung zurück
+ R.off=q.d;if((q.d>45||(q.d>22&&wrongDir))&&(p.acc||0)<35)R.offN++;else{R.offN=0;R.i=q.i;R.s=Math.max(R.s-(v<1.4?0:15),q.s)}
  // Am Ziel angekommen, auch wenn der Zielpunkt nicht genau erreicht wird (Parkplatz, Werkstor): abseits der Route nahe am Ziel
  // oder 60 s Stillstand in Zielnähe (länger als eine Rotphase) beendet die Navigation, statt immer wieder neu zu berechnen
  const dD=dist(p,R.dest);if(dD<200&&v<1){arrStill=arrStill||p.t;if(p.t-arrStill>60){arrStill=0;arrived('Du bist am Ziel','Ziel erreicht');return}}else arrStill=0;
