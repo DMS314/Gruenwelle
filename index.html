@@ -93,6 +93,13 @@ html{background:var(--card)}body{background:var(--bg)}
 #nav[data-np="0"] .main::after{opacity:0}#nav.npj .main::before,#nav.npj .main::after{transition:none}
 #nav.near .main::after{animation:npEdge .7s ease-in-out infinite alternate}@keyframes npEdge{to{filter:drop-shadow(0 0 9px var(--blue))}}
 @media (prefers-reduced-motion:reduce){#nav.near .main::after{animation:none}}
+#arr{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;z-index:570;display:none;border-radius:22px;padding:12px 12px 12px;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);box-shadow:0 10px 28px -12px #000a;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+#arr.on{display:block;animation:arrIn .45s cubic-bezier(.2,.8,.2,1)}@keyframes arrIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+#arr .hd{display:flex;align-items:center;gap:12px}#arr .fl{width:68px;height:68px;flex:none;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,#1fbf5f 20%,transparent)}
+#arr .fl svg{width:60px;height:60px;overflow:visible}#arr .fl .sw{transform-origin:15px 58px;animation:arrSw 1.2s ease-in-out infinite alternate}@keyframes arrSw{from{transform:rotate(-18deg)}to{transform:rotate(16deg)}}
+#arr b{font-size:22px;font-weight:800;display:block}#arr .s{font-size:14px;color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis}#arr .q{margin:12px 2px 8px;font-size:16px;font-weight:700}
+#arr .acts{display:flex;gap:8px}#arr .acts .btn{flex:1;padding:0 8px}
+@media (prefers-reduced-motion:reduce){#arr.on,#arr .fl .sw{animation:none}}
 #nav .ni{box-shadow:0 4px 12px -4px color-mix(in srgb,var(--blue) 70%,transparent),inset 0 -3px 0 color-mix(in srgb,#000 14%,transparent)}
 #nav .lanes .ln{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
 #nav .more{display:none;padding:4px 12px 12px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}#nav.open .more{display:block}
@@ -230,6 +237,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="lanes" id="lanes"><div class="ln" id="laneBox"></div><div class="lt"><b id="laneT"></b><span id="laneS"></span></div></div></div>
   <div class="more"><div id="navSteps"></div><div class="acts"><button class="btn" id="navOv">Übersicht</button><button class="btn" id="navX">Beenden</button></div></div></div>
+ <div id="arr" role="dialog" aria-labelledby="arrT" aria-describedby="arrF"><div class="hd"><div class="fl"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><pattern id="arrChk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#1f1f1f"/><rect x="5" y="5" width="5" height="5" fill="#1f1f1f"/></pattern></defs><ellipse cx="15" cy="60" rx="8" ry="2.2" fill="#0004"/><g class="sw"><path d="M15 59V6" stroke="#1f1f1f" stroke-width="4.5" stroke-linecap="round"/><path d="M15 59V6" stroke="#c9ced3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="5" r="3.4" fill="#ffc72c" stroke="#1f1f1f" stroke-width="1.6"/><path fill="url(#arrChk)" stroke="#1f1f1f" stroke-width="2.2" stroke-linejoin="round" d="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"><animate attributeName="d" dur=".9s" repeatCount="indefinite" values="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z;M16 8C27 14 37 2 58 10L58 36C37 29 27 41 16 34Z;M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"/></path><path d="M20 9.5C26 6.5 31 9 35 10.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></g></svg></div><div style="min-width:0;flex:1"><b id="arrT">Ziel erreicht</b><span class="s" id="arrS"></span><span class="s" id="arrF"></span></div></div><div class="q">Fahrt beendet. Weitere Route starten?</div><div class="acts"><button class="btn pri" id="arrNew">Neues Ziel</button><button class="btn" id="arrBack">Rückfahrt</button><button class="btn" id="arrNo">Nein</button></div></div>
  <div id="blitz"><div class="lim" id="bLim">–</div><div><b id="bT">Blitzer</b><span id="bD"></span></div></div>
  <div id="simBar"><span id="simT">Simulation</span><button id="simP" aria-label="Pause">❚❚</button><button id="simF">1×</button><button id="simX">Ende</button></div>
  <button id="wx" aria-label="Wetterwarnung anzeigen"></button>
@@ -357,7 +365,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='28.11.2026 · 10';
+const APP_VERSION='30.11.2026 · 1';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // ---------- Geometrie ----------
 const RAD=Math.PI/180,ER=6371000;
@@ -1280,7 +1288,7 @@ function arrowSvg(kind,left){const[d,x,y,a]=ARR[kind];
 // Richtung der Annäherungsanzeige: links abbiegen/wenden → läuft nach links, sonst nach rechts (auch Kreisverkehr, geradeaus)
 function navDir(st){const m=st&&st.maneuver||{},mod=m.modifier||'';return /left|uturn/.test(mod)&&!/roundabout|rotary/.test(m.type||'')?'l':'r'}
 function navIcon(st){const m=st.maneuver||{},mod=m.modifier||'straight',left=/left/.test(mod);
- if(m.type=='arrive')return '<path d="M24 44s-12-12.5-12-22a12 12 0 0 1 24 0c0 9.5-12 22-12 22z" fill="currentColor"/><circle cx="24" cy="22" r="5" fill="var(--blue,#33ccff)"/>';
+ if(m.type=='arrive')return '<path d="M12 45V5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M13 7C21 3 28 12 42 6V28C28 34 21 25 13 30Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><animate attributeName="d" dur="1s" repeatCount="indefinite" values="M13 7C21 3 28 12 42 6V28C28 34 21 25 13 30Z;M13 7C21 12 28 3 42 9V31C28 25 21 35 13 30Z;M13 7C21 3 28 12 42 6V28C28 34 21 25 13 30Z"/></path><path d="M14 7h7v8h-7zM28 9h7v8h-7zM21 15h7v8h-7zM14 23h7v6h-7zM35 17h6v8h-6zM28 23h7v6h-7z" fill="currentColor" opacity=".85"/>';
  if(/roundabout|rotary/.test(m.type)){const ex=Math.min(6,m.exit||1);return `<circle cx="24" cy="27" r="9" fill="none" stroke="currentColor" stroke-width="4.5"/><path d="M24 44V36" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`+
   `<g transform="rotate(${left?-40:40} 24 27)"><path d="M24 18V8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M0 0L-9 -7.5L-9 7.5Z" fill="currentColor" transform="translate(24 3) rotate(-90)"/></g><text x="24" y="31" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" font-family="Rubik,sans-serif">${ex}</text>`}
  if(mod=='uturn')return arrowSvg('uturn',true);
@@ -1459,13 +1467,14 @@ async function preview(dest){if(!cur){toast('Erst Fahrt starten');return}closeSh
 function fitPreview(){if(!PVR.length)return;const la=PVR.flatMap(R=>R.ll.map(c=>c[0])),lo=PVR.flatMap(R=>R.ll.map(c=>c[1])),H=$('map').clientHeight,sh=Math.min(H*.7,$('prevSheet').offsetHeight||0);
  map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:{top:Math.min(90,H*.1),bottom:Math.max(60,sh+20),left:30,right:30},bearing:0,pitch:0,duration:700})}
 $('pvGo').onclick=()=>{if(!PREVIEW)return;startNav(PREVIEW,PREVIEW.best.includes(PVC)?PVC:(PREVIEW.best[0]||rcrit()))};
-function startNav(R,crit,resumed){NAV=R;NAV.crit=crit;PREVIEW=null;PVR=[];src('alts',EMPTY);drawRoute(NAV);navMark(true);closeSheets();follow=true;setTimeout(()=>applyView(true),0);document.querySelector('.top').classList.remove('open');document.getElementById('app').classList.add('app-nav');document.body.classList.add('nav-on');
+let navT0=0,navFrom=null,navKm0=0;
+function startNav(R,crit,resumed){hideArr();if(!resumed||!navT0){navT0=Date.now();navFrom=cur?{lat:cur.lat,lon:cur.lon}:null;navKm0=TRIP?TRIP.km:0}NAV=R;NAV.crit=crit;PREVIEW=null;PVR=[];src('alts',EMPTY);drawRoute(NAV);navMark(true);closeSheets();follow=true;setTimeout(()=>applyView(true),0);document.querySelector('.top').classList.remove('open');document.getElementById('app').classList.add('app-nav');document.body.classList.add('nav-on');
  const rec=LS.get('gw_recent',[]).filter(x=>x.name!==NAV.dest.name);rec.unshift(NAV.dest);LS.set('gw_recent',rec.slice(0,6));
  appr=null;setTimeout(()=>syncShared(true),500);const first=NAV.steps[1];announce('start',(resumed?'Navigation fortgesetzt. ':'Route gestartet. ')+(first?`${inDist(first.s)} ${farText(first)}`:''),0);if(first&&first.s<Math.max(180,v*14))first.said.far=1;if(cur)updateNav(cur);renderNav()}
 // Navigation über einen Neustart retten: iOS lädt die Web-App im Hintergrund manchmal neu. Ziel und Routenwahl 15 Min merken.
 let navMarkT=0,resumeTried=false;
-function navMark(on){if(!on){LS.set('gw_navres',0);return}if(SIM.on||!NAV||!NAV.dest)return;navMarkT=Date.now();LS.set('gw_navres',{dest:NAV.dest,crit:NAV.crit||'fast',t:navMarkT})}
-async function tryResume(){if(resumeTried||!cur)return;resumeTried=true;const r=LS.get('gw_navres',0);
+function navMark(on){if(!on){LS.set('gw_navres',0);return}if(SIM.on||!NAV||!NAV.dest)return;navMarkT=Date.now();LS.set('gw_navres',{dest:NAV.dest,crit:NAV.crit||'fast',t:navMarkT,t0:navT0,from:navFrom})}
+async function tryResume(){if(resumeTried||!cur)return;resumeTried=true;const r=LS.get('gw_navres',0);if(r&&r.t0){navT0=r.t0;navFrom=r.from||null}
  if(!r||!r.dest||Date.now()-r.t>15*60e3||NAV||PREVIEW||SIM.on||dist(cur,r.dest)<150){if(r&&Date.now()-r.t>15*60e3)navMark(false);return}
  toast('Navigation wird fortgesetzt …');tripEv('app','Navigation fortsetzen',r.dest.name||'',r.crit);
  try{await loadWorks();const{list,L}=await routeCands(cur,r.dest,{crit:r.crit,heading:v>3?heading:null,ms:12000});if(!list.length||NAV||PREVIEW)throw new Error('keine Route');
@@ -1474,6 +1483,9 @@ async function tryResume(){if(resumeTried||!cur)return;resumeTried=true;const r=
 $('pvCancel').onclick=()=>{PREVIEW=null;PVR=[];clearRoute();closeSheets();follow=true;applyView(true)};
 function endNav(silent){if(SIM.on&&NAV&&!SIM.ending){SIM.ending=true;try{simEnd(true)}finally{SIM.ending=false}}if(!NAV&&!PREVIEW)return;if(NAV)navMark(false);$('nav').classList.remove('open');document.body.classList.remove('nav-open');NAV=null;PREVIEW=null;PVR=[];clearRoute();laneUp=false;$('lanes').classList.remove('on');$('nav').classList.remove('lanes-on');blitzHome(false);
  document.getElementById('app').classList.remove('app-nav');document.body.classList.remove('nav-on');$('nav').classList.remove('on');appr=null;if(!silent)toast('Navigation beendet')}
+$('arrNew').onclick=()=>{hideArr();$('searchBtn').click()};
+$('arrBack').onclick=()=>{const f=arrFrom;hideArr();if(f)preview({lat:f.lat,lon:f.lon,name:'Rückfahrt zum Start'})};
+$('arrNo').onclick=()=>{hideArr();follow=true;applyView(true)};
 $('navX').onclick=()=>{$('nav').classList.remove('open');document.body.classList.remove('nav-open');endNav()};
 $('navHead').onclick=()=>{const o=$('nav').classList.toggle('open');document.body.classList.toggle('nav-open',o);$('navHead').setAttribute('aria-expanded',o);renderNav()};
 $('navOv').onclick=()=>{if(!NAV)return;$('nav').classList.remove('open');document.body.classList.remove('nav-open');follow=false;clearTimeout(freeT);
@@ -1490,7 +1502,16 @@ async function reroute(p){if(rerouting||!NAV)return;rerouting=true;NAV.last=p.t;
 const lf=t=>t?t[0].toLowerCase()+t.slice(1):'';
 const inDist=d=>'In '+(d>=1000?(Math.round(d/100)/10).toString().replace('.',',')+' Kilometern':(d>=100?Math.round(d/50)*50:Math.max(10,Math.round(d/10)*10))+' Metern');
 const farText=st=>st.st.maneuver.type=='arrive'?'erreichst du dein Ziel':lf(st.text);
-let arrStill=0;
+let arrStill=0,arrT=0,arrFrom=null;
+// Ziel erreicht: Navigation und Fahrtprotokoll beenden, schwenkende Zielflagge zeigen, nach weiterer Route fragen
+function arrived(said,title){const R=NAV,d=R&&R.dest||{},dur=navT0?Date.now()-navT0:0;let km=TRIP?TRIP.km-navKm0:0;if(!(km>0.05))km=R?R.total/1000:0;
+ const from=navFrom,name=d.name||d.label||'';announce('arrive',said+'. Fahrt beendet. Möchtest du eine weitere Route starten?',0);
+ tripEv('nav','ziel erreicht',name,Math.round(dur/1000),Math.round(km*10)/10);endNav(true);tripEnd();navT0=0;navFrom=null;
+ $('arrT').textContent=title;$('arrS').textContent=name;$('arrS').style.display=name?'':'none';
+ $('arrF').textContent=[dur>30e3?fmtDur(dur/1000)+' unterwegs':'',km>0?fmt(km*1000)+' gefahren':''].filter(Boolean).join(' · ');
+ arrFrom=from&&cur&&dist(from,cur)>400?from:null;$('arrBack').style.display=arrFrom?'':'none';
+ $('arr').classList.add('on');clearTimeout(arrT);arrT=setTimeout(hideArr,3*60e3)}
+function hideArr(){clearTimeout(arrT);const e=$('arr');if(e)e.classList.remove('on')}
 function updateNav(p){const R=NAV;if(!R)return;
  let q=snap(R,p.lat,p.lon,Math.max(0,R.i-5),R.i+80);if(q.d>40){const g=snap(R,p.lat,p.lon);if(g.d<q.d)q=g}
  if(!R.lpBusy&&(R.lpEnd==null||(R.s>R.lpEnd-3000&&R.lpEnd<R.total))&&Date.now()-(R.lpTry||0)>60000)fetchLaneProfile(R);
@@ -1500,12 +1521,12 @@ function updateNav(p){const R=NAV;if(!R)return;
  R.off=q.d;if((q.d>45||(q.d>22&&wrongDir))&&(p.acc||0)<35)R.offN++;else{R.offN=0;R.i=q.i;R.s=Math.max(R.s-15,q.s)}
  // Am Ziel angekommen, auch wenn der Zielpunkt nicht genau erreicht wird (Parkplatz, Werkstor): abseits der Route nahe am Ziel
  // oder 60 s Stillstand in Zielnähe (länger als eine Rotphase) beendet die Navigation, statt immer wieder neu zu berechnen
- const dD=dist(p,R.dest);if(dD<200&&v<1){arrStill=arrStill||p.t;if(p.t-arrStill>60){arrStill=0;announce('arrive','Du bist am Ziel',0);toast('Ziel erreicht');endNav(true);return}}else arrStill=0;
+ const dD=dist(p,R.dest);if(dD<200&&v<1){arrStill=arrStill||p.t;if(p.t-arrStill>60){arrStill=0;arrived('Du bist am Ziel','Ziel erreicht');return}}else arrStill=0;
  if(arrStill)return;   // steht in Zielnähe: nicht neu berechnen
- if(R.offN>=3&&dD<300&&R.total-R.s<600){announce('arrive','Du bist in der Nähe deines Ziels. Navigation beendet',0);toast('Ziel in der Nähe, Navigation beendet');endNav(true);return}
+ if(R.offN>=3&&dD<300&&R.total-R.s<600){arrived('Du bist in der Nähe deines Ziels','In der Nähe des Ziels');return}
  if(R.offN>=3&&p.t-R.last>12){reroute(p);return}
  const rem=R.total-R.s;
- if(rem<30||dist(p,R.dest)<30){announce('arrive','Du hast dein Ziel erreicht',0);toast('Ziel erreicht');endNav(true);return}
+ if(rem<30||dist(p,R.dest)<30){arrived('Du hast dein Ziel erreicht','Ziel erreicht');return}
 
  if(R.offN>0){renderNav();return}   // abseits: keine Ansagen, die zurück auf die alte Route führen
  // Ansagen
@@ -1727,15 +1748,16 @@ function renderDiag(){const now=Date.now()/1000,R=NAV;
   return `${tm} · Ampel ${e.id}: ${e.stop?'mit Halt':'ohne Halt'} · ${e.ok?'Schätzung bereit':`${Math.min(e.g,3)} von 3 Halten, ${e.p} Durchfahrten`}`});
  renderTrips();$('diag').innerHTML=rows.map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join('')+'<div style="margin-top:8px"><b>Letzte Ampeln:</b></div>'+(lg.length?lg.map(x=>`<div>${esc(x)}</div>`).join(''):'<div>Noch keine Ampel erfasst.</div>')}
 // ---------- Fahrtprotokoll (für die Fehlersuche, bleibt lokal bis zum Teilen) ----------
-var TRIP=null,TRIPS=null,tripSaveT=0,tripUI={};
+var TRIP=null,TRIPS=null,tripSaveT=0,tripUI={},tripHold=false;
+function tripEnd(){if(!TRIP)return;TRIP.done=1;TRIP.end=Date.now();tripSave();TRIP=null;tripHold=true}
 function tripLoad(){if(TRIPS)return;TRIPS=LS.get('gw_trips',[]);if(!Array.isArray(TRIPS))TRIPS=[]}
 function tripNew(){tripLoad();const now=Date.now(),last=TRIPS[TRIPS.length-1];
- if(!TRIP&&last&&last.end&&now-last.end<5*60000){TRIP=last;tripEv('app','neu gestartet',APP_VERSION);return}   // iOS lädt die Web-App neu: gleiche Fahrt fortsetzen
+ tripHold=false;if(!TRIP&&last&&last.end&&!last.done&&now-last.end<5*60000){TRIP=last;tripEv('app','neu gestartet',APP_VERSION);return}   // iOS lädt die Web-App neu: gleiche Fahrt fortsetzen
  TRIP={v:1,app:APP_VERSION,ua:navigator.userAgent,start:now,end:now,km:0,set:JSON.parse(JSON.stringify(set)),fx:[],ev:[]};TRIPS.push(TRIP);tripUI={};tripNav=undefined;
  tripEv('app','start',APP_VERSION)}
-function tripEv(...a){try{if(!TRIP)tripNew();if(TRIP.ev.length>20000)return;TRIP.ev.push([Date.now()-TRIP.start,...a]);TRIP.end=Date.now()}catch(e){}}
+function tripEv(...a){try{if(!TRIP){if(tripHold&&!NAV)return;tripNew()}if(TRIP.ev.length>20000)return;TRIP.ev.push([Date.now()-TRIP.start,...a]);TRIP.end=Date.now()}catch(e){}}
 var tripNav;
-function tripRec(p,c){try{const now=Date.now();if(!TRIP||now-TRIP.end>10*60000)tripNew();
+function tripRec(p,c){try{const now=Date.now();if(!TRIP&&tripHold&&!NAV&&v<3)return;if(!TRIP||now-TRIP.end>10*60000)tripNew();
  const L=TRIP.fx[TRIP.fx.length-1],rt=now-TRIP.start;if(L&&rt-L[0]<900)return;if(TRIP.fx.length>4*3600)return;
  const R=NAV;if(L){const d=dist({lat:L[1],lon:L[2]},p);if(d<2000)TRIP.km+=d/1000}
  TRIP.fx.push([rt,+p.lat.toFixed(6),+p.lon.toFixed(6),Math.round(p.acc||0),Math.round(v*36)/10,heading==null?null:Math.round(heading),c&&c.heading!=null&&!isNaN(c.heading)?Math.round(c.heading):null,R?Math.round(R.s):null,R?R.offN||0:null]);
@@ -1995,7 +2017,7 @@ async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'
   let n=0;try{n=+sessionStorage.getItem('gw_upd')||0}catch(e){}if(n>2)return;try{sessionStorage.setItem('gw_upd',n+1)}catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
-if(location.hostname=='gw.test')window.__gw={OPS,flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM};
+if(location.hostname=='gw.test')window.__gw={OPS,flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})}};
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
 
 }
