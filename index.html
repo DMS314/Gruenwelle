@@ -6,13 +6,13 @@
 <title>Grünwelle Live</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Grünwelle">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Baloo+2:wght@500;600;700;800&family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef1f4,#121b23);--ink:light-dark(#1d2329,#e9eff4);--mute:light-dark(#66727c,#93a4b2);--card:light-dark(#fff,#1d2935);--line:light-dark(#dfe4e8,#2d3b48);
 --blue:#33ccff;--onblue:#0b1a26;--green:#1fbf5f;--red:#ff4d4f;--amber:#ffc72c;--grey:#8a949b}
 :root[data-ui=day]{color-scheme:light}:root[data-ui=night]{color-scheme:dark}
 /* ---------- Erscheinungsbild (data-look): eigenes Grünwelle-Design statt Waze-Farben ---------- */
-/* A Comic: Farben und Tusche-Konturen der Comic-Symbole */
+/* Comic (Wahl des Nutzers 30.11.): Farben und Tusche-Konturen der Comic-Symbole */
 :root[data-look=comic]{--blue:#40c057;--onblue:#1f1f1f;--green:#40c057;--amber:#ffd43b;--red:#ff5252;--k:#1f1f1f;--acc2:#ff922b}
 :root[data-look=comic][data-ui=day]{--bg:#f6efdf;--card:#fffdf6;--line:#e9dfc8;--ink:#1f1f1f;--mute:#6e6455}
 :root[data-look=comic][data-ui=night]{--k:#05080b}
@@ -25,19 +25,7 @@
 :root[data-look=comic] .btn.pri{font-weight:800}
 :root[data-look=comic] .spd{border-color:var(--k)}
 :root[data-look=comic] .rcard[aria-pressed=true]{border-color:var(--k);box-shadow:0 3px 0 var(--k);background:color-mix(in srgb,var(--blue) 14%,var(--card))}
-/* B Grünwelle-Marke: Nachtblau und Ampelgrün aus dem App-Symbol */
-:root[data-look=marke]{--blue:#22c55e;--onblue:#0b1a26;--green:#22c55e;--navy:#1d2935;--acc2:#1d2935}
-:root[data-look=marke][data-ui=day]{--bg:#edf2f0;--card:#fff;--line:#dbe4e0;--ink:#1d2935;--mute:#5b6c75}
-:root[data-look=marke] body{font-family:Lexend,Rubik,system-ui,sans-serif;letter-spacing:-.01em}
-:root[data-look=marke][data-ui=day] #nav,:root[data-look=marke][data-ui=day] #arr{--card:#1d2935;--ink:#fff;--mute:#a7b8c3;background:color-mix(in srgb,#1d2935 95%,transparent);border-color:#ffffff14}
-:root[data-look=marke] .rep{background:var(--navy);color:#22c55e;box-shadow:0 4px 12px -4px #0008}
-:root[data-look=marke][data-ui=night] .rep{background:#22c55e;color:#0b1a26}
-:root[data-look=marke] .btn.pri{font-weight:700}
-:root[data-look=marke] .panel{border-top:4px solid #22c55e}
-/* C Nur Farben: Aufbau wie bisher, nur Grünwelle-Farben */
-:root[data-look=farben]{--blue:#2fb85a;--onblue:#0b1a26;--green:#2fb85a;--acc2:#2fb85a}
-:root[data-look=farben][data-ui=day]{--bg:#eef1f3;--ink:#1d2935}
-:root[data-look=farben] .rep{background:var(--acc2);color:#0b1a26}
+:root[data-look=comic][data-ui=day] .src.trh{color:#2b8a3e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
 html{background:var(--card)}body{background:var(--bg)}
@@ -393,18 +381,15 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='30.11.2026 · 2';
+const APP_VERSION='30.11.2026 · 3';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-// Erscheinungsbild (eigenes Design statt Waze-Farben): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look]
+// Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
+// 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
 const LOOKS={
  comic:{day:{bg:'#f4ecd8',land:'#efe6cf',park:'#bfe3a2',water:'#8fd0f2',bld:'#e9ddc2',bld3:'#e4d6b6',road:'#ffffff',major:'#ffffff',motor:'#ffd8a8',casing:'#8f8372',text:'#2b2620',halo:'#fffaf0',rcase:'#1f1f1f'},
   route:'#339af0',rcaseN:'#05080b',car:'#ffd43b',carK:'#1f1f1f',ring:'#339af0',tc:'#fffdf6'},
- marke:{day:{bg:'#e9efed',land:'#e4ebe8',park:'#c8e7cf',water:'#a6d2ea',bld:'#dae2df',bld3:'#d1dbd7',road:'#ffffff',major:'#e2f4e7',motor:'#bfe7cb',casing:'#b9c7c2',text:'#1d2935',halo:'#ffffff',rcase:'#1d2935'},
-  route:'#4263eb',rcaseN:'#0b1a26',car:'#22c55e',carK:'#1d2935',ring:'#4263eb',tc:'#ffffff'},
- farben:{day:{bg:'#eceff1',land:'#e6e9ec',park:'#cde8c6',water:'#a8d4ee',bld:'#dce0e3',bld3:'#d4d9dd',road:'#ffffff',major:'#ffffff',motor:'#c9d7e8',casing:'#b3bcc4',text:'#2f3b45',halo:'#ffffff',rcase:'#1c5fa8'},
-  route:'#339af0',rcaseN:'#0a3f73',car:'#2fb85a',carK:'#0b1a26',ring:'#339af0',tc:'#ffffff'},
  alt:{route:'#33ccff',rcaseN:'#0a5576',car:'#33ccff',carK:'#0b1a26',ring:'#33ccff',tc:'#ffffff'}};
-const LOOK_ID=(k=>LOOKS[k]?k:'comic')(LS.get('gw_look','comic')),LOOK=LOOKS[LOOK_ID];document.documentElement.dataset.look=LOOK_ID;
+const LOOK_ID='comic',LOOK=LOOKS[LOOK_ID];document.documentElement.dataset.look=LOOK_ID;
 // ---------- Geometrie ----------
 const RAD=Math.PI/180,ER=6371000;
 const dist=(a,b)=>{const dLa=(b.lat-a.lat)*RAD,dLo=(b.lon-a.lon)*RAD,x=Math.sin(dLa/2)**2+Math.cos(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.sin(dLo/2)**2;return 2*ER*Math.asin(Math.sqrt(x))};
