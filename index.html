@@ -687,7 +687,7 @@ function styleMap(){if(!map.getStyle())return;const T=THEMES[isNight()?'night':'
  try{map.setSky({'sky-color':T.bg,'horizon-color':T.bg,'fog-color':T.bg,'sky-horizon-blend':1,'horizon-fog-blend':1,'fog-ground-blend':0.85,'atmosphere-blend':0})}catch(e){}
  for(const l of map.getStyle().layers){if(l.type==='symbol'&&(l['source-layer']==='poi'||/poi/.test(l.id))&&!/transit|station|bus|rail/.test(l.id)){try{map.setLayoutProperty(l.id,'visibility','none')}catch(e){}}}}
 function applyTheme(){if(set.theme==='auto')sunIsNight();const n=isNight();document.documentElement.dataset.ui=n?'night':'day';
- const tc=n?'#1d2935':LOOK.tc;$('themeColor').setAttribute('content',tc);document.documentElement.style.backgroundColor=tc;if(mapReady||map.isStyleLoaded()){styleMap();flowTheme()}}
+ const tc=n?'#1d2935':LOOK.tc;$('themeColor').setAttribute('content',tc);document.documentElement.style.backgroundColor=tc;if(mapReady||map.isStyleLoaded()){styleMap();flowTheme();if(mapReady)loadIcons(true)}}
 // jede Minute prüfen, ob die Sonne den Wechsel ausgelöst hat; Position einmal je 10 Min merken (für den Start ohne GPS)
 let sunPosT=0;setInterval(()=>{if(cur&&Date.now()-sunPosT>6e5){sunPosT=Date.now();LS.set('gw_lastpos',{lat:+cur.lat.toFixed(3),lon:+cur.lon.toFixed(3)})}
  if(set.theme!=='auto')return;const was=sunNight;sunIsNight();if(sunNight!==was){applyTheme();renderSunHint()}},60000);
@@ -779,8 +779,12 @@ const ICONS={
  // Vollsperrung: rot-weiße Absperrschranke (gleiche Form wie die Bake)
  'ico-sperr':COMIC.SPERR(),
  'ico-tram':COMIC.C_TRAM,'ico-fav':COMIC.C_FAV,'ico-ziel':COMIC.C_ZIEL};
-function loadIcons(){for(const[name,svg]of Object.entries(ICONS)){if(map.hasImage(name))continue;const img=new Image();
- img.onload=()=>{try{if(!map.hasImage(name))map.addImage(name,img,{pixelRatio:2})}catch(e){}};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}}
+// Nachts bekommen die Kartensymbole einen weißen Aufkleber-Rand (Kontur der Form, per SVG-Filter), damit sie auf der dunklen Karte gut sichtbar sind
+const RIM=svg=>svg.replace(/(<svg[^>]*>)/,'$1<defs><filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#rim)">').replace(/<\/svg>\s*$/,'</g></svg>');
+let iconsNight=null;
+function loadIcons(force){const n=isNight();if(force&&iconsNight===n)return;iconsNight=n;
+ for(const[name,svg]of Object.entries(ICONS)){if(!force&&map.hasImage(name))continue;const img=new Image();
+ img.onload=()=>{try{if(map.hasImage(name))map.updateImage(name,img);else map.addImage(name,img,{pixelRatio:2})}catch(e){}};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(n?RIM(svg):svg)}}
 const carEl=document.createElement('div');carEl.className='car';
 carEl.innerHTML=`<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="17" fill="${LOOK.car}" opacity=".25"/><path d="M19 5l10 24-10-6-10 6z" fill="${LOOK.car}" stroke="${LOOK.carK}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 const me=new maplibregl.Marker({element:carEl,rotationAlignment:'map',pitchAlignment:'viewport',subpixelPositioning:true}).setLngLat([12.3731,51.3397]);
