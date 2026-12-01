@@ -344,6 +344,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Fahrzeug</h3><div class="row"><button class="chip" data-mode="auto">Auto</button><button class="chip" data-mode="rad">Rad</button></div>
  <h3>Routenwahl</h3><div class="row" id="rcritSet" style="flex-wrap:wrap"></div>
  <p class="small">Welche Route bei der Zielwahl vorausgewählt ist und nach welchem Merkmal bei Abweichung neu geplant wird. Die anderen Vorschläge kannst du vor dem Losfahren antippen.</p>
+ <h3>Ziele zum Parkplatz führen</h3><div class="row"><button class="chip" data-park="1">An</button><button class="chip" data-park="0">Aus</button></div>
+ <p class="small">Hat ein Ziel einen eigenen Parkplatz (Einkaufszentrum, Supermarkt, Baumarkt, Klinik, Bad, Stadion …), endet die Route dort statt am Gebäudepunkt: bei großen Zielen auf dem größten Parkplatz bis 400 m, sonst nur auf einem Parkplatz direkt daneben. Wohnadressen, Straßen, angetippte Kartenpunkte und gespeicherte Orte bleiben, wie sie sind; private Parkplätze werden nie gewählt. In der Routenvorschau geht es mit „lieber direkt zum Gebäude“ auch einzeln anders.</p>
  <h3>Verkehrsmeldungen</h3><div class="row"><button class="chip" data-vwd="1">An</button><button class="chip" data-vwd="0">Aus</button></div>
  <p class="small">Stau, Unfälle und Gefahren auf den Autobahnen rund um Leipzig und in Sachsen (A4, A9, A13, A14, A17, A38, A72, A143), live vom Verkehrswarndienst über die Autobahn GmbH: dieselben Meldungen wie im Radio-Verkehrsfunk. Liegt eine Meldung bis 3 km vor dir, erscheint ein Hinweis. Für Straßen in der Stadt gibt es keine offene Quelle.</p>
  <h3>Verkehrsfluss (TomTom)</h3><div class="row"><button class="chip" data-flow="1">An</button><button class="chip" data-flow="0">Aus</button></div>
@@ -415,7 +417,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='01.12.2026 · 14';
+const APP_VERSION='01.12.2026 · 15';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -433,7 +435,7 @@ const adiff=(a,b)=>((a-b+540)%360)-180;
 const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
-const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,wx:1,grn:1,city:0},LS.get('gw_set',{}));if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
+const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,wx:1,grn:1,city:0,park:1},LS.get('gw_set',{}));if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
 let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
 // Einmalig: vier Halte an ausgeschalteten Ampeln vom 28.11.2026 05:04–05:26 Uhr entfernen (fälschlich als Rot gelernt)
 if(!LS.get('gw_fix1',0)){const inW=t=>t>=1795838600&&t<=1795840100;
@@ -1799,25 +1801,49 @@ async function fetchOsrm(a,b,alt=0,ms=20000,hd=null){const br=hd!=null?`&bearing
   if(!r.ok)throw new Error(r.status);const j=await r.json();if(j.code!=='Ok'||!j.routes||!j.routes.length)throw new Error(j.code);j.routes.forEach(x=>x._src='osrm');return j.routes}catch(e){}}
  return null}
 async function fetchRoute(a,b){const L=await fetchOsrm(a,b);return L&&L[0]}
-// Große Ziele (Einkaufszentrum, Klinik, Stadion, Messe …): Der Suchpunkt liegt oft irgendwo am Gebäude (Paunsdorf Center: Rückseite an
-// der Paunsdorfer Allee), die Route endet dann am Lieferhof. Stattdessen zum größten öffentlichen Parkplatz in der Nähe führen (Einfahrt, sonst Mitte).
-const BIGPOI=[['shop','mall|department_store'],['amenity','hospital|university|college|exhibition_centre|conference_centre|theatre|cinema'],['leisure','stadium|sports_centre|water_park'],['tourism','zoo|theme_park|museum']];
-async function parkingDest(dest){if(!dest||dest.noPark||dest.park||dest.hn||set.mode==='rad')return dest;
- const kOk=dest.kind&&BIGPOI.some(([k,v])=>new RegExp('^'+k+'=('+v+')$').test(dest.kind));if(dest.kind&&!kOk)return dest;
- const A=`(around:%R,${dest.lat.toFixed(6)},${dest.lon.toFixed(6)})`;
- const q=`[out:json][timeout:15];(${BIGPOI.map(([k,v])=>`nwr["${k}"~"^(${v})$"]${A.replace('%R',kOk?60:120)};`).join('')})->.p;.p out tags center;(way[amenity=parking]${A.replace('%R',400)};relation[amenity=parking]${A.replace('%R',400)};node[amenity=parking_entrance]${A.replace('%R',450)};);out geom;`;
- try{const j=await Promise.race([overpass(q,3000),new Promise((_,r)=>setTimeout(()=>r(new Error('Zeit')),3000))]);const E=j.elements||[];
-  const poi=E.find(e=>e.tags&&BIGPOI.some(([k,v])=>new RegExp('^('+v+')$').test(e.tags[k]||'')));if(!poi&&!kOk)return dest;
-  const P=e=>{const ring=(e.geometry||(e.members||[]).flatMap(m=>m.geometry||[])).map(g=>({lat:g.lat,lon:g.lon}));return ring};
-  const area=r=>{if(r.length<3)return 0;const o=r[0];let a=0;for(let i=1;i<r.length-1;i++){const x1=(r[i].lon-o.lon)*69600,y1=(r[i].lat-o.lat)*111000,x2=(r[i+1].lon-o.lon)*69600,y2=(r[i+1].lat-o.lat)*111000;a+=x1*y2-x2*y1}return Math.abs(a)/2};
-  let best=null;for(const e of E){const t=e.tags||{};if(t.amenity!=='parking'||e.type==='node')continue;if(/^(private|no|delivery|permit|employees)$/.test(t.access||''))continue;if(/^(street_side|lane|on_street)$/.test(t.parking||''))continue;
-   const r=P(e);const a=area(r)*(t.parking==='multi-storey'?1.5:1);if(a<800)continue;const c={lat:r.reduce((s,x)=>s+x.lat,0)/r.length,lon:r.reduce((s,x)=>s+x.lon,0)/r.length};
-   if(!best||a>best.a)best={a,r,c,t}}
-  if(!best)return dest;
-  let ent=null,ed=1e9;for(const e of E)if(e.type==='node'&&e.tags&&e.tags.amenity==='parking_entrance'){let d=1e9;for(let i=0;i<best.r.length-1;i++){const a=best.r[i],b=best.r[i+1],ax=0,ay=0,bx=(b.lon-a.lon)*69600,by=(b.lat-a.lat)*111000,px=(e.lon-a.lon)*69600,py=(e.lat-a.lat)*111000,L=bx*bx+by*by,t=L?Math.max(0,Math.min(1,(px*bx+py*by)/L)):0;d=Math.min(d,Math.hypot(px-t*bx,py-t*by))}if(d<40&&d<ed){ed=d;ent=e}}
-  const tgt=ent?{lat:ent.lat,lon:ent.lon}:best.c,nm=best.t.name||(best.t.parking==='multi-storey'?'Parkhaus':'Parkplatz');
-  tripEv('ziel','Parkplatz statt Gebäudepunkt',dest.name,nm,Math.round(dist(dest,tgt)));
-  return{...dest,lat:tgt.lat,lon:tgt.lon,park:{name:nm+(ent?' (Einfahrt)':''),orig:{lat:dest.lat,lon:dest.lon}}}}
+// Ziel auf den zugehörigen Parkplatz (27.11. für große Ziele, 01.12. für alle Ziele mit Parkplatz): Der Suchpunkt liegt oft irgendwo
+// am Gebäude (Paunsdorf Center: Rückseite an der Paunsdorfer Allee), die Route endet dann am Lieferhof. 01.12.: Photon liefert das Center
+// jetzt mit Hausnummer (wurde als Wohnadresse übersprungen) und Overpass brauchte ~7 s (Grenze 3 s) → Parkplätze kommen aus parking.json
+// (täglicher Job, Region Leipzig), Overpass nur noch als Rückfall außerhalb der Datei.
+// Große Ziele: größter Parkplatz ≤ 400 m. Andere Geschäfte/Einrichtungen: nur ein Parkplatz direkt daneben (Rand ≤ 60 m).
+// Nie: Wohnadressen, Straßen, Orte, Haltestellen, Kartenpunkte, gespeicherte Orte; private/Anwohner-/Mitarbeiterparkplätze, Parkstreifen.
+const BIGPOI=[['shop','mall|department_store|doityourself|hardware|furniture|garden_centre|wholesale'],['amenity','hospital|university|college|exhibition_centre|conference_centre|theatre|cinema|events_venue|townhall|swimming_pool|marketplace|arts_centre|crematorium|grave_yard'],['leisure','stadium|sports_centre|water_park|ice_rink|park|sports_hall|swimming_pool|golf_course|horse_riding|fitness_centre'],['tourism','zoo|theme_park|museum|attraction|gallery|aquarium'],['aeroway','aerodrome|terminal'],['landuse','cemetery|retail'],['railway','station']];
+const PARKPOI=/^(shop|amenity|leisure|tourism|office|craft|healthcare|club|historic|sport|emergency)=/;
+const NOPARK=/^(amenity=(parking|parking_entrance|parking_space|bicycle_parking|motorcycle_parking|bench|waste_basket|vending_machine|post_box|recycling|telephone|charging_station|fuel|car_wash|taxi|bus_station|shelter|toilets|atm|drinking_water|fountain|clock|letter_box|bicycle_rental|car_sharing|parcel_locker))$/;
+const isBig=k=>!!k&&BIGPOI.some(([a,v])=>new RegExp('^'+a+'=('+v+')$').test(k));
+const parkKind=k=>!!k&&(isBig(k)||PARKPOI.test(k))&&!NOPARK.test(k);
+var PARK=null,parkLoad=null;
+function loadParking(){if(PARK)return Promise.resolve(PARK);if(!parkLoad)parkLoad=tfetch('parking.json',{},8000).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{if(!j||!Array.isArray(j.p)||!j.p.length)throw new Error('leer');PARK=j;return j}).catch(e=>{parkLoad=null;return null});return parkLoad}
+// L: [lat,lon,Fläche,halbe Diagonale,Merkmale,Ziel-lat,Ziel-lon,Name] (Merkmale 1 Parkhaus, 2 Tiefgarage, 4 Einfahrt, 8 Kunden, 16 Ziel mitten auf der Fläche)
+function pickPark(L,dest,big){let best=null;
+ for(const p of L){const d=dist(dest,{lat:p[0],lon:p[1]});if(d>1500)continue;
+  const e=Math.max(0,d-Math.min(p[3],1.25*Math.sqrt(p[2]/Math.PI)));   // ungefährer Abstand zum Rand der Fläche
+  let sc;if(big){if(e>400||p[2]<800)continue;sc=p[2]*(p[4]&3?1.5:1)*(p[4]&8?1.2:1)}
+  else{if(e>60||p[2]<250)continue;sc=(p[4]&8?2:1)*Math.min(p[2],4000)/(20+e)}
+  if(!best||sc>best.sc)best={sc,p,e}}
+ if(!best)return null;const p=best.p,kind=p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':'Parkplatz';
+ return{lat:p[5],lon:p[6],name:p[7]||kind,ent:!!(p[4]&4),mid:!!(p[4]&16)&&!(p[4]&4)}}
+// Rückfall ohne parking.json (außerhalb der Region Leipzig oder Datei fehlt): Overpass, nur große Ziele
+async function parkLive(dest){const A=`(around:450,${dest.lat.toFixed(6)},${dest.lon.toFixed(6)})`;
+ const q=`[out:json][timeout:15];(way[amenity=parking]${A};relation[amenity=parking]${A};node[amenity=parking_entrance]${A};);out geom;`;
+ const j=await Promise.race([overpass(q,6000),new Promise((_,r)=>setTimeout(()=>r(new Error('Zeit')),6000))]);const E=j.elements||[],L=[];
+ const ents=E.filter(e=>e.type==='node'&&e.tags&&e.tags.amenity==='parking_entrance');
+ for(const e of E){const t=e.tags||{};if(t.amenity!=='parking'||e.type==='node')continue;if(/^(private|no|delivery|permit|employees|residents|staff|emergency)$/.test(t.access||''))continue;if(/^(street_side|lane|on_street|layby|on_kerb|half_on_kerb|carports|garage_boxes|rooftop)$/.test(t.parking||''))continue;
+  const r=(e.geometry||(e.members||[]).flatMap(m=>m.geometry||[])).map(g=>({lat:g.lat,lon:g.lon}));if(r.length<3)continue;
+  const o=r[0];let a=0;for(let i=1;i<r.length-1;i++){const x1=(r[i].lon-o.lon)*69600,y1=(r[i].lat-o.lat)*111000,x2=(r[i+1].lon-o.lon)*69600,y2=(r[i+1].lat-o.lat)*111000;a+=x1*y2-x2*y1}a=Math.abs(a)/2;
+  const c={lat:r.reduce((s,x)=>s+x.lat,0)/r.length,lon:r.reduce((s,x)=>s+x.lon,0)/r.length},h=Math.max(...r.map(x=>dist(c,x)));
+  let ent=null,ed=40;for(const n of ents){let dd=1e9;for(let i=0;i<r.length-1;i++){const P=r[i],Q=r[i+1],bx=(Q.lon-P.lon)*69600,by=(Q.lat-P.lat)*111000,px=(n.lon-P.lon)*69600,py=(n.lat-P.lat)*111000,LL=bx*bx+by*by,tt=LL?Math.max(0,Math.min(1,(px*bx+py*by)/LL)):0;dd=Math.min(dd,Math.hypot(px-tt*bx,py-tt*by))}if(dd<ed){ed=dd;ent=n}}
+  const fl=(t.parking==='multi-storey'?1:0)|(t.parking==='underground'?2:0)|(t.access==='customers'?8:0)|(ent?4:0),tg=ent||c;
+  L.push([c.lat,c.lon,a,h,fl,tg.lat,tg.lon,t.name||''])}
+ return pickPark(L,dest,true)}
+async function parkingDest(dest){if(!dest||dest.noPark||dest.park||set.mode==='rad'||!set.park)return dest;
+ const k=dest.kind||'';if(!parkKind(k))return dest;const big=isBig(k);
+ try{const F=await Promise.race([loadParking(),new Promise(r=>setTimeout(()=>r(null),4000))]);let P=null,src='Datei';
+  const inF=F&&F.bbox&&dest.lat>F.bbox[0]&&dest.lat<F.bbox[2]&&dest.lon>F.bbox[1]&&dest.lon<F.bbox[3];
+  if(inF)P=pickPark(F.p,dest,big);else if(big){src='live';P=await parkLive(dest)}
+  if(!P||dist(dest,P)<15)return dest;
+  tripEv('ziel','Parkplatz statt Gebäudepunkt',dest.name,P.name,Math.round(dist(dest,P)),src,big?'groß':'klein');
+  return{...dest,lat:P.lat,lon:P.lon,park:{name:P.name+(P.ent?' (Einfahrt)':''),orig:{lat:dest.lat,lon:dest.lon}}}}
  catch(e){return dest}}
 // Valhalla (FOSSGIS): kann kürzeste Strecke, ohne Autobahn, Bereiche umfahren; Antwort im OSRM-Format (gleiche Schritte und Spuren). GET statt POST: kein CORS-Vorabcheck.
 const VALHALLA='https://valhalla1.openstreetmap.de/route';
@@ -2382,6 +2408,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.flow==set.flow));renderFlowInfo();
  document.querySelectorAll('[data-vlim]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vlim==set.vlim));
  document.querySelectorAll('[data-grn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grn==set.grn));grnInfo();hitInfo();
+ document.querySelectorAll('[data-park]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.park==set.park));
  document.querySelectorAll('[data-city]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.city==set.city));cityInfo();
  renderVoices();renderCritSet();
  $('audioInfo').textContent={ton:'Kurze Töne über dem Radio, das Radio läuft weiter. Links abbiegen klingt von links, rechts von rechts.',sprache:'Gesprochene Hinweise. Achtung: iOS hält dabei das Radio oder die Musik an und startet sie danach nicht wieder.',aus:'Keine Ansagen, nur Anzeige.'}[set.audio];
@@ -2395,6 +2422,7 @@ document.addEventListener('click',e=>{const rc=e.target.closest('[data-rcrit]');
  const bu=e.target.closest('[data-bus]');if(bu){set.bus=+bu.dataset.bus;saveSet();renderSet();loadTrams()}
  const wq=e.target.closest('[data-wx]');if(wq){set.wx=+wq.dataset.wx;saveSet();renderSet();fetchWx(cur,true);drawWx()}
  const vw=e.target.closest('[data-vwd]');if(vw){set.vwd=+vw.dataset.vwd;saveSet();renderSet();if(set.vwd)loadVwd(true);else{drawVwd();$('alert').classList.remove('info')}}
+ const pk=e.target.closest('[data-park]');if(pk){set.park=+pk.dataset.park;saveSet();renderSet()}
  const gq=e.target.closest('[data-grn]');if(gq){set.grn=+gq.dataset.grn;saveSet();renderSet();render()}
  const cq=e.target.closest('[data-city]');if(cq){set.city=+cq.dataset.city;saveSet();renderSet();render()}
  if(e.target.closest('#cityRep'))shareCity();
@@ -2562,7 +2590,7 @@ async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'
   let n=0;try{n=+sessionStorage.getItem('gw_upd')||0}catch(e){}if(n>2)return;try{sessionStorage.setItem('gw_upd',n+1)}catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
-if(location.hostname=='gw.test')window.__gw={OPS,flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,flowBuf,flowRoute,routeCandsFlow,stauCheck,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
+if(location.hostname=='gw.test')window.__gw={OPS,flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,parkingDest,flowBuf,flowRoute,routeCandsFlow,stauCheck,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
 if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,tile:loadTile,area:tramTiles,near:tramNear,state:()=>tramState},setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
