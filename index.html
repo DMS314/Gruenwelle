@@ -415,7 +415,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='01.12.2026 · 12';
+const APP_VERSION='01.12.2026 · 13';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -709,13 +709,17 @@ function styleMap(){if(!map.getStyle())return;const T=THEMES[isNight()?'night':'
  P('route-case','line-color',T.rcase);$('map').style.background=T.bg;document.documentElement.style.setProperty('--sky',T.bg);
  try{map.setSky({'sky-color':T.bg,'horizon-color':T.bg,'fog-color':T.bg,'sky-horizon-blend':1,'horizon-fog-blend':1,'fog-ground-blend':0.85,'atmosphere-blend':0})}catch(e){}
  for(const l of map.getStyle().layers){if(l.type==='symbol'&&(l['source-layer']==='poi'||/poi/.test(l.id))&&!/transit|station|bus|rail/.test(l.id)){try{map.setLayoutProperty(l.id,'visibility','none')}catch(e){}}}
- hideMapBus()}
+ hideMapBus();shieldsMap()}
 // Bus- und Straßenbahn-Haltestellen der Grundkarte ausblenden: die App zeigt eigene, antippbare Haltestellen mit Fahrplan
 function hideMapBus(){for(const l of map.getStyle().layers){if(l.type!=='symbol'||l['source-layer']!=='poi')continue;const f=l.filter,js=JSON.stringify(f||null);
   if(js.includes('"!=","class","bus"')||js.includes('["!=",["get","class"],"bus"]'))continue; // schon gefiltert
   const expr=/\["(get|geometry-type|match|case|coalesce)"/.test(js);
   const add=expr?[['!=',['get','class'],'bus'],['!=',['get','subclass'],'tram_stop']]:[['!=','class','bus'],['!=','subclass','tram_stop']];
   try{map.setFilter(l.id,f?['all',f,...add]:['all',...add])}catch(e){}}}
+// Straßennummern-Schilder der Grundkarte (Liberty „highway-shield…“) ausblenden, für alle Straßen (A, B, K, S, L …):
+// Sie stehen alle 200 px und stapeln sich im schrägen Fahrtblick dicht hintereinander (Marco 01.12.2026: irritierend).
+// Die Nummer der eigenen Straße steht weiterhin oben im Straßennamen (strFmt).
+function shieldsMap(){for(const l of map.getStyle().layers)if(l.type==='symbol'&&/shield/.test(l.id)){try{map.setLayoutProperty(l.id,'visibility','none')}catch(e){}}}
 function applyTheme(){if(set.theme==='auto')sunIsNight();const n=isNight();document.documentElement.dataset.ui=n?'night':'day';
  const tc=n?(LOOK.tcN||'#1d2935'):LOOK.tc;$('themeColor').setAttribute('content',tc);document.documentElement.style.backgroundColor=tc;if(mapReady||map.isStyleLoaded()){styleMap();flowTheme();if(mapReady)loadIcons(true)}}
 // jede Minute prüfen, ob die Sonne den Wechsel ausgelöst hat; Position einmal je 10 Min merken (für den Start ohne GPS)
