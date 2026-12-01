@@ -36,7 +36,7 @@ html{background:var(--card)}body{background:var(--bg)}
 #map{position:absolute;inset:0;background:var(--line)}
 .attr{position:absolute;right:4px;bottom:2px;z-index:400;font-size:11px;background:#ffffffcc;color:#333;padding:0 4px;border-radius:4px}
 .attr a{color:inherit}
-.car{width:44px;height:44px}.car svg{width:44px;height:44px;display:block;filter:drop-shadow(0 2px 3px #0006)}
+.car{width:44px;height:44px;position:relative}.car.weak svg{display:none}.car.weak::after{content:'';position:absolute;left:15px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;box-shadow:0 1px 3px #0006}.car svg{width:44px;height:44px;display:block;filter:drop-shadow(0 2px 3px #0006)}
 .top{justify-content:center;align-items:center;position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:10px;right:10px;display:flex;gap:8px;z-index:500;pointer-events:none}
 .pill{pointer-events:auto;background:var(--card);color:var(--ink);border-radius:20px;height:40px;padding:0 12px 0 9px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;box-shadow:0 4px 14px -6px #0007;white-space:nowrap}
 .pill svg{width:20px;height:20px;flex:none}.pill:has(.warn){background:var(--amber);color:#152027}
@@ -397,7 +397,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='01.12.2026 · 6';
+const APP_VERSION='01.12.2026 · 7';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -647,6 +647,9 @@ map.on('load',()=>{
  map.on('click','reps',e=>{const f=e.features&&e.features[0];if(f)showRep(f.properties.rid)});
  map.on('click','trams',e=>{const f=e.features&&e.features[0];if(f)showTram(f.properties.i)});
  for(const id of['works','trams','reps','favs'])map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');
+ map.addSource('accC',{type:'geojson',data:EMPTY});
+ map.addLayer({id:'accC-f',type:'fill',source:'accC',paint:{'fill-color':LOOK.ring,'fill-opacity':.14}});
+ map.addLayer({id:'accC-l',type:'line',source:'accC',paint:{'line-color':LOOK.ring,'line-width':2,'line-opacity':.75}});
  for(const id of['sigs','reps','dest'])map.addSource(id,{type:'geojson',data:EMPTY});
  map.addLayer({id:'sigs',type:'symbol',source:'sigs',minzoom:13,layout:{'icon-image':['match',['get','k'],'t','ico-ampel-t','l','ico-ampel-l','ico-ampel-u'],'icon-size':['interpolate',['linear'],['zoom'],13,0.55,16,0.8,18,1],'icon-anchor':'bottom','symbol-sort-key':['match',['get','k'],'t',2,'l',1,0],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
  map.addLayer({id:'reps',type:'symbol',source:'reps',layout:{'icon-image':['get','icon'],'icon-size':['interpolate',['linear'],['zoom'],13,0.55,16,0.8,18,1],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
@@ -1385,8 +1388,16 @@ function grnInfo(){const el=$('grnInfo');if(!el)return;const D=GRNS.d,n=GRNS.ok+
 // Früher wurde der Sprung zur ersten genauen Messung als Fahrt gewertet (z. B. 500 m in 1 s = 1.800 km/h) und der Pfeil
 // sauste quer über die Karte. Jetzt: Pfeil erst ab genauer Messung (±50 m; nach 12 s auch ±150 m, nach 30 s ±1 km),
 // unterwegs grobe Werte über ±150 m verwerfen, und Sprünge ohne gemessenes Tempo versetzen den Pfeil ohne Fahrt.
-const FIX_OK=[[0,50],[12,150],[30,1000]],FIX_MAX=150;let fixSeek=0;
+const FIX_OK=[[0,50],[12,150],[30,1000]],FIX_MAX=150;let fixSeek=0,fixLock=false;
 const fixAccTxt=a=>a<1000?'±'+Math.round(a)+' m':'±'+(a/1000).toFixed(1).replace('.',',')+' km';
+// Ungenauer Standort (drinnen, WLAN): statt des Pfeils ein Kreis, so groß wie die Ungenauigkeit, mit Punkt in der Mitte.
+// Ab ±40 m Kreis, unter ±25 m wieder Pfeil (Abstand verhindert Hin- und Herschalten).
+let accWeak=false;
+function accShow(){if(!cur){accWeak=false;carEl.classList.remove('weak');src('accC',EMPTY);return}
+ const a=cur.acc||0;if(!accWeak&&a>40)accWeak=true;else if(accWeak&&a<=25)accWeak=false;carEl.classList.toggle('weak',accWeak);
+ if(!accWeak){src('accC',EMPTY);return}
+ const k=Math.cos(cur.lat*Math.PI/180),ring=[];for(let i=0;i<=48;i++){const w=i/48*2*Math.PI;ring.push([cur.lon+a*Math.sin(w)/(111320*k),cur.lat+a*Math.cos(w)/111195])}
+ src('accC',{type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Polygon',coordinates:[ring]},properties:{}}]})}
 function fixGate(c){const acc=c.accuracy>0?c.accuracy:9999;
  if(!cur){if(!fixSeek)fixSeek=Date.now();const w=(Date.now()-fixSeek)/1000;if(FIX_OK.some(([s,a])=>w>=s&&acc<=a))return true;
   $('gps').textContent='Suche · '+fixAccTxt(acc);$('gps').classList.add('warn');$('cd').textContent='Suche Standort …';
@@ -1399,10 +1410,13 @@ function onFix(pos){
  let gv=v,jump=false;if(prev){const dt=t-prev.t;if(dt>0){const dd=dist(prev,p),cs=c.speed!=null&&c.speed>=0?c.speed:null,pa=prev.acc||0;
   // Sprung statt Fahrt: kein Tempo vom GPS und entweder unmöglich schnell (> 250 km/h) oder nur eine deutlich genauere Messung innerhalb der alten Ungenauigkeit
   jump=cs==null&&dd>8&&(dd/dt>70||(pa>25&&(p.acc||0)<pa*0.6&&dd<=pa*1.2));
-  if(jump){gv=v;lastMove=p;if(dd>25)SM.snap=true}else{gv=cs!=null?Math.min(cs,70):dd/dt;v=v*0.4+gv*0.6}}}
+  if(jump){gv=v;lastMove=p;if(dd>25)SM.snap=true}
+  // Ohne Tempo vom GPS (iPhone meldet -1, solange es den Standort noch einkreist): bis zur ersten Messung mit Tempo gilt Stillstand,
+  // danach zählt nur der Teil des Wegs als Fahrt, der über die Ungenauigkeit hinausgeht
+  else{if(cs!=null)fixLock=true;gv=cs!=null?Math.min(cs,70):fixLock?Math.max(0,dd-Math.max(pa,p.acc||0))/dt:0;v=v*0.4+gv*0.6}}}
  const hv=c.heading!=null&&!isNaN(c.heading)&&c.heading>=0&&v>2;if(hv)heading=c.heading;
  if(!lastMove)lastMove=p;else if(dist(lastMove,p)>8){if(!hv&&v>1.5&&dist(lastMove,p)>Math.max(8,(c.accuracy||10)*0.8))heading=bearing(lastMove,p);lastMove=p}
- prev=p;cur=p;SM.fixT=performance.now();DIAG.fixes++;DIAG.acc=c.accuracy;
+ prev=p;cur=p;accShow();SM.fixT=performance.now();if(SM.on&&v<1.2&&dist(SM,p)>Math.max(20,(p.acc||0)*1.5))SM.snap=true;DIAG.fixes++;DIAG.acc=c.accuracy;
  DIAG.gpsTxt='±'+Math.round(c.accuracy)+' m';$('gps').classList.toggle('warn',c.accuracy>30);if(!STR.name||c.accuracy>30)$('gps').textContent=DIAG.gpsTxt;
  applyView();
  if(Date.now()-sigDrawT>3000&&(!sigDrawAt||dist(p,sigDrawAt)>80||(heading!=null&&sigDrawH!=null&&Math.abs(adiff(heading,sigDrawH))>30)))updateSigs();
@@ -2337,7 +2351,7 @@ async function keepAwake(){try{if('wakeLock' in navigator)wake=await navigator.w
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&watch!=null)keepAwake()});
 $('go').onclick=()=>{if(!('geolocation' in navigator)){$('startInfo').textContent='Dieses Gerät bietet kein GPS im Browser.';return}
  if(location.protocol!=='https:'&&location.hostname!=='localhost'){$('startInfo').textContent='GPS braucht eine https-Adresse. Bitte die App über https öffnen.'}
-cur=null;prev=null;lastMove=null;v=0;fixSeek=Date.now();SM.on=false;SM.s=null;try{me.remove()}catch(e){}meOn=false;
+cur=null;prev=null;lastMove=null;v=0;fixSeek=Date.now();fixLock=false;accShow();SM.on=false;SM.s=null;try{me.remove()}catch(e){}meOn=false;
 startWatch();
  keepAwake();unlockSpeech();$('start').style.display='none';setTimeout(()=>map.resize(),50);$('cd').textContent='Suche Standort …';$('hint').textContent='Der Pfeil erscheint, sobald dein Standort genau genug ist';$('gps').textContent='Suche …';
  Object.assign(drive,{pass:0,green:0,stops:0,halted:true});renderStats()};
@@ -2408,7 +2422,7 @@ async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'
   let n=0;try{n=+sessionStorage.getItem('gw_upd')||0}catch(e){}if(n>2)return;try{sessionStorage.setItem('gw_upd',n+1)}catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
-if(location.hostname=='gw.test')window.__gw={OPS,flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,flowBuf,flowRoute,routeCandsFlow,stauCheck,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
+if(location.hostname=='gw.test')window.__gw={OPS,flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,flowBuf,flowRoute,routeCandsFlow,stauCheck,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
 if(window.__gw)Object.assign(window.__gw,{setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent});
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
