@@ -344,11 +344,14 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <p class="small">Zeigt das erlaubte Tempo der Straße aus OpenStreetMap neben deiner Geschwindigkeit, auch zeitlich begrenzte Limits (z. B. 30 vor Schulen). Fährst du mehr als 3 km/h schneller, wird deine Geschwindigkeit rot. Die Daten können fehlen oder veraltet sein, es gelten immer die Schilder.</p>
  <h3>Tempolimit, wenn unbekannt</h3><div class="row" id="limits"></div>
  <p class="small">Für Tempo-Empfehlungen an Ampeln. Ist das Limit der Straße bekannt, gilt dieses.</p>
+ <h3>Trefferquote der Ampelprognose</h3>
+ <p class="small">Nach jeder Ampel mit Prognose prüft die App, ob sie stimmte: Grünbeginn höchstens 3 s daneben (bei unregelmäßigen Ampeln: im angezeigten Zeitfenster), keine Durchfahrt bei vorhergesagtem Rot. Einzelheiten stehen im Fahrtprotokoll.</p>
+ <p class="small" id="hitInfo"></p>
  <h3>Taste „Grün!“ (Test)</h3><div class="row"><button class="chip" data-grn="1">An</button><button class="chip" data-grn="0">Aus</button></div>
  <p class="small">Stehst du ganz vorne an der Haltelinie einer Ampel, erscheint statt der Geschwindigkeit eine große Taste „Grün!“ (die App merkt sich je Ampel, wie weit vorne man dort stehen kann). Tippe sie, sobald Rot-Gelb aufleuchtet: Rot-Gelb dauert in Deutschland immer 1 s, so rechnet die App den Grünbeginn fast ohne Reaktionszeit aus und kennt ihn genauer als aus dem Losfahren. Drückst du erst bei Grün, ist das 1 s später, zählt aber trotzdem. Gezählt wird nur im Stand vor der Ampel; weicht der Druck mehr als 3 s vom gelernten Takt ab, wird er verworfen. Bei einer Ampel ohne Takt wird er erst vorgemerkt und zählt, sobald der Takt feststeht oder zwei Tasten-Meldungen zueinander passen. Nur auf diesem Gerät, nur im Stand tippen.</p>
  <p class="small" id="grnInfo"></p>
  <h3>Daten mit allen teilen</h3><div class="row"><button class="chip" data-share="1">An</button><button class="chip" data-share="0">Aus</button></div>
- <p class="small">Geteilt werden nur anonyme Ampel-Ereignisse (Ampel, Richtung, Uhrzeit von Halt, Losfahren oder Durchfahrt bei Grün) und deine Meldungen. Keine Fahrtstrecken, kein Konto, keine Geräte-Kennung. Server: Supabase, Rechenzentrum Frankfurt. Daten älter als 60 Tage werden gelöscht. Bei „Aus“ lernt die App nur auf diesem Gerät und zeigt nur eigene Meldungen.</p>
+ <p class="small">Geteilt werden nur anonyme Ampel-Ereignisse (Ampel, Richtung, Uhrzeit von Halt, Losfahren oder Durchfahrt bei Grün) und deine Meldungen. Keine Fahrtstrecken, kein Konto, keine Geräte-Kennung. Server: Supabase, Rechenzentrum Frankfurt. Daten älter als 120 Tage werden gelöscht. Bei „Aus“ lernt die App nur auf diesem Gerät und zeigt nur eigene Meldungen.</p>
  <h3>Meine Meldungen</h3><div id="myReps"></div><div class="row" style="margin-top:6px"><button class="btn" id="delAllReps">Alle eigenen löschen</button></div>
  <p class="small">Meldungen anderer entfernst du, indem du sie auf der Karte antippst und „Nicht mehr da“ wählst.</p>
  <h3>Testfahrt</h3><div class="row"><button class="btn" id="simRnd" style="flex:1">Testfahrt simulieren</button></div>
@@ -387,7 +390,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='30.11.2026 · 6';
+const APP_VERSION='01.12.2026 · 1';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1133,11 +1136,15 @@ function fitCore(Gs,Ps,Rs){const W=Gs.reduce((s,x)=>s+x[1],0);if(W<1.4)return nu
   const cand={C,g0,G,score,R,cons,sd,wi,inl:wi/W};all.push(cand);
   if(!best||score>best.score){if(best&&Math.abs(best.C-C)>1)second=best;best=cand}else if(Math.abs(best.C-C)>1&&(!second||score>second.score))second=cand}
  if(!best)return null;const Pw=Ps.reduce((s,x)=>s+x[1],0);
+ // Zeitfenster: wo liegen 70 % der Grünbeginne um den geschätzten Grünbeginn (bis ±20 s)? Bei verkehrsabhängigen Ampeln breit, sonst schmal.
+ const dv=Gs.map(([t,w])=>{let d=mod(t-best.g0,best.C);if(d>best.C/2)d-=best.C;return[d,w]}).filter(x=>Math.abs(x[0])<=20).sort((a,b)=>a[0]-b[0]);
+ const wq=q=>{const T=dv.reduce((s,x)=>s+x[1],0)*q;let c=0;for(const[d,w]of dv){c+=w;if(c>=T)return d}return 0};
+ const wlo=dv.length?Math.min(0,wq(.15)):0,whi=dv.length?Math.max(0,wq(.85)):0;
  let conf=best.score*Math.min(1,(best.wi+.15*Pw)/4.5);if(best.sd>3)conf*=Math.max(.5,1-(best.sd-3)*.08);
  // Bei wenigen Beobachtungen passt oft zufällig auch eine andere Umlaufzeit: Anzahl ähnlich guter, nicht verwandter Kandidaten senkt die Sicherheit
  const rival=all.filter(c=>Math.abs(c.C-best.C)>1&&c.score>best.score*.9&&best.C%c.C!==0&&c.C%best.C!==0).map(c=>c.C);
  const nr=rival.filter((c,i)=>!rival.some((d,j)=>j<i&&Math.abs(d-c)<=1)).length,amb=nr>0;conf/=1+.35*nr;
- return{...best,conf:Math.max(0,Math.min(.97,conf)),amb,nr}}
+ return{...best,conf:Math.max(0,Math.min(.97,conf)),amb,nr,wlo,whi}}
 // Kreuzungsweit lernen: alle Ampeln einer Kreuzung (< 40 m, siehe sigClusters) hängen am selben Steuergerät.
 // Gleiche Richtung (andere Ampelknoten derselben Zufahrt) zählt fast voll, Gegenrichtung hat meist gleichzeitig Grün (0,6),
 // Querrichtung: deren Grünbeginn = unser Rot (Grün endet ca. 4 s vorher), deren Durchfahrt = unser Rot (0,4).
@@ -1168,11 +1175,11 @@ function fit(key,now){
  // weicht die Umlaufzeit zur jetzigen Uhrzeit von der Gesamtschätzung ab, läuft vermutlich ein anderes Programm: Gesamtschätzung abwerten
  if(f===fa&&C.some(([x])=>x&&x!==fa&&Math.abs(x.C-fa.C)>1&&x.conf>.3))f={...fa,conf:fa.conf*.8};
  let res={n,nOwn,nJ,ok:false};
- if(f){res={n,nOwn,nJ,ok:f.conf>.35&&f.wi>=1.8,conf:f.conf,C:f.C,g0:f.g0,G:f.G,sd:f.sd,inl:f.inl,wi:f.wi,amb:f.amb,prog}}
+ if(f){res={n,nOwn,nJ,ok:f.conf>.35&&f.wi>=1.8,conf:f.conf,C:f.C,g0:f.g0,G:f.G,sd:f.sd,inl:f.inl,wi:f.wi,amb:f.amb,wlo:f.wlo,whi:f.whi,prog}}
  // Nachts: genug Nachtbeobachtungen, aber kein Takt → Ampel nachts vermutlich aus. Zu wenige → Tagesdaten, aber deutlich unsicherer.
  if(nN&&res.ok&&!(res.conf>.5&&res.wi>=3))res.ok=false;   // nachts strenger: wenige zufällige Halte an einer ausgeschalteten Ampel passen sonst leicht zu irgendeinem Takt
  if(nN&&!res.ok){const nw=wsum(all);if(nw>=3)res.offN=true;
-  else{const d=mkAll(()=>true),fd=fitCore(d.G,d.P,d.R);if(fd){const cf=fd.conf*.6;res={n,nOwn,nJ,ok:cf>.35&&fd.wi>=1.8,conf:cf,C:fd.C,g0:fd.g0,G:fd.G,sd:fd.sd,inl:fd.inl,wi:fd.wi,amb:fd.amb,prog:'Tagesdaten, nachts unsicher'}}}}
+  else{const d=mkAll(()=>true),fd=fitCore(d.G,d.P,d.R);if(fd){const cf=fd.conf*.6;res={n,nOwn,nJ,ok:cf>.35&&fd.wi>=1.8,conf:cf,C:fd.C,g0:fd.g0,G:fd.G,sd:fd.sd,inl:fd.inl,wi:fd.wi,amb:fd.amb,wlo:fd.wlo,whi:fd.whi,prog:'Tagesdaten, nachts unsicher'}}}}
  fitCache.set(ck,res);if(fitCache.size>400)fitCache.clear();return res}
 // Tempoempfehlung nur, wenn die Ampel regelmäßig schaltet und die Schätzung sicher genug ist
 const canAdvise=m=>!!(m&&m.ok&&m.conf>=.55&&m.sd<=3.5&&m.inl>=.7&&m.wi>=2.5&&!m.amb);
@@ -1201,16 +1208,43 @@ function finishAppr(t){const a=appr;appr=null;if(!a)return;if(a.minD>40){logEv({
  if(a.stopT&&a.departT&&a.stopD<60&&!a.past){(o.sd||(o.sd=[])).push(Math.round(a.stopD));o.sd=o.sd.slice(-12);const gsA=a.departT-1-Math.max(0,(a.stopD-12)/7)*2;let gs=gsA,full=a.departT-a.stopT>=HALT_KURZ;
   const b=a.btnT?grnJudge(a,gsA,t):null;if(b&&b.st==='übernommen'){gs=b.gb;full=true}
   if(!full){const m=fit(a.key,t);if(m.ok){let dd=mod(gs-m.g0,m.C);if(dd>m.C/2)dd-=m.C;full=Math.abs(dd)<=3}}
+  if(full&&!(b&&b.st==='übernommen')&&ausreisser(o,a,gs,t,'halt'))full=false;
+  predEval(a,'halt',gs);
   if(full){o.g.push(+gs.toFixed(1));o.r.push([+a.stopT.toFixed(1),+(gs-0.5).toFixed(1)]);a.full=1}else{(o.q||(o.q=[])).push(+gs.toFixed(1));a.soft=gs;a.short=1}
   if(b&&b.st==='vorgemerkt'){(o.k||(o.k=[])).push([+b.gb.toFixed(1),+gs.toFixed(1),full?'g':'q']);o.k=o.k.slice(-20)}
   if(b)grnStat(b);if(o.k&&o.k.length)grnPending(a.key,t,b&&b.st==='vorgemerkt'?b:null)}
  else if(a.btnT)grnStat(a.btn={st:'verworfen (kein gültiger Halt vor der Ampel)',diff:null});
- if(!a.stopT){drive.green++;o.p.push(+t.toFixed(1))}else if(a.departT&&!a.past)o.p.push(+t.toFixed(1));
+ if(!a.stopT){drive.green++;predEval(a,'durch',t);if(!ausreisser(o,a,t,t,'durch'))o.p.push(+t.toFixed(1))}else if(a.departT&&!a.past)o.p.push(+t.toFixed(1));
  // Ohne Halt, aber vorher fast stehen geblieben und geradeaus weiter: die Ampel wurde vermutlich gerade grün (unsichere Beobachtung)
  if(!a.stopT&&a.vmin!=null&&a.vmin<2.2&&(a.v0||0)>6&&a.dmin<45&&a.h0!=null&&heading!=null&&Math.abs(adiff(heading,a.h0))<30){
-  const q=a.tmin-1-Math.max(0,(a.dmin-12)/7)*2;/* langsamster Moment = Grün + ca. 1 s Reaktion */(o.q||(o.q=[])).push(+q.toFixed(1));a.soft=q}
+  const q=a.tmin-1-Math.max(0,(a.dmin-12)/7)*2;/* langsamster Moment = Grün + ca. 1 s Reaktion */(o.q||(o.q=[])).push(+q.toFixed(1));a.soft=q;predEval(a,'rollend',q)}
  for(const k of['g','p','r','q'])if(o[k]&&o[k].length>200)o[k]=o[k].slice(-200);
- saveObs();queueObs(a,t);renderLearn();const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':'durch',...(a.btn?[{taste:a.btn.st,druck:a.btn.druck||null,gruenAusTaste:a.btn.gruen||null,anfahrenMinusTaste:a.btn.diff,taktAbw:a.btn.dd??null,druecke:a.btnN}]:[]))}
+ saveObs();queueObs(a,t);renderLearn();const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':'durch',...(a.hit||a.ausr?[{...(a.hit?{prognose:a.hit}:{}),...(a.ausr?{ausreisser:a.ausr}:{})}]:[]),...(a.btn?[{taste:a.btn.st,druck:a.btn.druck||null,gruenAusTaste:a.btn.gruen||null,anfahrenMinusTaste:a.btn.diff,taktAbw:a.btn.dd??null,druecke:a.btnN}]:[]))}
+// ---------- Ausreißer (01.12.) ----------
+// Steht der Takt schon sicher fest und passt ein Halt (Grünbeginn mehr als 6 s daneben, bei unregelmäßigen Ampeln außerhalb des Zeitfensters + 3 s)
+// oder eine Durchfahrt mitten im Rot (über 6 s) nicht dazu, war es vermutlich ein Sonderfall (Abbieger, Fußgänger, Bus, falscher Ampelpunkt).
+// Dann zählt ein Halt nur halb (wie ein kurzer Halt, ohne Rot-Zeitraum) und eine Durchfahrt gar nicht.
+// Kommen 3 Widersprüche in Folge, hat sich vermutlich das Programm geändert: der dritte zählt wieder voll.
+const AUSR_TOL=6,AUSR_FOLGE=3;
+function ausreisser(o,a,x,t,art){const m=fit(a.key,t);if(!(m.ok&&m.conf>=.5&&m.wi>=2.5&&!m.amb))return false;
+ let bad,abw;if(art==='halt'){let dd=mod(x-m.g0,m.C);if(dd>m.C/2)dd-=m.C;abw=dd;bad=dd<Math.min(-AUSR_TOL,(m.wlo||0)-3)||dd>Math.max(AUSR_TOL,(m.whi||0)+3)}
+ else{const ph=mod(x-m.g0,m.C);abw=ph-m.G-3;bad=ph>m.G+3+AUSR_TOL&&ph<m.C-AUSR_TOL+Math.min(0,m.wlo||0)}
+ if(!bad){o.ox=0;return false}o.ox=(o.ox||0)+1;
+ if(o.ox>=AUSR_FOLGE){o.ox=0;a.ausr={art,abw:+abw.toFixed(1),st:'zählt voll (3 in Folge)'};return false}
+ a.ausr={art,abw:+abw.toFixed(1),st:art==='halt'?'zählt halb':'ignoriert'};return true}
+// ---------- Trefferquote der Prognose (01.12.) ----------
+// Beim ersten Anzeigen einer Prognose für die Ampel voraus merkt sich die App, was sie gezeigt hat (a.pred). Danach wird verglichen:
+// Halt: Grünbeginn höchstens 3 s daneben (bei breitem Zeitfenster ohne Tempoempfehlung: im Fenster ±1 s). Durchfahrt: nicht bei vorhergesagtem Rot.
+let HITS=LS.get('gw_hit',{n:0,ok:0,an:0,aok:0,d:[]});
+function predEval(a,art,x){const m=a.pred;if(!m)return;let r;
+ if(art==='durch'){const ph=mod(x-m.g0,m.C),rot=ph>=m.G+3;r={art,ok:!rot,abw:rot?+Math.min(ph-m.G-3,m.C-ph).toFixed(1):0}}
+ else{let dd=mod(x-m.g0,m.C);if(dd>m.C/2)dd-=m.C;const inW=m.fenster&&dd>=m.wlo-1&&dd<=m.whi+1;r={art,ok:Math.abs(dd)<=3||!!inW,abw:+dd.toFixed(1)}}
+ Object.assign(r,{sicher:+m.conf.toFixed(2),tempo:m.adv,umlauf:m.C,fenster:m.fenster?[+m.wlo.toFixed(1),+m.whi.toFixed(1)]:null,vorher:Math.round(x-m.t)});a.hit=r;
+ if(art==='rollend')return;   // Heranrollen ist selbst zu ungenau für die Statistik, steht nur im Protokoll
+ HITS.n++;if(r.ok)HITS.ok++;if(m.adv){HITS.an++;if(r.ok)HITS.aok++}if(art==='halt'){HITS.d.push(r.abw);HITS.d=HITS.d.slice(-200)}LS.set('gw_hit',HITS);hitInfo()}
+function hitInfo(){const el=$('hitInfo');if(!el)return;if(!HITS.n){el.textContent='Noch keine Ampel mit Prognose passiert.';return}
+ const pc=(a,b)=>Math.round(a/b*100)+' %',D=HITS.d,f=x=>x.toFixed(1).replace('.',','),ab=D.length?D.reduce((s,x)=>s+Math.abs(x),0)/D.length:0;
+ el.textContent=`${HITS.ok} von ${HITS.n} Prognosen stimmten (${pc(HITS.ok,HITS.n)}).`+(HITS.an?` Mit Tempoempfehlung: ${HITS.aok} von ${HITS.an} (${pc(HITS.aok,HITS.an)}).`:'')+(D.length?` Grünbeginn bei Halten im Mittel ${f(ab)} s daneben.`:'')}
 // ---------- Taste „Grün!“ (Test) ----------
 // Im Stand vor einer Ampel meldet der Fahrer den Grünbeginn selbst. Das ist genauer als die Schätzung aus dem Losfahren (Reaktion, Schlange vor einem).
 // Absicherung: nur im Stand vor dem Ampelpunkt, Losfahren muss bis 10 s nach dem Druck folgen, Abweichung vom gelernten Takt höchstens ±3 s.
@@ -1294,9 +1328,12 @@ function render(){
   else if(waiting){sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));$('cd').textContent='Rot · du wartest';$('hint').textContent='Die App merkt sich, wann es grün wird'}
   else{sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Noch keine Schaltzeiten · vorausschauend fahren'}
   $('src').textContent=gn||pn?`Lernt: ${gn} Halt${gn==1?'':'e'}${qn?` · ${qn}× angerollt`:''} · ${pn} Durchfahrt${pn==1?'':'en'}${oth?` (${oth} von anderen)`:''}${m.nJ?` · Kreuzung: ${m.nJ} aus anderen Richtungen`:''}`:m.nJ?`Lernt über die Kreuzung: ${m.nJ} Beobachtungen aus anderen Richtungen`:'Erste Fahrt hier, App lernt mit';$('band').style.width='0';return}
- const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left));sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains(ph.st)));
- $('cd').textContent='ca. '+(ph.st=='g'?`Grün noch ${lf} s`:`Grün in ${lf} s`);
- const ca=canAdvise(m),a=ca?advice(m,d,now):null;
+ const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),ca=canAdvise(m);sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains(ph.st)));
+ // Unregelmäßige (verkehrsabhängige) Ampel: statt einer Sekunde das Zeitfenster zeigen, in dem es meist umschaltet
+ const wide=!ca&&(m.whi||0)-(m.wlo||0)>=4,rg=()=>{const x=Math.max(1,Math.round(ph.left+m.wlo)),y=Math.max(x,Math.round(ph.left+m.whi));return y-x>=2?x+'–'+y:''+x},tx=wide?rg():lf;
+ $('cd').textContent='ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`);
+ if(appr&&appr.id===tgt.s.id&&!appr.pred)appr.pred={t:now,C:m.C,g0:m.g0,G:m.G,conf:m.conf,wlo:m.wlo||0,whi:m.whi||0,fenster:wide,adv:ca};
+ const a=ca?advice(m,d,now):null;
  {$('src').textContent=`Geschätzt aus ${m.n} Beobachtungen${m.nJ?` (${m.nJ} aus anderen Richtungen der Kreuzung)`:''} · ${relText(m)} · Umlauf ${m.C} s${m.prog&&m.prog!=='alle Zeiten'?' · '+(m.prog.startsWith('um')?'gelernt '+m.prog:'Programm '+m.prog):''}`}
  if(!ca){$('hint').textContent=`Ampel in ${fmt(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig, keine Tempoempfehlung':'Schätzung noch unsicher, vorausschauend fahren'}`;$('band').style.width='0'}
  else if(a){const lo=Math.round(a.lo*3.6),hi=Math.round(a.hi*3.6);$('hint').textContent=`Ampel in ${fmt(d)} · ${lo==hi?lo:lo+'–'+hi} km/h für Grün`;
@@ -1998,7 +2035,7 @@ let SHOBS={},SHREPS=[],PEND=LS.get('gw_pend',[]);const SHARE={up:0,down:0,last:'
 function queueObs(a,t){if(!set.share)return;const[sig,sec]=a.key.split('_').map(Number);const o=OBS[a.key];if(!o)return;
  const add=(kind,t1,t2)=>PEND.push({sig,sec,kind,t:+t1.toFixed(1),...(t2!=null?{t2:+t2.toFixed(1)}:{})});
  if(a.full){const g=o.g[o.g.length-1],r=o.r[o.r.length-1];if(g)add('g',g);if(r)add('r',r[0],r[1])}
- if(a.soft)add('r',a.soft-2.5,a.soft-.5);   // unsicherer Grünbeginn: als kurzes Rot-Intervall teilen (Server kennt nur g, p, r)
+ if(a.soft)add('q',a.soft);   // unsicherer Grünbeginn (kurzer Halt, Ausreißer, Heranrollen): eigene Art, zählt bei allen halb
  const p=o.p[o.p.length-1];if(p&&Math.abs(p-t)<1)add('p',p);
  PEND=PEND.slice(-500);LS.set('gw_pend',PEND);setTimeout(flushObs,3000)}
 let flushing=false;
@@ -2011,7 +2048,7 @@ async function syncShared(force){if(!set.share||!cur)return;const now=Date.now()
  const near=[...SIG.values()].map(x=>[dist(cur,x),x.id]).filter(a=>a[0]<1500).sort((a,b)=>a[0]-b[0]).slice(0,400-ids.length).map(a=>a[1]);
  ids=[...new Set([...ids,...near])];if(!ids.length)return;SHARE.fetchedAt=now;SHARE.center={lat:cur.lat,lon:cur.lon};
  try{const rows=await rpc('get_obs',{sigs:ids});const fresh={};
-  for(const r of rows||[]){const k=r.sig+'_'+r.sec,o=fresh[k]||(fresh[k]={g:[],p:[],r:[]});if(r.kind==='g')o.g.push(+r.t);else if(r.kind==='p')o.p.push(+r.t);else if(r.t2!=null)o.r.push([+r.t,+r.t2])}
+  for(const r of rows||[]){const k=r.sig+'_'+r.sec,o=fresh[k]||(fresh[k]={g:[],p:[],r:[],q:[]});if(r.kind==='g')o.g.push(+r.t);else if(r.kind==='p')o.p.push(+r.t);else if(r.kind==='q')o.q.push(+r.t);else if(r.t2!=null)o.r.push([+r.t,+r.t2])}
   for(const k in SHOBS)if(!ids.includes(+k.split('_')[0]))fresh[k]=SHOBS[k];
   SHOBS=fresh;SHARE.down=(rows||[]).length;SHARE.last=hm();SHARE.err='';fitCache.clear();renderLearn()}
  catch(e){SHARE.err='Abruf: '+e.message}}
@@ -2072,7 +2109,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  document.querySelectorAll('[data-vwd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwd==set.vwd));
  document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.flow==set.flow));renderFlowInfo();
  document.querySelectorAll('[data-vlim]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vlim==set.vlim));
- document.querySelectorAll('[data-grn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grn==set.grn));grnInfo();
+ document.querySelectorAll('[data-grn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grn==set.grn));grnInfo();hitInfo();
  renderVoices();renderCritSet();
  $('audioInfo').textContent={ton:'Kurze Töne über dem Radio, das Radio läuft weiter. Links abbiegen klingt von links, rechts von rechts.',sprache:'Gesprochene Hinweise. Achtung: iOS hält dabei das Radio oder die Musik an und startet sie danach nicht wieder.',aus:'Keine Ansagen, nur Anzeige.'}[set.audio];
  $('limits').innerHTML=MODES[set.mode].limits.map(l=>`<button class="chip" data-lim="${l}" aria-pressed="${l==set.limit}">${l} km/h</button>`).join('')};
