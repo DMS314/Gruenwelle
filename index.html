@@ -82,10 +82,18 @@ html{background:var(--card)}body{background:var(--bg)}
 .sheet.on{transform:none}.sheet h2{margin:0 0 8px;font-size:20px}.sheet h3{font-size:14px;color:var(--mute);font-weight:500;margin:16px 0 6px}
 .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
 .types button{font:inherit;font-size:14px;background:none;border:1px solid var(--line);border-radius:16px;padding:12px 4px;cursor:pointer;color:var(--ink);display:grid;justify-items:center;gap:6px}
-.start{position:fixed;inset:0;z-index:1000;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+.start{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column}
+.start .sc{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 16px) 20px 8px}
 .start .in{max-width:520px;margin:0 auto}
-.start h1{font-size:34px;line-height:1.05;margin:0 0 8px;font-weight:800}
-.start p{margin:0 0 12px;color:var(--mute)}.start ul{padding-left:20px;margin:0 0 14px}.start li{margin:4px 0}
+.start h1{font-size:30px;line-height:1.05;margin:0 0 6px;font-weight:800}
+.start p{margin:0 0 10px;color:var(--mute);line-height:1.35}.start ul{padding-left:18px;margin:0 0 10px;line-height:1.35}.start li{margin:3px 0}
+.start .bar{flex:none;padding:10px 20px calc(env(safe-area-inset-bottom) + 12px);background:var(--bg);box-shadow:0 -10px 16px -12px #0006}
+.start .bar .in{display:flex;flex-direction:column;gap:8px}
+.start .veh{display:flex;align-items:center;gap:8px}.start .veh span{color:var(--mute);font-size:15px;margin-right:2px}.start .veh .chip{min-height:40px}
+.start .bar .btn.big{min-height:52px}.start #goSim{min-height:44px;font-size:16px}
+.start details{margin:0 0 6px}.start summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0;min-height:32px}
+.start details ul{margin-top:6px}
+.start .safe{margin:10px 0 8px;padding:10px 12px;font-size:14px;line-height:1.35}
 .safe{background:color-mix(in srgb,var(--amber) 18%,transparent);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);background:#152027;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:1100;white-space:nowrap}
 .toast.on{opacity:1}
@@ -231,7 +239,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  .top{left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);justify-content:center}
  .top .ibtn{margin-left:0!important}
  .sheet{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);max-width:640px;margin:0 auto;max-height:92vh}
- .start{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+ .start .sc,.start .bar{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
  .toast{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px);overflow:hidden;text-overflow:ellipsis}
  .panel{position:absolute;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:var(--col);border-radius:20px;padding:8px 12px;box-shadow:0 10px 28px -12px #000a}
  .foot{min-height:0;margin-top:6px}
@@ -373,31 +381,40 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <p class="small" style="margin-top:14px">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Straßenbahn-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Angekündigte Kontrollen: Stadt Bonn, Open Data (CC0). Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p>
  <button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
-<div class="start" id="start"><div class="in">
+<div class="start" id="start"><div class="sc"><div class="in">
  <h1>Grünwelle Live</h1>
- <p>Ampel-Assistent und Navi für Leipzig. Die App zeigt dir, wann die nächste Ampel voraussichtlich grün wird und mit welchem Tempo du gut durchkommst.</p>
+ <p>Ampel-Assistent und Navi für Leipzig: Wann wird die nächste Ampel grün, und mit welchem Tempo kommst du durch?</p>
  <ul>
-  <li><b>Ampelzeiten:</b> Die App lernt die Schaltzeiten aus Fahrten: wo angehalten wird, wann es weitergeht und wo man bei Grün durchkommt. Zusätzlich nutzt sie die Ampelprognose der Stadt Leipzig (Mobilithek), die jede Minute für viele Ampeln neu kommt. Die Trefferquote siehst du in den Einstellungen.</li>
-  <li><b>Alles sind Schätzungen.</b> Die echte Ampel hat immer Vorrang. Ampeln schalten je nach Tageszeit und Verkehr unterschiedlich, und nachts sind manche aus.</li>
-  <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
-  <li><b>Unterwegs:</b> Straßenbahnen nach Fahrplan, Wetterwarnungen, Verkehrsmeldungen und Meldungen anderer Nutzer. Blitzer sind standardmäßig aus.</li>
-  <li><b>Gemeinsam lernen:</b> Gelernte Ampelzeiten und Meldungen werden anonym geteilt. Das kannst du in den Einstellungen unter „Daten mit allen teilen“ abschalten.</li>
-  <li><b>Ausprobieren:</b> „Ohne GPS testen“ fährt eine Testroute mit erfundener Position ab. Dabei lernt und teilt die App nichts.</li>
+  <li><b>Ampelzeiten</b> aus der Prognose der Stadt Leipzig und aus gelernten Fahrten. Alles Schätzungen, die echte Ampel hat Vorrang.</li>
+  <li><b>Navi</b> über „Wohin?“ mit Ansagen, um Stau, Sperrungen und Baustellen herum.</li>
+  <li><b>Unterwegs:</b> Straßenbahnen, Wetter- und Verkehrsmeldungen. Blitzer sind aus.</li>
  </ul>
- <div class="safe"><b>Sicherheit:</b> Handy fest in die Halterung, alles vor der Fahrt einstellen, während der Fahrt nicht tippen. Am besten testet ein Beifahrer. Die Empfehlung ist nie ein Grund, schneller als erlaubt oder unaufmerksam zu fahren.</div>
- <h3 style="margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:500">Fahrzeug</h3>
- <div class="row" style="margin-bottom:10px"><button class="chip" data-mode="auto">Auto</button><button class="chip" data-mode="rad">Rad</button></div>
- <button class="btn pri big" id="go">Fahrt starten</button>
- <button class="btn big" id="goSim" style="margin-top:8px">Ohne GPS testen (Simulation)</button>
- <p class="small" style="margin-top:10px" id="startInfo"></p>
+ <details><summary>Mehr zur App</summary>
+ <ul>
+   <li><b>Ampelzeiten:</b> Die App lernt die Schaltzeiten aus Fahrten: wo angehalten wird, wann es weitergeht und wo man bei Grün durchkommt. Zusätzlich nutzt sie die Ampelprognose der Stadt Leipzig (Mobilithek), die jede Minute für viele Ampeln neu kommt. Die Trefferquote siehst du in den Einstellungen.</li>
+   <li><b>Alles sind Schätzungen.</b> Die echte Ampel hat immer Vorrang. Ampeln schalten je nach Tageszeit und Verkehr unterschiedlich, und nachts sind manche aus.</li>
+   <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
+   <li><b>Unterwegs:</b> Straßenbahnen nach Fahrplan, Wetterwarnungen, Verkehrsmeldungen und Meldungen anderer Nutzer. Blitzer sind standardmäßig aus.</li>
+   <li><b>Gemeinsam lernen:</b> Gelernte Ampelzeiten und Meldungen werden anonym geteilt. Das kannst du in den Einstellungen unter „Daten mit allen teilen“ abschalten.</li>
+   <li><b>Ausprobieren:</b> „Ohne GPS testen“ fährt eine Testroute mit erfundener Position ab. Dabei lernt und teilt die App nichts.</li>
+   <li><b>Sicherheit:</b> Die Empfehlung ist nie ein Grund, schneller als erlaubt oder unaufmerksam zu fahren. Am besten testet ein Beifahrer.</li>
+ </ul>
+ </details>
+ <div class="safe"><b>Sicherheit:</b> Handy in die Halterung, alles vor der Fahrt einstellen, beim Fahren nicht tippen. Nie schneller als erlaubt.</div>
+ <p class="small" style="margin:0" id="startInfo"></p>
 </div></div>
+<div class="bar"><div class="in">
+ <div class="veh"><span>Fahrzeug</span><button class="chip" data-mode="auto">Auto</button><button class="chip" data-mode="rad">Rad</button></div>
+ <button class="btn pri big" id="go">Fahrt starten</button>
+ <button class="btn big" id="goSim">Ohne GPS testen (Simulation)</button>
+</div></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='01.12.2026 · 8';
+const APP_VERSION='01.12.2026 · 9';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
