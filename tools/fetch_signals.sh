@@ -18,6 +18,10 @@ try_pbf () {
   osmium tags-filter region.osm.pbf n/highway=speed_camera r/type=enforcement -o cam.osm.pbf --overwrite \
     && osmium cat cam.osm.pbf -f opl -o cam.opl --overwrite \
     && python3 tools/build_cameras.py cam.opl cameras.json || true
+  # Parkplätze mit Einfahrten für die Zielführung (Ziel auf den zugehörigen Parkplatz)
+  osmium tags-filter region.osm.pbf nwr/amenity=parking n/amenity=parking_entrance -o park.osm.pbf --overwrite \
+    && osmium export park.osm.pbf -f geojsonseq --add-unique-id=type_id -o park.geojsonseq --overwrite \
+    && python3 tools/build_parking.py park.geojsonseq parking.json "$BBOX" || true
   osmium tags-filter region.osm.pbf w/highway=construction -o cons.osm.pbf --overwrite \
     && osmium export cons.osm.pbf -f geojsonseq --add-unique-id=type_id -o cons.geojsonseq --overwrite \
     && python3 tools/build_roadworks.py cons.geojsonseq roadworks.json "$BBOX" || python3 tools/build_roadworks.py - roadworks.json "$BBOX" || true
@@ -34,6 +38,8 @@ try_overpass () {
   python3 tools/build_signals.py sig.json signals.json "$BBOX" || return 1
   local qc="[out:json][timeout:120];node[\"highway\"=\"speed_camera\"]($S,$W,$N,$E)->.c;.c out body;rel(bn.c)[type=enforcement]->.r;.r out body;node(r.r)->.m;.m out skel;"
   curl -sS --max-time 180 -A "$UA" -o cam.json --data-urlencode "data=$qc" "$url" && python3 tools/build_cameras.py cam.json cameras.json || true
+  local qp="[out:json][timeout:180];(nwr[\"amenity\"=\"parking\"]($S,$W,$N,$E);node[\"amenity\"=\"parking_entrance\"]($S,$W,$N,$E););out geom;"
+  curl -sS --max-time 240 -A "$UA" -o park.json --data-urlencode "data=$qp" "$url" && python3 tools/build_parking.py park.json parking.json "$BBOX" || true
   python3 tools/build_roadworks.py - roadworks.json "$BBOX" || true
 }
 
