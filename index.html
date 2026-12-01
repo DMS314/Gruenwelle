@@ -373,13 +373,14 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 
 <div class="start" id="start"><div class="in">
  <h1>Grünwelle Live</h1>
- <p>Ampel-Assistent mit echtem GPS und echten Ampelstandorten aus OpenStreetMap. Die Schaltzeiten lernt die App aus deinen Fahrten: Wo du anhältst, wann du losfährst und wo du bei Grün durchkommst.</p>
+ <p>Ampel-Assistent und Navi für Leipzig. Die App zeigt dir, wann die nächste Ampel voraussichtlich grün wird und mit welchem Tempo du gut durchkommst.</p>
  <ul>
-  <li>Erste Fahrten: Die App sammelt nur. Nach etwa 3 Halten an derselben Ampel kommt eine Schätzung.</li>
-  <li>Fahr dieselbe Strecke mehrmals, z. B. deinen Arbeitsweg. Ampeln schalten morgens oft anders als abends.</li>
-  <li>Alle Zeiten sind Schätzungen. Die echte Ampel hat immer Vorrang.</li>
-  <li>Alle Nutzer lernen gemeinsam: Ampelzeiten und Meldungen werden anonym geteilt (in den Einstellungen abschaltbar).</li>
-  <li>Ziel über die Lupe oben rechts eingeben, dann gibt es Abbiegehinweise mit Sprachansage.</li>
+  <li><b>Ampelzeiten:</b> Die App lernt die Schaltzeiten aus Fahrten: wo angehalten wird, wann es weitergeht und wo man bei Grün durchkommt. Zusätzlich nutzt sie die Ampelprognose der Stadt Leipzig (Mobilithek), die jede Minute für viele Ampeln neu kommt. Die Trefferquote siehst du in den Einstellungen.</li>
+  <li><b>Alles sind Schätzungen.</b> Die echte Ampel hat immer Vorrang. Ampeln schalten je nach Tageszeit und Verkehr unterschiedlich, und nachts sind manche aus.</li>
+  <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
+  <li><b>Unterwegs:</b> Straßenbahnen nach Fahrplan, Wetterwarnungen, Verkehrsmeldungen und Meldungen anderer Nutzer. Blitzer sind standardmäßig aus.</li>
+  <li><b>Gemeinsam lernen:</b> Gelernte Ampelzeiten und Meldungen werden anonym geteilt. Das kannst du in den Einstellungen unter „Daten mit allen teilen“ abschalten.</li>
+  <li><b>Ausprobieren:</b> „Ohne GPS testen“ fährt eine Testroute mit erfundener Position ab. Dabei lernt und teilt die App nichts.</li>
  </ul>
  <div class="safe"><b>Sicherheit:</b> Handy fest in die Halterung, alles vor der Fahrt einstellen, während der Fahrt nicht tippen. Am besten testet ein Beifahrer. Die Empfehlung ist nie ein Grund, schneller als erlaubt oder unaufmerksam zu fahren.</div>
  <h3 style="margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:500">Fahrzeug</h3>
@@ -394,7 +395,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='01.12.2026 · 3';
+const APP_VERSION='01.12.2026 · 4';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1778,7 +1779,7 @@ async function preview(dest){if(!cur){toast('Erst Fahrt starten');return}closeSh
  let best=rankRoutes(PVR,incidents());PVR=PVR.filter((R,i)=>R.best.length||(i<3&&!R.m.block.length));best=rankRoutes(PVR,incidents());
  PVC=rcrit();PREVIEW=best[PVC]||PVR[0];tripEv('routes',PVR.map(R=>[R.src,Math.round(R.total),Math.round(R.duration),R.best.join('+')]));
  drawAlts();follow=false;
- $('toast').classList.remove('on');$('pvName').textContent=dest.name;$('pvAddr').innerHTML=dest.park?`Ziel: ${esc(dest.park.name)} · <button class="lnk" id="pvBldg">lieber direkt zum Gebäude</button>`:esc(dest.sub||'');if(dest.park)$('pvBldg').onclick=()=>preview({...dest.park.orig,name:dest.name,sub:dest.sub,noPark:true});renderPreview();$('prevSheet').classList.add('on');requestAnimationFrame(fitPreview);loadRouteSignals(PVR);shown=true;flowPreview(cur,dest,v>3?heading:null)}
+ $('toast').classList.remove('on');$('pvName').textContent=dest.name;$('pvAddr').innerHTML=dest.park?`Ziel: ${esc(dest.park.name)} · <button class="lnk" id="pvBldg">lieber direkt zum Gebäude</button>`:esc(dest.sub||'');if(dest.park)$('pvBldg').onclick=()=>preview({...dest.park.orig,name:dest.name,sub:dest.sub,noPark:true});renderPreview();$('pvGo').style.display=SIM.on?'none':'';$('pvSim').classList.toggle('pri',SIM.on);$('pvSim').style.flex=SIM.on?'1':'none';$('prevSheet').classList.add('on');requestAnimationFrame(fitPreview);loadRouteSignals(PVR);shown=true;flowPreview(cur,dest,v>3?heading:null)}
 // Später eintreffende Routen (langsamer Server) in die offene Vorschau übernehmen
 let PVseq=0;
 async function previewAdd(seq,Rs){if(seq!==PVseq||!PREVIEW||NAV)return;const add=Rs.filter(X=>!PVR.some(Y=>sameRoute(Y,X)));if(!add.length)return;
