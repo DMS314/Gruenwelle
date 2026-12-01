@@ -1,9 +1,9 @@
-"""Baut den Straßenbahn-Fahrplan für Leipzig aus dem GTFS-Nahverkehrsfeed (gtfs.de, DELFI, CC BY 4.0).
+"""Baut den Straßenbahn- und Bus-Fahrplan für Leipzig aus dem GTFS-Nahverkehrsfeed (gtfs.de, DELFI, CC BY 4.0).
 
 Aufruf: python3 build_trams.py <gtfs.zip> <zielordner> <west,süd,ost,nord>
 
 Ergebnis:
-  trams/stops.json  Haltestellen mit Linien und Koordinaten
+  trams/stops.json  Haltestellen mit Linien und Koordinaten; Linien als [Name, Farbe, Art] mit Art 't' Straßenbahn, 'b' Bus
   trams/d/<n>.json  Abfahrten je Haltestelle als [Minute, Linie, Ziel, Tage-Bitmaske]
 Die Bitmaske gilt ab 'start' (Datum der Erstellung, Ortszeit) für 'days' Tage.
 """
@@ -13,6 +13,8 @@ DAYS = 21
 src, dst, bbox_s = sys.argv[1], sys.argv[2], sys.argv[3]
 W, S, E, N = [float(x) for x in bbox_s.split(',')]
 TRAM_TYPES = {'0', '900', '901', '902', '903', '904', '905', '906'}
+# Busse (auch Rufbus/Obus); Fernbusse (200er) nicht
+BUS_TYPES = {'3', '11', '800'} | {str(x) for x in range(700, 717)}
 
 try:
     from zoneinfo import ZoneInfo
@@ -52,14 +54,16 @@ def table(name):
 # Linien
 routes = {}
 for r in table('routes.txt'):
-    if r.get('route_type', '').strip() in TRAM_TYPES:
+    rt = r.get('route_type', '').strip()
+    kind = 't' if rt in TRAM_TYPES else 'b' if rt in BUS_TYPES else None
+    if kind:
         short = (r.get('route_short_name') or r.get('route_long_name') or '').strip()
-        for p in ('STR ', 'Tram ', 'STR'):
+        for p in ('STR ', 'Tram ', 'STR', 'Bus ', 'BUS '):
             if short.startswith(p):
                 short = short[len(p):].strip()
         col = (r.get('route_color') or '').strip().lstrip('#')
-        routes[r['route_id']] = (short or '?', col if len(col) == 6 else '')
-print(f'{len(routes)} Straßenbahn-Linien (bundesweit)')
+        routes[r['route_id']] = (short or '?', col if len(col) == 6 else '', kind)
+print(f"{sum(1 for v in routes.values() if v[2] == 't')} Straßenbahn-, {sum(1 for v in routes.values() if v[2] == 'b')} Buslinien (bundesweit)")
 
 # Haltestellen im Gebiet
 stops, parent_of = {}, {}
@@ -103,18 +107,33 @@ for t in table('trips.txt'):
         m = svc_mask.get(t.get('service_id'), 0)
         if m:
             trips[t['trip_id']] = (rid, m, (t.get('trip_headsign') or '').strip())
-print(f'{len(trips)} Straßenbahn-Fahrten im Zeitraum (bundesweit)')
+print(f'{len(trips)} Fahrten im Zeitraum (bundesweit)')
 
-# Haltezeiten streamen (große Datei): nur Fahrten aus der Liste
+# Haltezeiten streamen (große Datei): nur Halte im Gebiet merken, je Fahrt außerdem den Endhalt
+# (bundesweit alle Busfahrten komplett zu speichern, bräuchte mehrere GB Speicher)
 per_trip = collections.defaultdict(list)
+last_of = {}
 it = rows('stop_times.txt')
 idx = next(it)
 ti, si, di, ai, qi = idx['trip_id'], idx['stop_id'], idx.get('departure_time'), idx.get('arrival_time'), idx.get('stop_sequence')
 n = 0
+cnt = collections.Counter()
 for row in it:
     n += 1
     tid = row[ti]
     if tid not in trips:
+        continue
+    try:
+        seq = int(row[qi]) if qi is not None else cnt[tid]
+    except ValueError:
+        continue
+    if qi is None:
+        cnt[tid] += 1
+    sid = row[si]
+    l = last_of.get(tid)
+    if l is None or seq > l[0]:
+        last_of[tid] = (seq, sid)
+    if sid not in inbox:
         continue
     tm = (row[di] if di is not None else '') or (row[ai] if ai is not None else '')
     if not tm:
@@ -122,11 +141,11 @@ for row in it:
     try:
         h, m_, s_ = tm.strip().split(':')
         mins = int(h) * 60 + int(m_)
-        seq = int(row[qi]) if qi is not None else len(per_trip[tid])
     except ValueError:
         continue
-    per_trip[tid].append((seq, row[si], mins))
-print(f'{n} Haltezeiten gelesen, {len(per_trip)} Fahrten mit Haltezeiten')
+    per_trip[tid].append((seq, sid, mins))
+del cnt
+print(f'{n} Haltezeiten gelesen, {len(per_trip)} Fahrten mit Halt im Gebiet')
 
 # Haltestellen gruppieren (Elternhaltestelle, sonst Name)
 def gkey(sid):
@@ -148,23 +167,24 @@ line_ids = {}
 lines = []
 for tid, lst in per_trip.items():
     lst.sort()
-    if not any(sid in inbox for _, sid, _ in lst[:-1]):
-        continue  # Fahrt hält nicht im Gebiet
+    lseq, last = last_of[tid]
+    if lst and lst[-1][0] == lseq:
+        lst = lst[:-1]  # Endhalt ist keine Abfahrt
+    if not lst:
+        continue
     rid, mask, head = trips[tid]
-    short, col = routes[rid]
+    short, col, kind = routes[rid]
     if not head:
-        last = lst[-1][1]
         head = stops.get(last, ('',))[0]
     head = clean(head)
-    if short not in line_ids:
-        line_ids[short] = len(lines)
-        lines.append([short, col])
-    elif col and not lines[line_ids[short]][1]:
-        lines[line_ids[short]][1] = col
-    li = line_ids[short]
-    for k, (seq, sid, mins) in enumerate(lst):
-        if k == len(lst) - 1 or sid not in inbox:
-            continue  # Endhalt ist keine Abfahrt
+    lk = (short, kind)
+    if lk not in line_ids:
+        line_ids[lk] = len(lines)
+        lines.append([short, col, kind])
+    elif col and not lines[line_ids[lk]][1]:
+        lines[line_ids[lk]][1] = col
+    li = line_ids[lk]
+    for seq, sid, mins in lst:
         g = gkey(sid)
         if g not in groups:
             groups[g] = {'pts': [], 'lines': set(), 'name': None}
@@ -179,10 +199,10 @@ for tid, lst in per_trip.items():
         deps[g][(mins, li, hi)] |= mask
 
 if len(groups) < int(os.environ.get('MIN_STOPS', '30')):
-    sys.exit(f'Zu wenige Straßenbahn-Haltestellen gefunden ({len(groups)}), nichts geschrieben')
+    sys.exit(f'Zu wenige Haltestellen gefunden ({len(groups)}), nichts geschrieben')
 
-# Linien natürlich sortieren
-order = sorted(range(len(lines)), key=lambda i: (int(lines[i][0]) if lines[i][0].isdigit() else 999, lines[i][0]))
+# Linien natürlich sortieren, Straßenbahn vor Bus
+order = sorted(range(len(lines)), key=lambda i: (lines[i][2] != 't', int(lines[i][0]) if lines[i][0].isdigit() else 999999, lines[i][0]))
 remap = {old: new for new, old in enumerate(order)}
 lines = [lines[i] for i in order]
 

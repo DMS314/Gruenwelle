@@ -173,7 +173,7 @@ body.sim #wx{max-width:calc(100% - 230px)}
 .wxa{border-left:6px solid #ffd43b;padding:6px 0 6px 12px;margin:12px 0}.wxa[data-s=moderate]{border-color:#ff922b}.wxa[data-s=severe]{border-color:#e03131}.wxa[data-s=extreme]{border-color:#9c36b5}
 .wxa b{display:block;font-size:16px}.wxa .t{font-size:13px;color:var(--mute);margin:2px 0 6px}.wxa p{margin:4px 0;font-size:15px;line-height:1.4}
 .dep{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
-.lb{min-width:34px;height:26px;border-radius:7px;display:inline-grid;place-items:center;font-weight:800;font-size:14px;padding:0 6px;flex:none}
+.lb{min-width:34px;height:26px;border-radius:7px;display:inline-grid;place-items:center;font-weight:800;font-size:14px;padding:0 6px;flex:none}.lb.bus{border-radius:13px}
 .dep .h{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dep em{font-style:normal;font-weight:700;white-space:nowrap}.dep small{color:var(--mute);font-size:13px;margin-left:6px}
 .tlines{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
 .src.trh{display:none;color:var(--blue);font-weight:600}.src.trh.on{display:block}
@@ -334,7 +334,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Baustellen</h3><div class="row"><button class="chip" data-works="1">Anzeigen</button><button class="chip" data-works="0">Ausblenden</button></div>
  <p class="small">Autobahn-Baustellen der Autobahn GmbH und Straßenbaustellen aus OpenStreetMap, täglich aktualisiert. Antippen zeigt Details.</p>
  <h3>Straßenbahn</h3><div class="row"><button class="chip" data-tram="1">Anzeigen</button><button class="chip" data-tram="0">Ausblenden</button></div>
- <p class="small">Haltestellen der LVB auf der Karte, Antippen zeigt die nächsten Abfahrten nach Fahrplan (ohne Echtzeit-Verspätungen). Fährt eine Bahn gerade an einer Ampel vor dir ab, weist die App darauf hin: Leipziger Ampeln schalten oft für die Bahn um.</p>
+ <h3>Bus</h3><div class="row"><button class="chip" data-bus="1">Anzeigen</button><button class="chip" data-bus="0">Ausblenden</button></div>
+ <p class="small">Haltestellen von Straßenbahn und Bus auf der Karte, Antippen zeigt die nächsten Abfahrten nach Fahrplan (ohne Echtzeit-Verspätungen). Fährt eine Bahn gerade an einer Ampel vor dir ab, weist die App darauf hin: Leipziger Ampeln schalten oft für die Bahn um.</p>
  <h3>Wetterwarnungen</h3><div class="row"><button class="chip" data-wx="1">An</button><button class="chip" data-wx="0">Aus</button></div>
  <p class="small">Amtliche Warnungen des Deutschen Wetterdienstes (z. B. Glätte, Sturm, Gewitter, Nebel) für deinen Standort. Neue Warnungen ab Stufe orange werden angesagt.</p>
  <h3>Blitzer</h3><div class="row"><button class="chip" data-blitz="0">Aus</button><button class="chip" data-blitz="1">An</button></div>
@@ -414,7 +415,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='01.12.2026 · 11';
+const APP_VERSION='01.12.2026 · 12';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -432,7 +433,7 @@ const adiff=(a,b)=>((a-b+540)%360)-180;
 const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
-const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,wx:1,grn:1,city:0},LS.get('gw_set',{}));if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
+const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,wx:1,grn:1,city:0},LS.get('gw_set',{}));if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
 let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
 // Einmalig: vier Halte an ausgeschalteten Ampeln vom 28.11.2026 05:04–05:26 Uhr entfernen (fälschlich als Rot gelernt)
 if(!LS.get('gw_fix1',0)){const inW=t=>t>=1795838600&&t<=1795840100;
@@ -655,7 +656,7 @@ map.on('load',()=>{
    const L=await S.getClusterLeaves(P.cluster_id,50,0),g=L.find(x=>x.properties.b)||L[0];if(g)showWork(g.properties.i)}catch(err){}});
  map.on('mouseenter','works',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','works',()=>map.getCanvas().style.cursor='');
  map.addSource('trams',{type:'geojson',data:EMPTY});
- map.addLayer({id:'trams',type:'symbol',source:'trams',minzoom:14,layout:{'icon-image':'ico-tram','icon-size':['interpolate',['linear'],['zoom'],14,0.45,16,0.7,18,0.9],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport',
+ map.addLayer({id:'trams',type:'symbol',source:'trams',minzoom:14,layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],14,0.45,16,0.7,18,0.9],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport',
   'text-field':['step',['zoom'],'',16,['get','n']],'text-size':11,'text-offset':[0,1.5],'text-anchor':'top','text-optional':true,'text-font':['Noto Sans Regular']},paint:{'text-color':'#0b5fa0','text-halo-color':'#ffffff','text-halo-width':1.5}});
  map.addSource('favs',{type:'geojson',data:EMPTY});
  map.addLayer({id:'favs',type:'symbol',source:'favs',layout:{'icon-image':'ico-fav','icon-size':['interpolate',['linear'],['zoom'],11,0.4,16,0.62],'icon-allow-overlap':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
@@ -707,7 +708,14 @@ function styleMap(){if(!map.getStyle())return;const T=THEMES[isNight()?'night':'
   else if(l.type==='symbol'&&l.layout&&l.layout['text-field']){P(id,'text-color',T.text);P(id,'text-halo-color',T.halo)}}
  P('route-case','line-color',T.rcase);$('map').style.background=T.bg;document.documentElement.style.setProperty('--sky',T.bg);
  try{map.setSky({'sky-color':T.bg,'horizon-color':T.bg,'fog-color':T.bg,'sky-horizon-blend':1,'horizon-fog-blend':1,'fog-ground-blend':0.85,'atmosphere-blend':0})}catch(e){}
- for(const l of map.getStyle().layers){if(l.type==='symbol'&&(l['source-layer']==='poi'||/poi/.test(l.id))&&!/transit|station|bus|rail/.test(l.id)){try{map.setLayoutProperty(l.id,'visibility','none')}catch(e){}}}}
+ for(const l of map.getStyle().layers){if(l.type==='symbol'&&(l['source-layer']==='poi'||/poi/.test(l.id))&&!/transit|station|bus|rail/.test(l.id)){try{map.setLayoutProperty(l.id,'visibility','none')}catch(e){}}}
+ hideMapBus()}
+// Bus- und Straßenbahn-Haltestellen der Grundkarte ausblenden: die App zeigt eigene, antippbare Haltestellen mit Fahrplan
+function hideMapBus(){for(const l of map.getStyle().layers){if(l.type!=='symbol'||l['source-layer']!=='poi')continue;const f=l.filter,js=JSON.stringify(f||null);
+  if(js.includes('"!=","class","bus"')||js.includes('["!=",["get","class"],"bus"]'))continue; // schon gefiltert
+  const expr=/\["(get|geometry-type|match|case|coalesce)"/.test(js);
+  const add=expr?[['!=',['get','class'],'bus'],['!=',['get','subclass'],'tram_stop']]:[['!=','class','bus'],['!=','subclass','tram_stop']];
+  try{map.setFilter(l.id,f?['all',f,...add]:['all',...add])}catch(e){}}}
 function applyTheme(){if(set.theme==='auto')sunIsNight();const n=isNight();document.documentElement.dataset.ui=n?'night':'day';
  const tc=n?(LOOK.tcN||'#1d2935'):LOOK.tc;$('themeColor').setAttribute('content',tc);document.documentElement.style.backgroundColor=tc;if(mapReady||map.isStyleLoaded()){styleMap();flowTheme();if(mapReady)loadIcons(true)}}
 // jede Minute prüfen, ob die Sonne den Wechsel ausgelöst hat; Position einmal je 10 Min merken (für den Start ohne GPS)
@@ -777,6 +785,15 @@ const C_TRAM=SVG(72,72,'0 0 40 40',SH(20,37.8,13)+
  `<rect x="11" y="14.2" width="18" height="10" rx="2.6" fill="#a5d8ff" stroke="${K}" stroke-width="1.8"/><path d="M13.2 22l4.4-5.8M16.8 22l2.4-3.2" stroke="#fff" stroke-width="1.3" opacity=".9"/>`+
  `<circle cx="13.4" cy="29.6" r="1.9" fill="#ffe066" stroke="${K}" stroke-width="1.3"/><circle cx="26.6" cy="29.6" r="1.9" fill="#ffe066" stroke="${K}" stroke-width="1.3"/>`+
  `<path d="M10.6 10.8a3.6 3.6 0 0 1 2.6-1.4" stroke="#fff" stroke-width="1.2" opacity=".8" fill="none"/>`);
+// Bus: gleicher Stil wie die Bahn, aber breiter Bus mit Rädern und ohne Stromabnehmer
+const C_BUS=SVG(72,72,'0 0 40 40',SH(20,37.8,13)+
+ `<rect x="6" y="6.5" width="28" height="26" rx="5" fill="#1c7ed6" stroke="${K}" stroke-width="2.2"/>`+
+ `<rect x="12" y="8.6" width="16" height="3" rx="1" fill="#ffd43b" stroke="${K}" stroke-width="1.2"/>`+
+ `<rect x="9" y="13.4" width="22" height="9.6" rx="2.4" fill="#a5d8ff" stroke="${K}" stroke-width="1.8"/><path d="M11.4 21l4.4-5.6M15 21l2.4-3" stroke="#fff" stroke-width="1.3" opacity=".9"/>`+
+ `<path d="M8.4 25.6h23.2v2.4a2.4 2.4 0 0 1-2.4 2.4H10.8a2.4 2.4 0 0 1-2.4-2.4z" fill="#fff" opacity=".9"/>`+
+ `<circle cx="12" cy="27.6" r="1.8" fill="#ffe066" stroke="${K}" stroke-width="1.3"/><circle cx="28" cy="27.6" r="1.8" fill="#ffe066" stroke="${K}" stroke-width="1.3"/>`+
+ `<rect x="9.4" y="31" width="5.2" height="5" rx="1.6" fill="${K}"/><rect x="25.4" y="31" width="5.2" height="5" rx="1.6" fill="${K}"/>`+
+ `<path d="M8.6 9.8a3.6 3.6 0 0 1 2.6-1.4" stroke="#fff" stroke-width="1.2" opacity=".8" fill="none"/>`);
 const C_FAV=SVG(64,64,'0 0 40 40',SH(20,37.2,11)+
  `<path d="${STAR(20,19,17,7.8,5)}" fill="#ffd43b" stroke="${K}" stroke-width="2.3"/><path d="M20 26.4L12.6 30.7l1.6-8.4" fill="#fab005"/><path d="${STAR(20,19,17,7.8,5)}" fill="none" stroke="${K}" stroke-width="2.3"/>`+
  `<path d="M15.2 14.6l2.4-1.3" stroke="#fff" stroke-width="1.5" opacity=".9"/>`);
@@ -791,7 +808,7 @@ const SPERR=()=>{const K='#1f1f1f';return `<svg xmlns="http://www.w3.org/2000/sv
  `<rect x="5" y="22" width="54" height="15" rx="4" fill="#fff"/><g clip-path="url(#s)" fill="#e5484d"><path d="M12 22h7l-8 15h-7zM26 22h7l-8 15h-7zM40 22h7l-8 15h-7zM54 22h7l-8 15h-7z"/></g><rect x="5" y="22" width="54" height="15" rx="4" fill="none" stroke="${K}" stroke-width="3"/>`+
  `<circle cx="17" cy="14" r="5.5" fill="#ff5252" stroke="${K}" stroke-width="3"/><circle cx="47" cy="14" r="5.5" fill="#ff5252" stroke="${K}" stroke-width="3"/><circle cx="15.3" cy="12.3" r="1.6" fill="#fff"/><circle cx="45.3" cy="12.3" r="1.6" fill="#fff"/>`+
  `<g stroke="#ff5252" stroke-width="2.6" stroke-linecap="round"><path d="M8 8l2.5 2.5M17 1.5v3M26 8l-2.5 2.5M38 8l2.5 2.5M47 1.5v3M56 8l-2.5 2.5"/></g></svg>`};
-return{C_BLITZ,C_MOB,C_POL,C_UNF,C_STAU,C_GEF,C_TRAM,C_FAV,C_ZIEL,SPERR}})();
+return{C_BLITZ,C_MOB,C_POL,C_UNF,C_STAU,C_GEF,C_TRAM,C_BUS,C_FAV,C_ZIEL,SPERR}})();
 const ICONS={
  'ico-ampel-u':AMPEL(false,false),'ico-ampel-l':AMPEL(true,false),'ico-ampel-t':AMPEL(true,true),
  // Alle Kartensymbole im Comic-Stil (Wunsch Nutzer 27.11.): Blitzer fest/mobil, Polizei, Unfall, Stau, Gefahr, ÖPNV, Favorit, Ziel
@@ -800,7 +817,7 @@ const ICONS={
  'ico-bau':BAKE(1,1),'ico-bau-l':BAKE(1,0),'ico-bau-r':BAKE(0,1),
  // Vollsperrung: rot-weiße Absperrschranke (gleiche Form wie die Bake)
  'ico-sperr':COMIC.SPERR(),
- 'ico-tram':COMIC.C_TRAM,'ico-fav':COMIC.C_FAV,'ico-ziel':COMIC.C_ZIEL};
+ 'ico-tram':COMIC.C_TRAM,'ico-bus':COMIC.C_BUS,'ico-fav':COMIC.C_FAV,'ico-ziel':COMIC.C_ZIEL};
 // Nachts bekommen die Kartensymbole einen weißen Aufkleber-Rand (Kontur der Form, per SVG-Filter), damit sie auf der dunklen Karte gut sichtbar sind
 const RIM=svg=>svg.replace(/(<svg[^>]*>)/,'$1<defs><filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#rim)">').replace(/<\/svg>\s*$/,'</g></svg>');
 let iconsNight=null;
@@ -1042,13 +1059,19 @@ let TRAM=null,tramState='lädt …',tramOpen=null,tramT=null;const TDEP=new Map(
 const LPAL=['#0b74c4','#e03131','#2b8a3e','#f08c00','#7048e8','#c2255c','#0c8599','#5c940d','#d9480f','#1864ab','#a61e4d','#495057'];
 function lineCol(li){const L=TRAM&&TRAM.lines[li];if(!L)return['#0b74c4','#fff'];let c=L[1]?'#'+L[1]:LPAL[(parseInt(L[0])||[...L[0]].reduce((a,ch)=>a+ch.charCodeAt(0),0))%LPAL.length];
  const n=parseInt(c.slice(1),16),y=(((n>>16)&255)*299+((n>>8)&255)*587+(n&255)*114)/1000;return[c,y>160?'#1d2329':'#fff']}
-const lineBadge=li=>{const[c,f]=lineCol(li);return`<span class="lb" style="background:${c};color:${f}">${esc(TRAM.lines[li][0])}</span>`};
-async function loadTrams(){if(!set.tram){tramState='ausgeblendet';drawTrams();return}if(TRAM){drawTrams();return}
+const isBus=li=>!!(TRAM&&TRAM.lines[li]&&TRAM.lines[li][2]==='b');
+const lineBadge=li=>{const[c,f]=lineCol(li);return`<span class="lb${isBus(li)?' bus':''}" title="${isBus(li)?'Bus':'Straßenbahn'}" style="background:${c};color:${f}">${esc(TRAM.lines[li][0])}</span>`};
+async function loadTrams(){if(!set.tram&&!set.bus){tramState='ausgeblendet';drawTrams();return}if(TRAM){drawTrams();return}
  try{const r=await tfetch('trams/stops.json',{cache:'no-cache'},30000);if(!r.ok)throw new Error(r.status);const j=await r.json();
   const[y,m,d]=j.start.split('-').map(Number);TRAM={lines:j.lines,days:j.days,y,m,d,upd:j.updated,src:j.source,stops:j.stops.map(([i,n,lat,lon,l])=>({i,n,lat,lon,l}))};
-  const age=tramDay(new Date(Date.now()));tramState=`${TRAM.stops.length} Haltestellen, ${TRAM.lines.length} Linien, Stand ${j.updated}`+(age>=TRAM.days?' · Fahrplan veraltet':'')}
+  // Linienart: 't' Straßenbahn, 'b' Bus (ältere Fahrplandateien ohne Art: nur Straßenbahn)
+  for(const L of TRAM.lines)if(L[2]!=='b')L[2]='t';for(const s of TRAM.stops){s.t=s.l.some(li=>!isBus(li));s.b=s.l.some(isBus)}
+  const nB=TRAM.stops.filter(s=>s.b&&!s.t).length;
+  const age=tramDay(new Date(Date.now()));tramState=`${TRAM.stops.length-nB} Bahn- und ${nB} reine Bushaltestellen, ${TRAM.lines.length} Linien, Stand ${j.updated}`+(age>=TRAM.days?' · Fahrplan veraltet':'')}
  catch(e){TRAM=null;tramState='Fahrplan noch nicht verfügbar'}drawTrams()}
-function drawTrams(){src('trams',set.tram&&TRAM?{type:'FeatureCollection',features:TRAM.stops.map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.i,n:s.n}}))}:EMPTY)}
+// Haltestelle mit Straßenbahn: Bahn-Symbol (wenn Straßenbahn an), sonst Bus-Symbol (wenn Bus an)
+function stopIco(s){return set.tram&&s.t?'ico-tram':set.bus&&s.b?'ico-bus':null}
+function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollection',features:TRAM.stops.filter(stopIco).map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.i,n:s.n,ico:stopIco(s)}}))}:EMPTY)}
 const tramDay=dt=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(TRAM.y,TRAM.m-1,TRAM.d))/864e5);
 function tramDeps(i){if(TDEP.has(i))return Promise.resolve(TDEP.get(i));if(TLOAD.has(i))return TLOAD.get(i);
  const pr=tfetch(`trams/d/${i}.json`,{},20000).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{TDEP.set(i,j);if(TDEP.size>60)TDEP.delete(TDEP.keys().next().value);return j}).finally(()=>TLOAD.delete(i));
@@ -1071,10 +1094,10 @@ function renderTram(){const j=TDEP.get(tramOpen);if(!j)return;const now=Date.now
 // Straßenbahn an der Ampel voraus: fährt in Kürze an einer Haltestelle in der Nähe ab?
 const TRAMNEAR=new Map();
 function tramNear(s){if(!set.tram||!TRAM||!s)return null;let near=TRAMNEAR.get(s.id);
- if(!near){near=TRAM.stops.filter(t=>Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
+ if(!near){near=TRAM.stops.filter(t=>t.t&&Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
  if(!near.length)return null;const now=Date.now();let best=null;
  for(const t of near){const j=TDEP.get(t.i);if(!j){tramDeps(t.i).catch(()=>{});continue}
-  for(const x of nextDeps(j,now,-40,150)){const dt=(x.t-now)/1000;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,li:x.li,h:x.h,stop:t.n}}}
+  for(const x of nextDeps(j,now,-40,150)){if(isBus(x.li))continue;const dt=(x.t-now)/1000;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,li:x.li,h:x.h,stop:t.n}}}
  return best}
 function tramHint(){const el=$('trH'),b=tgt&&tgt.s?tramNear(tgt.s):null;
  if(!b){el.classList.remove('on');return}
@@ -2207,7 +2230,7 @@ $('res').onclick=e=>{const fr=e.target.closest('[data-fren]');if(fr){renameFav(f
 // ---------- Diagnose ----------
 function renderDiag(){const now=Date.now()/1000,R=NAV;
  const rows=[['App-Version',APP_VERSION+(SIM.on?' · SIMULATION aktiv':'')],['GPS',DIAG.acc==null?'noch kein Signal':`±${Math.round(DIAG.acc)} m, ${DIAG.fixes} Positionen in dieser Sitzung`],
-  ['Aktuelle Straße',STR.name?`${STR.name} (Quelle: ${{osm:'OpenStreetMap',route:'Route',karte:'Kartenkacheln'}[STR.src]||STR.src})`:'unbekannt'],['Karte',mapReady?(mapErr?'geladen, Hinweis: '+mapErr:'3D-Karte geladen'):(mapErr||'lädt …')],['Ampel-Datei Leipzig',fileState],['Blitzer',set.blitz?`${camState} · ${mobCams().length} mobile gemeldet`:'aus'],['Ton',audioState()],['Verkehrsmeldungen Autobahn',set.vwd?vwdState:'aus'],['Verkehrsfluss (TomTom)',flowState()],['Angekündigte Kontrollen',set.blitz?annState:'aus'],['Gemeinsame Daten',set.share?`an · ${SHARE.up} hochgeladen, ${PEND.length} wartend · ${SHARE.down} Beobachtungen von allen geladen${SHARE.last?' um '+SHARE.last:''}${SHARE.err?' · Fehler: '+SHARE.err:''}`:'aus'],['Baustellen',workState],['Straßenbahn-Fahrplan',tramState],['Fahrstreifen der Route',NAV?(NAV.lpState||'lädt …'):'nur während der Navigation'],['Wetterwarnungen',WX.state],['Overpass',OPS.ok||OPS.err?`${OPS.ok} ok, ${OPS.err} fehlgeschlagen · zuletzt ${OPS.last||'–'} (${(OPS.ms/1000).toFixed(1)} s)`:'noch keine Abfrage'],['Tempolimits',set.vlim?VL.state+(VL.cur?` · jetzt ${VL.cur.v==='none'?'ohne Limit':VL.cur.v+' km/h'}${VL.cur.cond?' (zeitlich)':''}${VL.cur.imp===1?' (aus Zone)':VL.cur.imp===2?' (vermutet)':''}`:' · jetzt unbekannt')+(NAV?` · Route ${NAV.lp?'mit':'noch ohne'} Straßendaten`:''):'aus'],['Ampeln geladen',`${SIG.size} gesamt · Online-Abruf: ${DIAG.load}`],
+  ['Aktuelle Straße',STR.name?`${STR.name} (Quelle: ${{osm:'OpenStreetMap',route:'Route',karte:'Kartenkacheln'}[STR.src]||STR.src})`:'unbekannt'],['Karte',mapReady?(mapErr?'geladen, Hinweis: '+mapErr:'3D-Karte geladen'):(mapErr||'lädt …')],['Ampel-Datei Leipzig',fileState],['Blitzer',set.blitz?`${camState} · ${mobCams().length} mobile gemeldet`:'aus'],['Ton',audioState()],['Verkehrsmeldungen Autobahn',set.vwd?vwdState:'aus'],['Verkehrsfluss (TomTom)',flowState()],['Angekündigte Kontrollen',set.blitz?annState:'aus'],['Gemeinsame Daten',set.share?`an · ${SHARE.up} hochgeladen, ${PEND.length} wartend · ${SHARE.down} Beobachtungen von allen geladen${SHARE.last?' um '+SHARE.last:''}${SHARE.err?' · Fehler: '+SHARE.err:''}`:'aus'],['Baustellen',workState],['Straßenbahn- und Bus-Fahrplan',tramState],['Fahrstreifen der Route',NAV?(NAV.lpState||'lädt …'):'nur während der Navigation'],['Wetterwarnungen',WX.state],['Overpass',OPS.ok||OPS.err?`${OPS.ok} ok, ${OPS.err} fehlgeschlagen · zuletzt ${OPS.last||'–'} (${(OPS.ms/1000).toFixed(1)} s)`:'noch keine Abfrage'],['Tempolimits',set.vlim?VL.state+(VL.cur?` · jetzt ${VL.cur.v==='none'?'ohne Limit':VL.cur.v+' km/h'}${VL.cur.cond?' (zeitlich)':''}${VL.cur.imp===1?' (aus Zone)':VL.cur.imp===2?' (vermutet)':''}`:' · jetzt unbekannt')+(NAV?` · Route ${NAV.lp?'mit':'noch ohne'} Straßendaten`:''):'aus'],['Ampeln geladen',`${SIG.size} gesamt · Online-Abruf: ${DIAG.load}`],
   ['Nächste Ampel',(()=>{if(!cur||!SIG.size)return '–';let b=1e9;for(const x of SIG.values()){const d=dist(cur,x);if(d<b)b=d}return fmt(b)+' entfernt'})()],
   ['Fahrtrichtung',heading==null?'noch unbekannt (erst losfahren)':Math.round(heading)+'°'],
   ['Navigation',R?`aktiv, ${(R.onRoute||[]).length} Ampeln auf der Route`:'aus (Ampeln werden per Fahrtrichtung erkannt)'],
@@ -2333,7 +2356,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  document.querySelectorAll('[data-share]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.share==set.share));
  document.querySelectorAll('[data-works]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.works==set.works));
  document.querySelectorAll('[data-blitz]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.blitz==set.blitz));
- document.querySelectorAll('[data-tram]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tram==set.tram));
+ document.querySelectorAll('[data-tram]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tram==set.tram));document.querySelectorAll('[data-bus]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bus==set.bus));
  document.querySelectorAll('[data-wx]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.wx==set.wx));
  document.querySelectorAll('[data-vwd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwd==set.vwd));
  document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.flow==set.flow));renderFlowInfo();
@@ -2349,6 +2372,7 @@ document.addEventListener('click',e=>{const rc=e.target.closest('[data-rcrit]');
  const sh=e.target.closest('[data-share]');if(sh){set.share=+sh.dataset.share;saveSet();renderSet();drawReps();if(set.share){syncShared(true);fetchReports(true)}}
  const wk=e.target.closest('[data-works]');if(wk){set.works=+wk.dataset.works;saveSet();renderSet();loadWorks()}
  const tr=e.target.closest('[data-tram]');if(tr){set.tram=+tr.dataset.tram;saveSet();renderSet();loadTrams();if(!set.tram)$('trH').classList.remove('on')}
+ const bu=e.target.closest('[data-bus]');if(bu){set.bus=+bu.dataset.bus;saveSet();renderSet();loadTrams()}
  const wq=e.target.closest('[data-wx]');if(wq){set.wx=+wq.dataset.wx;saveSet();renderSet();fetchWx(cur,true);drawWx()}
  const vw=e.target.closest('[data-vwd]');if(vw){set.vwd=+vw.dataset.vwd;saveSet();renderSet();if(set.vwd)loadVwd(true);else{drawVwd();$('alert').classList.remove('info')}}
  const gq=e.target.closest('[data-grn]');if(gq){set.grn=+gq.dataset.grn;saveSet();renderSet();render()}
@@ -2520,7 +2544,7 @@ async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
 if(location.hostname=='gw.test')window.__gw={OPS,flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,flowBuf,flowRoute,routeCandsFlow,stauCheck,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
-if(window.__gw)Object.assign(window.__gw,{setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
+if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,deps:tramDeps,near:tramNear,state:()=>tramState},setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
 
 }
