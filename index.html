@@ -415,7 +415,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='01.12.2026 · 13';
+const APP_VERSION='01.12.2026 · 14';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1058,55 +1058,71 @@ function checkCams(p){if(set.blitz&&!camFresh)loadCams();const a=camAhead(p),el=
  el.classList.add('on');el.classList.toggle('fast',fast);
  const w=camWarned.get(a.c.id)||0;if(fast&&Date.now()-w>300000){camWarned.set(a.c.id,Date.now());announce('blitz',`Achtung ${mob?'mobiler ':''}Blitzer. Erlaubt sind ${lim}.`,0)}
  if(camWarned.size>200)camWarned=new Map()}
-// ---------- Straßenbahn-Fahrplan (GTFS über GitHub Action) ----------
-let TRAM=null,tramState='lädt …',tramOpen=null,tramT=null;const TDEP=new Map(),TLOAD=new Map();
+// ---------- ÖPNV-Fahrplan (Straßenbahn + Bus) ----------
+// Der Fahrplan liegt im Zweig „fahrplan“ (ohne Verlauf, bei jedem Lauf ersetzt) und ist in Kacheln von ca. 2 x 2 km geteilt.
+// Die App lädt nur die Kacheln um Karte und Standort; jede Kachel ist für sich vollständig (Linien, Stand, Gültigkeit).
+// Geladene Kacheln liegen zusätzlich im Browser-Speicher (Cache) und funktionieren so auch ohne Netz.
+const FP_URL='https://raw.githubusercontent.com/DMS314/Gruenwelle/fahrplan/';
+let TRAM=null,tramState='lädt …',tramOpen=null,tramT=null,fpCache=null,fpBusy=false;const TILE=new Map(),TLOAD=new Map();
 const LPAL=['#0b74c4','#e03131','#2b8a3e','#f08c00','#7048e8','#c2255c','#0c8599','#5c940d','#d9480f','#1864ab','#a61e4d','#495057'];
-function lineCol(li){const L=TRAM&&TRAM.lines[li];if(!L)return['#0b74c4','#fff'];let c=L[1]?'#'+L[1]:LPAL[(parseInt(L[0])||[...L[0]].reduce((a,ch)=>a+ch.charCodeAt(0),0))%LPAL.length];
+// L = Linie [Name, Farbe, Art] mit Art 't' Straßenbahn, 'b' Bus
+function lineCol(L){if(!L)return['#0b74c4','#fff'];let c=L[1]?'#'+L[1]:LPAL[(parseInt(L[0])||[...L[0]].reduce((a,ch)=>a+ch.charCodeAt(0),0))%LPAL.length];
  const n=parseInt(c.slice(1),16),y=(((n>>16)&255)*299+((n>>8)&255)*587+(n&255)*114)/1000;return[c,y>160?'#1d2329':'#fff']}
-const isBus=li=>!!(TRAM&&TRAM.lines[li]&&TRAM.lines[li][2]==='b');
-const lineBadge=li=>{const[c,f]=lineCol(li);return`<span class="lb${isBus(li)?' bus':''}" title="${isBus(li)?'Bus':'Straßenbahn'}" style="background:${c};color:${f}">${esc(TRAM.lines[li][0])}</span>`};
-async function loadTrams(){if(!set.tram&&!set.bus){tramState='ausgeblendet';drawTrams();return}if(TRAM){drawTrams();return}
- try{const r=await tfetch('trams/stops.json',{cache:'no-cache'},30000);if(!r.ok)throw new Error(r.status);const j=await r.json();
-  const[y,m,d]=j.start.split('-').map(Number);TRAM={lines:j.lines,days:j.days,y,m,d,upd:j.updated,src:j.source,stops:j.stops.map(([i,n,lat,lon,l])=>({i,n,lat,lon,l}))};
-  // Linienart: 't' Straßenbahn, 'b' Bus (ältere Fahrplandateien ohne Art: nur Straßenbahn)
-  for(const L of TRAM.lines)if(L[2]!=='b')L[2]='t';for(const s of TRAM.stops){s.t=s.l.some(li=>!isBus(li));s.b=s.l.some(isBus)}
-  const nB=TRAM.stops.filter(s=>s.b&&!s.t).length;
-  const age=tramDay(new Date(Date.now()));tramState=`${TRAM.stops.length-nB} Bahn- und ${nB} reine Bushaltestellen, ${TRAM.lines.length} Linien, Stand ${j.updated}`+(age>=TRAM.days?' · Fahrplan veraltet':'')}
- catch(e){TRAM=null;tramState='Fahrplan noch nicht verfügbar'}drawTrams()}
+const isBus=L=>!!(L&&L[2]==='b');
+const lineBadge=L=>{const[c,f]=lineCol(L);return`<span class="lb${isBus(L)?' bus':''}" title="${isBus(L)?'Bus':'Straßenbahn'}" style="background:${c};color:${f}">${esc(L[0])}</span>`};
+async function fpOpen(){try{if(!window.caches)return null;if(!fpCache)fpCache=await caches.open('gw-fahrplan');return fpCache}catch(e){return null}}
+// Fahrplan-Datei holen: erst aus dem Netz (und im Cache ablegen), ohne Netz aus dem Cache
+async function fpGet(path,opt,ms){const url=FP_URL+path,c=await fpOpen();
+ try{const r=await tfetch(url,opt||{},ms);if(!r.ok)throw new Error(r.status);const j=JSON.parse(await r.text());
+  if(c)c.put(url,new Response(JSON.stringify(j),{headers:{'content-type':'application/json'}})).catch(()=>{});return j}
+ catch(e){if(c){const r=await c.match(url).catch(()=>null);if(r)return r.json()}throw e}}
+const tileKey=(lat,lon)=>Math.floor(lat/TRAM.tile[0])+'_'+Math.floor(lon/TRAM.tile[1]);
+async function loadTrams(){if(!set.tram&&!set.bus){tramState='ausgeblendet';drawTrams();return}if(TRAM){drawTrams();tramArea();return}
+ try{const j=await fpGet('meta.json',{cache:'no-cache'},30000);TRAM={upd:j.updated,src:j.source,tile:j.tile,keys:new Set(j.tiles),stops:new Map()};fpState()}
+ catch(e){TRAM=null;tramState='Fahrplan noch nicht verfügbar'}drawTrams();tramArea()}
+function fpState(){if(!TRAM)return;let nT=0,nB=0,old=0;for(const s of TRAM.stops.values()){if(s.t)nT++;else nB++}for(const T of TILE.values())if(tramDay(T,new Date())>=T.days)old++;
+ tramState=`${TILE.size} von ${TRAM.keys.size} Gebieten geladen: ${nT} Bahn- und ${nB} Bushaltestellen · Stand ${TRAM.upd}`+(old?' · Fahrplan veraltet':'')}
+// Kachel laden und ihre Haltestellen übernehmen
+function loadTile(k){if(TILE.has(k))return Promise.resolve(TILE.get(k));if(TLOAD.has(k))return TLOAD.get(k);
+ const pr=fpGet(`k/${k}.json`,{},20000).then(j=>{const[y,m,d]=j.start.split('-').map(Number);const L=j.L.map(x=>[x[0],x[1]||'',x[2]==='b'?'b':'t']),T={k,y,m,d,days:j.days,u:j.u,L};
+  for(const[i,n,lat,lon,li]of j.s){const l=li.map(x=>L[x]);TRAM.stops.set(k+':'+i,{id:k+':'+i,n,lat,lon,l,t:l.some(x=>!isBus(x)),b:l.some(isBus),T,j:j.d[i]})}
+  TILE.set(k,T);TRAMNEAR.clear();fpState();drawTrams();return T}).finally(()=>TLOAD.delete(k));
+ TLOAD.set(k,pr);return pr}
+// Kacheln um einen Punkt (3 x 3) nachladen
+function tramTiles(lat,lon){if(!TRAM||!(set.tram||set.bus)||lat==null)return;const[a,b]=tileKey(lat,lon).split('_').map(Number);
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=(a+dy)+'_'+(b+dx);if(TRAM.keys.has(k)&&!TILE.has(k))loadTile(k).catch(()=>{})}}
+function tramArea(){if(cur)tramTiles(cur.lat,cur.lon);if(mapReady&&map.getZoom()>=13){const c=map.getCenter();tramTiles(c.lat,c.lng)}}
+whenMap(()=>map.on('moveend',tramArea));setInterval(()=>{if(!document.hidden)tramArea()},10000);
 // Haltestelle mit Straßenbahn: Bahn-Symbol (wenn Straßenbahn an), sonst Bus-Symbol (wenn Bus an)
 function stopIco(s){return set.tram&&s.t?'ico-tram':set.bus&&s.b?'ico-bus':null}
-function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollection',features:TRAM.stops.filter(stopIco).map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.i,n:s.n,ico:stopIco(s)}}))}:EMPTY)}
-const tramDay=dt=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(TRAM.y,TRAM.m-1,TRAM.d))/864e5);
-function tramDeps(i){if(TDEP.has(i))return Promise.resolve(TDEP.get(i));if(TLOAD.has(i))return TLOAD.get(i);
- const pr=tfetch(`trams/d/${i}.json`,{},20000).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{TDEP.set(i,j);if(TDEP.size>60)TDEP.delete(TDEP.keys().next().value);return j}).finally(()=>TLOAD.delete(i));
- TLOAD.set(i,pr);return pr}
-// nächste Abfahrten: [{t (ms), li, h}]
-function nextDeps(j,nowMs,fromS,toS){const now=new Date(nowMs),di=tramDay(now),out=[];
- for(const dd of[di-1,di]){if(dd<0||dd>=TRAM.days)continue;
-  for(const[m,li,hi,mask]of j.d){if(!(mask>>dd&1))continue;const t=new Date(TRAM.y,TRAM.m-1,TRAM.d+dd,0,m).getTime(),rel=(t-nowMs)/1000;
-   if(rel>=fromS&&rel<=toS)out.push({t,li,h:j.h[hi]})}}
+function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollection',features:[...TRAM.stops.values()].filter(stopIco).map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.id,n:s.n,ico:stopIco(s)}}))}:EMPTY)}
+const tramDay=(T,dt)=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(T.y,T.m-1,T.d))/864e5);
+// nächste Abfahrten einer Haltestelle: [{t (ms), L, h}]
+function nextDeps(s,nowMs,fromS,toS){const T=s.T,j=s.j,now=new Date(nowMs),di=tramDay(T,now),out=[];if(!j)return out;
+ for(const dd of[di-1,di]){if(dd<0||dd>=T.days)continue;
+  for(const[m,li,hi,mask]of j.d){if(!(mask>>dd&1))continue;const t=new Date(T.y,T.m-1,T.d+dd,0,m).getTime(),rel=(t-nowMs)/1000;
+   if(rel>=fromS&&rel<=toS)out.push({t,L:T.L[li],h:j.h[hi]})}}
  return out.sort((a,b)=>a.t-b.t)}
-async function showTram(i){const s=TRAM&&TRAM.stops[i];if(!s)return;closeSheets();tramOpen=i;
- $('trN').textContent=s.n;$('trL').innerHTML=s.l.map(lineBadge).join('');$('trD').innerHTML='<p class="small">Abfahrten werden geladen …</p>';$('trS').textContent='';$('tramSheet').classList.add('on');
- try{await tramDeps(i)}catch(e){$('trD').innerHTML='<p class="small">Fahrplan für diese Haltestelle nicht verfügbar.</p>';return}renderTram();clearInterval(tramT);tramT=setInterval(()=>{if(!$('tramSheet').classList.contains('on')){clearInterval(tramT);tramOpen=null;return}renderTram()},15000)}
-function renderTram(){const j=TDEP.get(tramOpen);if(!j)return;const now=Date.now();
- if(tramDay(new Date(now))>=TRAM.days){$('trD').innerHTML='<p class="small">Der Fahrplan ist veraltet und wird bald automatisch erneuert.</p>';return}
- const L=nextDeps(j,now,-30,4*3600).slice(0,14);
+function showTram(id){const s=TRAM&&TRAM.stops.get(id);if(!s)return;closeSheets();tramOpen=id;
+ $('trN').textContent=s.n;$('trL').innerHTML=s.l.map(lineBadge).join('');$('trS').textContent='';$('tramSheet').classList.add('on');
+ renderTram();clearInterval(tramT);tramT=setInterval(()=>{if(!$('tramSheet').classList.contains('on')){clearInterval(tramT);tramOpen=null;return}renderTram()},15000)}
+function renderTram(){const s=TRAM&&TRAM.stops.get(tramOpen);if(!s)return;const now=Date.now();
+ if(tramDay(s.T,new Date(now))>=s.T.days){$('trD').innerHTML='<p class="small">Der Fahrplan ist veraltet und wird bald automatisch erneuert.</p>';return}
+ const L=nextDeps(s,now,-30,4*3600).slice(0,14);
  $('trD').innerHTML=L.length?L.map(x=>{const min=Math.round((x.t-now)/60000),hh=new Date(x.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-  return`<div class="dep">${lineBadge(x.li)}<span class="h">${esc(x.h)}</span><em>${min<=0?'jetzt':min<60?'in '+min+' min':hh}</em>${min>0&&min<60?`<small>${hh}</small>`:''}</div>`}).join(''):'<p class="small">In den nächsten 4 Stunden keine Abfahrten.</p>';
- $('trS').textContent=`Planmäßige Zeiten, keine Echtzeit-Verspätungen. ${TRAM.src}, Stand ${TRAM.upd}.`}
+  return`<div class="dep">${lineBadge(x.L)}<span class="h">${esc(x.h)}</span><em>${min<=0?'jetzt':min<60?'in '+min+' min':hh}</em>${min>0&&min<60?`<small>${hh}</small>`:''}</div>`}).join(''):'<p class="small">In den nächsten 4 Stunden keine Abfahrten.</p>';
+ $('trS').textContent=`Planmäßige Zeiten, keine Echtzeit-Verspätungen. ${TRAM.src}, Stand ${s.T.u}.`}
 // Straßenbahn an der Ampel voraus: fährt in Kürze an einer Haltestelle in der Nähe ab?
 const TRAMNEAR=new Map();
 function tramNear(s){if(!set.tram||!TRAM||!s)return null;let near=TRAMNEAR.get(s.id);
- if(!near){near=TRAM.stops.filter(t=>t.t&&Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
+ if(!near){tramTiles(s.lat,s.lon);near=[...TRAM.stops.values()].filter(t=>t.t&&Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
  if(!near.length)return null;const now=Date.now();let best=null;
- for(const t of near){const j=TDEP.get(t.i);if(!j){tramDeps(t.i).catch(()=>{});continue}
-  for(const x of nextDeps(j,now,-40,150)){if(isBus(x.li))continue;const dt=(x.t-now)/1000;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,li:x.li,h:x.h,stop:t.n}}}
+ for(const t of near)for(const x of nextDeps(t,now,-40,150)){if(isBus(x.L))continue;const dt=(x.t-now)/1000;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n}}
  return best}
 function tramHint(){const el=$('trH'),b=tgt&&tgt.s?tramNear(tgt.s):null;
  if(!b){el.classList.remove('on');return}
- const L=TRAM.lines[b.li][0],w=b.dt<=10?"fährt ab":`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
- el.textContent=`Bahn ${L} → ${b.h} ${w} · Ampel kann umschalten`;el.classList.add('on')}
+ const w=b.dt<=10?"fährt ab":`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
+ el.textContent=`Bahn ${b.L[0]} → ${b.h} ${w} · Ampel kann umschalten`;el.classList.add('on')}
 // ---------- Wetterwarnungen (DWD über Bright Sky) ----------
 const WX={list:[],at:0,pos:null,state:'aus',seen:new Set(LS.get('gw_wxseen',[])),loc:''};
 const WXRANK={minor:1,moderate:2,severe:3,extreme:4},WXNAME={minor:'Wetterwarnung',moderate:'Markantes Wetter',severe:'Unwetterwarnung',extreme:'Extremes Unwetter'};
@@ -2548,7 +2564,7 @@ async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
 if(location.hostname=='gw.test')window.__gw={OPS,flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,flowBuf,flowRoute,routeCandsFlow,stauCheck,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
-if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,deps:tramDeps,near:tramNear,state:()=>tramState},setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
+if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,tile:loadTile,area:tramTiles,near:tramNear,state:()=>tramState},setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
 
 }

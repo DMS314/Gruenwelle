@@ -3,8 +3,11 @@
 Aufruf: python3 build_trams.py <gtfs.zip> <zielordner> <west,süd,ost,nord>
 
 Ergebnis:
-  trams/stops.json  Haltestellen mit Linien und Koordinaten; Linien als [Name, Farbe, Art] mit Art 't' Straßenbahn, 'b' Bus
-  trams/d/<n>.json  Abfahrten je Haltestelle als [Minute, Linie, Ziel, Tage-Bitmaske]
+  <ziel>/meta.json       Stand, Quelle, Kachelgröße und Liste der Kacheln
+  <ziel>/k/<y>_<x>.json  Kachel (0,02° x 0,03°, ca. 2 x 2 km), für sich vollständig: u Stand, start/days Gültigkeit,
+                         L Linien [Name, Farbe, Art] mit Art 't' Straßenbahn / 'b' Bus, s Haltestellen [Nr, Name, lat, lon, Linien],
+                         d Abfahrten je Haltestelle {h: Ziele, d: [Minute, Linie, Ziel, Tage-Bitmaske]}
+Die Daten liegen im Zweig 'fahrplan' (ohne Verlauf, bei jedem Lauf ersetzt), nicht in main.
 Die Bitmaske gilt ab 'start' (Datum der Erstellung, Ortszeit) für 'days' Tage.
 """
 import csv, io, json, math, os, sys, zipfile, datetime, collections, shutil
@@ -206,26 +209,53 @@ order = sorted(range(len(lines)), key=lambda i: (lines[i][2] != 't', int(lines[i
 remap = {old: new for new, old in enumerate(order)}
 lines = [lines[i] for i in order]
 
+# Ausgabe in Kacheln (ca. 2 x 2 km): die App lädt nur die Kacheln in ihrer Nähe
+TLAT, TLON = 0.02, 0.03
+
+
+def tkey(la, lo):
+    return f'{math.floor(la / TLAT)}_{math.floor(lo / TLON)}'
+
+
 tmp = dst + '.tmp'
 shutil.rmtree(tmp, ignore_errors=True)
-os.makedirs(os.path.join(tmp, 'd'))
-out_stops = []
+os.makedirs(os.path.join(tmp, 'k'))
+# Jede Kachel ist für sich vollständig (eigene Linienliste, Stand, Startdatum), damit nie Kacheln
+# verschiedener Läufe durcheinander geraten (z. B. aus dem Offline-Speicher der App).
+tiles = {}
+n_stops = 0
 for n_, (g, gr) in enumerate(sorted(groups.items(), key=lambda x: x[1]['name'])):
     la = sum(p[0] for p in gr['pts']) / len(gr['pts'])
     lo = sum(p[1] for p in gr['pts']) / len(gr['pts'])
-    out_stops.append([n_, gr['name'], round(la, 6), round(lo, 6), sorted(remap[x] for x in gr['lines'])])
+    k = tkey(la, lo)
+    t = tiles.setdefault(k, {'u': today.isoformat(), 'start': today.isoformat(), 'days': DAYS, 'L': [], 's': [], 'd': {}, '_li': {}})
+
+    def loc(li):
+        gi = remap[li]
+        if gi not in t['_li']:
+            t['_li'][gi] = len(t['L'])
+            t['L'].append(lines[gi])
+        return t['_li'][gi]
+    t['s'].append([n_, gr['name'], round(la, 6), round(lo, 6), sorted(loc(x) for x in sorted(gr['lines'], key=lambda x: remap[x]))])
     hl = [h for h, _ in sorted(heads[g].items(), key=lambda x: x[1])]
-    d = sorted([m, remap[li], hi, mask] for (m, li, hi), mask in deps[g].items())
-    with open(os.path.join(tmp, 'd', f'{n_}.json'), 'w', encoding='utf-8') as f:
-        json.dump({'h': hl, 'd': d}, f, separators=(',', ':'), ensure_ascii=False)
+    t['d'][n_] = {'h': hl, 'd': sorted([m, loc(li), hi, mask] for (m, li, hi), mask in deps[g].items())}
+    n_stops += 1
+size = 0
+for k, t in tiles.items():
+    del t['_li']
+    fn = os.path.join(tmp, 'k', f'{k}.json')
+    with open(fn, 'w', encoding='utf-8') as f:
+        json.dump(t, f, separators=(',', ':'), ensure_ascii=False)
+    size += os.path.getsize(fn)
 meta = {
-    'updated': today.isoformat(), 'start': today.isoformat(), 'days': DAYS,
+    'updated': today.isoformat(), 'days': DAYS,
     'source': 'Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0',
-    'lines': lines, 'stops': out_stops,
+    'tile': [TLAT, TLON], 'tiles': sorted(tiles), 'stops': n_stops,
 }
-with open(os.path.join(tmp, 'stops.json'), 'w', encoding='utf-8') as f:
+with open(os.path.join(tmp, 'meta.json'), 'w', encoding='utf-8') as f:
     json.dump(meta, f, separators=(',', ':'), ensure_ascii=False)
 shutil.rmtree(dst, ignore_errors=True)
 os.replace(tmp, dst)
 tot = sum(len(v) for v in deps.values())
-print(f'{len(out_stops)} Haltestellen, {len(lines)} Linien im Gebiet ({", ".join(l[0] for l in lines)}), {tot} Abfahrtszeilen')
+print(f'{n_stops} Haltestellen in {len(tiles)} Kacheln ({size / 1e6:.1f} MB, größte {max(os.path.getsize(os.path.join(dst, "k", k + ".json")) for k in tiles) / 1e3:.0f} kB), '
+      f'{len(lines)} Linien im Gebiet ({", ".join(l[0] for l in lines)}), {tot} Abfahrtszeilen')
