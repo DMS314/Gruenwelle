@@ -363,8 +363,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Testfahrt</h3><div class="row"><button class="btn" id="simRnd" style="flex:1">Testfahrt simulieren</button></div>
  <p class="small">Fährt eine Route mit erfundener Position ab, um Navigation, Ampelanzeige, Spurassistent und Warnungen zu testen. Ziel über „Wohin?“ wählen und „Simulieren“ tippen, oder hier ein zufälliges Ziel 2 bis 4 km entfernt. Während der Simulation lernt die App nichts und teilt nichts.</p>
  <h3>Daten sichern</h3>
- <p class="small" id="dataInfo"></p><p class="small">Gespeicherte Orte, gelernte Ampeln, eigene Meldungen und Einstellungen. Achtung: Wer das Symbol auf dem Homebildschirm löscht, löscht bei iOS auch alle diese Daten. Vorher „Exportieren“ und die Datei in „Dateien“ sichern, danach in der neuen Verknüpfung „Importieren“.</p>
- <div class="row"><button class="btn" id="exp">Exportieren</button><button class="btn" id="copy">Kopieren</button><label class="btn" style="display:inline-flex;align-items:center">Importieren<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+ <p class="small" id="dataInfo"></p><p class="small">Gespeicherte Orte, gelernte Ampeln, eigene Meldungen und Einstellungen. Achtung: Wer das Symbol auf dem Homebildschirm löscht, löscht bei iOS auch alle diese Daten. Vorher „Exportieren“ und die Datei in „Dateien“ sichern, danach in der neuen Verknüpfung „Importieren“. Alternativ: in Safari „Kopieren“, dann in der App „Einfügen“.</p>
+ <div class="row"><button class="btn" id="exp">Exportieren</button><button class="btn" id="copy">Kopieren</button><label class="btn" style="display:inline-flex;align-items:center">Importieren<input type="file" id="imp" hidden></label><button class="btn" id="paste">Einfügen</button></div>
  <h3>Ampeln</h3><div class="row"><button class="btn" id="reload">Ampeln neu laden</button><button class="btn" id="wipe">Alle Daten löschen</button></div>
  <h3>Vollbild</h3><div class="row"><button class="btn" id="fsSet"><svg width="20" height="20" style="vertical-align:-4px;margin-right:6px" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Vollbild ohne Leisten</button></div><p class="small" id="fsInfo"></p>
  <h3>Fahrt</h3><div class="row"><button class="btn" id="stop">Fahrt beenden</button></div>
@@ -397,7 +397,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='01.12.2026 · 7';
+const APP_VERSION='01.12.2026 · 8';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -2245,7 +2245,7 @@ $('aNo').onclick=()=>{if(curAlert)removeRep(curAlert);mobAsk=null};
 $('types').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;const tk=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)),r={id:Date.now(),type:b.dataset.t,lat:cur.lat,lon:cur.lon,t:Date.now(),tok:tk};REPS.push(r);answered.add(r.id);saveReps();drawReps();closeSheets();toast(TYPES[r.type].n+(set.share?' gemeldet, sichtbar für alle':' gespeichert'));
  if(set.share)rpc('add_report',{p_type:r.type,p_lat:r.lat,p_lon:r.lon,p_token:r.tok}).then(id=>{r.sid=id;answered.add('s'+id);saveReps()}).catch(()=>{})};
 // ---------- Bedienung ----------
-let tt;const toast=m=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)};
+let tt;const toast=(m,ms)=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2200)};
 const closeSheets=()=>{document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));if(typeof healSoon==='function')healSoon()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('searchSheet').addEventListener('click',e=>{if(e.target.matches('[data-close]')){clearTimeout(qt);qn++}});
@@ -2312,12 +2312,33 @@ $('exp').onclick=async()=>{const name='gruenwelle-daten-'+new Date().toISOString
 async function shareCity(){const txt=cityReport();try{if(navigator.share){await navigator.share({title:'Grünwelle: Rückmeldung Ampelprognose',text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(txt);toast('Bericht kopiert')}catch(e){toast('Teilen nicht möglich')}}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(exportText());toast('Daten kopiert')}catch(e){toast('Kopieren nicht erlaubt')}};
-$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());
- for(const k in j.obs||{}){const o=OBS[k]||(OBS[k]={g:[],p:[],r:[]}),n=j.obs[k];for(const x of['g','p','r','q'])if(Array.isArray(n[x]))o[x]=[...new Map([...o[x],...n[x]].map(v=>[JSON.stringify(v),v])).values()].slice(-200)}
- for(const r of j.reports||[])if(TYPES[r.type]&&!REPS.some(x=>x.id===r.id))REPS.push(r);
- let nf=0;for(const f of j.favs||[])if(f&&isFinite(f.lat)&&isFinite(f.lon)&&!FAV.some(x=>x.id===f.id||dist(x,f)<15)){FAV.push(f);nf++}
- const ns=j.set&&typeof j.set==='object';if(ns){Object.assign(set,j.set);saveSet()}
- saveObs();saveReps();saveFav();fitCache.clear();drawReps();renderLearn();toast(`Daten importiert${nf?` · ${nf} Ort${nf==1?'':'e'}`:''}`);if(ns&&!NAV)setTimeout(()=>location.reload(),1500)}catch(err){toast('Datei nicht lesbar')}};
+// Import: Datei, Einfügen aus Zwischenablage. Felder generisch zusammenführen (früher fehlte o.q bei neuen Ampeln → „nicht lesbar“).
+const OBS_LIM={sd:12};
+function importData(txt){
+ txt=String(txt||'').replace(/^﻿/,'').trim();const i0=txt.indexOf('{'),i1=txt.lastIndexOf('}');
+ if(i0<0)throw{msg:txt?'Keine Grünwelle-Daten gefunden':'Datei ist leer'};if(i1<=i0)throw{msg:'Daten abgeschnitten (unvollständig gespeichert)'};let j;
+ try{j=JSON.parse(txt.slice(i0,i1+1))}catch(e){throw{msg:txt.length<50?'Inhalt leer oder abgeschnitten':'Daten beschädigt (kein gültiges JSON)'}}
+ if(!j||typeof j!=='object'||!(j.obs||j.favs||j.reports||j.set))throw{msg:'Keine Grünwelle-Daten in der Datei'};
+ let na=0,bad=0;
+ for(const k in (j.obs&&typeof j.obs==='object')?j.obs:{}){try{const n=j.obs[k];if(!n||typeof n!=='object')continue;
+  const o=OBS[k]||(OBS[k]={g:[],p:[],r:[],q:[]});
+  for(const x in n){const v=n[x];
+   if(Array.isArray(v)){const m=[...new Map([...(Array.isArray(o[x])?o[x]:[]),...v].map(y=>[JSON.stringify(y),y])).values()];
+    m.sort((p,q)=>(Array.isArray(p)?p[0]:p)-(Array.isArray(q)?q[0]:q));o[x]=m.slice(-(OBS_LIM[x]||200))}
+   else if(o[x]==null&&v!=null&&typeof v!=='object')o[x]=v}
+  for(const x of['g','p','r'])if(!Array.isArray(o[x]))o[x]=[];na++}catch(e){bad++}}
+ for(const r of Array.isArray(j.reports)?j.reports:[])if(r&&TYPES[r.type]&&!REPS.some(x=>x.id===r.id))REPS.push(r);
+ let nf=0;for(const f of Array.isArray(j.favs)?j.favs:[])if(f&&isFinite(f.lat)&&isFinite(f.lon)&&!FAV.some(x=>x.id===f.id||dist(x,f)<15)){FAV.push(f);nf++}
+ const ns=j.set&&typeof j.set==='object'&&!Array.isArray(j.set);if(ns){Object.assign(set,j.set);saveSet()}
+ saveObs();saveReps();saveFav();fitCache.clear();try{drawReps();renderLearn()}catch(e){}
+ toast(`Daten importiert · ${na} Ampel${na==1?'':'n'}${nf?` · ${nf} Ort${nf==1?'':'e'}`:''}${bad?` · ${bad} fehlerhaft übersprungen`:''}`);
+ if(ns&&!NAV)setTimeout(()=>location.reload(),1800)}
+const impErr=e=>{toast('Import fehlgeschlagen: '+(e&&e.msg||'Datei nicht lesbar ('+((e&&e.message)||e)+')'),6000);try{console.warn('Import',e)}catch(_){}};
+$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let txt;
+ try{txt=await f.text()}catch(err){try{txt=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsText(f)})}catch(e2){impErr({msg:'Datei konnte nicht geöffnet werden. Liegt sie noch in iCloud? Erst in „Dateien“ antippen, dann erneut versuchen.'});return}}
+ try{importData(txt)}catch(err){impErr(err)}};
+$('paste').onclick=async()=>{let txt;try{txt=await navigator.clipboard.readText()}catch(e){toast('Einfügen nicht erlaubt. Bitte erneut tippen und „Einfügen“ bestätigen.',5000);return}
+ try{importData(txt)}catch(err){impErr(err)}};
 $('reload').onclick=()=>{if(cur)loadSignals(cur,true);else toast('Erst Fahrt starten')};
 $('wipe').onclick=()=>{if($('wipe').dataset.sure){OBS={};GRNS={ok:0,no:0,wait:0,d:[]};LS.set('gw_grn',GRNS);REPS=[];saveObs();saveReps();fitCache.clear();drawReps();renderLearn();LEARNED=new Set();updateSigs();toast('Gelöscht');delete $('wipe').dataset.sure;$('wipe').textContent='Alle Daten löschen'}
  else{$('wipe').dataset.sure=1;$('wipe').textContent='Wirklich löschen?';setTimeout(()=>{delete $('wipe').dataset.sure;$('wipe').textContent='Alle Daten löschen'},4000)}};
