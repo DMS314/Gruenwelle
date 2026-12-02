@@ -1,0 +1,179 @@
+{
+ "stream_zeit": "2026-12-02T17:39:44Z",
+ "entities": 96596,
+ "lvb_betreiber": [
+  "LVB"
+ ],
+ "lvb_linien_statisch": 70,
+ "trip_updates_gesamt": 96161,
+ "trip_ids_im_statischen_feed": 86528,
+ "trip_updates_lvb": 1230,
+ "trip_updates_mit_halt_in_leipzig": 1415,
+ "lvb_linien_mit_echtzeit": {
+  "4 (Tram)": 60,
+  "74 (Bus)": 55,
+  "7 (Tram)": 54,
+  "11 (Tram)": 53,
+  "10 (Tram)": 52,
+  "1 (Tram)": 51,
+  "14 (Tram)": 51,
+  "15 (Tram)": 51,
+  "8 (Tram)": 51,
+  "3 (Tram)": 50,
+  "9 (Tram)": 49,
+  "70 (Bus)": 46,
+  "16 (Tram)": 46,
+  "2 (Tram)": 45,
+  "90 (Bus)": 44,
+  "60 (Bus)": 42,
+  "65 (Bus)": 41,
+  "79 (Bus)": 40,
+  "89 (Bus)": 40,
+  "SEV14 (Bus)": 40,
+  "SEV3 (Bus)": 40,
+  "80 (Bus)": 40,
+  "12 (Tram)": 38,
+  "72 (Bus)": 23,
+  "73 (Bus)": 23,
+  "75 (Bus)": 20,
+  "67 (Bus)": 17,
+  "71 (Bus)": 12,
+  "84 (Bus)": 10,
+  "81 (Bus)": 10,
+  "76 (Bus)": 9,
+  "82 (Bus)": 8,
+  "131 (Bus)": 8,
+  "86 (Bus)": 7,
+  "85 (Bus)": 3,
+  "172 (Bus)": 1
+ },
+ "lvb_ausfaelle": 0,
+ "lvb_verspaetung": {
+  "anzahl": 1227,
+  "mittel_s": 33,
+  "max_s": 1015,
+  "puenktlich_anteil": 0.82
+ },
+ "lvb_beispiele": [
+  {
+   "linie": "11",
+   "trip_id": "3gcr",
+   "start": "20261202 ",
+   "halte_mit_echtzeit": 12,
+   "erste_verspaetung_s": 0
+  },
+  {
+   "linie": "79",
+   "trip_id": "oo8m",
+   "start": "20261202 ",
+   "halte_mit_echtzeit": 11,
+   "erste_verspaetung_s": 0
+  },
+  {
+   "linie": "67",
+   "trip_id": "5ajc",
+   "start": "20261202 ",
+   "halte_mit_echtzeit": 2,
+   "erste_verspaetung_s": 0
+  },
+  {
+   "linie": "89",
+   "trip_id": "3e8g",
+   "start": "20261202 ",
+   "halte_mit_echtzeit": 3,
+   "erste_verspaetung_s": 0
+  },
+  {
+   "linie": "2",
+   "trip_id": "5v",
+   "start": "20261202 ",
+   "halte_mit_echtzeit": 7,
+   "erste_verspaetung_s": 0
+  },
+  {
+   "linie": "12",
+   "trip_id": "13xbz",
+   "start": "20261202 ",
+   "halte_mit_echtzeit": 1,
+   "erste_verspaetung_s": 0
+  },
+  {
+   "linie": "67",
+   "trip_id": "19jsh",
+   "start": "20261202 ",
+   "halte_mit_echtzeit": 2,
+   "erste_verspaetung_s": 0
+  },
+  {
+   "linie": "4",
+   "trip_id": "ai",
+   "start": "20261202 ",
+   "halte_mit_echtzeit": 2,
+   "erste_verspaetung_s": 0
+  }
+ ],
+ "stoerungsmeldungen_gesamt": 435,
+ "stoerungsmeldungen_leipzig": [],
+ "top_betreiber_mit_echtzeit": [
+  [
+   "?",
+   9633
+  ],
+  [
+   "Hamburger Verkehrsverbund",
+   5967
+  ],
+  [
+   "Verkehrsverbund Rhein-Sieg",
+   4538
+  ],
+  [
+   "Verkehrsverbund Stuttgart",
+   4158
+  ],
+  [
+   "Berliner Verkehrsbetriebe",
+   3873
+  ],
+  [
+   "Verkehrsverbund Rhein-Neckar",
+   3820
+  ],
+  [
+   "Stadtwerke München",
+   3338
+  ],
+  [
+   "Münchner Verkehrs- und Tarifverbund",
+   3023
+  ],
+  [
+   "traffiQ",
+   2299
+  ],
+  [
+   "Großraumverkehr Hannover",
+   1871
+  ],
+  [
+   "Verkehrsverbund Oberelbe",
+   1689
+  ],
+  [
+   "Tarifverb Region Braunschweig",
+   1567
+  ],
+  [
+   "MittelSachsen",
+   1381
+  ],
+  [
+   "VGM/VRL",
+   1360
+  ],
+  [
+   "Karlsruher Verkehrsverbund",
+   1342
+  ]
+ ]
+}
