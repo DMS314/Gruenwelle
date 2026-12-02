@@ -417,7 +417,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='02.12.2026 · 2';
+const APP_VERSION='02.12.2026 · 4';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -884,7 +884,7 @@ const PREVIEW_ACTIVE=()=>typeof PREVIEW!=='undefined'&&!!PREVIEW;
 let LEARNED=new Set(),tgtId=null,sigQueued=false;
 // Bedarfsampeln: echte Ampeln, die meist dunkel sind und nur bei Bedarf Rot zeigen (z. B. Haltestellen-Ampel, wenn Bus/Bahn hält).
 // Alle Ampelpunkte im Umkreis von 30 m werden blass gezeigt, nicht als „Ampel voraus“ angesagt, nicht gelernt und nicht auf Routen gezählt.
-const BEDARF=[[51.31962,12.42210,'Haltestellen-Ampel Holzhäuser/Rudolph-Herrmann-Str. (stadtauswärts, nur bei Bus/Bahn)']];
+const BEDARF=[[51.319325,12.42055,'Haltestellen-Ampel Holzhäuser/Rudolph-Herrmann-Str. (Rathaus Stötteritz, nur bei Bus/Bahn)']];
 const isBd=s=>s.bd??(s.bd=BEDARF.some(b=>dist(s,{lat:b[0],lon:b[1]})<30));
 // Eine Ampel je Kreuzung: Ampeln, die weniger als 40 m auseinander stehen, bilden eine Gruppe. Gezeigt wird die für deine
 // Fahrtrichtung zuständige: die nächste Ampel (Ziel), sonst die erste auf der Route, sonst die erste, die du in Fahrtrichtung erreichst.
