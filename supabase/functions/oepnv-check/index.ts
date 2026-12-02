@@ -30,7 +30,9 @@ function client() {
 
 async function pull(c: any, sub: string) {
   const t0 = Date.now();
-  const r = await fetch(`${H}/${sub}/clientPullService?subscriptionID=${sub}`, { headers: { "Accept-Encoding": "gzip" }, client: c } as any);
+  // Adresse laut Mobilithek-Abo-Seite; ältere Form als Ersatz
+  let r = await fetch(`https://mobilithek.info:8443/mobilithek/api/v1.0/container/subscription?subscriptionID=${sub}`, { headers: { "Accept-Encoding": "gzip" }, client: c } as any);
+  if (r.status === 403 || r.status === 404) { await r.body?.cancel(); r = await fetch(`${H}/${sub}/clientPullService?subscriptionID=${sub}`, { headers: { "Accept-Encoding": "gzip" }, client: c } as any); }
   const buf = new Uint8Array(await r.arrayBuffer());
   const hd: Record<string, string> = {};
   for (const k of ["content-type", "etag", "last-modified", "date"]) { const v = r.headers.get(k); if (v) hd[k] = v; }
