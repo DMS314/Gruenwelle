@@ -1,0 +1,65 @@
+name: Prüfung Mobilithek (ÖPNV-Echtzeit)
+
+# Braucht zwei Repository-Geheimnisse (Settings → Secrets and variables → Actions):
+#   MOBILITHEK_P12_B64   Maschinenzertifikat (.p12) als Base64-Text
+#   MOBILITHEK_P12_PASS  Passwort aus der SMS
+# Das Zertifikat wird nur im Lauf entpackt und nie gespeichert oder ausgegeben.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/check_mobilithek.py
+      - .github/workflows/mobilithek-check.yml
+      - debug/mobilithek_trigger.txt
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUB_SIRI: '1065021033039159296'
+      SUB_GTFSRT: '1065018294355759104'
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install gtfs-realtime-bindings
+      - name: Zertifikat entpacken
+        env:
+          P12: ${{ secrets.MOBILITHEK_P12_B64 }}
+          PASS: ${{ secrets.MOBILITHEK_P12_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/c" debug
+          if [ -z "$P12" ] || [ -z "$PASS" ]; then echo "Geheimnisse fehlen" > debug/mobilithek_status.txt; exit 0; fi
+          printf '%s' "$P12" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/c/m.p12"
+          openssl pkcs12 -in "$RUNNER_TEMP/c/m.p12" -passin env:PASS -nokeys -clcerts -out "$RUNNER_TEMP/c/cert.pem" 2>/dev/null \
+            || openssl pkcs12 -legacy -in "$RUNNER_TEMP/c/m.p12" -passin env:PASS -nokeys -clcerts -out "$RUNNER_TEMP/c/cert.pem"
+          openssl pkcs12 -in "$RUNNER_TEMP/c/m.p12" -passin env:PASS -nocerts -nodes -out "$RUNNER_TEMP/c/key.pem" 2>/dev/null \
+            || openssl pkcs12 -legacy -in "$RUNNER_TEMP/c/m.p12" -passin env:PASS -nocerts -nodes -out "$RUNNER_TEMP/c/key.pem"
+          openssl x509 -in "$RUNNER_TEMP/c/cert.pem" -noout -enddate | sed "s/^/Zertifikat /" > debug/mobilithek_status.txt
+      - name: Abos abrufen
+        run: |
+          [ -f "$RUNNER_TEMP/c/key.pem" ] || exit 0
+          for s in SIRI GTFSRT; do
+            id=$(eval echo \$SUB_$s)
+            code=$(curl -s --compressed -H 'Accept-Encoding: gzip' --cert "$RUNNER_TEMP/c/cert.pem" --key "$RUNNER_TEMP/c/key.pem" \
+              -D "$RUNNER_TEMP/h_$s.txt" -o "$RUNNER_TEMP/d_$s" -w '%{http_code} %{size_download} %{time_total}' \
+              "https://mobilithek.info:8443/mobilithek/api/v1.0/subscription/$id/clientPullService?subscriptionID=$id" || echo "curl-Fehler")
+            echo "$s: HTTP $code" >> debug/mobilithek_status.txt
+            grep -i "^content-type\|^etag\|^last-modified\|^content-encoding" "$RUNNER_TEMP/h_$s.txt" | sed "s/^/$s /" >> debug/mobilithek_status.txt || true
+          done
+      - name: Auswerten
+        run: |
+          python3 tools/check_mobilithek.py "$RUNNER_TEMP/d_SIRI" "$RUNNER_TEMP/d_GTFSRT" debug/mobilithek_status.txt debug/mobilithek_check.json || true
+          rm -rf "$RUNNER_TEMP/c"
+      - name: Ergebnis committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add debug/mobilithek_check.json debug/mobilithek_status.txt 2>/dev/null || true
+          git commit -m "Prüfung Mobilithek: Ergebnis" || exit 0
+          git pull --rebase -X theirs || true
+          git push
