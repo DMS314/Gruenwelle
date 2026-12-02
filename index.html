@@ -47,7 +47,7 @@ html{background:var(--card)}body{background:var(--bg)}
 .sig{background:#111;border-radius:10px;padding:5px;display:grid;gap:4px;position:relative}
 .sig i{width:13px;height:13px;border-radius:50%;background:#333;display:block}
 .sig i.r.on{background:var(--red);box-shadow:0 0 10px var(--red)}.sig i.y.on{background:var(--amber)}.sig i.g.on{background:var(--green);box-shadow:0 0 10px var(--green)}
-.sig.est{outline:2px dashed var(--amber);outline-offset:2px}.sig b{position:absolute;inset:0;display:none;place-items:center;color:#fff;font-size:17px}.sig.unk b{display:grid}
+.sig.est{outline:2px dashed var(--amber);outline-offset:2px}.sig.q{opacity:.4}.qw .cd,.qw .hint,.qw .src{white-space:normal;overflow:visible}.sig b{position:absolute;inset:0;display:none;place-items:center;color:#fff;font-size:17px}.sig.unk b{display:grid}
 .cd{font-size:20px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hint{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.src{font-size:12px;color:var(--mute);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spd{text-align:center;border:3px solid var(--line);border-radius:50%;width:56px;height:56px;display:grid;place-content:center;line-height:1}
 .spd b{font-size:21px}.spd small{font-size:11px;color:var(--mute)}
@@ -417,7 +417,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='02.12.2026 · 4';
+const APP_VERSION='02.12.2026 · 5';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1564,17 +1564,39 @@ function grnShow(on){const w=$('spdW'),b=$('grnBtn');on=!!on;w.classList.toggle(
 // Zeile über der Quelle: für welche Fahrtrichtung die Anzeige gilt, Grünpfeil-Schild, Rückgriff auf Geradeaus-Daten
 function tNote(m){const t=tgt&&tgt.turn,p=[];if(t&&TURN_TXT[t])p.push('Für '+TURN_TXT[t]+(m&&m.fb?' (noch aus Geradeaus-Daten)':''));
  if(tgt&&(t==='r'||!t)&&(tgt.rtr||rtrTag(VL.m)))p.push('Grünpfeil: nach Halt rechts abbiegen erlaubt');return p.length?p.join(' · ')+' · ':''}
+// ---------- Rückstau ----------
+// Steht man mehr als 45 m vor der Ampel, stehen Autos davor: ca. 7,5 m je Auto, gezählt ab ca. 10 m vor dem Ampelpunkt (Haltelinie).
+// Über die Haltelinie kommt ca. alle 1,8 s ein Auto (Sättigungsverkehr ~2.000 Autos/h), das erste ca. 2 s nach Grünbeginn.
+// Abgeglichen mit der Fahrt vom 02.12.2026 15:25–15:30 (Rückstau 280 m, durch in der 3. Grünphase, ca. 18 Autos je Grün).
+// Der Rückstau gilt, bis man wieder zügig fährt (> 29 km/h), 30 s nicht mehr gestanden hat oder näher als 35 m an der Ampel ist.
+const Q_M=7.5,Q_S=1.8,Q_ANF=2,Q_L=10;let QS={id:null,t:0,st:false};
+function queueAt(s,d,waiting){const now=Date.now();if(QS.id!==s.id)QS={id:s.id,t:0,st:false};
+ const still=!waiting&&v<1&&d>=45&&d<450;if(still)QS.t=now;
+ const on=!!QS.t&&!waiting&&d>=35&&v<=8&&now-QS.t<=30000;if(!on){QS.st=false;return null}
+ const q={n:Math.max(1,Math.round((d-Q_L)/Q_M)),d,neu:still&&!QS.st};QS.st=still;return q}
+// In welcher Grünphase kommt man durch? Im laufenden Grün fließen noch ca. Restgrün/2 s Autos ab, danach je Grünphase ca. Grünzeit/2 s
+// (Anfahren und Gelb gleichen sich ungefähr aus). k = 0: noch in diesem Grün, 1: nächstes Grün, 2: übernächstes …; eta in Sekunden bis zur Haltelinie.
+// lo/hi: dasselbe mit 2 Autos weniger/mehr. Liegt man an der Grenze zweier Grünphasen, zeigt die Anzeige beide.
+function queueEtaR(m,n,now){const e=queueEta(m,n,now);e.lo=queueEta(m,Math.max(0,n-2),now).k;e.hi=queueEta(m,n+2,now).k;return e}
+function queueEta(m,n,now){const ph=phaseOf(m,now),cap=Math.max(3,Math.floor(m.G/Q_S));let rest=n,ts;
+ if(ph.st==='g'){const c0=Math.floor(Math.max(0,ph.left)/Q_S);if(rest<c0)return{k:0,eta:Q_S*(rest+1)};rest-=c0;ts=ph.left+m.C-m.G}else ts=ph.left;
+ const j=Math.floor(rest/cap);return{k:j+1,eta:Math.round(ts+j*m.C+Q_ANF+Q_S*(rest-j*cap))}}
+const qPhase=(a,b=a)=>a===b?(a===0?'noch dieses Grün':a===1?'nächstes Grün':a===2?'übernächstes Grün':`erst ${a}. Grün`)
+ :a===0&&b===1?'dieses oder nächstes Grün':a===1&&b===2?'nächstes/übernächstes Grün':`${Math.max(1,a)}.–${b}. Grün`;
+const qTime=s=>{s=Math.max(5,Math.round(s/10)*10);return s<60?`~${s}\u00a0s`:`~${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}\u00a0Min`};
 function render(){
  const now=Date.now()/1000,kmh=Math.round(v*3.6),max=Math.max(effLim()+10,30);
  $('spd').textContent=kmh;$('tMax').textContent=max+' km/h';$('ndl').style.left=Math.min(100,kmh/max*100)+'%';
  const sig=$('sig'),lamps=sig.querySelectorAll('i');
  if(!cur){grnShow(false);return}
- if(!tgt||!tgt.s){grnShow(false);sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
+ if(!tgt||!tgt.s){grnShow(false);$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
  const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s),m=(appr&&appr.id===tgt.s.id&&cityModel(appr,now))||fitTurn(tgt.key,now,tgt.sep);lastTgt=tgt.s.id;if(tgtId!==tgt.s.id){tgtId=tgt.s.id;updateSigs()}
  const waiting=appr&&appr.id===tgt.s.id&&appr.stopT&&!appr.departT&&d<60&&!appr.past;if(waiting)appr.line=grnAtLine(appr.key,d);grnShow(waiting&&v<1&&set.grn&&appr.line);
+ const q=m.offN?null:queueAt(tgt.s,d,waiting);$('cd').parentElement.classList.toggle('qw',!!q);
  if(!m.ok){const o=merged(tgt.key)||{g:[],p:[]},gn=o.g.length,pn=o.p.length,qn=(o.q||[]).length,ow=OBS[tgt.key],oth=Math.max(0,gn+pn+qn-(ow?ow.g.length+ow.p.length+(ow.q||[]).length:0));
   if(m.offN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Nachts vermutlich aus · Vorfahrt beachten'}
   else if(waiting){sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));$('cd').textContent='Rot · du wartest';$('hint').textContent='Die App merkt sich, wann es grün wird'}
+  else if(q){sig.className='sig unk q';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;$('hint').textContent=`Ampel in ${fmt(d)} · Abstand halten`;if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d)})}
   else{sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Noch keine Schaltzeiten · vorausschauend fahren'}
   $('src').textContent=tNote(m)+(gn||pn?`Lernt: ${gn} Halt${gn==1?'':'e'}${qn?` · ${qn}× angerollt`:''} · ${pn} Durchfahrt${pn==1?'':'en'}${oth?` (${oth} von anderen)`:''}${m.nJ?` · Kreuzung: ${m.nJ} aus anderen Richtungen`:''}`:m.nJ?`Lernt über die Kreuzung: ${m.nJ} Beobachtungen aus anderen Richtungen`:'Erste Fahrt hier, App lernt mit');$('band').style.width='0';return}
  const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),ca=canAdvise(m);sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains(ph.st)));
@@ -1585,6 +1607,11 @@ function render(){
  const a=ca?advice(m,d,now):null;
  if(m.city)$('src').textContent=tNote(m)+`Laut Verkehrsrechner der Stadt Leipzig · Stand ${new Date(m.city*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · BMVI / MDM (Daten verändert)`;
  else{$('src').textContent=tNote(m)+`Geschätzt aus ${m.n} Beobachtungen${m.nJ?` (${m.nJ} aus anderen Richtungen der Kreuzung)`:''}${m.nC?` und ${m.nC} Grünbeginnen der Stadt`:''} · ${relText(m)} · Umlauf ${m.C} s${m.prog&&m.prog!=='alle Zeiten'?' · '+(m.prog.startsWith('um')?'gelernt '+m.prog:'Programm '+m.prog):''}`}
+ // Rückstau: Ampel blass, statt der Ampelzeit die geschätzte Grünphase, in der man selbst über die Haltelinie kommt
+ if(q){const e=queueEtaR(m,q.n,now);sig.className='sig est q';$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;
+  $('hint').textContent=`Durch: ${qPhase(e.lo,e.hi)}\u00a0· ${qTime(e.eta)}`;$('band').style.width='0';
+  $('src').textContent=`Ampel vorne: ${ph.st=='g'?`Grün noch ${tx}\u00a0s`:`Grün in ${tx}\u00a0s`}\u00a0· `+(m.city?'Stadt Leipzig · BMVI\u00a0/\u00a0MDM (Daten verändert)':`aus\u00a0${m.n}\u00a0Beobachtungen`);
+  if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d),phase:e.k,lo:e.lo,hi:e.hi,eta:e.eta,ampel:ph.st,rest:lf});renderStats();return}
  if(!ca){$('hint').textContent=`Ampel in ${fmt(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig, keine Tempoempfehlung':'Schätzung noch unsicher, vorausschauend fahren'}`;$('band').style.width='0'}
  else if(a){const lo=Math.round(a.lo*3.6),hi=Math.round(a.hi*3.6);$('hint').textContent=`Ampel in ${fmt(d)} · ${lo==hi?lo:lo+'–'+hi} km/h für Grün`;
   $('band').style.left=lo/max*100+'%';$('band').style.width=Math.max(2,(hi-lo)/max*100)+'%'}
@@ -2612,6 +2639,7 @@ setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{i
 if(location.hostname=='gw.test')window.__gw={OPS,wende:{wendeCheck,incidents,W:()=>WENDE,SPD:()=>SPD,setV:(x,h)=>{v=x;heading=h}},bd:{isBd,SIG,setH:h=>{heading=h}},flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,parkingDest,flowBuf,flowRoute,routeCandsFlow,stauCheck,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
 if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,tile:loadTile,area:tramTiles,near:tramNear,state:()=>tramState},setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
+if(window.__gw)Object.assign(window.__gw,{rq:{queueEta,queueEtaR,set:o=>{if('v'in o)v=o.v;if('cur'in o)cur=o.cur;if('tgt'in o)tgt=o.tgt;if('qt'in o)QS.t=o.qt;if(o.reset)QS={id:null,t:0,st:false};if('fit'in o)fitTurn=o.fit;NAV=null;appr=null;render();return{cd:$('cd').textContent,hint:$('hint').textContent,src:$('src').textContent,cls:$('sig').className,wrap:$('cd').parentElement.classList.contains('qw')}},ev:()=>TRIP?TRIP.ev.filter(e=>e[1]==='rückstau').length:0}});
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
 
 }
