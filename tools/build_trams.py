@@ -6,7 +6,11 @@ Ergebnis:
   <ziel>/meta.json       Stand, Quelle, Kachelgröße und Liste der Kacheln
   <ziel>/k/<y>_<x>.json  Kachel (0,02° x 0,03°, ca. 2 x 2 km), für sich vollständig: u Stand, start/days Gültigkeit,
                          L Linien [Name, Farbe, Art] mit Art 't' Straßenbahn / 'b' Bus, s Haltestellen [Nr, Name, lat, lon, Linien],
-                         d Abfahrten je Haltestelle {h: Ziele, d: [Minute, Linie, Ziel, Tage-Bitmaske]}
+                         d Abfahrten je Haltestelle {h: Ziele, d: [Minute, Linie, Ziel, Tage-Bitmaske, Fahrt-ID, Halt-Nr.]}
+                         (Fahrt-ID = trip_id und Halt-Nr. = stop_sequence aus gtfs.de, damit die App Echtzeit-Verspätungen
+                         aus dem GTFS-RT-Strom von gtfs.de zuordnen kann)
+  <ziel>/trips.txt       alle Fahrt-IDs der Kacheln (eine je Zeile), damit der Echtzeit-Abruf (Supabase-Funktion oepnv-rt)
+                         nur die Leipziger Fahrten aus dem bundesweiten Strom behält
 Die Daten liegen im Zweig 'fahrplan' (ohne Verlauf, bei jedem Lauf ersetzt), nicht in main.
 Die Bitmaske gilt ab 'start' (Datum der Erstellung, Ortszeit) für 'days' Tage.
 """
@@ -199,7 +203,7 @@ for tid, lst in per_trip.items():
             gr['name'] = clean(pn or stops[sid][0])
         hd = heads.setdefault(g, {})
         hi = hd.setdefault(head, len(hd))
-        deps[g][(mins, li, hi)] |= mask
+        deps[g][(mins, li, hi, tid, seq)] |= mask
 
 if len(groups) < int(os.environ.get('MIN_STOPS', '30')):
     sys.exit(f'Zu wenige Haltestellen gefunden ({len(groups)}), nichts geschrieben')
@@ -238,7 +242,7 @@ for n_, (g, gr) in enumerate(sorted(groups.items(), key=lambda x: x[1]['name']))
         return t['_li'][gi]
     t['s'].append([n_, gr['name'], round(la, 6), round(lo, 6), sorted(loc(x) for x in sorted(gr['lines'], key=lambda x: remap[x]))])
     hl = [h for h, _ in sorted(heads[g].items(), key=lambda x: x[1])]
-    t['d'][n_] = {'h': hl, 'd': sorted([m, loc(li), hi, mask] for (m, li, hi), mask in deps[g].items())}
+    t['d'][n_] = {'h': hl, 'd': sorted([m, loc(li), hi, mask, tid, seq] for (m, li, hi, tid, seq), mask in deps[g].items())}
     n_stops += 1
 size = 0
 for k, t in tiles.items():
@@ -247,10 +251,13 @@ for k, t in tiles.items():
     with open(fn, 'w', encoding='utf-8') as f:
         json.dump(t, f, separators=(',', ':'), ensure_ascii=False)
     size += os.path.getsize(fn)
+rt_trips = sorted({k[3] for v in deps.values() for k in v})
+with open(os.path.join(tmp, 'trips.txt'), 'w', encoding='utf-8') as f:
+    f.write('\n'.join(rt_trips) + '\n')
 meta = {
     'updated': today.isoformat(), 'days': DAYS,
     'source': 'Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0',
-    'tile': [TLAT, TLON], 'tiles': sorted(tiles), 'stops': n_stops,
+    'tile': [TLAT, TLON], 'tiles': sorted(tiles), 'stops': n_stops, 'trips': len(rt_trips),
 }
 with open(os.path.join(tmp, 'meta.json'), 'w', encoding='utf-8') as f:
     json.dump(meta, f, separators=(',', ':'), ensure_ascii=False)
@@ -258,4 +265,4 @@ shutil.rmtree(dst, ignore_errors=True)
 os.replace(tmp, dst)
 tot = sum(len(v) for v in deps.values())
 print(f'{n_stops} Haltestellen in {len(tiles)} Kacheln ({size / 1e6:.1f} MB, größte {max(os.path.getsize(os.path.join(dst, "k", k + ".json")) for k in tiles) / 1e3:.0f} kB), '
-      f'{len(lines)} Linien im Gebiet ({", ".join(l[0] for l in lines)}), {tot} Abfahrtszeilen')
+      f'{len(lines)} Linien im Gebiet ({", ".join(l[0] for l in lines)}), {tot} Abfahrtszeilen, {len(rt_trips)} Fahrten')
