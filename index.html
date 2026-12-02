@@ -47,8 +47,8 @@ html{background:var(--card)}body{background:var(--bg)}
 .sig{background:#111;border-radius:10px;padding:5px;display:grid;gap:4px;position:relative}
 .sig i{width:13px;height:13px;border-radius:50%;background:#333;display:block}
 .sig i.r.on{background:var(--red);box-shadow:0 0 10px var(--red)}.sig i.y.on{background:var(--amber)}.sig i.g.on{background:var(--green);box-shadow:0 0 10px var(--green)}
-.sig.est{outline:2px dashed var(--amber);outline-offset:2px}.sig.q{opacity:.4}.qw .cd,.qw .hint,.qw .src{white-space:normal;overflow:visible}.sig b{position:absolute;inset:0;display:none;place-items:center;color:#fff;font-size:17px}.sig.unk b{display:grid}
-.cd{font-size:20px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hint{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.src{font-size:12px;color:var(--mute);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig.est{outline:2px dashed var(--amber);outline-offset:2px}.sig.q{opacity:.4}.sig b{position:absolute;inset:0;display:none;place-items:center;color:#fff;font-size:17px}.sig.unk b{display:grid}
+.cd{font-size:20px;font-weight:700;line-height:1.15;overflow-wrap:break-word;text-wrap:balance}.hint{font-size:14px;line-height:1.25;overflow-wrap:break-word;text-wrap:pretty}.src{font-size:12px;color:var(--mute);line-height:1.25;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.src:empty{display:none}
 .spd{text-align:center;border:3px solid var(--line);border-radius:50%;width:56px;height:56px;display:grid;place-content:center;line-height:1}
 .spd b{font-size:21px}.spd small{font-size:11px;color:var(--mute)}
 .spdw{display:flex;align-items:center;gap:6px}
@@ -65,7 +65,7 @@ html{background:var(--card)}body{background:var(--bg)}
 .ndl{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);margin-left:-2px}
 .tl{display:none;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:2px}
 .foot{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px}
-.stats{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{flex:1;min-width:0;font-size:13px;color:var(--mute);line-height:1.35}
 .stats b{color:var(--ink);font-size:15px}
 .rep{width:44px;height:44px;border-radius:50%;background:var(--amber);border:0;cursor:pointer;font-size:26px;line-height:1;font-weight:700;color:#152027;flex:none}
 .alert{position:absolute;left:10px;right:10px;bottom:calc(var(--panh,0px) + 10px);z-index:550;background:var(--card);border-radius:18px;padding:12px;display:none;gap:10px;align-items:center;box-shadow:0 10px 24px -10px #0008}
@@ -95,7 +95,7 @@ html{background:var(--card)}body{background:var(--bg)}
 .start details ul{margin-top:6px}
 .start .safe{margin:10px 0 8px;padding:10px 12px;font-size:14px;line-height:1.35}
 .safe{background:color-mix(in srgb,var(--amber) 18%,transparent);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
-.toast{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);background:#152027;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:1100;white-space:nowrap}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);background:#152027;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:1100;width:max-content;max-width:calc(100vw - 32px);text-align:center;box-sizing:border-box}
 .toast.on{opacity:1}
 .nav-on .toast{top:calc(env(safe-area-inset-top) + 100px)}
 .small{font-size:13px;color:var(--mute)}
@@ -105,7 +105,7 @@ html{background:var(--card)}body{background:var(--bg)}
 #nav .ni{width:48px;height:48px;border-radius:16px;background:var(--blue);color:var(--onblue);display:grid;place-items:center;flex:none}
 #nav .ni svg{width:32px;height:32px}
 #nav .tx{flex:1;min-width:0;line-height:1.15}#nav b{font-size:22px;font-weight:800;display:block;white-space:nowrap}
-#nav .tx span{font-size:14px;color:var(--mute);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav .tx span{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.2;text-wrap:balance}
 #nav .then{font-size:12px;font-weight:600;background:color-mix(in srgb,var(--blue) 22%,transparent);color:var(--ink);border-radius:10px;padding:3px 8px;white-space:nowrap;display:none;align-items:center;gap:4px;flex:none}
 #nav .then svg{width:16px;height:16px}#nav .then.on{display:inline-flex}
 #nav .chev{width:20px;height:20px;flex:none;color:var(--mute);transition:transform .25s}#nav.open .chev{transform:rotate(180deg)}
@@ -131,7 +131,7 @@ html{background:var(--card)}body{background:var(--bg)}
 #nav .more{display:none;padding:4px 12px 12px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}#nav.open .more{display:block}
 #nav .stp{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent);font-size:14px}
 #nav .stp svg{width:22px;height:22px;flex:none;color:var(--blue)}#nav .stp em{font-style:normal;margin-left:auto;color:var(--mute);white-space:nowrap;padding-left:8px}
-#nav .stp div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav .stp div{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}
 #nav .main{position:relative;z-index:1;display:flex;flex-direction:column}
 #nav .lanes{order:-1;display:flex;align-items:center;gap:10px;max-height:0;opacity:0;overflow:hidden;padding:0 14px 0 8px;transition:max-height .35s cubic-bezier(.2,.8,.2,1),opacity .25s,padding .35s cubic-bezier(.2,.8,.2,1)}
 #nav .lanes.on{max-height:90px;opacity:1;padding-top:10px;padding-bottom:4px}
@@ -148,7 +148,7 @@ html{background:var(--card)}body{background:var(--bg)}
 #nav .lanes .l.rec+.l::before,#nav .lanes .l+.l.rec::before{display:none}
 #nav .lanes .l svg{width:25px;height:25px}#nav .lanes .l.ok{color:var(--ink)}#nav .lanes .l.rec{background:var(--blue);color:var(--onblue);box-shadow:0 2px 8px -3px color-mix(in srgb,var(--blue) 80%,transparent)}
 #nav .lanes .lt{flex:1;font-size:13px;line-height:1.2;color:var(--mute);min-width:0}#nav .lanes .lt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;font-weight:800;line-height:1.15;color:var(--ink);overflow:hidden;text-wrap:balance}
-#nav .lanes .lt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nav .lanes .lt span:empty{display:none}
+#nav .lanes .lt span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#nav .lanes .lt span:empty{display:none}
 #nav .acts{display:flex;gap:8px;margin-top:10px}#nav .acts button{flex:1;min-height:44px}
 #nav.on{display:flex}
 
@@ -174,7 +174,7 @@ body.sim #wx{max-width:calc(100% - 230px)}
 .wxa b{display:block;font-size:16px}.wxa .t{font-size:13px;color:var(--mute);margin:2px 0 6px}.wxa p{margin:4px 0;font-size:15px;line-height:1.4}
 .dep{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
 .lb{min-width:34px;height:26px;border-radius:7px;display:inline-grid;place-items:center;font-weight:800;font-size:14px;padding:0 6px;flex:none}.lb.bus{border-radius:13px}
-.dep .h{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dep em{font-style:normal;font-weight:700;white-space:nowrap}.dep small{color:var(--mute);font-size:13px;margin-left:6px}
+.dep .h{flex:1;min-width:0;overflow-wrap:break-word;line-height:1.25}.dep em{font-style:normal;font-weight:700;white-space:nowrap}.dep small{color:var(--mute);font-size:13px;margin-left:6px}
 .tlines{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
 .src.trh{display:none;color:var(--blue);font-weight:600}.src.trh.on{display:block}
 #nav.off{border:2px solid var(--amber)}#nav.off .ni{background:var(--amber)}
@@ -196,11 +196,11 @@ body.sim #wx{max-width:calc(100% - 230px)}
 .app-nav .top .ibtn.navbtn span,.app-nav .top .dl{display:inline}
 .app-nav #drawerTab{display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute;left:100%;top:8px;width:29px;min-height:72px;padding:8px 0;border:0;border-radius:0 15px 15px 0;background:var(--card);color:var(--ink);box-shadow:6px 4px 14px -8px #0008;cursor:pointer;font:inherit}
 .app-nav #drawerTab span{writing-mode:vertical-rl;text-orientation:upright;font-size:12px;font-weight:800;letter-spacing:-1px;line-height:1}.app-nav .top.open #drawerTab{color:var(--blue)}
-.eta{display:none;flex:1;min-width:0;align-items:baseline;gap:8px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden}.eta span{overflow:hidden;text-overflow:ellipsis}.app-nav .stats{display:none}
+.eta{display:none;flex:1;min-width:0;align-items:center;gap:8px;font-size:13px;color:var(--mute)}.eta span{line-height:1.25}.app-nav .stats{display:none}
 .eta b{font-size:18px;color:var(--ink);white-space:nowrap}.app-nav .eta{display:flex}
 .ibtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
 .top .pill{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.top #gps{flex:none}.top .pill.str{flex:0 1 auto}.top .pill.str~.pill{display:none}.top .pill.str #gps{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:800}.top .pill.str #gps.two{white-space:normal;font-size:12.5px;line-height:1.1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
-#nav .cur{display:none;align-items:center;gap:6px;padding:0 14px 7px 68px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;position:relative;z-index:1}#nav .cur.on{display:flex}#nav .cur span{overflow:hidden;text-overflow:ellipsis;min-width:0}#nav .cur svg{width:15px;height:15px;flex:none;color:var(--blue)}#nav.lanes-on .cur{padding-left:58px}.top .ibtn{flex:none}
+#nav .cur{display:none;align-items:center;gap:6px;padding:0 14px 7px 68px;font-size:13px;font-weight:700;color:var(--ink);position:relative;z-index:1}#nav .cur.on{display:flex}#nav .cur span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2;min-width:0}#nav .cur svg{width:15px;height:15px;flex:none;color:var(--blue)}#nav.lanes-on .cur{padding-left:58px}.top .ibtn{flex:none}
 .ibtn.navbtn{width:auto;padding:0 14px 0 8px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700}
 .ibtn.navbtn svg.dir{width:26px;height:26px}
 .app-nav .ibtn.navbtn{padding:0 8px}.app-nav .ibtn.navbtn span{display:none}
@@ -240,7 +240,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  .top .ibtn{margin-left:0!important}
  .sheet{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);max-width:640px;margin:0 auto;max-height:92vh}
  .start .sc,.start .bar{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
- .toast{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px);overflow:hidden;text-overflow:ellipsis}
+ .toast{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px)}
  .panel{position:absolute;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:var(--col);border-radius:20px;padding:8px 12px;box-shadow:0 10px 28px -12px #000a}
  .foot{min-height:0;margin-top:6px}
  #app:not(.app-nav) .foot{display:none}
@@ -254,6 +254,9 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  #wx,.nav-on #wx{left:auto;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 10px);max-width:min(300px,38vw)}
  .attr{right:calc(env(safe-area-inset-right) + 4px)}
 }
+/* Lange Texte umbrechen statt abschneiden (02.12.2026) */
+#nav .then{position:absolute;right:40px;top:12px}
+@media (max-width:389px){.pilot{gap:8px}.spdw{gap:4px}.vlim{width:38px;height:38px;border-width:4px;font-size:15px}.vlim.w3{font-size:13px}.spd{width:46px;height:46px;border-width:2.5px}.spd b{font-size:18px}.spd small{font-size:10px}.cd{font-size:19px}}
 </style></head><body>
 <div id="app">
  <div id="mapwrap"><div id="map"></div><div class="scrim"></div><div class="attr"><a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span id="attrTT" style="display:none"> · Verkehr © <a href="https://www.tomtom.com">TomTom</a></span></div></div>
@@ -417,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='02.12.2026 · 5';
+const APP_VERSION='02.12.2026 · 6';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1519,7 +1522,7 @@ function accShow(){if(!cur){accWeak=false;carEl.classList.remove('weak');src('ac
 function fixGate(c){const acc=c.accuracy>0?c.accuracy:9999;
  if(!cur){if(!fixSeek)fixSeek=Date.now();const w=(Date.now()-fixSeek)/1000;if(FIX_OK.some(([s,a])=>w>=s&&acc<=a))return true;
   $('gps').textContent='Suche · '+fixAccTxt(acc);$('gps').classList.add('warn');$('cd').textContent='Suche Standort …';
-  $('hint').textContent=`GPS noch ungenau (${fixAccTxt(acc)}), Pfeil erscheint gleich`+(w>8?' · unter freiem Himmel geht es schneller':'');return false}
+  $('hint').textContent=`GPS noch ungenau (${fixAccTxt(acc)}), Pfeil kommt gleich`+(w>8?' · unter freiem Himmel schneller':'');return false}
  if(acc>FIX_MAX){$('gps').textContent=fixAccTxt(acc);$('gps').classList.add('warn');return false}
  return true}
 function onFix(pos){
@@ -1562,8 +1565,8 @@ const fmt=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).re
 let lastTgt=null;
 function grnShow(on){const w=$('spdW'),b=$('grnBtn');on=!!on;w.classList.toggle('grn-on',on);if(!on)return;const done=!!(appr&&appr.btnT);b.classList.toggle('done',done);b.innerHTML=done?'Gemerkt ✓':'Grün!<small>bei Rot-Gelb</small>'}
 // Zeile über der Quelle: für welche Fahrtrichtung die Anzeige gilt, Grünpfeil-Schild, Rückgriff auf Geradeaus-Daten
-function tNote(m){const t=tgt&&tgt.turn,p=[];if(t&&TURN_TXT[t])p.push('Für '+TURN_TXT[t]+(m&&m.fb?' (noch aus Geradeaus-Daten)':''));
- if(tgt&&(t==='r'||!t)&&(tgt.rtr||rtrTag(VL.m)))p.push('Grünpfeil: nach Halt rechts abbiegen erlaubt');return p.length?p.join(' · ')+' · ':''}
+function tNote(m){const t=tgt&&tgt.turn,p=[];if(t&&TURN_TXT[t])p.push('Für '+TURN_TXT[t]+(m&&m.fb?' (aus Geradeaus-Daten)':''));
+ if(tgt&&(t==='r'||!t)&&(tgt.rtr||rtrTag(VL.m)))p.push('Grünpfeil: nach Halt rechts frei');return p.length?p.join(' · ')+' · ':''}
 // ---------- Rückstau ----------
 // Steht man mehr als 45 m vor der Ampel, stehen Autos davor: ca. 7,5 m je Auto, gezählt ab ca. 10 m vor dem Ampelpunkt (Haltelinie).
 // Über die Haltelinie kommt ca. alle 1,8 s ein Auto (Sättigungsverkehr ~2.000 Autos/h), das erste ca. 2 s nach Grünbeginn.
@@ -1598,21 +1601,21 @@ function render(){
   else if(waiting){sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));$('cd').textContent='Rot · du wartest';$('hint').textContent='Die App merkt sich, wann es grün wird'}
   else if(q){sig.className='sig unk q';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;$('hint').textContent=`Ampel in ${fmt(d)} · Abstand halten`;if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d)})}
   else{sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Noch keine Schaltzeiten · vorausschauend fahren'}
-  $('src').textContent=tNote(m)+(gn||pn?`Lernt: ${gn} Halt${gn==1?'':'e'}${qn?` · ${qn}× angerollt`:''} · ${pn} Durchfahrt${pn==1?'':'en'}${oth?` (${oth} von anderen)`:''}${m.nJ?` · Kreuzung: ${m.nJ} aus anderen Richtungen`:''}`:m.nJ?`Lernt über die Kreuzung: ${m.nJ} Beobachtungen aus anderen Richtungen`:'Erste Fahrt hier, App lernt mit');$('band').style.width='0';return}
+  $('src').textContent=tNote(m)+(gn||pn?`Lernt: ${gn} Halt${gn==1?'':'e'}${qn?` · ${qn}× angerollt`:''} · ${pn} Durchfahrt${pn==1?'':'en'}${oth?` (${oth} von anderen)`:''}${m.nJ?` · ${m.nJ}\u00a0von der Kreuzung`:''}`:m.nJ?`Lernt über die Kreuzung: ${m.nJ}\u00a0Beobachtungen`:'Erste Fahrt hier, App lernt mit');$('band').style.width='0';return}
  const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),ca=canAdvise(m);sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains(ph.st)));
  // Unregelmäßige (verkehrsabhängige) Ampel: statt einer Sekunde das Zeitfenster zeigen, in dem es meist umschaltet
  const wide=!ca&&(m.whi||0)-(m.wlo||0)>=4,rg=()=>{const x=Math.max(1,Math.round(ph.left+m.wlo)),y=Math.max(x,Math.round(ph.left+m.whi));return y-x>=2?x+'–'+y:''+x},tx=wide?rg():lf;
  $('cd').textContent='ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`);
  if(appr&&appr.id===tgt.s.id&&!appr.pred)appr.pred={t:now,C:m.C,g0:m.g0,G:m.G,conf:m.conf,wlo:m.wlo||0,whi:m.whi||0,fenster:wide,adv:ca,stadt:!!m.city};
  const a=ca?advice(m,d,now):null;
- if(m.city)$('src').textContent=tNote(m)+`Laut Verkehrsrechner der Stadt Leipzig · Stand ${new Date(m.city*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · BMVI / MDM (Daten verändert)`;
- else{$('src').textContent=tNote(m)+`Geschätzt aus ${m.n} Beobachtungen${m.nJ?` (${m.nJ} aus anderen Richtungen der Kreuzung)`:''}${m.nC?` und ${m.nC} Grünbeginnen der Stadt`:''} · ${relText(m)} · Umlauf ${m.C} s${m.prog&&m.prog!=='alle Zeiten'?' · '+(m.prog.startsWith('um')?'gelernt '+m.prog:'Programm '+m.prog):''}`}
+ if(m.city)$('src').textContent=tNote(m)+`Stadt Leipzig · Stand ${new Date(m.city*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`;
+ else{$('src').textContent=tNote(m)+`${m.n}\u00a0Beobachtungen${m.nJ?` (${m.nJ}\u00a0von der Kreuzung)`:''}${m.nC?` +\u00a0${m.nC}\u00a0Stadt`:''} · ${relText(m)} · Umlauf ${m.C}\u00a0s${m.prog&&m.prog!=='alle Zeiten'?' · '+(m.prog.startsWith('um')?'gelernt '+m.prog:'Programm '+m.prog):''}`}
  // Rückstau: Ampel blass, statt der Ampelzeit die geschätzte Grünphase, in der man selbst über die Haltelinie kommt
  if(q){const e=queueEtaR(m,q.n,now);sig.className='sig est q';$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;
   $('hint').textContent=`Durch: ${qPhase(e.lo,e.hi)}\u00a0· ${qTime(e.eta)}`;$('band').style.width='0';
-  $('src').textContent=`Ampel vorne: ${ph.st=='g'?`Grün noch ${tx}\u00a0s`:`Grün in ${tx}\u00a0s`}\u00a0· `+(m.city?'Stadt Leipzig · BMVI\u00a0/\u00a0MDM (Daten verändert)':`aus\u00a0${m.n}\u00a0Beobachtungen`);
+  $('src').textContent=`Ampel vorne: ${ph.st=='g'?`Grün noch ${tx}\u00a0s`:`Grün in ${tx}\u00a0s`}\u00a0· `+(m.city?'Stadt Leipzig':`aus\u00a0${m.n}\u00a0Beobachtungen`);
   if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d),phase:e.k,lo:e.lo,hi:e.hi,eta:e.eta,ampel:ph.st,rest:lf});renderStats();return}
- if(!ca){$('hint').textContent=`Ampel in ${fmt(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig, keine Tempoempfehlung':'Schätzung noch unsicher, vorausschauend fahren'}`;$('band').style.width='0'}
+ if(!ca){$('hint').textContent=`Ampel in ${fmt(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher, vorausschauend fahren'}`;$('band').style.width='0'}
  else if(a){const lo=Math.round(a.lo*3.6),hi=Math.round(a.hi*3.6);$('hint').textContent=`Ampel in ${fmt(d)} · ${lo==hi?lo:lo+'–'+hi} km/h für Grün`;
   $('band').style.left=lo/max*100+'%';$('band').style.width=Math.max(2,(hi-lo)/max*100)+'%'}
  else{$('hint').textContent=`Ampel in ${fmt(d)} · ausrollen lassen`;$('band').style.width='0'}
@@ -2260,7 +2263,7 @@ function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);
   if(el.classList.contains('open')){$('navSteps').innerHTML=R.steps.slice(nx,nx+5).map(x=>`<div class="stp"><svg viewBox="0 0 48 48">${navIcon(x.st)}</svg><div>${esc(x.text)}</div><em>${fmt(Math.max(0,x.s-R.s))}</em></div>`).join('')}}
  const rem=Math.max(0,R.total-R.s),secs=R.duration*rem/Math.max(1,R.total)+(R.fx&&R.s-R.fx.s<3000?R.fx.extra:0),eta=new Date(Date.now()+secs*1000);
  const ahead=(R.onRoute||[]).filter(o=>o.s>R.s).length;
- $('etaT').textContent=eta.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('etaS').textContent=`Ankunft · ${fmtDur(secs)} · ${fmt(rem)} · ${ahead} Ampel${ahead==1?'':'n'}`}
+ $('etaT').textContent=eta.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('etaS').textContent=`${fmtDur(secs)} · ${fmt(rem)} · ${ahead} Ampel${ahead==1?'':'n'}`}
 // Suche
 let qt,qn=0;
 function renderRecent(){const rec=LS.get('gw_recent',[]);$('res').innerHTML=(FAV.length?'<div class="rh">Gespeicherte Orte</div>'+favRows(FAV):'')+(rec.length?'<div class="rh">Zuletzt gesucht</div>':'')+rec.map((r,k)=>`<button data-r="${k}">${esc(r.name)}<small>${esc(r.sub||'Zuletzt')}</small></button>`).join('');$('resInfo').textContent=rec.length||FAV.length?'':'Tippe eine Adresse ein, z. B. „Augustusplatz“.';RES=rec;$('saveHere').style.display=cur?'':'none'}
