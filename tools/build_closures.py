@@ -204,16 +204,25 @@ if parts:
             print('Overpass', url, e)
     if els is None:
         try:
-            old = {i['id']: i for i in json.load(open(dst, encoding='utf-8')).get('items', []) if i.get('dirs')}
+            olds = [i for i in json.load(open(dst, encoding='utf-8')).get('items', []) if i.get('dirs')]
         except Exception:
-            old = {}
+            olds = []
+        old = {i['id']: i for i in olds}
+        addr = lambda i: i['title'].split(': ', 1)[-1].strip()
         for it, pp in parts:
-            o = old.get(it['id'])
+            # Die Stadt vergibt ihre Nummern (objectid) gelegentlich neu → sonst über Adresse und Lage (≤ 60 m) wiederfinden.
+            o = old.get(it['id']) or next((i for i in olds if addr(i) == addr(it)
+                                           and mdist((i['lon'], i['lat']), (it['lon'], it['lat'])) <= 60), None)
             if o:
                 for k in ('dirs', 'line', 'title', 'sub'):
                     it[k] = o[k]
+                if 'Gesperrt: ' + '; '.join(dict.fromkeys(x['t'] for x in o['dirs'])) not in it['desc']:
+                    it['desc'].insert(0, 'Gesperrt: ' + '; '.join(dict.fromkeys(x['t'] for x in o['dirs'])))
                 n_dir += 1
-        print(f'Kartendienst nicht erreichbar, {n_dir} Richtungssperrungen aus dem letzten Lauf übernommen')
+                DIRLOG.append(f"übernommen (Kartendienst aus): {it['title']}" + ('' if o['id'] == it['id'] else f" (Nummer {o['id']} → {it['id']})"))
+            else:
+                DIRLOG.append(f"verloren (Kartendienst aus, kein alter Eintrag): {addr(it)} {pp}")
+        print(f'Kartendienst nicht erreichbar, {n_dir} von {len(parts)} Richtungssperrungen aus dem letzten Lauf übernommen')
     else:
         W = {}        # name -> [(nodes, geometry)]
         places = {}
