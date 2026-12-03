@@ -44,4 +44,4 @@ jobs:
           git add -A
           git commit -q -m "Fahrplan Leipzig $(date -u +%Y-%m-%d)"
           git push -f "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" fahrplan
-          du -sh /tmp/fahrplan --exclude=.git; ls k | wc -l
+          du -sh /tmp/fahrplan --exclude=.git; ls v2/k | wc -l
