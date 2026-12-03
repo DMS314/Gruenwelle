@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='02.12.2026 · 9';
+const APP_VERSION='03.12.2026 · 1';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1071,7 +1071,7 @@ function checkCams(p){if(set.blitz&&!camFresh)loadCams();const a=camAhead(p),el=
 // Der Fahrplan liegt im Zweig „fahrplan“ (ohne Verlauf, bei jedem Lauf ersetzt) und ist in Kacheln von ca. 2 x 2 km geteilt.
 // Die App lädt nur die Kacheln um Karte und Standort; jede Kachel ist für sich vollständig (Linien, Stand, Gültigkeit).
 // Geladene Kacheln liegen zusätzlich im Browser-Speicher (Cache) und funktionieren so auch ohne Netz.
-const FP_URL='https://raw.githubusercontent.com/DMS314/Gruenwelle/fahrplan/';
+const FP_URL='https://raw.githubusercontent.com/DMS314/Gruenwelle/fahrplan/v2/';
 let TRAM=null,tramState='lädt …',tramOpen=null,tramT=null,fpCache=null,fpBusy=false;const TILE=new Map(),TLOAD=new Map();
 const LPAL=['#0b74c4','#e03131','#2b8a3e','#f08c00','#7048e8','#c2255c','#0c8599','#5c940d','#d9480f','#1864ab','#a61e4d','#495057'];
 // L = Linie [Name, Farbe, Art] mit Art 't' Straßenbahn, 'b' Bus
@@ -1093,7 +1093,7 @@ function fpState(){if(!TRAM)return;let nT=0,nB=0,old=0;for(const s of TRAM.stops
  tramState=`${TILE.size} von ${TRAM.keys.size} Gebieten geladen: ${nT} Bahn- und ${nB} Bushaltestellen · Stand ${TRAM.upd}`+(old?' · Fahrplan veraltet':'')}
 // Kachel laden und ihre Haltestellen übernehmen
 function loadTile(k){if(TILE.has(k))return Promise.resolve(TILE.get(k));if(TLOAD.has(k))return TLOAD.get(k);
- const pr=fpGet(`k/${k}.json`,{},20000).then(j=>{const[y,m,d]=j.start.split('-').map(Number);const L=j.L.map(x=>[x[0],x[1]||'',x[2]==='b'?'b':'t']),T={k,y,m,d,days:j.days,u:j.u,L};
+ const pr=fpGet(`k/${k}.json`,{},20000).then(j=>{const[y,m,d]=j.start.split('-').map(Number);const L=j.L.map(x=>[x[0],x[1]||'',x[2]==='b'?'b':'t']),T={k,y,m,d,days:j.days,u:j.u,L,F:j.T||[],M:j.M||[]};
   for(const[i,n,lat,lon,li]of j.s){const l=li.map(x=>L[x]);TRAM.stops.set(k+':'+i,{id:k+':'+i,n,lat,lon,l,t:l.some(x=>!isBus(x)),b:l.some(isBus),T,j:j.d[i]})}
   TILE.set(k,T);TRAMNEAR.clear();fpState();drawTrams();return T}).finally(()=>TLOAD.delete(k));
  TLOAD.set(k,pr);return pr}
@@ -1108,9 +1108,14 @@ function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollect
 const tramDay=(T,dt)=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(T.y,T.m-1,T.d))/864e5);
 // nächste Abfahrten einer Haltestelle: [{t (ms), L, h, tid, seq, day}]
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
-function nextDeps(s,nowMs,fromS,toS){const T=s.T,j=s.j,now=new Date(nowMs),di=tramDay(T,now),out=[];if(!j)return out;
+// Kachel-Form (v2): je Linie+Ziel [ΔMinute, ΔFahrt, Halt-Nr., ...]; beim ersten Gebrauch je Haltestelle zu Zeilen
+// [Minute, Linie, Ziel, Tage-Maske, Fahrt-ID, Halt-Nr.] ausgepackt
+function depRows(s){if(s.rows)return s.rows;const T=s.T,j=s.j,out=[];
+ for(const[li,hi,f]of j.g||[]){let m=0,x=0;for(let i=0;i<f.length;i+=3){m+=f[i];x+=f[i+1];out.push([m,li,hi,T.M[x]||0,T.F[x],f[i+2]])}}
+ return s.rows=out}
+function nextDeps(s,nowMs,fromS,toS){const T=s.T,j=s.j,now=new Date(nowMs),di=tramDay(T,now),out=[];if(!j)return out;const R=depRows(s);
  for(const dd of[di-1,di]){if(dd<0||dd>=T.days)continue;
-  for(const r of j.d){const[m,li,hi,mask]=r;if(!(mask>>dd&1))continue;const t=new Date(T.y,T.m-1,T.d+dd,0,m).getTime(),rel=(t-nowMs)/1000;
+  for(const r of R){const[m,li,hi,mask]=r;if(!(mask>>dd&1))continue;const t=new Date(T.y,T.m-1,T.d+dd,0,m).getTime(),rel=(t-nowMs)/1000;
    if(rel>=fromS&&rel<=toS)out.push({t,L:T.L[li],h:j.h[hi],tid:r[4],seq:r[5],day:ymd(new Date(T.y,T.m-1,T.d+dd))})}}
  return out.sort((a,b)=>a.t-b.t)}
 function showTram(id){const s=TRAM&&TRAM.stops.get(id);if(!s)return;closeSheets();tramOpen=id;

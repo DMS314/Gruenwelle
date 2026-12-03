@@ -3,12 +3,15 @@
 Aufruf: python3 build_trams.py <gtfs.zip> <zielordner> <west,süd,ost,nord>
 
 Ergebnis:
-  <ziel>/meta.json       Stand, Quelle, Kachelgröße und Liste der Kacheln
-  <ziel>/k/<y>_<x>.json  Kachel (0,02° x 0,03°, ca. 2 x 2 km), für sich vollständig: u Stand, start/days Gültigkeit,
+  <ziel>/v2/meta.json       Stand, Quelle, Kachelgröße und Liste der Kacheln
+  <ziel>/v2/k/<y>_<x>.json  Kachel (0,02° x 0,03°, ca. 2 x 2 km), für sich vollständig: u Stand, start/days Gültigkeit,
                          L Linien [Name, Farbe, Art] mit Art 't' Straßenbahn / 'b' Bus, s Haltestellen [Nr, Name, lat, lon, Linien],
-                         d Abfahrten je Haltestelle {h: Ziele, d: [Minute, Linie, Ziel, Tage-Bitmaske, Fahrt-ID, Halt-Nr.]}
-                         (Fahrt-ID = trip_id und Halt-Nr. = stop_sequence aus gtfs.de, damit die App Echtzeit-Verspätungen
-                         aus dem GTFS-RT-Strom von gtfs.de zuordnen kann)
+                         T Fahrt-IDs (trip_id aus gtfs.de, für die Echtzeit), M Tage-Bitmaske je Fahrt,
+                         d Abfahrten je Haltestelle {h: Ziele, g: [[Linie, Ziel, [ΔMinute, ΔFahrt, Halt-Nr., ...]], ...]}
+                         (je Linie+Ziel nach Minute sortiert; ΔMinute/ΔFahrt = Abstand zum Vorgänger in derselben Gruppe,
+                         Fahrt = Index in T, Halt-Nr. = stop_sequence). So bleibt die Kachel trotz Fahrt-IDs etwa so klein
+                         wie vorher (größte Kachel ~650 kB, komprimiert ~120 kB).
+                         (bis 03.12.2026 lagen die Kacheln ohne v2/ und ohne Fahrt-IDs im Zweig)
   <ziel>/trips.txt       alle Fahrt-IDs der Kacheln (eine je Zeile), damit der Echtzeit-Abruf (Supabase-Funktion oepnv-rt)
                          nur die Leipziger Fahrten aus dem bundesweiten Strom behält
 Die Daten liegen im Zweig 'fahrplan' (ohne Verlauf, bei jedem Lauf ersetzt), nicht in main.
@@ -223,7 +226,7 @@ def tkey(la, lo):
 
 tmp = dst + '.tmp'
 shutil.rmtree(tmp, ignore_errors=True)
-os.makedirs(os.path.join(tmp, 'k'))
+os.makedirs(os.path.join(tmp, 'v2', 'k'))
 # Jede Kachel ist für sich vollständig (eigene Linienliste, Stand, Startdatum), damit nie Kacheln
 # verschiedener Läufe durcheinander geraten (z. B. aus dem Offline-Speicher der App).
 tiles = {}
@@ -232,7 +235,7 @@ for n_, (g, gr) in enumerate(sorted(groups.items(), key=lambda x: x[1]['name']))
     la = sum(p[0] for p in gr['pts']) / len(gr['pts'])
     lo = sum(p[1] for p in gr['pts']) / len(gr['pts'])
     k = tkey(la, lo)
-    t = tiles.setdefault(k, {'u': today.isoformat(), 'start': today.isoformat(), 'days': DAYS, 'L': [], 's': [], 'd': {}, '_li': {}})
+    t = tiles.setdefault(k, {'u': today.isoformat(), 'start': today.isoformat(), 'days': DAYS, 'L': [], 's': [], 'd': {}, '_li': {}, '_rows': {}})
 
     def loc(li):
         gi = remap[li]
@@ -242,12 +245,33 @@ for n_, (g, gr) in enumerate(sorted(groups.items(), key=lambda x: x[1]['name']))
         return t['_li'][gi]
     t['s'].append([n_, gr['name'], round(la, 6), round(lo, 6), sorted(loc(x) for x in sorted(gr['lines'], key=lambda x: remap[x]))])
     hl = [h for h, _ in sorted(heads[g].items(), key=lambda x: x[1])]
-    t['d'][n_] = {'h': hl, 'd': sorted([m, loc(li), hi, mask, tid, seq] for (m, li, hi, tid, seq), mask in deps[g].items())}
+    t['_rows'][n_] = (hl, [(m, loc(li), hi, tid, seq) for (m, li, hi, tid, seq) in deps[g]])
     n_stops += 1
 size = 0
 for k, t in tiles.items():
     del t['_li']
-    fn = os.path.join(tmp, 'k', f'{k}.json')
+    # Fahrten der Kachel nach Linie und erster Abfahrt nummerieren (kleine Abstände = kleine Datei)
+    first = {}
+    for _, rows in t['_rows'].values():
+        for m, li, hi, tid, seq in rows:
+            if tid not in first or (li, m) < first[tid]:
+                first[tid] = (li, m)
+    t['T'] = sorted(first, key=lambda x: (first[x], x))
+    ti = {x: i for i, x in enumerate(t['T'])}
+    t['M'] = [trips[x][1] for x in t['T']]
+    for n_, (hl, rows) in t.pop('_rows').items():
+        grp = {}
+        for m, li, hi, tid, seq in sorted(rows):
+            grp.setdefault((li, hi), []).append((m, ti[tid], seq))
+        out = []
+        for (li, hi), lst in sorted(grp.items()):
+            flat, pm, pt = [], 0, 0
+            for m, x, seq in lst:
+                flat += [m - pm, x - pt, seq]
+                pm, pt = m, x
+            out.append([li, hi, flat])
+        t['d'][n_] = {'h': hl, 'g': out}
+    fn = os.path.join(tmp, 'v2', 'k', f'{k}.json')
     with open(fn, 'w', encoding='utf-8') as f:
         json.dump(t, f, separators=(',', ':'), ensure_ascii=False)
     size += os.path.getsize(fn)
@@ -259,10 +283,10 @@ meta = {
     'source': 'Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0',
     'tile': [TLAT, TLON], 'tiles': sorted(tiles), 'stops': n_stops, 'trips': len(rt_trips),
 }
-with open(os.path.join(tmp, 'meta.json'), 'w', encoding='utf-8') as f:
+with open(os.path.join(tmp, 'v2', 'meta.json'), 'w', encoding='utf-8') as f:
     json.dump(meta, f, separators=(',', ':'), ensure_ascii=False)
 shutil.rmtree(dst, ignore_errors=True)
 os.replace(tmp, dst)
 tot = sum(len(v) for v in deps.values())
-print(f'{n_stops} Haltestellen in {len(tiles)} Kacheln ({size / 1e6:.1f} MB, größte {max(os.path.getsize(os.path.join(dst, "k", k + ".json")) for k in tiles) / 1e3:.0f} kB), '
+print(f'{n_stops} Haltestellen in {len(tiles)} Kacheln ({size / 1e6:.1f} MB, größte {max(os.path.getsize(os.path.join(dst, "v2", "k", k + ".json")) for k in tiles) / 1e3:.0f} kB), '
       f'{len(lines)} Linien im Gebiet ({", ".join(l[0] for l in lines)}), {tot} Abfahrtszeilen, {len(rt_trips)} Fahrten')
