@@ -7,7 +7,8 @@ on:
       - .github/workflows/trams.yml
       - tools/build_trams.py
   schedule:
-    - cron: '41 2 * * 1,4'
+    # täglich, damit die Fahrt-IDs zum Echtzeit-Strom von gtfs.de passen (gtfs.de erneuert den Fahrplan häufig)
+    - cron: '41 2 * * *'
   workflow_dispatch:
 
 permissions:

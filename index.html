@@ -174,7 +174,7 @@ body.sim #wx{max-width:calc(100% - 230px)}
 .wxa b{display:block;font-size:16px}.wxa .t{font-size:13px;color:var(--mute);margin:2px 0 6px}.wxa p{margin:4px 0;font-size:15px;line-height:1.4}
 .dep{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
 .lb{min-width:34px;height:26px;border-radius:7px;display:inline-grid;place-items:center;font-weight:800;font-size:14px;padding:0 6px;flex:none}.lb.bus{border-radius:13px}
-.dep .h{flex:1;min-width:0;overflow-wrap:break-word;line-height:1.25}.dep em{font-style:normal;font-weight:700;white-space:nowrap}.dep small{color:var(--mute);font-size:13px;margin-left:6px}
+.dep .h{flex:1;min-width:0;overflow-wrap:break-word;line-height:1.25}.dep em{font-style:normal;font-weight:700;white-space:nowrap}.dep small{color:var(--mute);font-size:13px;margin-left:6px}.dep .rt{font-size:13px;font-weight:700;margin-left:6px;white-space:nowrap}.dep .rt.ok{color:#2b8a3e}.dep .rt.late{color:#e03131}.dep.cx .h,.dep.cx small{text-decoration:line-through;color:var(--mute)}.dep.cx em{color:#e03131}
 .tlines{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
 .src.trh{display:none;color:var(--blue);font-weight:600}.src.trh.on{display:block}
 #nav.off{border:2px solid var(--amber)}#nav.off .ni{background:var(--amber)}
@@ -338,7 +338,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <p class="small">Autobahn-Baustellen der Autobahn GmbH und Straßenbaustellen aus OpenStreetMap, täglich aktualisiert. Antippen zeigt Details.</p>
  <h3>Straßenbahn</h3><div class="row"><button class="chip" data-tram="1">Anzeigen</button><button class="chip" data-tram="0">Ausblenden</button></div>
  <h3>Bus</h3><div class="row"><button class="chip" data-bus="1">Anzeigen</button><button class="chip" data-bus="0">Ausblenden</button></div>
- <p class="small">Haltestellen von Straßenbahn und Bus auf der Karte, Antippen zeigt die nächsten Abfahrten nach Fahrplan (ohne Echtzeit-Verspätungen). Fährt eine Bahn gerade an einer Ampel vor dir ab, weist die App darauf hin: Leipziger Ampeln schalten oft für die Bahn um.</p>
+ <p class="small">Haltestellen von Straßenbahn und Bus auf der Karte, Antippen zeigt die nächsten Abfahrten, wo verfügbar mit Echtzeit (Verspätung oder Ausfall). Fährt eine Bahn gerade an einer Ampel vor dir ab, weist die App darauf hin: Leipziger Ampeln schalten oft für die Bahn um.</p>
  <h3>Wetterwarnungen</h3><div class="row"><button class="chip" data-wx="1">An</button><button class="chip" data-wx="0">Aus</button></div>
  <p class="small">Amtliche Warnungen des Deutschen Wetterdienstes (z. B. Glätte, Sturm, Gewitter, Nebel) für deinen Standort. Neue Warnungen ab Stufe orange werden angesagt.</p>
  <h3>Blitzer</h3><div class="row"><button class="chip" data-blitz="0">Aus</button><button class="chip" data-blitz="1">An</button></div>
@@ -384,7 +384,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Fahrt</h3><div class="row"><button class="btn" id="stop">Fahrt beenden</button></div>
  <h3>Diagnose</h3><div id="diag" class="small" style="line-height:1.5"></div>
  <h3>Fahrtprotokoll</h3><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div>
- <p class="small" style="margin-top:14px">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Straßenbahn-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Angekündigte Kontrollen: Stadt Bonn, Open Data (CC0). Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p>
+ <p class="small" style="margin-top:14px">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Angekündigte Kontrollen: Stadt Bonn, Open Data (CC0). Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p>
  <button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
 <div class="start" id="start"><div class="sc"><div class="in">
@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='02.12.2026 · 8';
+const APP_VERSION='02.12.2026 · 9';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -438,7 +438,7 @@ const adiff=(a,b)=>((a-b+540)%360)-180;
 const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
-const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,wx:1,grn:1,city:0,park:1},LS.get('gw_set',{}));if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
+const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,grn:1,city:0,park:1},LS.get('gw_set',{}));if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
 let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
 // Einmalig: vier Halte an ausgeschalteten Ampeln vom 28.11.2026 05:04–05:26 Uhr entfernen (fälschlich als Rot gelernt)
 if(!LS.get('gw_fix1',0)){const inW=t=>t>=1795838600&&t<=1795840100;
@@ -1106,27 +1106,52 @@ whenMap(()=>map.on('moveend',tramArea));setInterval(()=>{if(!document.hidden)tra
 function stopIco(s){return set.tram&&s.t?'ico-tram':set.bus&&s.b?'ico-bus':null}
 function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollection',features:[...TRAM.stops.values()].filter(stopIco).map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.id,n:s.n,ico:stopIco(s)}}))}:EMPTY)}
 const tramDay=(T,dt)=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(T.y,T.m-1,T.d))/864e5);
-// nächste Abfahrten einer Haltestelle: [{t (ms), L, h}]
+// nächste Abfahrten einer Haltestelle: [{t (ms), L, h, tid, seq, day}]
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 function nextDeps(s,nowMs,fromS,toS){const T=s.T,j=s.j,now=new Date(nowMs),di=tramDay(T,now),out=[];if(!j)return out;
  for(const dd of[di-1,di]){if(dd<0||dd>=T.days)continue;
-  for(const[m,li,hi,mask]of j.d){if(!(mask>>dd&1))continue;const t=new Date(T.y,T.m-1,T.d+dd,0,m).getTime(),rel=(t-nowMs)/1000;
-   if(rel>=fromS&&rel<=toS)out.push({t,L:T.L[li],h:j.h[hi]})}}
+  for(const r of j.d){const[m,li,hi,mask]=r;if(!(mask>>dd&1))continue;const t=new Date(T.y,T.m-1,T.d+dd,0,m).getTime(),rel=(t-nowMs)/1000;
+   if(rel>=fromS&&rel<=toS)out.push({t,L:T.L[li],h:j.h[hi],tid:r[4],seq:r[5],day:ymd(new Date(T.y,T.m-1,T.d+dd))})}}
  return out.sort((a,b)=>a.t-b.t)}
 function showTram(id){const s=TRAM&&TRAM.stops.get(id);if(!s)return;closeSheets();tramOpen=id;
  $('trN').textContent=s.n;$('trL').innerHTML=s.l.map(lineBadge).join('');$('trS').textContent='';$('tramSheet').classList.add('on');
  renderTram();clearInterval(tramT);tramT=setInterval(()=>{if(!$('tramSheet').classList.contains('on')){clearInterval(tramT);tramOpen=null;return}renderTram()},15000)}
 function renderTram(){const s=TRAM&&TRAM.stops.get(tramOpen);if(!s)return;const now=Date.now();
  if(tramDay(s.T,new Date(now))>=s.T.days){$('trD').innerHTML='<p class="small">Der Fahrplan ist veraltet und wird bald automatisch erneuert.</p>';return}
- const L=nextDeps(s,now,-30,4*3600).slice(0,14);
- $('trD').innerHTML=L.length?L.map(x=>{const min=Math.round((x.t-now)/60000),hh=new Date(x.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
-  return`<div class="dep">${lineBadge(x.L)}<span class="h">${esc(x.h)}</span><em>${min<=0?'jetzt':min<60?'in '+min+' min':hh}</em>${min>0&&min<60?`<small>${hh}</small>`:''}</div>`}).join(''):'<p class="small">In den nächsten 4 Stunden keine Abfahrten.</p>';
- $('trS').textContent=`Planmäßige Zeiten, keine Echtzeit-Verspätungen. ${TRAM.src}, Stand ${s.T.u}.`}
+ // auch etwas ältere Planzeiten holen: eine verspätete Bahn fährt evtl. erst jetzt
+ const A=nextDeps(s,now,-RT.back,4*3600);rtWant(A.slice(0,40),renderTram);
+ const L=A.map(rtApply).filter(x=>(x.cx?x.t:x.rt)>=now-30000).sort((a,b)=>a.rt-b.rt).slice(0,14);
+ $('trD').innerHTML=L.length?L.map(x=>{const min=Math.round((x.rt-now)/60000),hh=new Date(x.rt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),
+   dm=x.d==null?null:Math.round(x.d/60),tag=x.cx?'':dm==null?'':dm<=0?`<span class="rt ok">${dm<0?dm:'pünktlich'}</span>`:`<span class="rt late">+${dm}</span>`;
+  return`<div class="dep${x.cx?' cx':''}">${lineBadge(x.L)}<span class="h">${esc(x.h)}</span>${x.cx?'<em>fällt aus</em>':`<em>${min<=0?'jetzt':min<60?'in '+min+' min':hh}</em>`}${tag}${(min>0&&min<60)||x.cx?`<small>${new Date(x.cx?x.t:x.rt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</small>`:''}</div>`}).join(''):'<p class="small">In den nächsten 4 Stunden keine Abfahrten.</p>';
+ const n=L.filter(x=>x.d!=null||x.cx).length;
+ $('trS').textContent=(RT.err&&!RT.ok?`Echtzeit gerade nicht erreichbar (${RT.err}), planmäßige Zeiten. `:n?`Echtzeit (grün pünktlich, rot Verspätung in Minuten), Stand ${new Date(RT.ok).toLocaleTimeString('de-DE')}; ohne Angabe nach Fahrplan. `:RT.ok?'Für diese Fahrten gerade keine Echtzeit, planmäßige Zeiten. ':'Planmäßige Zeiten. ')+`${TRAM.src}, Stand ${s.T.u}. Echtzeit: gtfs.de, CC BY-SA 4.0.`}
+// ---------- Echtzeit (gtfs.de GTFS-RT über die Supabase-Funktion oepnv-rt) ----------
+// Die Funktion liefert je Fahrt (trip_id|Betriebstag) "x" = fällt aus oder [[Halt-Nr., Zeit (Unix-s), Verspätung (s), entfällt]].
+// Gilt für einen Halt keine eigene Angabe, gilt die Verspätung des letzten Halts davor (wie im GTFS-RT-Standard).
+const RT={map:new Map(),asked:new Map(),busy:false,ok:0,err:'',back:900,ttl:30000};
+function rtWant(list,cb){if(!set.rt||SIM.on)return;const now=Date.now(),ids=[...new Set(list.filter(x=>x.tid).map(x=>x.tid))].filter(t=>now-(RT.asked.get(t)||0)>RT.ttl).slice(0,60);
+ if(!ids.length||RT.busy)return;RT.busy=true;for(const t of ids)RT.asked.set(t,now);
+ tfetch(SB.url+'/functions/v1/oepnv-rt?t='+ids.map(encodeURIComponent).join(','),{},12000).then(async r=>{if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();
+  for(const t of ids)for(const k of[...RT.map.keys()])if(k.startsWith(t+'|'))RT.map.delete(k);
+  for(const[k,v]of Object.entries(j.r||{}))RT.map.set(k,v);RT.ok=Date.now();RT.err='';RT.t=j.t;RT.n=j.n})
+ .catch(e=>{RT.err=e.name==='AbortError'?'Zeitüberschreitung':e.message;for(const t of ids)RT.asked.set(t,now-RT.ttl+120000)})
+ .finally(()=>{RT.busy=false;if(RT.asked.size>3000)RT.asked.clear();if(RT.map.size>3000)RT.map.clear();if(cb)cb()})}
+// Abfahrt x um Echtzeit ergänzen: rt (ms, tatsächliche Zeit), d (Verspätung s oder null = keine Echtzeit), cx (fällt aus)
+function rtApply(x){const o={...x,rt:x.t,d:null,cx:false};if(!x.tid||!set.rt||SIM.on)return o;const v=RT.map.get(x.tid+'|'+x.day)||RT.map.get(x.tid+'|');if(!v)return o;
+ if(v==='x'){o.cx=true;return o}let e=null;
+ for(const u of v){if(u[0]===-1||u[0]<=x.seq){if(!e||u[0]>=e[0])e=u}}
+ if(!e)return o;if(e[0]===x.seq&&e[3]){o.cx=true;return o}
+ let d=e[2];if(d==null&&e[1]&&e[0]===x.seq)d=e[1]-x.t/1000;if(d==null)return o;
+ o.d=d;o.rt=x.t+d*1000;return o}
 // Straßenbahn an der Ampel voraus: fährt in Kürze an einer Haltestelle in der Nähe ab?
 const TRAMNEAR=new Map();
 function tramNear(s){if(!set.tram||!TRAM||!s)return null;let near=TRAMNEAR.get(s.id);
  if(!near){tramTiles(s.lat,s.lon);near=[...TRAM.stops.values()].filter(t=>t.t&&Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
  if(!near.length)return null;const now=Date.now();let best=null;
- for(const t of near)for(const x of nextDeps(t,now,-40,150)){if(isBus(x.L))continue;const dt=(x.t-now)/1000;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n}}
+ const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),150)){if(isBus(x.L))continue;cand.push([t,x])}
+ rtWant(cand.map(c=>c[1]));
+ for(const[t,x0]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000;if(dt<-40||dt>150)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n,live:x.d!=null}}
  return best}
 function tramHint(){const el=$('trH'),b=tgt&&tgt.s?tramNear(tgt.s):null;
  if(!b){el.classList.remove('on');return}
@@ -2659,7 +2684,7 @@ async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
 if(location.hostname=='gw.test')window.__gw={OPS,own:{ownSig,fitTurn,OBS:()=>OBS,setOBS:o=>{OBS=o;fitCache.clear();ownCache.clear()},keyBase},wende:{wendeCheck,incidents,W:()=>WENDE,SPD:()=>SPD,setV:(x,h)=>{v=x;heading=h}},bd:{isBd,SIG,setH:h=>{heading=h}},flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,parkingDest,flowBuf,flowRoute,routeCandsFlow,stauCheck,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
-if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,tile:loadTile,area:tramTiles,near:tramNear,state:()=>tramState},gpfCheck,cFuzzy,cityEval,cityLearn,setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
+if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,tile:loadTile,area:tramTiles,near:tramNear,state:()=>tramState,rt:()=>RT,apply:rtApply,deps:nextDeps,render:renderTram},gpfCheck,cFuzzy,cityEval,cityLearn,setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
 if(window.__gw)Object.assign(window.__gw,{rq:{queueEta,queueEtaR,set:o=>{if('v'in o)v=o.v;if('cur'in o)cur=o.cur;if('tgt'in o)tgt=o.tgt;if('qt'in o)QS.t=o.qt;if(o.reset)QS={id:null,t:0,st:false};if('fit'in o)fitTurn=o.fit;NAV=null;appr=null;render();return{cd:$('cd').textContent,hint:$('hint').textContent,src:$('src').textContent,cls:$('sig').className,wrap:$('cd').parentElement.classList.contains('qw')}},ev:()=>TRIP?TRIP.ev.filter(e=>e[1]==='rückstau').length:0}});
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
 
