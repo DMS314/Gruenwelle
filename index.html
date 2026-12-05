@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='05.12.2026 · 2';
+const APP_VERSION='05.12.2026 · 3';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -447,6 +447,8 @@ if(!LS.get('gw_fix1',0)){const inW=t=>t>=1795838600&&t<=1795840100;
  LS.set('gw_obs',OBS);LS.set('gw_fix1',1)}
 let REPS=LS.get('gw_reps',[]);
 const SIG=new Map((LS.get('gw_sig',[])).map(s=>[s.id,s]));
+// Fußgängerüberwege (OSM highway=crossing ohne Ampel) entlang der Route, live aus Overpass; ohne Abfrage leer
+const CROSS=new Map();const zebraNear=p=>!!p&&[...CROSS.values()].some(c=>dist(p,c)<30);
 let sigCenter=LS.get('gw_sigc',null);
 const saveObs=()=>LS.set('gw_obs',OBS),saveSet=()=>LS.set('gw_set',set),saveReps=()=>LS.set('gw_reps',REPS);
 // ---------- Karte (MapLibre, 3D) ----------
@@ -1220,7 +1222,7 @@ async function loadSignals(p,force){
  if(loading)return;if(!force&&sigCenter&&dist(sigCenter,p)<1500&&SIG.size)return;loading=true;$('sigs').textContent=SIG.size?`${SIG.size.toLocaleString('de-DE')} · lädt …`:'lädt …';
  const a=`(around:4000,${p.lat.toFixed(5)},${p.lon.toFixed(5)})`,q=`[out:json][timeout:20];(node["highway"="traffic_signals"]${a};node["crossing"="traffic_signals"]${a};);out body;`;
  {try{const j=await overpass(q);if(j.remark&&!(j.elements||[]).length)throw new Error(j.remark);
-   for(const e of j.elements||[])if(e.type=='node'&&isFinite(e.lat))SIG.set(e.id,{id:e.id,lat:+e.lat,lon:+e.lon});
+   for(const e of j.elements||[])if(e.type=='node'&&isFinite(e.lat)){if(e.tags&&e.tags.highway==='crossing'){if(e.tags.crossing!=='traffic_signals')CROSS.set(e.id,{lat:+e.lat,lon:+e.lon})}else SIG.set(e.id,{id:e.id,lat:+e.lat,lon:+e.lon})}
    const ops=[...SIG.values()].filter(s=>!s.f);if(ops.length>4000){ops.sort((a,b)=>dist(b,p)-dist(a,p)).slice(0,ops.length-4000).forEach(s=>{SIG.delete(s.id)})}
    DIAG.load=`ok um ${hm()}, ${(j.elements||[]).length} im Umkreis von 4 km`;sigCenter={lat:p.lat,lon:p.lon};LS.set('gw_sig',[...SIG.values()].filter(s=>!s.f));LS.set('gw_sigc',sigCenter);loading=false;drawSignals();return}catch(e){}}
  loading=false;DIAG.load=`fehlgeschlagen um ${hm()}, neuer Versuch in 30 s`;$('sigs').textContent=SIG.size?`${SIG.size.toLocaleString('de-DE')} · offline`:'Fehler';setTimeout(()=>{if(cur)loadSignals(cur,true)},30000)}
@@ -1407,6 +1409,7 @@ const pastSig=(a,p,s,d)=>(a.rs!=null&&NAV)?NAV.s>a.rs+1.5:(heading!=null&&d>=3&&
 let PENDA=[];
 function finishAppr(t){const a=appr;appr=null;if(!a)return;if(a.minD>40){logEv({t:Date.now(),id:a.id,miss:1,minD:Math.round(a.minD)});return}
  if(SIM.on){drive.pass++;if(!a.stopT)drive.green++;return}   // Simulation: nichts lernen
+ if(a.zebra){tripEv('zebra',a.id,a.key,'Halt am Fußgängerüberweg, nicht gelernt');logEv({t:Date.now(),id:a.id,zebra:1});return}   // Halt wegen Fußgängern ist kein Rot
  if(a.stopT&&!a.departT)a.departT=t-2;
  if(!a.turn){a.fin=t;PENDA.push(a);return}
  finalizeAppr(a,t)}
@@ -1688,9 +1691,9 @@ function onFix(pos){
  if(f&&(!appr||appr.id!==f.s.id)&&!(appr&&appr.minD<40))appr={id:f.s.id,key:f.key||f.s.id+'_'+sector(heading),rs:f.rs,minD:f.d,stopT:0,stopD:0,departT:0,h0:heading,hb:f.brg??heading,turn:f.turn||null,sep:f.sep||0,v0:0,vmin:null};
  if(appr&&f&&f.s.id===appr.id&&f.key&&!appr.stopT){appr.key=f.key;appr.turn=f.turn;appr.sep=f.sep}   // Route neu berechnet: Abbiegerichtung kann sich ändern
  if(appr){const s=SIG.get(appr.id),d=dist(p,s);
-  if(v<1&&d<80&&!appr.stopT){appr.stopT=t;appr.stopD=d;appr.sp=p;appr.past=pastSig(appr,p,s,d)}
+  if(v<1&&d<80&&!appr.stopT){appr.stopT=t;appr.stopD=d;appr.sp=p;appr.past=pastSig(appr,p,s,d);appr.zebra=zebraNear(p)}
   if(appr.stopT&&!appr.departT&&(gv>1.5||dist(appr.sp,p)>4))appr.departT=t;
-  if(appr.stopT&&appr.departT&&v<1&&d>15&&t-appr.departT>3){appr.stopT=t;appr.stopD=d;appr.sp=p;appr.departT=0;appr.past=pastSig(appr,p,s,d)}
+  if(appr.stopT&&appr.departT&&v<1&&d>15&&t-appr.departT>3){appr.stopT=t;appr.stopD=d;appr.sp=p;appr.departT=0;appr.past=pastSig(appr,p,s,d);appr.zebra=appr.zebra||zebraNear(p)}
   if(!appr.stopT){if(d>40&&d<250)appr.v0=Math.max(appr.v0,v);if(d<70){if(appr.vmin==null||v<appr.vmin-.15){appr.vmin=v;appr.tmin=t;appr.dmin=d}else if(v<=appr.vmin+.15){appr.vmin=Math.min(appr.vmin,v);appr.tmin=t;appr.dmin=d}}}}
  if(appr){cityAttach(appr);cityFetch(p);const s=SIG.get(appr.id),d=s?dist(p,s):1e9;if(!appr.rtr&&d>12&&d<150&&!appr.stopT&&rtrTag(VL.m))appr.rtr=1}
  pendTurns(p);
@@ -2135,16 +2138,19 @@ function drawRoute(R){src('route',{type:'Feature',geometry:{type:'LineString',co
  src('dest',{type:'Feature',geometry:{type:'Point',coordinates:[R.dest.lon,R.dest.lat]},properties:{}})}
 // Ampeln entlang der Route
 function computeOnRoute(R){if(!R)return;const out=[];
- for(const sg of SIG.values()){if(isBd(sg))continue;const q=snap(R,sg.lat,sg.lon);if(q.d<18){const i=q.i,a=R.ll[i],b=R.ll[Math.min(i+1,R.ll.length-1)];out.push({sig:sg,s:q.s,brg:bearing({lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]})})}}
+ for(const sg of SIG.values()){if(isBd(sg))continue;const q=snap(R,sg.lat,sg.lon);if(q.d<18){const i=q.i,a=R.ll[i],b=R.ll[Math.min(i+1,R.ll.length-1)];let brg=bearing({lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]});
+  // Ecke (05.12., Prager/Naunhofer): Die Ampel liegt kurz hinter einer Abbiegung und fällt dann auf den kurzen Weg danach. Dann zählt die Anfahrt (30 bis 10 m davor) als Richtung, sonst wird rechts als geradeaus gelernt.
+  if(q.s>=30){const ap=bearing(routeAt(R,q.s-30),routeAt(R,q.s-10));if(Math.abs(adiff(brg,ap))>60)brg=ap}
+  out.push({sig:sg,s:q.s,brg})}}
  out.sort((x,y)=>x.s-y.s);
  // mehrere Knoten derselben Kreuzung: nur den ersten behalten
  R.onRoute=out.filter((o,k)=>k==0||o.s-out[k-1].s>25);for(const o of R.onRoute)o.turn=routeTurn(R,o);cityHist(R)}
 let routeSigLoading=false;
 async function loadRouteSignals(R0){const Rs=(Array.isArray(R0)?R0:[R0]).filter(R=>R.total<=60000&&!(FILEBOX&&R.ll.every(c=>inBox({lat:c[0],lon:c[1]},0.003))));if(routeSigLoading||!Rs.length)return;routeSigLoading=true;
  const pts=[],seen=new Set(),step=Rs.length>1?160:120;for(const R of Rs){let next=0;for(let i=0;i<R.ll.length;i++)if(R.cum[i]>=next||i==R.ll.length-1){const k=R.ll[i][0].toFixed(5)+','+R.ll[i][1].toFixed(5),g=R.ll[i][0].toFixed(3)+R.ll[i][1].toFixed(3);next=R.cum[i]+step;if(Rs.length>1&&seen.has(g))continue;seen.add(g);pts.push(k)}}
- const ar=`(around:25,${pts.slice(0,700).join(',')})`,q=`[out:json][timeout:25];(node["highway"="traffic_signals"]${ar};node["crossing"="traffic_signals"]${ar};);out body;`;
+ const ar=`(around:25,${pts.slice(0,700).join(',')})`,q=`[out:json][timeout:25];(node["highway"="traffic_signals"]${ar};node["crossing"="traffic_signals"]${ar};node["highway"="crossing"]${ar};);out body;`;
  {try{const j=await overpass(q);
-   for(const e of j.elements||[])if(e.type=='node'&&isFinite(e.lat))SIG.set(e.id,{id:e.id,lat:+e.lat,lon:+e.lon});LS.set('gw_sig',[...SIG.values()].filter(s=>!s.f).slice(-4000))}catch(e){}}
+   for(const e of j.elements||[])if(e.type=='node'&&isFinite(e.lat)){if(e.tags&&e.tags.highway==='crossing'){if(e.tags.crossing!=='traffic_signals')CROSS.set(e.id,{lat:+e.lat,lon:+e.lon})}else SIG.set(e.id,{id:e.id,lat:+e.lat,lon:+e.lon})}LS.set('gw_sig',[...SIG.values()].filter(s=>!s.f).slice(-4000))}catch(e){}}
  routeSigLoading=false;drawSignals();onSignalsChanged()}
 function onSignalsChanged(){if(NAV)computeOnRoute(NAV);if(PREVIEW&&!NAV){PVR.forEach(computeOnRoute);renderPreview()}}
 function learnedOn(R){const now=Date.now()/1000;return(R.onRoute||[]).filter(o=>fit(keyOf(o.sig,o.brg,o.turn),now).ok).length}
