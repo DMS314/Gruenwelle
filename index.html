@@ -1151,12 +1151,12 @@ function rtApply(x){const o={...x,rt:x.t,d:null,cx:false};if(!x.tid||!set.rt||SI
  o.d=d;o.rt=x.t+d*1000;return o}
 // Straßenbahn an der Ampel voraus: fährt in Kürze an einer Haltestelle in der Nähe ab?
 const TRAMNEAR=new Map();
-function tramNear(s){if(!set.tram||!TRAM||!s)return null;let near=TRAMNEAR.get(s.id);
- if(!near){tramTiles(s.lat,s.lon);near=[...TRAM.stops.values()].filter(t=>t.t&&Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
+function tramNear(s){if(!(set.tram||set.bus)||!TRAM||!s)return null;let near=TRAMNEAR.get(s.id);
+ if(!near){tramTiles(s.lat,s.lon);near=[...TRAM.stops.values()].filter(t=>(t.t||t.b)&&Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
  if(!near.length)return null;const now=Date.now();let best=null;
- const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),150)){if(isBus(x.L))continue;cand.push([t,x])}
+ const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),150)){if(isBus(x.L)?!set.bus:!set.tram)continue;cand.push([t,x])}
  rtWant(cand.map(c=>c[1]));
- for(const[t,x0]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000;if(dt<-40||dt>150)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n,live:x.d!=null,d:x.d}}
+ for(const[t,x0]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000;if(dt<-40||dt>150)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n,live:x.d!=null,d:x.d,bus:isBus(x.L)}}
  return best}
 // Fahrtlog (03.12., T1): Bahn-Hinweis bei jeder Änderung [Ampel, Linie, Ziel, Sekunden bis Abfahrt, Echtzeit ja/nein, Verspätung s, Haltestelle]
 let tramSig='';
@@ -1165,14 +1165,14 @@ let tramSig='';
 // Die Annäherung merkt sich das (appr.tram); solche Halte zählen nicht für die automatische Gruppenwahl / eigene Abbiegeampel.
 const TRAM_DUE=b=>!!b&&b.dt>=-20&&b.dt<=90;
 function tramHint(){const el=$('trH'),b=tgt&&tgt.s?tramNear(tgt.s):null;
- const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30):'';
- if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
+ const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
+ if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
  if(TRAM_DUE(b)&&tgt&&tgt.s){if(appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
-  const sig=$('sig'),cdEl=$('cd');if(/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
+  const sig=$('sig'),cdEl=$('cd');if(/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent=(b.bus?'Bus':'Bahn')+' kommt';
    const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);$('hint').textContent=`Ampel in ${fmt(d)} · kann jederzeit umschalten`;$('band').style.width='0'}}
  if(!b){el.classList.remove('on');return}
  const w=b.dt<=10?"fährt ab":`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
- el.textContent=`Bahn ${b.L[0]} → ${b.h} ${w} · Ampel kann umschalten`;el.classList.add('on')}
+ el.textContent=`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} ${w} · Ampel kann umschalten`;el.classList.add('on')}
 // ---------- Wetterwarnungen (DWD über Bright Sky) ----------
 const WX={list:[],at:0,pos:null,state:'aus',seen:new Set(LS.get('gw_wxseen',[])),loc:''};
 const WXRANK={minor:1,moderate:2,severe:3,extreme:4},WXNAME={minor:'Wetterwarnung',moderate:'Markantes Wetter',severe:'Unwetterwarnung',extreme:'Extremes Unwetter'};
@@ -2496,15 +2496,17 @@ function renderDiag(){const now=Date.now()/1000,R=NAV;
  renderTrips();$('diag').innerHTML=rows.map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join('')+'<div style="margin-top:8px"><b>Letzte Ampeln:</b></div>'+(lg.length?lg.map(x=>`<div>${esc(x)}</div>`).join(''):'<div>Noch keine Ampel erfasst.</div>')}
 // ---------- Fahrtprotokoll (für die Fehlersuche, bleibt lokal bis zum Teilen) ----------
 var TRIP=null,TRIPS=null,tripSaveT=0,tripUI={},tripHold=false;
+// Die Fahrt wird erst ab Routenstart oder ab 10 km/h (2,8 m/s) aufgezeichnet, nicht schon beim Öffnen der App (05.12.)
+var TRIP_MOVE=2.8;
 function tripEnd(){if(!TRIP)return;TRIP.done=1;TRIP.end=Date.now();tripSave();TRIP=null;tripHold=true}
 function tripLoad(){if(TRIPS)return;TRIPS=LS.get('gw_trips',[]);if(!Array.isArray(TRIPS))TRIPS=[]}
 function tripNew(){tripLoad();const now=Date.now(),last=TRIPS[TRIPS.length-1];
  tripHold=false;if(!TRIP&&last&&last.end&&!last.done&&now-last.end<5*60000){TRIP=last;tripEv('app','neu gestartet',APP_VERSION);return}   // iOS lädt die Web-App neu: gleiche Fahrt fortsetzen
  TRIP={v:1,app:APP_VERSION,ua:navigator.userAgent,start:now,end:now,km:0,set:JSON.parse(JSON.stringify(set)),fx:[],ev:[]};TRIPS.push(TRIP);tripUI={};tripNav=undefined;
  tripEv('app','start',APP_VERSION)}
-function tripEv(...a){try{if(!TRIP){if(tripHold&&!NAV)return;tripNew()}if(TRIP.ev.length>20000)return;TRIP.ev.push([Date.now()-TRIP.start,...a]);TRIP.end=Date.now()}catch(e){}}
+function tripEv(...a){try{if(!TRIP){if(!NAV&&!(v>=TRIP_MOVE))return;tripNew()}if(TRIP.ev.length>20000)return;TRIP.ev.push([Date.now()-TRIP.start,...a]);TRIP.end=Date.now()}catch(e){}}
 var tripNav;
-function tripRec(p,c){try{const now=Date.now();if(!TRIP&&tripHold&&!NAV&&v<3)return;if(!TRIP||now-TRIP.end>10*60000)tripNew();
+function tripRec(p,c){try{const now=Date.now();if(!TRIP&&!NAV&&v<TRIP_MOVE)return;if(!TRIP||now-TRIP.end>10*60000)tripNew();
  const L=TRIP.fx[TRIP.fx.length-1],rt=now-TRIP.start;if(L&&rt-L[0]<900)return;if(TRIP.fx.length>4*3600)return;
  const R=NAV;if(L){const d=dist({lat:L[1],lon:L[2]},p);if(d<2000)TRIP.km+=d/1000}
  TRIP.fx.push([rt,+p.lat.toFixed(6),+p.lon.toFixed(6),Math.round(p.acc||0),Math.round(v*36)/10,heading==null?null:Math.round(heading),c&&c.heading!=null&&!isNaN(c.heading)?Math.round(c.heading):null,R?Math.round(R.s):null,R?R.offN||0:null]);
