@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='03.12.2026 · 4';
+const APP_VERSION='05.12.2026 · 1';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1500,7 +1500,7 @@ function cWin(g){const W=[];let st=null;const n=Math.floor(g.e-g.b);for(let k=0;
  if(st!=null)W.push([g.b+st,g.e,st===0]);return W}
 // Nahe einer Ampel öfter abholen, wenn der Stand älter als 60 s ist (03.12.: Straßenbahn-Anforderung kam nicht rechtzeitig an, Stand bis ~100 s alt)
 async function cityFetch(p){if(CITY.busy||!CITY_BOX(p))return;const gap=appr&&CITY.pub&&Date.now()-Date.parse(CITY.pub)>60000?15000:30000;if(Date.now()-CITY.at<gap&&dist(p,CITY)<250)return;CITY.busy=true;
- try{const j=await rpc('lsa_near',{p_lat:+p.lat.toFixed(5),p_lon:+p.lon.toFixed(5),p_r:600});CITY={at:Date.now(),lat:p.lat,lon:p.lon,list:(j&&j.signals)||[],pub:j&&j.pub,busy:false,err:''};for(const x of CITY.list)if(x.qn!=null)CQ.set(x.grp,{n:x.qn,ok:x.q3||0});if(CQ.size>3000)CQ.clear();
+ try{const j=await rpc('lsa_near',{p_lat:+p.lat.toFixed(5),p_lon:+p.lon.toFixed(5),p_r:600});CITY={at:Date.now(),lat:p.lat,lon:p.lon,list:(j&&j.signals)||[],pub:j&&j.pub,busy:false,err:''};for(const x of CITY.list)if(x.qn!=null)CQ.set(x.grp,{n:x.qn,ok:x.q10||0});if(CQ.size>3000)CQ.clear();
   cityWid();if(appr)cityAttach(appr)}catch(e){CITY.busy=false;CITY.err=String(e.message||e);CITY.at=Date.now()-20000}}
 // Widersprüche im Datensatz: Zustand „wait“, aber Grün-Wahrscheinlichkeit ≥ 0,9 (oder „go“ bei ≤ 0,1) zum Zeitpunkt der Veröffentlichung
 const widSeen=new Set();
@@ -1535,7 +1535,7 @@ function cityEval(a,art,x){if(SIM.on||!a.cs||!a.cs.length)return null;const S=[.
 // Von den letzten 4 ≥ 2 klar daneben und mehr daneben als Treffer → Stadt-Prognose dieser Gruppe nicht anzeigen und nicht lernen
 // (Anzeige aus dem Gelernten, Hinweis „Stadt hier zuletzt ungenau“). Bahn fällig oder unscharf: kein Eintrag.
 let CTRUST=LS.get('gw_ctrust',{});
-// Vorwissen vom Server (03.12., H, SQL supabase/lsa_qualitaet.sql): lsa_near liefert je Gruppe qn/q3 = Vorhersagen der letzten 7 Tage, die 90–240 s
+// Vorwissen vom Server (03.12., H, SQL supabase/lsa_qualitaet.sql; 05.12. Entscheidung 10 s: q10 statt q3): lsa_near liefert je Gruppe qn/q3/q10 = Vorhersagen der letzten 7 Tage, die 90–240 s
 // im Voraus gemacht wurden, und wie viele davon höchstens 3 s neben dem späteren Stand lagen. Ab 30 Vorhersagen und unter 50 % gilt die Gruppe
 // als ungenau, solange eigene Vergleiche nicht mindestens 2 Treffer unter den letzten 4 zeigen.
 const CQ=new Map(),CQ_N=30,CQ_MIN=.5;
