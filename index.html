@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='05.12.2026 · 5';
+const APP_VERSION='05.12.2026 · 6';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -2305,10 +2305,11 @@ function laneUse(l,D,M){if(!l.ok||l.ind.length<2)return null;if(l.vi&&l.ind.incl
  if(Math.abs(D.s-M.s)>40)return l.ind.includes('straight')?'straight':null;
  const mod=(M.st.maneuver.modifier||'straight');return l.ind.includes(mod)?mod:null}
 // Eine Spur zählt für eine Seite nur, wenn ihre Pfeile zu dieser Seite passen (05.12., Prager/Kommandant-Prendel-Allee: rechte Spur nur Rechtsabbieger, wurde trotzdem als links gezählt)
-function laneSideOk(l,side){if(!l.ok)return false;const ind=l.ind||[];if(!ind.length||ind.includes('none')||ind.includes('straight'))return true;
+function laneSideOk(l,side,bike){if(!l.ok)return false;const ind=l.ind||[];if(bike&&side==='left'&&ind.some(i=>/left|uturn/.test(i)))return false;   // rechte Radspur mit Linkspfeil (05.12.): nur Rad, Autos nur rechts
+ if(!ind.length||ind.includes('none')||ind.includes('straight'))return true;
  const left=ind.some(i=>/left|uturn/.test(i)),right=ind.some(i=>/right/.test(i));if(side==='left'&&right&&!left)return false;if(side==='right'&&left&&!right)return false;return true}
-function sideOk(L,side){const n=L.lanes.length,v=L.lanes.map(l=>laneSideOk(l,side));if(side==='left')return v[0];if(side==='right')return v[n-1];return n>=3&&v.slice(1,n-1).some(Boolean)}
-function recLanes(L,side){const n=L.lanes.length,v=L.lanes.map(l=>laneSideOk(l,side)),idx=[...Array(n).keys()];let pick=[];
+function sideOk(L,side){const n=L.lanes.length,v=L.lanes.map((l,i)=>laneSideOk(l,side,!!L.bikeR&&i===n-1));if(side==='left')return v[0];if(side==='right')return v[n-1];return n>=3&&v.slice(1,n-1).some(Boolean)}
+function recLanes(L,side){const n=L.lanes.length,v=L.lanes.map((l,i)=>laneSideOk(l,side,!!L.bikeR&&i===n-1)),idx=[...Array(n).keys()];let pick=[];
  if(side==='left'){for(const i of idx){if(v[i])pick.push(i);else if(pick.length)break}}
  else if(side==='right'){for(const i of idx.reverse()){if(v[i])pick.push(i);else if(pick.length)break}}
  else pick=idx.filter(i=>i>0&&i<n-1&&v[i]);
@@ -2317,6 +2318,7 @@ function laneAdvice(R){if(!R.lanes||!R.lanes.length)return null;
  const nx=R.steps.findIndex((x,k)=>k>0&&x.s>R.s+3);if(nx<1)return null;const M=R.steps[nx];if(M.st.maneuver.type==='arrive')return null;
  const ahead=R.lanes.filter(L=>L.s>R.s+3&&L.s<=M.s+30&&L.s-R.s<1500);if(!ahead.length)return null;
  const D=ahead.reduce((a,b)=>Math.abs(b.s-M.s)<Math.abs(a.s-M.s)?b:a);
+ {let b=null;for(const x of R.lp||[]){if(!b||Math.abs(x.s-D.s)<Math.abs(b.s-D.s))b=x}D.bikeR=!!b&&Math.abs(b.s-D.s)<80&&!!b.bikeR}
  if(D.lanes.every(l=>l.ok))return null;               // alle Spuren passen: kein Hinweis nötig
  if(!R.lp&&R.lpBusy&&Date.now()-R.lpTry<10000)return null; // Fahrstreifen werden noch geladen
  if(laneDrop(R,R.s,D.s-10)!=null)return null;           // Straße wird vorher noch schmaler: erst danach empfehlen
@@ -2379,7 +2381,7 @@ async function fetchLaneProfile(R){R.lpBusy=true;R.lpTry=Date.now();
    for(const[A,B,tg]of segs){if(Math.max(A[0],B[0])<px-14||Math.min(A[0],B[0])>px+14||Math.max(A[1],B[1])<py-14||Math.min(A[1],B[1])>py+14)continue;
     const pr=projSeg(px,py,A[0],A[1],B[0],B[1]);if(pr.d>12)continue;const sb=(Math.atan2(B[0]-A[0],B[1]-A[1])*180/Math.PI+360)%360,df=Math.abs(adiff(rb,sb));
     if(df>40&&df<140)continue;if(!best||pr.d<best.d)best={d:pr.d,tg,fwd:df<=40}}
-   const ln=best?lanesFor(best.tg,best.fwd):null;prof.push(Object.assign({s:S[k]},ln&&ln.n?ln:{n:null}))}
+   const ln=best?lanesFor(best.tg,best.fwd):null;const cr=best?((best.tg['cycleway:right']||'')+(best.tg['cycleway:right:lane']||'')):'';prof.push(Object.assign({s:S[k]},ln&&ln.n?ln:{n:null},{bikeR:/lane|track|exclusive/.test(cr)}))}
   R.lp=prof;R.lpEnd=s1;R.lpState=`${prof.filter(x=>x.n).length} von ${prof.length} Punkten mit Fahrstreifen`}
  catch(e){R.lpState='Fahrstreifen nicht geladen ('+e.message+')'}
  R.lpBusy=false}
