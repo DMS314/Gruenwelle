@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='05.12.2026 · 3';
+const APP_VERSION='05.12.2026 · 6';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -2184,7 +2184,7 @@ async function preview(dest){if(!cur){toast('Erst Fahrt starten');return}closeSh
  let best=rankRoutes(PVR,incidents());PVR=PVR.filter((R,i)=>R.best.length||(i<3&&!R.m.block.length));best=rankRoutes(PVR,incidents());
  PVC=rcrit();PREVIEW=best[PVC]||PVR[0];tripEv('routes',PVR.map(R=>[R.src,Math.round(R.total),Math.round(R.duration),R.best.join('+')]));
  drawAlts();follow=false;
- $('toast').classList.remove('on');$('pvName').textContent=dest.name;$('pvAddr').innerHTML=dest.park?`Ziel: ${esc(dest.park.name)} · <button class="lnk" id="pvBldg">lieber direkt zum Gebäude</button>`:esc(dest.sub||'');if(dest.park)$('pvBldg').onclick=()=>preview({...dest.park.orig,name:dest.name,sub:dest.sub,noPark:true});renderPreview();$('pvGo').style.display=SIM.on?'none':'';$('pvSim').classList.toggle('pri',SIM.on);$('pvSim').style.flex=SIM.on?'1':'none';$('prevSheet').classList.add('on');requestAnimationFrame(fitPreview);loadRouteSignals(PVR);shown=true;flowPreview(cur,dest,v>3?heading:null)}
+ $('toast').classList.remove('on');$('pvName').textContent=dest.name;$('pvAddr').innerHTML=dest.park?`Ziel: ${esc(dest.park.name)} · <button class="lnk" id="pvBldg">lieber direkt zum Gebäude</button>`:esc([kindTxt(dest.kind),dest.sub].filter(Boolean).join(' · '));if(dest.park)$('pvBldg').onclick=()=>preview({...dest.park.orig,name:dest.name,sub:dest.sub,noPark:true});renderPreview();$('pvGo').style.display=SIM.on?'none':'';$('pvSim').classList.toggle('pri',SIM.on);$('pvSim').style.flex=SIM.on?'1':'none';$('prevSheet').classList.add('on');requestAnimationFrame(fitPreview);loadRouteSignals(PVR);shown=true;flowPreview(cur,dest,v>3?heading:null)}
 // Später eintreffende Routen (langsamer Server) in die offene Vorschau übernehmen
 let PVseq=0;
 async function previewAdd(seq,Rs){if(seq!==PVseq||!PREVIEW||NAV)return;const add=Rs.filter(X=>!PVR.some(Y=>sameRoute(Y,X)));if(!add.length)return;
@@ -2304,16 +2304,21 @@ function laneIcon(inds,use){const L=inds.map(i=>({i,k:i==='none'?'straight':LANE
 function laneUse(l,D,M){if(!l.ok||l.ind.length<2)return null;if(l.vi&&l.ind.includes(l.vi))return l.vi;
  if(Math.abs(D.s-M.s)>40)return l.ind.includes('straight')?'straight':null;
  const mod=(M.st.maneuver.modifier||'straight');return l.ind.includes(mod)?mod:null}
-function sideOk(L,side){const n=L.lanes.length,v=L.lanes.map(l=>l.ok);if(side==='left')return v[0];if(side==='right')return v[n-1];return n>=3&&v.slice(1,n-1).some(Boolean)}
-function recLanes(L,side){const n=L.lanes.length,v=L.lanes.map(l=>l.ok),idx=[...Array(n).keys()];let pick=[];
+// Eine Spur zählt für eine Seite nur, wenn ihre Pfeile zu dieser Seite passen (05.12., Prager/Kommandant-Prendel-Allee: rechte Spur nur Rechtsabbieger, wurde trotzdem als links gezählt)
+function laneSideOk(l,side,bike){if(!l.ok)return false;const ind=l.ind||[];if(bike&&side==='left'&&ind.some(i=>/left|uturn/.test(i)))return false;   // rechte Radspur mit Linkspfeil (05.12.): nur Rad, Autos nur rechts
+ if(!ind.length||ind.includes('none')||ind.includes('straight'))return true;
+ const left=ind.some(i=>/left|uturn/.test(i)),right=ind.some(i=>/right/.test(i));if(side==='left'&&right&&!left)return false;if(side==='right'&&left&&!right)return false;return true}
+function sideOk(L,side){const n=L.lanes.length,v=L.lanes.map((l,i)=>laneSideOk(l,side,!!L.bikeR&&i===n-1));if(side==='left')return v[0];if(side==='right')return v[n-1];return n>=3&&v.slice(1,n-1).some(Boolean)}
+function recLanes(L,side){const n=L.lanes.length,v=L.lanes.map((l,i)=>laneSideOk(l,side,!!L.bikeR&&i===n-1)),idx=[...Array(n).keys()];let pick=[];
  if(side==='left'){for(const i of idx){if(v[i])pick.push(i);else if(pick.length)break}}
  else if(side==='right'){for(const i of idx.reverse()){if(v[i])pick.push(i);else if(pick.length)break}}
  else pick=idx.filter(i=>i>0&&i<n-1&&v[i]);
- if(!pick.length)pick=idx.filter(i=>v[i]);return pick}
+ if(!pick.length)pick=idx.filter(i=>L.lanes[i].ok);return pick}
 function laneAdvice(R){if(!R.lanes||!R.lanes.length)return null;
  const nx=R.steps.findIndex((x,k)=>k>0&&x.s>R.s+3);if(nx<1)return null;const M=R.steps[nx];if(M.st.maneuver.type==='arrive')return null;
  const ahead=R.lanes.filter(L=>L.s>R.s+3&&L.s<=M.s+30&&L.s-R.s<1500);if(!ahead.length)return null;
  const D=ahead.reduce((a,b)=>Math.abs(b.s-M.s)<Math.abs(a.s-M.s)?b:a);
+ {let b=null;for(const x of R.lp||[]){if(!b||Math.abs(x.s-D.s)<Math.abs(b.s-D.s))b=x}D.bikeR=!!b&&Math.abs(b.s-D.s)<80&&!!b.bikeR}
  if(D.lanes.every(l=>l.ok))return null;               // alle Spuren passen: kein Hinweis nötig
  if(!R.lp&&R.lpBusy&&Date.now()-R.lpTry<10000)return null; // Fahrstreifen werden noch geladen
  if(laneDrop(R,R.s,D.s-10)!=null)return null;           // Straße wird vorher noch schmaler: erst danach empfehlen
@@ -2376,7 +2381,7 @@ async function fetchLaneProfile(R){R.lpBusy=true;R.lpTry=Date.now();
    for(const[A,B,tg]of segs){if(Math.max(A[0],B[0])<px-14||Math.min(A[0],B[0])>px+14||Math.max(A[1],B[1])<py-14||Math.min(A[1],B[1])>py+14)continue;
     const pr=projSeg(px,py,A[0],A[1],B[0],B[1]);if(pr.d>12)continue;const sb=(Math.atan2(B[0]-A[0],B[1]-A[1])*180/Math.PI+360)%360,df=Math.abs(adiff(rb,sb));
     if(df>40&&df<140)continue;if(!best||pr.d<best.d)best={d:pr.d,tg,fwd:df<=40}}
-   const ln=best?lanesFor(best.tg,best.fwd):null;prof.push(Object.assign({s:S[k]},ln&&ln.n?ln:{n:null}))}
+   const ln=best?lanesFor(best.tg,best.fwd):null;const cr=best?((best.tg['cycleway:right']||'')+(best.tg['cycleway:right:lane']||'')):'';prof.push(Object.assign({s:S[k]},ln&&ln.n?ln:{n:null},{bikeR:/lane|track|exclusive/.test(cr)}))}
   R.lp=prof;R.lpEnd=s1;R.lpState=`${prof.filter(x=>x.n).length} von ${prof.length} Punkten mit Fahrstreifen`}
  catch(e){R.lpState='Fahrstreifen nicht geladen ('+e.message+')'}
  R.lpBusy=false}
@@ -2467,6 +2472,9 @@ $('ptRen').onclick=()=>{if(PT&&PT.fav){renameFav(PT.fav.id);showFav(PT.fav.id)}}
 $('ptDel').onclick=()=>{if(PT&&PT.fav){delFav(PT.fav.id);closeSheets()}};
 carEl.addEventListener('click',e=>{e.stopPropagation();if(cur)showPoint(cur.lat,cur.lon,true)});
 new MutationObserver(()=>{if(!$('ptSheet').classList.contains('on'))pin.remove()}).observe($('ptSheet'),{attributes:true,attributeFilter:['class']});
+// Art eines Treffers in der Liste (05.12.: „Globus“ als Tankstelle statt Supermarkt war nur am Namen nicht zu erkennen)
+const KIND_TXT={'amenity=fuel':'Tankstelle','shop=supermarket':'Supermarkt','amenity=pharmacy':'Apotheke','shop=bakery':'Bäckerei','shop=mall':'Einkaufszentrum','shop=department_store':'Kaufhaus','shop=doityourself':'Baumarkt','amenity=restaurant':'Restaurant','amenity=parking':'Parkplatz'};
+const kindTxt=k=>KIND_TXT[k]||(k&&k.includes('=')?k.split('=')[1].replace(/_/g,' '):'');
 // Suche: Treffer in der Nähe zuerst
 async function search(q){const my=++qn;$('resInfo').textContent='Suche …';const c=cur||(map&&map.getCenter?{lat:map.getCenter().lat,lon:map.getCenter().lng}:{lat:51.3397,lon:12.3731});
  const base=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&lang=de&location_bias_scale=0.1&zoom=12`,
@@ -2482,7 +2490,7 @@ async function search(q){const my=++qn;$('resInfo').textContent='Suche …';cons
  RES=[...N,...F].filter(r=>{const k=key(r);if(seen.has(k))return false;seen.add(k);return true}).slice(0,10);
  const fq=q.toLowerCase(),fm=FAV.filter(f=>(f.name+' '+(f.sub||'')).toLowerCase().includes(fq));
  const dk=r=>`<span class="dk">${fmt(r.d)}</span>`;
- $('res').innerHTML=(fm.length?favRows(fm):'')+RES.map((r,k)=>(k===N.length&&k>0&&F.length?'<div class="rh">Weiter entfernt</div>':'')+`<button data-r="${k}">${dk(r)}${esc(r.name)}<small>${esc(r.sub)}</small></button>`).join('');
+ $('res').innerHTML=(fm.length?favRows(fm):'')+RES.map((r,k)=>(k===N.length&&k>0&&F.length?'<div class="rh">Weiter entfernt</div>':'')+`<button data-r="${k}">${dk(r)}${esc(r.name)}<small>${esc([kindTxt(r.kind),r.sub].filter(Boolean).join(' · '))}</small></button>`).join('');
  $('resInfo').textContent=RES.length||fm.length?'':'Nichts gefunden.'}
 $('res').onclick=e=>{const fr=e.target.closest('[data-fren]');if(fr){renameFav(fr.dataset.fren);$('q').value.trim().length<3?renderRecent():search($('q').value.trim());return}
  const fd=e.target.closest('[data-fdel]');if(fd){delFav(fd.dataset.fdel);$('q').value.trim().length<3?renderRecent():search($('q').value.trim());return}
