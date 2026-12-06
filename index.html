@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='05.12.2026 · 4';
+const APP_VERSION='05.12.2026 · 3';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -2012,10 +2012,10 @@ const parkKind=k=>!!k&&(isBig(k)||PARKPOI.test(k))&&!NOPARK.test(k);
 var PARK=null,parkLoad=null;
 function loadParking(){if(PARK)return Promise.resolve(PARK);if(!parkLoad)parkLoad=tfetch('parking.json',{},8000).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{if(!j||!Array.isArray(j.p)||!j.p.length)throw new Error('leer');PARK=j;return j}).catch(e=>{parkLoad=null;return null});return parkLoad}
 // L: [lat,lon,Fläche,halbe Diagonale,Merkmale,Ziel-lat,Ziel-lon,Name] (Merkmale 1 Parkhaus, 2 Tiefgarage, 4 Einfahrt, 8 Kunden, 16 Ziel mitten auf der Fläche)
-function pickPark(L,dest,big){let best=null;const R=big===2?300:400;   // big: 1 = großes Ziel (400 m), 2 = großer Supermarkt/Hypermarkt (300 m)
+function pickPark(L,dest,big){let best=null;
  for(const p of L){const d=dist(dest,{lat:p[0],lon:p[1]});if(d>1500)continue;
   const e=Math.max(0,d-Math.min(p[3],1.25*Math.sqrt(p[2]/Math.PI)));   // ungefährer Abstand zum Rand der Fläche
-  let sc;if(big){if(e>R||p[2]<800)continue;sc=p[2]*(p[4]&3?1.5:1)*(p[4]&8?1.2:1)}
+  let sc;if(big){if(e>400||p[2]<800)continue;sc=p[2]*(p[4]&3?1.5:1)*(p[4]&8?1.2:1)}
   else{if(e>60||p[2]<250)continue;sc=(p[4]&8?2:1)*Math.min(p[2],4000)/(20+e)}
   if(!best||sc>best.sc)best={sc,p,e}}
  if(!best)return null;const p=best.p,kind=p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':'Parkplatz';
@@ -2034,7 +2034,7 @@ async function parkLive(dest){const A=`(around:450,${dest.lat.toFixed(6)},${dest
   L.push([c.lat,c.lon,a,h,fl,tg.lat,tg.lon,t.name||''])}
  return pickPark(L,dest,true)}
 async function parkingDest(dest){if(!dest||dest.noPark||dest.park||set.mode==='rad'||!set.park)return dest;
- const k=dest.kind||'';if(!parkKind(k))return dest;const big=isBig(k)?1:k==='shop=supermarket'?2:0;
+ const k=dest.kind||'';if(!parkKind(k))return dest;const big=isBig(k);
  try{const F=await Promise.race([loadParking(),new Promise(r=>setTimeout(()=>r(null),4000))]);let P=null,src='Datei';
   const inF=F&&F.bbox&&dest.lat>F.bbox[0]&&dest.lat<F.bbox[2]&&dest.lon>F.bbox[1]&&dest.lon<F.bbox[3];
   if(inF)P=pickPark(F.p,dest,big);else if(big){src='live';P=await parkLive(dest)}
