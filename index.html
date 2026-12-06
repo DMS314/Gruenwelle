@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='05.12.2026 · 3';
+const APP_VERSION='05.12.2026 · 4';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -2467,6 +2467,9 @@ $('ptRen').onclick=()=>{if(PT&&PT.fav){renameFav(PT.fav.id);showFav(PT.fav.id)}}
 $('ptDel').onclick=()=>{if(PT&&PT.fav){delFav(PT.fav.id);closeSheets()}};
 carEl.addEventListener('click',e=>{e.stopPropagation();if(cur)showPoint(cur.lat,cur.lon,true)});
 new MutationObserver(()=>{if(!$('ptSheet').classList.contains('on'))pin.remove()}).observe($('ptSheet'),{attributes:true,attributeFilter:['class']});
+// Art eines Treffers in der Liste (05.12.: „Globus“ als Tankstelle statt Supermarkt war nur am Namen nicht zu erkennen)
+const KIND_TXT={'amenity=fuel':'Tankstelle','shop=supermarket':'Supermarkt','amenity=pharmacy':'Apotheke','shop=bakery':'Bäckerei','shop=mall':'Einkaufszentrum','shop=department_store':'Kaufhaus','shop=doityourself':'Baumarkt','amenity=restaurant':'Restaurant','amenity=parking':'Parkplatz'};
+const kindTxt=k=>KIND_TXT[k]||(k&&k.includes('=')?k.split('=')[1].replace(/_/g,' '):'');
 // Suche: Treffer in der Nähe zuerst
 async function search(q){const my=++qn;$('resInfo').textContent='Suche …';const c=cur||(map&&map.getCenter?{lat:map.getCenter().lat,lon:map.getCenter().lng}:{lat:51.3397,lon:12.3731});
  const base=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&lang=de&location_bias_scale=0.1&zoom=12`,
@@ -2482,7 +2485,7 @@ async function search(q){const my=++qn;$('resInfo').textContent='Suche …';cons
  RES=[...N,...F].filter(r=>{const k=key(r);if(seen.has(k))return false;seen.add(k);return true}).slice(0,10);
  const fq=q.toLowerCase(),fm=FAV.filter(f=>(f.name+' '+(f.sub||'')).toLowerCase().includes(fq));
  const dk=r=>`<span class="dk">${fmt(r.d)}</span>`;
- $('res').innerHTML=(fm.length?favRows(fm):'')+RES.map((r,k)=>(k===N.length&&k>0&&F.length?'<div class="rh">Weiter entfernt</div>':'')+`<button data-r="${k}">${dk(r)}${esc(r.name)}<small>${esc(r.sub)}</small></button>`).join('');
+ $('res').innerHTML=(fm.length?favRows(fm):'')+RES.map((r,k)=>(k===N.length&&k>0&&F.length?'<div class="rh">Weiter entfernt</div>':'')+`<button data-r="${k}">${dk(r)}${esc(r.name)}<small>${esc([kindTxt(r.kind),r.sub].filter(Boolean).join(' · '))}</small></button>`).join('');
  $('resInfo').textContent=RES.length||fm.length?'':'Nichts gefunden.'}
 $('res').onclick=e=>{const fr=e.target.closest('[data-fren]');if(fr){renameFav(fr.dataset.fren);$('q').value.trim().length<3?renderRecent():search($('q').value.trim());return}
  const fd=e.target.closest('[data-fdel]');if(fd){delFav(fd.dataset.fdel);$('q').value.trim().length<3?renderRecent():search($('q').value.trim());return}
