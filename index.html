@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='05.12.2026 · 4';
+const APP_VERSION='05.12.2026 · 5';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -2304,12 +2304,15 @@ function laneIcon(inds,use){const L=inds.map(i=>({i,k:i==='none'?'straight':LANE
 function laneUse(l,D,M){if(!l.ok||l.ind.length<2)return null;if(l.vi&&l.ind.includes(l.vi))return l.vi;
  if(Math.abs(D.s-M.s)>40)return l.ind.includes('straight')?'straight':null;
  const mod=(M.st.maneuver.modifier||'straight');return l.ind.includes(mod)?mod:null}
-function sideOk(L,side){const n=L.lanes.length,v=L.lanes.map(l=>l.ok);if(side==='left')return v[0];if(side==='right')return v[n-1];return n>=3&&v.slice(1,n-1).some(Boolean)}
-function recLanes(L,side){const n=L.lanes.length,v=L.lanes.map(l=>l.ok),idx=[...Array(n).keys()];let pick=[];
+// Eine Spur zählt für eine Seite nur, wenn ihre Pfeile zu dieser Seite passen (05.12., Prager/Kommandant-Prendel-Allee: rechte Spur nur Rechtsabbieger, wurde trotzdem als links gezählt)
+function laneSideOk(l,side){if(!l.ok)return false;const ind=l.ind||[];if(!ind.length||ind.includes('none')||ind.includes('straight'))return true;
+ const left=ind.some(i=>/left|uturn/.test(i)),right=ind.some(i=>/right/.test(i));if(side==='left'&&right&&!left)return false;if(side==='right'&&left&&!right)return false;return true}
+function sideOk(L,side){const n=L.lanes.length,v=L.lanes.map(l=>laneSideOk(l,side));if(side==='left')return v[0];if(side==='right')return v[n-1];return n>=3&&v.slice(1,n-1).some(Boolean)}
+function recLanes(L,side){const n=L.lanes.length,v=L.lanes.map(l=>laneSideOk(l,side)),idx=[...Array(n).keys()];let pick=[];
  if(side==='left'){for(const i of idx){if(v[i])pick.push(i);else if(pick.length)break}}
  else if(side==='right'){for(const i of idx.reverse()){if(v[i])pick.push(i);else if(pick.length)break}}
  else pick=idx.filter(i=>i>0&&i<n-1&&v[i]);
- if(!pick.length)pick=idx.filter(i=>v[i]);return pick}
+ if(!pick.length)pick=idx.filter(i=>L.lanes[i].ok);return pick}
 function laneAdvice(R){if(!R.lanes||!R.lanes.length)return null;
  const nx=R.steps.findIndex((x,k)=>k>0&&x.s>R.s+3);if(nx<1)return null;const M=R.steps[nx];if(M.st.maneuver.type==='arrive')return null;
  const ahead=R.lanes.filter(L=>L.s>R.s+3&&L.s<=M.s+30&&L.s-R.s<1500);if(!ahead.length)return null;
