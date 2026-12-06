@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='05.12.2026 · 6';
+const APP_VERSION='06.12.2026 · 1';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1165,14 +1165,18 @@ let tramSig='';
 // Bahn-Kreuzung (03.12., T3, Fahrt 15:37 Theodor-Heuss-/Riesaer Str.: Bahn kreuzte, Stadt zeigte „Grün noch 5 s“): Ist an einer Haltestelle
 // ≤ 130 m von der Ampel eine Bahn fällig (−20 … +90 s), kann die Ampel für sie umschalten → kein fester Countdown, stattdessen Hinweis.
 // Die Annäherung merkt sich das (appr.tram); solche Halte zählen nicht für die automatische Gruppenwahl / eigene Abbiegeampel.
-const TRAM_DUE=b=>!!b&&b.dt>=-20&&b.dt<=90;
-function tramHint(){const el=$('trH'),b=tgt&&tgt.s?tramNear(tgt.s):null;
+// Relevanz (06.12.): Maßgeblich ist, wann wir an der Ampel sind, nicht wann die Bahn abfährt. Ankunft = Abstand / Tempo (mind. 30 km/h).
+// Nur wenn die Abfahrt in −20 … +90 s rund um diese Ankunft liegt, zählt sie. „In 2 min“ bei 300 m Abstand zeigt nichts.
+const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);return d/Math.max(v,8.3)};
+const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=90;
+function tramHint(){const el=$('trH'),b=tgt&&tgt.s?tramNear(tgt.s):null,due=TRAM_DUE(b,TRAM_ETA());
  const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
  if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
- if(TRAM_DUE(b)&&tgt&&tgt.s){if(appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
-  const sig=$('sig'),cdEl=$('cd');if(/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent=(b.bus?'Bus':'Bahn')+' kommt';
+ if(due&&tgt&&tgt.s){if(appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
+  // Nur Straßenbahnen ersetzen den Countdown; der Bus-Hinweis lässt die Ampelzeit stehen (Marco, 06.12.)
+  const sig=$('sig'),cdEl=$('cd');if(!b.bus&&/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
    const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);$('hint').textContent=`Ampel in ${fmt(d)} · kann jederzeit umschalten`;$('band').style.width='0'}}
- if(!b){el.classList.remove('on');return}
+ if(!due){el.classList.remove('on');return}
  const w=b.dt<=10?"fährt ab":`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
  el.textContent=`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} ${w} · Ampel kann umschalten`;el.classList.add('on')}
 // ---------- Wetterwarnungen (DWD über Bright Sky) ----------
