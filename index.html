@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='06.12.2026 · 1';
+const APP_VERSION='07.12.2026 · 2';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -2226,7 +2226,7 @@ function endNav(silent){stauClose();if(SIM.on&&NAV&&!SIM.ending){SIM.ending=true
 $('arrNew').onclick=()=>{hideArr();$('searchBtn').click()};
 $('arrBack').onclick=()=>{const f=arrFrom;hideArr();if(f)preview({lat:f.lat,lon:f.lon,name:'Rückfahrt zum Start'})};
 $('arrNo').onclick=()=>{hideArr();follow=true;applyView(true)};
-$('navX').onclick=()=>{$('nav').classList.remove('open');document.body.classList.remove('nav-open');endNav()};
+$('navX').onclick=()=>{$('nav').classList.remove('open');document.body.classList.remove('nav-open');if(NAV&&NAV.dest&&cur&&dist(cur,NAV.dest)<100){arrived('Du bist am Ziel','Ziel erreicht');return}endNav()};
 $('navHead').onclick=()=>{const o=$('nav').classList.toggle('open');document.body.classList.toggle('nav-open',o);$('navHead').setAttribute('aria-expanded',o);renderNav()};
 $('navOv').onclick=()=>{if(!NAV)return;$('nav').classList.remove('open');document.body.classList.remove('nav-open');follow=false;clearTimeout(freeT);
  const rest=NAV.ll.filter((c,i)=>NAV.cum[i]>=NAV.s-20),la=rest.map(c=>c[0]),lo=rest.map(c=>c[1]);
