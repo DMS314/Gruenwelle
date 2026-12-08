@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='08.12.2026 · 1';
+const APP_VERSION='08.12.2026 · 3';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -570,18 +570,19 @@ async function flowTileSegs(x,y){const id=FZ+'/'+x+'/'+y,c=FLOW.dec.get(id),now=
  FLOW.dec.set(id,{t:now,S});if(FLOW.dec.size>200)FLOW.dec.delete(FLOW.dec.keys().next().value);return S}
 // Verkehr auf einer Route zwischen s0 und s1: Zusatzzeit gegenüber freier Fahrt und Stauabschnitte (Klasse ≥ 2 = rot/dunkelrot)
 // Zusatzzeit je 25 m: Fahrzeit des Routenschritts × (0,75 / traffic_level − 1), erst ab „zäh“ (< 0,75), Sperrung 10 Min
+// cl = Anzahl gesperrter Abschnitte (TomTom road_closure), exT = Zusatzzeit nur aus Verkehr (ohne die festen 10 Min je Sperrung)
 async function flowRoute(R,s0=0,s1=Infinity,ms=5000){if(!flowOn()||FLOW.stop||!R||!R.cum)return null;
  const end=R.cum[R.cum.length-1];s1=Math.min(end,s1);if(s1-s0<50)return null;const T=new Map();
  for(let s=s0;;s+=150){const p=routeAt(R,Math.min(s,s1)),[x,y]=tileOf(p.lat,p.lon,FZ);T.set(x+'/'+y,[x,y]);if(s>=s1)break}
  if(T.size>40)return null;
  const all=await Promise.race([Promise.all([...T.values()].map(([x,y])=>flowTileSegs(x,y).catch(()=>[]))),new Promise(r=>setTimeout(()=>r(null),ms))]);if(!all)return null;
- const G=flowGrid(all.flat()),st=R.steps||[],D=25;let k=0,extra=0,hit=0,n=0,J=null,last=-1;const jams=[];
+ const G=flowGrid(all.flat()),st=R.steps||[],D=25;let k=0,extra=0,exT=0,cl=0,hit=0,n=0,J=null,last=-1;const jams=[];
  const spm=s=>{while(k+1<st.length&&st[k+1].s<=s)k++;const x=st[k]&&st[k].st;return x&&x.distance>20&&x.duration>0?x.duration/x.distance:R.duration/Math.max(1,R.total)};
  for(let s=s0;s<s1;s+=D){const p=routeAt(R,s),q=routeAt(R,Math.min(s+D,end)),sg=flowAt(G,p,bearing(p,q),14),c=sg?sg.c:-1;n++;let ex=0;
-  if(sg){hit++;if(c===4){if(last!==4)ex=600}else if(sg.l<.75)ex=D*spm(s)*(.75/Math.max(sg.l,.1)-1)}
-  extra+=ex;last=c;
-  if(c>=2){if(!J||s-J.s1>60){J={s0:s,s1:s+D,c,pts:[],ex:0};jams.push(J)}J.s1=s+D;J.c=Math.max(J.c,c);J.ex+=ex;J.pts.push([p.lon,p.lat])}}
- return{extra,jams:jams.filter(j=>j.s1-j.s0>=100||j.c>=3),hit,n,s0,s1,t:Date.now()}}
+  if(sg){hit++;if(c===4){if(last!==4){ex=600;cl++}}else if(sg.l<.75)ex=D*spm(s)*(.75/Math.max(sg.l,.1)-1)}
+  extra+=ex;if(c!==4)exT+=ex;last=c;
+  if(c>=2){if(!J||s-J.s1>60){J={s0:s,s1:s+D,c,pts:[],ex:0,cl:0,exT:0};jams.push(J)}J.s1=s+D;J.c=Math.max(J.c,c);J.ex+=ex;if(c===4){if(!J.cl)J.cs=s;J.cl=1}else J.exT+=ex;J.pts.push([p.lon,p.lat])}}
+ return{extra,exT,cl,jams:jams.filter(j=>j.s1-j.s0>=100||j.c>=3),hit,n,s0,s1,t:Date.now()}}
 const tT=R=>R.duration+(R.ft?R.ft.extra:0);   // Fahrzeit mit Verkehr
 async function flowRank(list,ms=5000){if(!flowOn()||!list.length)return;await Promise.all(list.map(R=>flowRoute(R,0,Infinity,ms).then(f=>{R.ft=f}).catch(()=>{})))}
 // B: Stauabschnitte der schnellsten Route wie Sperrungen an Valhalla geben (kleine Quadrate, ohne die ersten/letzten 150 m) und neu rechnen
@@ -605,22 +606,32 @@ async function stauCheck(){const R=NAV;if(!R||STAU.busy||!flowOn()||FLOW.stop||!
  try{const f=await flowRoute(R,Math.max(0,R.s),Infinity,8000);if(!f||NAV!==R)return;R.fx={extra:f.extra,s:R.s};
   const J=f.jams.filter(j=>j.ex>=30||j.c>=3),sum=J.reduce((s,j)=>s+j.ex,0);if(!J.length||sum<90)return;   // unter 1,5 Min: nichts tun
   const key=J.map(j=>Math.round(j.s0/500)).join(','),dTo=Math.max(0,J[0].s0-R.s),min=Math.max(1,Math.round(sum/60));
+  // Sperrung (TomTom road_closure) nicht „Stau“ nennen; die festen 10 Min je Sperrung sind nur eine Annahme, keine Stauzeit
+  const sp={cl:J.some(j=>j.cl),first:!!J[0].cl&&J[0].cs-J[0].s0<100,minT:Math.round(J.reduce((s,j)=>s+j.exT,0)/60)};
   if(Date.now()-STAU.altT<120000||(key===STAU.key&&Date.now()-STAU.altT<300000))return;STAU.altT=Date.now();STAU.key=key;
   const crit=R.crit||'fast',p=cur,remT=R.duration*(R.total-R.s)/Math.max(1,R.total)+f.extra;
   const{list,L}=await routeCandsFlow(p,R.dest,{crit,heading:v>3?heading:null,ms:9000});if(NAV!==R||!list.length)return;
   list.forEach(computeOnRoute);const best=rankRoutes(list,L),alt=best[crit]||list[0],save=remT-tT(alt);
-  tripEv('stau',Math.round(dTo),Math.round(sum),Math.round(save),alt.src||'',alt.stau?'umfahrung':'');
-  if(save>=120&&save>=remT*.08){stauOffer(R,alt,save,dTo,min);return}
-  if(!STAU.said.has(key)){STAU.said.add(key);toast(`Stau in ${fmt(dTo)} · etwa +${min} Min · keine schnellere Route`);announce('vwd',`Stau in ${dTo<1000?Math.max(100,Math.round(dTo/100)*100)+' Metern':(dTo/1000).toFixed(1).replace('.',',')+' Kilometern'}, etwa ${min} Minute${min==1?'':'n'} länger. Keine schnellere Route.`,0)}}
+  tripEv('stau',Math.round(dTo),Math.round(sum),Math.round(save),alt.src||'',alt.stau?'umfahrung':'',sp.cl?'sperrung':'');
+  if(save>=120&&save>=remT*.08){stauOffer(R,alt,save,dTo,min,sp);return}
+  if(!STAU.said.has(key)){STAU.said.add(key);
+   if(sp.cl){toast(`${stauTitle(dTo,min,sp)} · keine andere Route`);announce('vwd',`${sp.first?'Sperrung':'Stau'} in ${sayDist(dTo)}${sp.first?'':', danach eine Sperrung'}. Keine andere Route.`,0)}
+   else{toast(`Stau in ${fmt(dTo)} · etwa +${min} Min · keine schnellere Route`);announce('vwd',`Stau in ${sayDist(dTo)}, etwa ${min} Minute${min==1?'':'n'} länger. Keine schnellere Route.`,0)}}}
  catch(e){}finally{STAU.busy=false}}
+const sayDist=d=>d<1000?Math.max(100,Math.round(d/100)*100)+' Metern':(d/1000).toFixed(1).replace('.',',')+' Kilometern';
+// Titel: Sperrung vorn → „Sperrung in X“ (+ echte Stauzeit, falls vorhanden); Stau vorn, Sperrung dahinter → „… · danach Sperrung“
+function stauTitle(dTo,min,sp){if(!sp||!sp.cl)return`Stau in ${fmt(dTo)} · +${min} Min`;
+ if(sp.first)return`Sperrung in ${fmt(dTo)}`+(sp.minT>=1?` · Stau +${sp.minT} Min`:'');
+ return`Stau in ${fmt(dTo)} · +${Math.max(1,sp.minT)} Min · danach Sperrung`}
 // Kein Countdown mehr: das Angebot bleibt stehen, bis der Fahrer „Neue Route“ oder „Bleiben“ tippt oder die Fahrt endet.
-function stauOffer(R,alt,save,dTo,min){const m=Math.max(2,Math.round(save/60)),el=$('stauBox');STAU.offer={R,alt};
- $('sbT').textContent=`Stau in ${fmt(dTo)} · +${min} Min`;$('sbD').textContent=`Schnellere Route spart ca. ${m} Min`;$('sbYes').textContent='Neue Route';el.classList.add('on');
- announce('vwd',`Stau voraus. Eine schnellere Route spart etwa ${m} Minuten.`,0);
+// Bei Sperrung keine Minuten-Ersparnis zeigen: sie stammt fast nur aus der festen 10-Min-Annahme.
+function stauOffer(R,alt,save,dTo,min,sp){const m=Math.max(2,Math.round(save/60)),el=$('stauBox'),cl=!!(sp&&sp.cl);STAU.offer={R,alt,cl};
+ $('sbT').textContent=stauTitle(dTo,min,sp);$('sbD').textContent=cl?'Andere Route möglich':`Schnellere Route spart ca. ${m} Min`;$('sbYes').textContent='Neue Route';el.classList.add('on');
+ announce('vwd',cl?(sp.first?'Sperrung voraus. Es gibt eine andere Route.':'Stau und Sperrung voraus. Es gibt eine andere Route.'):`Stau voraus. Eine schnellere Route spart etwa ${m} Minuten.`,0);
  clearInterval(STAU.tm);STAU.tm=setInterval(()=>{if(NAV!==R)stauClose()},1000)}
 function stauClose(){clearInterval(STAU.tm);STAU.offer=null;$('stauBox').classList.remove('on')}
 function stauTake(){const o=STAU.offer;stauClose();if(!o||NAV!==o.R)return;const r=o.alt,d=o.R.dest;r.crit=o.R.crit||'fast';tripEv('stauRoute',Math.round(r.total),Math.round(tT(r)));
- NAV=r;NAV.dest=d;NAV.last=Date.now()/1000;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);announce('reroute','Neue Route übernommen',0);toast('Neue Route um den Stau');if(cur)updateNav(cur)}
+ NAV=r;NAV.dest=d;NAV.last=Date.now()/1000;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);announce('reroute','Neue Route übernommen',0);toast(o.cl?'Neue Route wegen Sperrung':'Neue Route um den Stau');if(cur)updateNav(cur)}
 $('sbYes').onclick=stauTake;$('sbNo').onclick=()=>{tripEv('stauBleiben');stauClose()};
 setInterval(stauCheck,10000);
 const src=(id,data)=>whenMap(()=>{const so=map.getSource(id);if(so)so.setData(data)});
@@ -2098,7 +2109,7 @@ function routeMetrics(R,L){const now=Date.now()/1000,st=R.steps.map(x=>x.st);
   const d=x.distance||0,t=x.duration||0,kmh=t>0?d/t*3.6:40;fuel+=d/1000*(kmh<30?7.5:kmh<60?6:kmh<95?5.2:kmh<115?5.9:7)/100}
  const inc=incOn(R,L),block=inc.filter(x=>x.block),incW=inc.reduce((a,x)=>a+x.w,0),stops=(on.length-learned)*.45+learned*.25+left*.4+inc.filter(x=>x.k==='stau').length*3+(R.ft?R.ft.jams.length*2:0);
  fuel+=stops*.02;
- return R.m={block,t:tT(R),tf:R.ft?R.ft.extra:null,jams:R.ft?R.ft.jams.length:0,km:R.total/1000,sig:on.length,learned,sigKnown:!!R.onRoute,turns,left,hw,inc,incW,fuel:set.mode==='rad'?null:fuel}}
+ return R.m={block,t:tT(R),tf:R.ft?R.ft.extra:null,tfT:R.ft?R.ft.exT:null,fcl:R.ft?R.ft.cl||0:0,jams:R.ft?R.ft.jams.length:0,km:R.total/1000,sig:on.length,learned,sigKnown:!!R.onRoute,turns,left,hw,inc,incW,fuel:set.mode==='rad'?null:fuel}}
 function critScore(k,m){switch(k){case'short':return m.km;case'sig':return m.sig*600+m.t;case'green':return m.t+15*(m.sig-m.learned)+5*m.learned;
  case'calm':return m.t+20*m.turns+25*m.left;case'nohw':return m.hw*10+m.t;case'avoid':return m.incW*3+m.inc.length*120+m.t;case'eco':return(m.fuel||0)*3600+m.t*.2;default:return m.t}}
 function sameRoute(A,B){if(Math.abs(A.total-B.total)>Math.max(150,A.total*.04))return false;let n=0,h=0;for(let s=0;s<A.total;s+=120){n++;const p=routeAt(A,s);if(snap(B,p.lat,p.lon).d<25)h++}return n?h/n>.92:true}
@@ -2170,7 +2181,7 @@ function renderPreview(){const R=PREVIEW;if(!R)return;const L=incidents();const 
  $('pvRoutes').innerHTML=PVR.map((x,i)=>{const m=x.m,inc=m.inc.length;
   const r2=[m.sigKnown||x.onRoute?`${m.sig} Ampel${m.sig==1?'':'n'}${m.learned?` (${m.learned} gelernt)`:''}`:'Ampeln …',`${m.turns} Abbiegung${m.turns==1?'':'en'}${m.left?` (${m.left} links)`:''}`,
    m.hw>500?`${(m.hw/1000).toFixed(m.hw<10000?1:0).replace('.',',')} km Autobahn`:'',m.fuel!=null?`≈ ${m.fuel.toFixed(1).replace('.',',')} l`:''].filter(Boolean).join(' · ');
-  const tr=m.tf==null?'':m.tf>=60?`<span class="w" style="color:${m.jams?'#e5484d':'#ff9800'};font-weight:600">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w" style="color:#21b35b">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
+  const tr=m.tf==null?'':m.fcl?`<span class="w" style="color:#e5484d;font-weight:600">Sperrung${m.tfT>=60?` · Verkehr +${Math.round(m.tfT/60)} Min`:''}${x.stau?' · umfährt Stau':''}</span>`:m.tf>=60?`<span class="w" style="color:${m.jams?'#e5484d':'#ff9800'};font-weight:600">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w" style="color:#21b35b">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
   return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span>${x.best.map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
    <div class="r2">${esc(r2)}${tr}${m.block.length?`<span class="w" style="color:#e5484d;font-weight:600">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
  const n=R.m?R.m.learned:0;
