@@ -598,7 +598,7 @@ async function routeCandsFlow(a,b,o={}){const r=await routeCands(a,b,o);if(!flow
  await flowRank(r.list,o.fms||4000);if(o.detour!==false){const ex=await flowDetour(a,b,r.list,{...o,L:r.L});for(const X of ex)if(!r.list.some(Y=>sameRoute(Y,X)))r.list.push(X)}
  return r}
 // C: Stauwarnung unterwegs. Jede Minute die restliche Route prüfen; bei Stau neu rechnen und eine schnellere Route anbieten
-// (übernimmt sie nach 15 s von selbst, „Bleiben“ behält die alte). Ohne schnellere Route nur eine Warnung.
+// (wird nur durch Tippen auf „Neue Route“ übernommen, „Bleiben“ behält die alte). Ohne schnellere Route nur eine Warnung.
 const STAU={t:0,busy:false,altT:0,key:'',said:new Set(),offer:null,tm:0};
 async function stauCheck(){const R=NAV;if(!R||STAU.busy||!flowOn()||FLOW.stop||!cur||R.offN>0||rerouting||document.hidden||STAU.offer)return;
  if(Date.now()-STAU.t<60000)return;STAU.t=Date.now();STAU.busy=true;
@@ -613,10 +613,11 @@ async function stauCheck(){const R=NAV;if(!R||STAU.busy||!flowOn()||FLOW.stop||!
   if(save>=120&&save>=remT*.08){stauOffer(R,alt,save,dTo,min);return}
   if(!STAU.said.has(key)){STAU.said.add(key);toast(`Stau in ${fmt(dTo)} · etwa +${min} Min · keine schnellere Route`);announce('vwd',`Stau in ${dTo<1000?Math.max(100,Math.round(dTo/100)*100)+' Metern':(dTo/1000).toFixed(1).replace('.',',')+' Kilometern'}, etwa ${min} Minute${min==1?'':'n'} länger. Keine schnellere Route.`,0)}}
  catch(e){}finally{STAU.busy=false}}
-function stauOffer(R,alt,save,dTo,min){const m=Math.max(2,Math.round(save/60)),el=$('stauBox');STAU.offer={R,alt};let n=15;
- $('sbT').textContent=`Stau in ${fmt(dTo)} · +${min} Min`;$('sbD').textContent=`Schnellere Route spart ca. ${m} Min`;$('sbYes').textContent=`Neue Route (${n})`;el.classList.add('on');
+// Kein Countdown mehr: das Angebot bleibt stehen, bis der Fahrer „Neue Route“ oder „Bleiben“ tippt oder die Fahrt endet.
+function stauOffer(R,alt,save,dTo,min){const m=Math.max(2,Math.round(save/60)),el=$('stauBox');STAU.offer={R,alt};
+ $('sbT').textContent=`Stau in ${fmt(dTo)} · +${min} Min`;$('sbD').textContent=`Schnellere Route spart ca. ${m} Min`;$('sbYes').textContent='Neue Route';el.classList.add('on');
  announce('vwd',`Stau voraus. Eine schnellere Route spart etwa ${m} Minuten.`,0);
- clearInterval(STAU.tm);STAU.tm=setInterval(()=>{if(NAV!==R){stauClose();return}n--;$('sbYes').textContent=`Neue Route (${n})`;if(n<=0)stauTake()},1000)}
+ clearInterval(STAU.tm);STAU.tm=setInterval(()=>{if(NAV!==R)stauClose()},1000)}
 function stauClose(){clearInterval(STAU.tm);STAU.offer=null;$('stauBox').classList.remove('on')}
 function stauTake(){const o=STAU.offer;stauClose();if(!o||NAV!==o.R)return;const r=o.alt,d=o.R.dest;r.crit=o.R.crit||'fast';tripEv('stauRoute',Math.round(r.total),Math.round(tT(r)));
  NAV=r;NAV.dest=d;NAV.last=Date.now()/1000;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);announce('reroute','Neue Route übernommen',0);toast('Neue Route um den Stau');if(cur)updateNav(cur)}
