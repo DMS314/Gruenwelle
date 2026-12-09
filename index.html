@@ -79,6 +79,8 @@ html{background:var(--card)}body{background:var(--bg)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s;box-shadow:0 -10px 30px -10px #0008;z-index:900}
+.dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.dgk button{grid-column:span 2;min-height:64px;border-radius:14px;border:2px solid #1f1f1f;font:inherit;font-weight:700;font-size:17px;color:#111;-webkit-user-select:none;user-select:none;touch-action:manipulation}.dgk button.w{grid-column:span 3}.dgk button:active{transform:scale(.95)}.dg-g{background:#51cf66}.dg-y{background:#fcc419}.dg-r{background:#fa5252;color:#fff!important}.dg-t{background:#74c0fc}.dg-b{background:#b197fc}
+.dgpill{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:1050;background:#e03131;color:#fff;border:0;border-radius:20px;padding:8px 14px;font:inherit;font-weight:700;display:none;box-shadow:0 4px 12px #0006}
 .sheet.on{transform:none}.sheet h2{margin:0 0 8px;font-size:20px}.sheet h3{font-size:14px;color:var(--mute);font-weight:500;margin:16px 0 6px}
 .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
 .types button{font:inherit;font-size:14px;background:none;border:1px solid var(--line);border-radius:16px;padding:12px 4px;cursor:pointer;color:var(--ink);display:grid;justify-items:center;gap:6px}
@@ -317,6 +319,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <div class="row" style="margin-top:14px"><button class="btn pri" id="riYes" style="flex:1">Noch da</button><button class="btn" id="riDel" style="flex:1;background:#e5484d;color:#fff">Nicht mehr da</button></div>
  <p class="small" id="riInfo" style="margin-top:8px"></p><button class="btn big" data-close style="margin-top:4px">Schließen</button></div>
 
+<div class="sheet" id="dgSheet"><h2>Diagnose an der Ampel</h2><p class="small" id="dgAmp">Suche Standort …</p><div class="row" style="gap:8px;align-items:center"><button class="btn" id="dgNext">Andere Ampel</button><select id="dgGrp" style="flex:1;min-width:0;font:inherit;padding:8px;border-radius:10px"></select></div><div class="dgk"><button data-dg="gruen" class="dg-g">Grün</button><button data-dg="gelb" class="dg-y">Gelb</button><button data-dg="rot" class="dg-r">Rot</button><button data-dg="bahnEin" class="dg-t w">Bahn fährt ein</button><button data-dg="bahnAb" class="dg-t w">Bahn fährt ab</button><button data-dg="busEin" class="dg-b w">Bus fährt ein</button><button data-dg="busAb" class="dg-b w">Bus fährt ab</button></div><div id="dgApp" class="small" style="line-height:1.5;margin-top:10px"></div><div id="dgLog" class="small" style="line-height:1.5;margin-top:8px"></div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="dgUndo">Rückgängig</button><button class="btn" id="dgEnd">Beenden</button><button class="btn" data-close>Ausblenden</button></div></div>
+<button class="dgpill" id="dgPill">Diagnose läuft · öffnen</button>
 <div class="sheet" id="tramSheet"><h2 id="trN">Haltestelle</h2><div class="tlines" id="trL"></div><div id="trD"></div><p class="small" id="trS" style="margin-top:10px"></p><button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
 <div class="sheet" id="wxSheet"><h2>Wetterwarnungen</h2><p class="small" id="wxLoc"></p><div id="wxL"></div><p class="small">Amtliche Warnungen des Deutschen Wetterdienstes für deinen aktuellen Ort, abgerufen über Bright Sky. Alle 10 Minuten aktualisiert.</p><button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
@@ -384,6 +388,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Fahrt</h3><div class="row"><button class="btn" id="stop">Fahrt beenden</button></div>
  <h3>Diagnose</h3><div id="diag" class="small" style="line-height:1.5"></div>
  <h3>Fahrtprotokoll</h3><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div>
+ <h3>Diagnose an der Ampel</h3><p class="small">Für einen Ortstermin zu Fuß an der Haltelinie: Du tippst, wann die Ampel Grün, Gelb oder Rot wird und wann Bahn oder Bus in den Haltestellenbereich einfahren und abfahren. Die App schreibt gleichzeitig mit, was sie selbst erwartet (Stadt-Prognose, gelernte Zeiten, Abfahrten mit Echtzeit). Bleibt auf dem Gerät, bis du es teilst. Nicht beim Fahren benutzen.</p><div class="row"><button class="btn" id="dgGo">Diagnose starten</button></div><div id="dgList" class="small" style="line-height:1.6"></div>
  <p class="small" style="margin-top:14px">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Angekündigte Kontrollen: Stadt Bonn, Open Data (CC0). Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p>
  <button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
@@ -420,7 +425,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='08.12.2026 · 3';
+const APP_VERSION='09.12.2026 · 3';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -689,7 +694,7 @@ map.on('load',()=>{
  map.on('mouseenter','works',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','works',()=>map.getCanvas().style.cursor='');
  map.addSource('trams',{type:'geojson',data:EMPTY});
  map.addLayer({id:'trams',type:'symbol',source:'trams',minzoom:14,layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],14,0.45,16,0.7,18,0.9],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport',
-  'text-field':['step',['zoom'],'',16,['get','n']],'text-size':11,'text-offset':[0,1.5],'text-anchor':'top','text-optional':true,'text-font':['Noto Sans Regular']},paint:{'text-color':'#0b5fa0','text-halo-color':'#ffffff','text-halo-width':1.5}});
+  'text-field':['step',['zoom'],'',16,['case',['==',['get','m'],1],['get','n'],'']],'text-size':11,'text-offset':[0,1.5],'text-anchor':'top','text-optional':true,'text-font':['Noto Sans Regular']},paint:{'text-color':'#0b5fa0','text-halo-color':'#ffffff','text-halo-width':1.5}});
  map.addSource('favs',{type:'geojson',data:EMPTY});
  map.addLayer({id:'favs',type:'symbol',source:'favs',layout:{'icon-image':'ico-fav','icon-size':['interpolate',['linear'],['zoom'],11,0.4,16,0.62],'icon-allow-overlap':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
  map.on('click','favs',e=>{const f=e.features&&e.features[0];if(f)showFav(f.properties.id)});
@@ -1123,7 +1128,7 @@ function fpState(){if(!TRAM)return;let nT=0,nB=0,old=0;for(const s of TRAM.stops
 // Kachel laden und ihre Haltestellen übernehmen
 function loadTile(k){if(TILE.has(k))return Promise.resolve(TILE.get(k));if(TLOAD.has(k))return TLOAD.get(k);
  const pr=fpGet(`k/${k}.json`,{},20000).then(j=>{const[y,m,d]=j.start.split('-').map(Number);const L=j.L.map(x=>[x[0],x[1]||'',x[2]==='b'?'b':'t']),T={k,y,m,d,days:j.days,u:j.u,L,F:j.T||[],M:j.M||[]};
-  for(const[i,n,lat,lon,li]of j.s){const l=li.map(x=>L[x]);TRAM.stops.set(k+':'+i,{id:k+':'+i,n,lat,lon,l,t:l.some(x=>!isBus(x)),b:l.some(isBus),T,j:j.d[i]})}
+  for(const[i,n,lat,lon,li,p,hp]of j.s){const l=li.map(x=>L[x]);TRAM.stops.set(k+':'+i,{id:k+':'+i,n,lat,lon,l,p:p||'',main:hp!==0,t:l.some(x=>!isBus(x)),b:l.some(isBus),T,j:j.d[i]})}
   TILE.set(k,T);TRAMNEAR.clear();fpState();drawTrams();return T}).finally(()=>TLOAD.delete(k));
  TLOAD.set(k,pr);return pr}
 // Kacheln um einen Punkt (3 x 3) nachladen
@@ -1131,9 +1136,11 @@ function tramTiles(lat,lon){if(!TRAM||!(set.tram||set.bus)||lat==null)return;con
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=(a+dy)+'_'+(b+dx);if(TRAM.keys.has(k)&&!TILE.has(k))loadTile(k).catch(()=>{})}}
 function tramArea(){if(cur)tramTiles(cur.lat,cur.lon);if(mapReady&&map.getZoom()>=13){const c=map.getCenter();tramTiles(c.lat,c.lng)}}
 whenMap(()=>map.on('moveend',tramArea));setInterval(()=>{if(!document.hidden)tramArea()},10000);
+// Seit 09.12.2026 ist jeder Eintrag ein Steig an seiner echten Lage (vorher: alle Steige einer Haltestelle in einem Punkt in ihrer Mitte,
+// oft mitten auf der Straße). Den Namen zeigt die Karte nur am Hauptsteig (m=1), damit er an großen Haltestellen nicht mehrfach steht.
 // Haltestelle mit Straßenbahn: Bahn-Symbol (wenn Straßenbahn an), sonst Bus-Symbol (wenn Bus an)
 function stopIco(s){const tr=set.tram&&s.t,bu=set.bus&&s.b;return tr&&bu?'ico-tram-bus':tr?'ico-tram':bu?'ico-bus':null}
-function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollection',features:[...TRAM.stops.values()].filter(stopIco).map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.id,n:s.n,ico:stopIco(s)}}))}:EMPTY)}
+function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollection',features:[...TRAM.stops.values()].filter(stopIco).map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.id,n:s.n,m:s.main?1:0,ico:stopIco(s)}}))}:EMPTY)}
 const tramDay=(T,dt)=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(T.y,T.m-1,T.d))/864e5);
 // nächste Abfahrten einer Haltestelle: [{t (ms), L, h, tid, seq, day}]
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -1148,7 +1155,7 @@ function nextDeps(s,nowMs,fromS,toS){const T=s.T,j=s.j,now=new Date(nowMs),di=tr
    if(rel>=fromS&&rel<=toS)out.push({t,L:T.L[li],h:j.h[hi],tid:r[4],seq:r[5],day:ymd(new Date(T.y,T.m-1,T.d+dd))})}}
  return out.sort((a,b)=>a.t-b.t)}
 function showTram(id){const s=TRAM&&TRAM.stops.get(id);if(!s)return;closeSheets();tramOpen=id;
- $('trN').textContent=s.n;$('trL').innerHTML=s.l.map(lineBadge).join('');$('trS').textContent='';$('tramSheet').classList.add('on');
+ $('trN').textContent=s.n+(s.p?' · Steig '+s.p:'');$('trL').innerHTML=s.l.map(lineBadge).join('');$('trS').textContent='';$('tramSheet').classList.add('on');
  renderTram();clearInterval(tramT);tramT=setInterval(()=>{if(!$('tramSheet').classList.contains('on')){clearInterval(tramT);tramOpen=null;return}renderTram()},15000)}
 function renderTram(){const s=TRAM&&TRAM.stops.get(tramOpen);if(!s)return;const now=Date.now();
  if(tramDay(s.T,new Date(now))>=s.T.days){$('trD').innerHTML='<p class="small">Der Fahrplan ist veraltet und wird bald automatisch erneuert.</p>';return}
@@ -1185,9 +1192,9 @@ function tramNear(s,hor=150){if(!(set.tram||set.bus)||!TRAM||!s)return null;let 
  if(!near.length)return null;const now=Date.now();let best=null;
  const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),hor)){if(isBus(x.L)?!set.bus:!set.tram)continue;cand.push([t,x])}
  rtWant(cand.map(c=>c[1]));
- for(const[t,x0]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n,live:x.d!=null,d:x.d,bus:isBus(x.L)}}
+ for(const[t,x0]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n,live:x.d!=null,d:x.d,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null}}
  return best}
-// Fahrtlog (03.12., T1): Bahn-Hinweis bei jeder Änderung [Ampel, Linie, Ziel, Sekunden bis Abfahrt, Echtzeit ja/nein, Verspätung s, Haltestelle]
+// Fahrtlog (03.12., T1): Bahn-Hinweis bei jeder Änderung [Ampel, Linie, Ziel, Sekunden bis Abfahrt, Echtzeit ja/nein, Verspätung s, Haltestelle, ab 09.12.: Planzeit HH:MM, Alter der Echtzeit-Abfrage s]
 let tramSig='';
 // Bahn-Kreuzung (03.12., T3, Fahrt 15:37 Theodor-Heuss-/Riesaer Str.: Bahn kreuzte, Stadt zeigte „Grün noch 5 s“): Ist an einer Haltestelle
 // ≤ 130 m von der Ampel eine Bahn fällig (−20 … +90 s), kann die Ampel für sie umschalten → kein fester Countdown, stattdessen Hinweis.
@@ -1198,7 +1205,7 @@ const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?M
 const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=90;
 function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta);
  const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
- if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
+ if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
  if(due&&tgt&&tgt.s){if(appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
   // Nur Straßenbahnen ersetzen den Countdown; der Bus-Hinweis lässt die Ampelzeit stehen (Marco, 06.12.)
   const sig=$('sig'),cdEl=$('cd');if(!b.bus&&/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
@@ -2583,6 +2590,90 @@ function renderTrips(){tripLoad();const el=$('trips');if(!el)return;
   +(list.length?'<div class="row"><button class="btn" id="tripDel">Protokolle löschen</button></div>':'');
  el.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>tripShare(+b.dataset.trip));
  const d=$('tripDel');if(d)d.onclick=()=>{TRIPS=[];TRIP=null;LS.set('gw_trips',[]);renderTrips()}}
+// ---------- Diagnose an der Ampel (09.12.2026, Marco: Ortstermin zu Fuß an der Haltelinie) ----------
+// Tipps mit Zeitstempel: Grün/Gelb/Rot sowie Bahn bzw. Bus fährt in den Haltestellenbereich ein / fährt ab. Daneben schreibt die App mit,
+// was sie erwartet: Stadt-Prognose aller Gruppen ≤ 80 m (Rohdaten je Stand), gelerntes Modell je Fahrtrichtung (bei Änderung, sonst jede Minute),
+// Abfahrten an Haltestellen ≤ 150 m mit Echtzeit (bei Änderung) und die angezeigten Texte (bei Zustandswechsel). Nur lokal, Teilen wie Fahrtprotokoll.
+let DG=null,dgT=null,dgL={};let DGS=LS.get('gw_diag',[]);
+const DG_ART={gruen:'Grün',gelb:'Gelb',rot:'Rot',bahnEin:'Bahn fährt ein',bahnAb:'Bahn fährt ab',busEin:'Bus fährt ein',busAb:'Bus fährt ab'};
+const DG_DIR=['Norden','Nordosten','Osten','Südosten','Süden','Südwesten','Westen','Nordwesten'],DG_TU={s:'geradeaus',l:'links',r:'rechts',u:'wenden'};
+const dgHms=ms=>new Date(ms).toLocaleTimeString('de-DE');
+const dgTu=t=>[...(t||'')].map(c=>DG_TU[c]||c).join('+')||'Richtung unbekannt';
+function dgSave(){if(!DG)return;for(const k of['city','own','dep','anz'])if(DG[k].length>400)DG[k].splice(0,DG[k].length-400);LS.set('gw_diag',DGS)}
+function dgCands(){const p=cur;if(!p)return[];return[...SIG.values()].filter(s=>Math.abs(s.lat-p.lat)<.002&&dist(s,p)<150).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,6)}
+function dgPick(next){const C=dgCands();if(!C.length)return;let i=0;if(next&&DG.amp){const j=C.findIndex(s=>s.id===DG.amp.id);i=(j+1)%C.length}
+ const s=C[i];DG.amp={id:s.id,lat:s.lat,lon:s.lon};DG.grp=null;dgL.city='';dgL.own='';DG.note.push([Date.now()-DG.start,'ampel',s.id,Math.round(dist(s,cur))]);cityFetch(s);dgGrpOpts();dgSave()}
+function dgStart(){if(DG&&!DG.end){dgOpen();return}
+ if(watch==null&&!SIM.on)$('go').onclick();keepAwake();
+ DG={v:APP_VERSION,start:Date.now(),sim:SIM.on?1:0,amp:null,grp:null,tap:[],pos:[],city:[],own:[],dep:[],anz:[],note:[],
+  hint:'tap=[ms seit Start, Art, beobachtete Gruppe]; city=[ms, Stand, {Gruppe:[Beginn ms, Ende ms, [s ab Beginn, Grün-Wahrscheinlichkeit, …], Zustand, Name, Richtungen, Fahrtrichtung °, Abstand m]}]; own=[ms, [[Schlüssel, ok, Umlauf s, Grünzeit s, g0 Unix-s, Sicherheit, Beobachtungen, Nacht]]]; dep=[ms, [[Linie, Bus, Ziel, Haltestelle, Abstand m, Plan Unix-s, Verspätung s oder null, fällt aus]]]; anz=[ms, angezeigter Text]; pos=[ms, lat, lon, Genauigkeit m]; note=[ms, Art, …]'};
+ DGS.push(DG);while(DGS.length>3)DGS.shift();dgL={city:'',own:'',ownT:-1e9,dep:'',anz:''};dgPick(false);
+ clearInterval(dgT);dgT=setInterval(dgTick,1000);dgOpen();dgTick()}
+function dgOpen(){if(watch==null&&!SIM.on)$('go').onclick();closeSheets();$('dgSheet').classList.add('on');dgRender()}
+function dgEnd(){if(!DG)return;DG.end=Date.now();clearInterval(dgT);dgT=null;dgSave();const d=DG;DG=null;closeSheets();dgRender();
+ $('setSheet').classList.add('on');renderDgList();dgShare(DGS.indexOf(d))}
+function dgTap(art){if(!DG||DG.end)return;DG.tap.push([Date.now()-DG.start,art,DG.grp]);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}dgRender();dgSave()}
+function dgUndo(){if(!DG||!DG.tap.length)return;const x=DG.tap.pop();DG.note.push([Date.now()-DG.start,'rückgängig',...x]);dgRender();dgSave()}
+// Gruppen der Stadt nahe der gewählten Ampel (für Anzeige und Auswahl „Ich beobachte …“)
+function dgGroups(s){const G=new Map();for(const x of CITY.list){const d=dist(s,x);if(d>80)continue;const g=G.get(x.grp);if(!g||d<g.d)G.set(x.grp,{x,d})}return[...G.values()].sort((a,b)=>a.d-b.d)}
+function dgGrpOpts(){const el=$('dgGrp');if(!el||!DG)return;const L=DG.amp?dgGroups(DG.amp):[],sig=L.map(g=>g.x.grp).join(',')+'|'+DG.grp;if(el.dataset.sig===sig)return;el.dataset.sig=sig;
+ el.innerHTML='<option value="">Ich beobachte: bitte Signalgruppe wählen</option>'+L.map(({x,d})=>`<option value="${esc(x.grp)}"${x.grp===DG.grp?' selected':''}>${esc(x.grp)} · ${esc(dgTu(x.turns))} · Fahrt nach ${DG_DIR[sector(x.brg)]} · ${Math.round(d)} m</option>`).join('')}
+function dgCityTxt(x,t){const g={b:x.base/1000,e:x.end/1000,v:x.v||[]};if(t>g.e)return'Prognose abgelaufen';const fz=cFuzzy(g)?' (unscharf)':'',W=cWin(g);
+ const w=W.find(w=>w[0]<=t&&t<w[1]);if(w)return(w[1]>=g.e-.5?'Grün, Ende offen':`Grün, noch ${Math.round(w[1]-t)} s`)+fz;
+ const n=W.find(w=>w[0]>t);return(n?`Rot, Grün in ${Math.round(n[0]-t)} s`:'Rot, kein Grün in Sicht')+fz}
+function dgOwnTxt(m,t){if(!m||!m.n)return'noch nichts gelernt';if(!m.ok)return m.offN?'nachts vermutlich aus':m.unkN?'nachts unbekannt':`noch unsicher (${m.n} Beobachtungen)`;
+ const ph=phaseOf(m,t);return(ph.st==='g'?`Grün, noch ${Math.round(ph.left)} s`:ph.st==='y'?'Gelb':`Rot, Grün in ${Math.round(ph.left)} s`)+` · Umlauf ${Math.round(m.C)} s · Sicherheit ${Math.round(m.conf*100)} %`}
+function dgDeps(s,now){if(!TRAM)return[];tramTiles(s.lat,s.lon);const raw=[];
+ for(const t of TRAM.stops.values()){if(Math.abs(t.lat-s.lat)>.002||dist(t,s)>150)continue;for(const x of nextDeps(t,now,-RT.back,600))raw.push([t,x])}
+ rtWant(raw.map(r=>r[1]));const out=[];
+ for(const[t,x0]of raw){const x=rtApply(x0),dt=(x.rt-now)/1000;if(dt<-120||dt>600)continue;out.push({L:x.L[0],bus:isBus(x.L)?1:0,h:x.h,stop:t.n,sd:Math.round(dist(t,s)),plan:Math.round(x0.t/1000),d:x.d!=null?Math.round(x.d):null,cx:x.cx?1:0,dt})}
+ return out.sort((a,b)=>a.dt-b.dt)}
+function dgTick(){if(!DG||DG.end)return;const now=Date.now(),ms=now-DG.start,t=now/1000;
+ if(!DG.amp)dgPick(false);
+ if(cur&&(!DG.pos.length||ms-DG.pos[DG.pos.length-1][0]>=15000))DG.pos.push([ms,+cur.lat.toFixed(6),+cur.lon.toFixed(6),Math.round(DIAG.acc||0)]);
+ const s=DG.amp;if(s){cityFetch(s);
+  if(CITY.pub&&CITY.pub!==dgL.city){const G={};for(const{x,d}of dgGroups(s))G[x.grp]=[x.base,x.end,x.v||[],x.state,x.name,x.turns||'',Math.round(x.brg),Math.round(d)];dgL.city=CITY.pub;DG.city.push([ms,CITY.pub,G]);dgGrpOpts()}
+  const O=[];for(let k=0;k<8;k++){const key=s.id+'_'+k,m=fit(key,t);if(!m||!m.n)continue;
+   O.push([key,m.ok?1:0,m.C!=null?+m.C.toFixed(1):null,m.G!=null?+m.G.toFixed(1):null,m.g0!=null?+m.g0.toFixed(1):null,m.conf!=null?+m.conf.toFixed(2):null,m.n,m.offN?'aus':m.irrN?'irr':m.unkN?'unk':''])}
+  const os=JSON.stringify(O);if(os!==dgL.own||ms-dgL.ownT>=60000){dgL.own=os;dgL.ownT=ms;DG.own.push([ms,O])}
+  const D=dgDeps(s,now),ds=JSON.stringify(D.map(d=>[d.L,d.bus,d.h,d.stop,d.sd,d.plan,d.d,d.cx]));if(ds!==dgL.dep){dgL.dep=ds;DG.dep.push([ms,JSON.parse(ds)])}
+  DG._D=D}
+ dgRender();if(ms%10000<1000)dgSave()}
+function dgRender(){const pill=$('dgPill');if(pill)pill.style.display=DG&&!DG.end&&!$('dgSheet').classList.contains('on')?'block':'none';
+ if(!DG||DG.end||!$('dgSheet').classList.contains('on'))return;const now=Date.now(),t=now/1000,s=DG.amp;
+ $('dgAmp').textContent=s?`Ampel ${s.id}${cur?' · '+Math.round(dist(s,cur))+' m entfernt':''}${cur&&DIAG.acc!=null?' · GPS ±'+Math.round(DIAG.acc)+' m':''}`:(cur?'Keine Ampel im Umkreis von 150 m':'Suche Standort …');
+ dgGrpOpts();const lines=[];
+ if(s){const L=dgGroups(s),pub=CITY.pub?dgHms(Date.parse(CITY.pub)):'';
+  const sel=DG.grp?L.filter(g=>g.x.grp===DG.grp):L.slice(0,4);
+  if(!L.length)lines.push('<b>Stadt:</b> keine Prognose für diese Ampel'+(CITY.err?' ('+esc(CITY.err)+')':''));
+  for(const{x}of sel)lines.push(`<b>Stadt ${esc(x.grp)}</b> (${esc(dgTu(x.turns))}): ${dgCityTxt(x,t)}`);
+  if(L.length)lines.push(`<span style="opacity:.7">Stadt-Stand ${pub}</span>`);
+  const secs=DG.grp?L.filter(g=>g.x.grp===DG.grp).map(g=>sector(g.x.brg)):[0,1,2,3,4,5,6,7];let own=0;
+  for(const k of[...new Set(secs)]){const m=fit(s.id+'_'+k,t);if(!m||!m.n)continue;own++;lines.push(`<b>Gelernt, Fahrt nach ${DG_DIR[k]}:</b> ${dgOwnTxt(m,t)}`)}
+  if(!own)lines.push('<b>Gelernt:</b> noch nichts gelernt');
+  const D=(DG._D||[]).filter(d=>d.dt>=-60).slice(0,5);
+  lines.push(D.length?D.map(d=>`<b>${d.bus?'Bus':'Bahn'} ${esc(d.L)}</b> → ${esc(d.h)} · ${esc(d.stop)} · ${d.cx?'fällt aus':(d.dt<0?'vor '+Math.round(-d.dt)+' s':'in '+(d.dt<90?Math.round(d.dt)+' s':Math.round(d.dt/60)+' min'))} · ${d.d==null?'Fahrplan':d.d<30?'pünktlich':'+'+Math.round(d.d/60)+' min'}`).join('<br>'):'<b>Bahn/Bus:</b> keine Abfahrt in den nächsten 10 Minuten'+(TRAM?'':' (Fahrplan nicht geladen)'))}
+ const html=lines.join('<br>');$('dgApp').innerHTML=html;
+ const txt=$('dgApp').textContent,sg=txt.replace(/\d+/g,'#');if(sg!==dgL.anz){dgL.anz=sg;DG.anz.push([now-DG.start,txt])}
+ const ms=now-DG.start,mm=Math.floor(ms/60000),ss=Math.floor(ms/1000)%60;
+ $('dgLog').innerHTML=`Läuft seit ${mm}:${String(ss).padStart(2,'0')} · ${DG.tap.length} ${DG.tap.length===1?'Tipp':'Tipps'}`+DG.tap.slice(-4).reverse().map(x=>`<br>${dgHms(DG.start+x[0])} · ${DG_ART[x[1]]}${x[2]?' · '+esc(x[2]):''}`).join('')}
+async function dgShare(i){const d=DGS[i];if(!d)return;const out={...d};delete out._D;
+ const name='gruenwelle-diagnose-'+new Date(d.start).toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json',txt=JSON.stringify(out);
+ try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Grünwelle Diagnose'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function renderDgList(){const el=$('dgList');if(!el)return;$('dgGo').textContent=DG&&!DG.end?'Diagnose fortsetzen':'Diagnose starten';
+ const L=DGS.map((d,i)=>[d,i]).reverse();
+ el.innerHTML=(L.length?L.map(([d,i])=>`<div class="row" style="align-items:center;gap:8px;margin:4px 0"><span style="flex:1">${new Date(d.start).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${Math.round(((d.end||Date.now())-d.start)/60000)} Min · ${d.tap.length} ${d.tap.length===1?'Tipp':'Tipps'}${d.amp?' · Ampel '+esc(d.amp.id):''}${d===DG?' · läuft':''}</span><button class="btn" data-dgs="${i}">Teilen</button></div>`).join(''):'<div>Noch keine Diagnose aufgezeichnet.</div>')
+  +(L.length&&!(DG&&!DG.end)?'<div class="row"><button class="btn" id="dgDel">Diagnosen löschen</button></div>':'');
+ el.querySelectorAll('[data-dgs]').forEach(b=>b.onclick=()=>{dgSave();dgShare(+b.dataset.dgs)});
+ const x=$('dgDel');if(x)x.onclick=()=>{DGS=[];LS.set('gw_diag',[]);renderDgList()}}
+$('dgGo').onclick=dgStart;$('dgNext').onclick=()=>{if(DG&&!DG.end){dgPick(true);dgRender()}};$('dgUndo').onclick=dgUndo;$('dgEnd').onclick=dgEnd;$('dgPill').onclick=dgOpen;
+$('dgGrp').onchange=e=>{if(!DG)return;DG.grp=e.target.value||null;DG.note.push([Date.now()-DG.start,'gruppe',DG.grp]);dgL.anz='';dgRender();dgSave()};
+document.querySelectorAll('[data-dg]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();dgTap(b.dataset.dg)}));
+$('setBtn').addEventListener('click',renderDgList);
+// iOS lädt die Web-App manchmal neu: eine nicht beendete Diagnose (< 3 h) läuft weiter, GPS startet beim Öffnen
+{const l=DGS[DGS.length-1];if(l&&!l.end&&Date.now()-l.start<3*3600e3){DG=l;dgL={city:'',own:'',ownT:-1e9,dep:'',anz:''};DG.note.push([Date.now()-DG.start,'neu gestartet',APP_VERSION]);dgT=setInterval(dgTick,1000)}}
+setInterval(()=>{if(DG&&!DG.end)dgRender();else{const p=$('dgPill');if(p)p.style.display='none'}},5000);
 // ---------- Gemeinsame Daten (Supabase) ----------
 const SB={url:'https://mevgfarshklqbszhtabr.supabase.co',key:'sb_publishable_09RKPV31BB101hGl7DsklA_yTGApL25'};
 async function rpc(fn,body){if(SIM.on&&/^(add_obs|add_report|vote_report)$/.test(fn))throw new Error('Simulation: nicht geteilt');const r=await tfetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{})},15000);
