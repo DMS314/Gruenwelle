@@ -1,5 +1,5 @@
 // lsa-eigen (Option B, 07.12.2026): eigenes Ampelmodell je Signalgruppe aus den gespeicherten Stadt-Grünbeginnen (lsa_green_h).
-// Wird alle 10 Minuten per pg_cron aufgerufen (Header x-gw-token, wie lsa-refresh). Schreibt:
+// Wird alle 10 Minuten per pg_cron aufgerufen (Header x-gw-token, geprüft gegen das Vault-Secret gw_eigen_token über lsa_eigen_auth). Schreibt:
 //   lsa_own       aktuelles Modell je Gruppe (Umlauf, Sicherheit, nächster Grünbeginn)
 //   lsa_own_fc    Vorhersage 90–240 s voraus, die später mit der Stadt verglichen wird
 //   lsa_own_q     Qualität je Tag, Tagestyp und Sicherheit (ok3 / ok10 gegen die Stadt-Grünbeginne)
@@ -7,7 +7,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { modell, classOf, berlin, fensterVorhersage, abstandStadt, TREFFER } from "./model.mjs";
 
-const TOKEN = Deno.env.get("GW_TOKEN") || "TOKEN";   // echter Wert nur in der Supabase-Version
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 const DAY = 86400, HOUR = 3600;
@@ -39,7 +38,10 @@ function starts(rows: Row[]): Map<string, number[]> {
 }
 
 Deno.serve(async (req) => {
-  if (req.headers.get("x-gw-token") !== TOKEN) return new Response(null, { status: 404 });
+  // Token liegt nur im Supabase-Vault (gw_eigen_token), nie im Repo; ohne gültigen Token wird alles abgelehnt
+  const tok = req.headers.get("x-gw-token") || "";
+  const { data: okTok, error: eTok } = tok ? await sb.rpc("lsa_eigen_auth", { p: tok }) : { data: false, error: null };
+  if (eTok || okTok !== true) return new Response(null, { status: 404 });
   const t0 = performance.now();
   try {
     const now = Math.floor(Date.now() / 1000);
