@@ -1,4 +1,6 @@
 // lsa-refresh: wird jede Minute per pg_cron aufgerufen (Header x-gw-token).
+// Der Sollwert des Tokens liegt im Supabase Vault (Name gw_token) und wird in der Datenbank verglichen (public.gw_token_ok).
+// Seit 08.12.2026 kein fest eingebauter Token mehr im Code.
 // Holt die LSA-Schaltzeitprognose (und stündlich die Haltelinien) von der Mobilithek
 // und schreibt sie kompakt in lsa_prog / lsa_stop (über lsa_put).
 // Seit 01.12.2026: je Haltelinie die Fahrtrichtungen ihrer Verkehrsströme (turns l/s/r/u, ex = Ausfahrt-Peilungen) aus den OpenLR-Linien.
@@ -8,7 +10,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const PROG = "1063213005260148736";
 const STOP = "1063213513819705344";
 const H = "https://mobilithek.info:8443/mobilithek/api/v1.0/subscription";
-const TOKEN = Deno.env.get("GW_TOKEN") || "TOKEN";   // echter Wert nur in der Supabase-Version (nicht im öffentlichen Repo)
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 let client: Deno.HttpClient | null = null;
@@ -107,8 +108,34 @@ function parseProg(x: string, want: Set<string>) {
   return { pub: tag(x, "publicationTime"), rows: [...m.values()] };
 }
 
+
+// Kurzfrist-Qualität (09.12.2026, SQL supabase/lsa_kurz.sql): je Gruppe der erste klar angesagte Grünbeginn 60–120 s nach der Veröffentlichung
+// (Wahrscheinlichkeit steigt in höchstens 6 s von ≤ 0,2 auf ≥ 0,8 und bleibt ≥ 4 s grün), ob die Gruppe insgesamt unscharf ist
+// (wie cFuzzy in der App) und alle Grünbeginne (p kreuzt 0,5) der aktuellen Prognose als Vergleich für frühere Vorhersagen.
+function kurz(r: any, pub: number) {
+  const b = r.b / 1000, n = Math.floor((r.e - r.b) / 1000); if (!(n >= 10)) return null;
+  const P: number[] = []; let j = 0, p = r.v[1] ?? 0;
+  for (let k = 0; k <= n; k++) { while (j < r.v.length && r.v[j] <= k) { p = r.v[j + 1]; j += 2; } P.push(p); }
+  let f = 0, mx = 0; for (let k = 0; k <= n; k++) { if (P[k] > .1 && P[k] < .9) f++; if (k >= 5 && P[k] > mx) mx = P[k]; }
+  const gs: number[] = []; let fs: number | null = null, done = false;
+  for (let k = 1; k <= n; k++) {
+    if (!(P[k] >= .5 && P[k - 1] < .5)) continue;
+    const t = b + k; gs.push(Math.round(t * 10) / 10);
+    if (done || t - pub < 60) continue; done = true; if (t - pub >= 120) continue;
+    let lo = k; while (lo > 0 && P[lo - 1] > .2) lo--; let hi = k; while (hi <= n && P[hi] < .8) hi++;
+    let ge = hi; while (ge <= n && P[ge] >= .8) ge++;
+    if (hi <= n && hi - lo <= 6 && ge - hi >= 4) fs = Math.round(t * 10) / 10;
+  }
+  return { g: r.g, fs, fz: f / (n + 1) > .3 || mx < .9 ? 1 : 0, gs };
+}
+
 Deno.serve(async (req) => {
-  if (req.headers.get("x-gw-token") !== TOKEN) return new Response(null, { status: 404 });
+  // Token-Prüfung: Sollwert im Vault (gw_token), Vergleich in der Datenbank. Der Token verlässt die Datenbank nicht.
+  const tok = req.headers.get("x-gw-token") || "";
+  if (tok.length < 32) return new Response(null, { status: 404 });
+  const { data: tokOk, error: tokErr } = await sb.rpc("gw_token_ok", { p: tok });
+  if (tokErr) console.error("gw_token_ok", tokErr.message);
+  if (tokOk !== true) return new Response(null, { status: 404 });
   const t0 = performance.now();
   try {
     // Haltelinien: wenn älter als 60 Min oder leer
@@ -129,7 +156,13 @@ Deno.serve(async (req) => {
     const p = parseProg(px, want);
     const { data: res, error } = await sb.rpc("lsa_put", { p_prog: p.rows, p_pub: p.pub, p_stops: stopsNew });
     if (error) throw error;
-    const out = { ok: true, pub: p.pub, res, ms: Math.round(performance.now() - t0), ...(stopsNew ? { turns: stopsNew.filter((s) => s.turns).length } : {}) };
+    let kz: any = null;   // Messung darf den Abruf nie stören
+    try {
+      const pubS = Date.parse(p.pub || "") / 1000;
+      const K = p.rows.map((r: any) => kurz(r, pubS)).filter(Boolean);
+      const { data, error: e2 } = await sb.rpc("lsa_kurz", { p: K, p_pub: p.pub }); kz = e2 ? { err: e2.message.slice(0, 120) } : data;
+    } catch (e) { kz = { err: String(e).slice(0, 120) }; }
+    const out = { ok: true, pub: p.pub, res, kz, ms: Math.round(performance.now() - t0), ...(stopsNew ? { turns: stopsNew.filter((s) => s.turns).length } : {}) };
     console.log(JSON.stringify(out));
     return Response.json(out);
   } catch (e) {
