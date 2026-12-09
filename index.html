@@ -425,7 +425,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='09.12.2026 · 5';
+const APP_VERSION='09.12.2026 · 6';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1198,10 +1198,10 @@ function tramVia(t,s,x){if(x.nb==null&&x.pb==null)return 0;const d=dist(t,s);if(
  if(x.pb!=null&&Math.abs(adiff(x.pb,bearing(s,t)))<=TRAM_VIA)return-Math.round(20+d/6);
  return null}
 const TRAMNEAR=new Map();
-function tramNear(s,hor=150){if(!(set.tram||set.bus)||!TRAM||!s)return null;let near=TRAMNEAR.get(s.id);
+function tramNear(s,hor=150,tramOnly){if(!(set.tram||set.bus)||!TRAM||!s)return null;let near=TRAMNEAR.get(s.id);
  if(!near){tramTiles(s.lat,s.lon);near=[...TRAM.stops.values()].filter(t=>(t.t||t.b)&&Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
  if(!near.length)return null;const now=Date.now();let best=null;
- const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),hor+60)){if(isBus(x.L)?!set.bus:!set.tram)continue;const off=tramVia(t,s,x);if(off==null)continue;cand.push([t,x,off])}
+ const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),hor+60)){if(isBus(x.L)?(!set.bus||tramOnly):!set.tram)continue;const off=tramVia(t,s,x);if(off==null)continue;cand.push([t,x,off])}
  rtWant(cand.map(c=>c[1]));
  for(const[t,x0,off]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000+off;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n+(t.p?' Steig '+t.p:''),her:off<0,live:x.d!=null,d:x.d,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null}}
  return best}
@@ -1214,6 +1214,16 @@ let tramSig='';
 // Nur wenn die Abfahrt in −20 … +90 s rund um diese Ankunft liegt, zählt sie. „In 2 min“ bei 300 m Abstand zeigt nichts.
 const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);return d/Math.max(v,8.3)};
 const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=90;
+// Bahn an den nächsten Ampeln (09.12.2026, Option B, Marco): Der Hinweis hing nur an der Ziel-Ampel und kam deshalb spät
+// (Auswertung 06.12.: erste Anzeige meist ≤ 60 s vor der Abfahrt, Fahrt 09.12.: meist ≤ 33 s). Mit Route prüft die App zusätzlich
+// die 2 Ampeln nach der Ziel-Ampel bis 900 m voraus. Ankunft dort = Routenabstand / Tempo (mind. 30 km/h), gleiches Fenster wie TRAM_DUE.
+// Nur Straßenbahnen (Busse bleiben bei der Ziel-Ampel), der Countdown der Ziel-Ampel bleibt stehen. Holt die Echtzeit dabei schon vorab.
+const TRAM_AHEAD_N=2,TRAM_AHEAD_M=900;let tramSigA='';
+function tramAhead(){if(!NAV||!NAV.onRoute||!cur||NAV.s==null)return null;let n=0;
+ for(const o of NAV.onRoute){const d=o.s-NAV.s;if(d<5)continue;if(d>TRAM_AHEAD_M||n>TRAM_AHEAD_N)break;n++;if(tgt&&tgt.s&&o.sig.id===tgt.s.id)continue;
+  const eta=d/Math.max(v,8.3),b=tramNear(o.sig,150+eta,true);if(b&&!b.bus&&TRAM_DUE(b,eta))return{...b,sig:o.sig,dist:d}}
+ return null}
+const tramW=b=>b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
 function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta);
  const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
  if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
@@ -1221,9 +1231,12 @@ function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s
   // Nur Straßenbahnen ersetzen den Countdown; der Bus-Hinweis lässt die Ampelzeit stehen (Marco, 06.12.)
   const sig=$('sig'),cdEl=$('cd');if(!b.bus&&/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
    const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);$('hint').textContent=`Ampel in ${fmt(d)} · kann jederzeit umschalten`;$('band').style.width='0'}}
- if(!due){el.classList.remove('on');return}
- const w=b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
- el.textContent=`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} ${w} · Ampel kann umschalten`;el.classList.add('on')}
+ if(!due){const a=tramAhead(),sa=a?a.sig.id+'|'+a.L[0]+'|'+a.h+'|'+(a.live?1:0)+'|'+Math.round((a.d||0)/30):'';
+  // Fahrtlog: Bahn an einer späteren Ampel [Ampel, Linie, Ziel, s bis zur Ampel, Echtzeit, Verspätung s, Haltestelle, Planzeit, Alter der Echtzeit s, Abstand m]
+  if(sa!==tramSigA&&cur&&!SIM.on){tramSigA=sa;tripEv('bahnVoraus',...(a?[a.sig.id,a.L[0],a.h,Math.round(a.dt),a.live,a.d!=null?Math.round(a.d):null,a.stop,a.plan,a.rtAlter,Math.round(a.dist)]:[null]))}
+  if(!a){el.classList.remove('on');return}
+  el.textContent=`Bahn ${a.L[0]} → ${a.h} ${tramW(a)} · Ampel in ${fmt(a.dist)} kann umschalten`;el.classList.add('on');return}
+ el.textContent=`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} ${tramW(b)} · Ampel kann umschalten`;el.classList.add('on')}
 // ---------- Wetterwarnungen (DWD über Bright Sky) ----------
 const WX={list:[],at:0,pos:null,state:'aus',seen:new Set(LS.get('gw_wxseen',[])),loc:''};
 const WXRANK={minor:1,moderate:2,severe:3,extreme:4},WXNAME={minor:'Wetterwarnung',moderate:'Markantes Wetter',severe:'Unwetterwarnung',extreme:'Extremes Unwetter'};
@@ -2975,7 +2988,7 @@ setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{i
 if(location.hostname=='gw.test')window.__gw={OPS,own:{ownSig,fitTurn,cityOwn,cityAlt,cityBad,CQ,trustRec,cityBed,grnJudge,CT:()=>CTRUST,setCT:x=>{CTRUST=x},HYS:()=>HYS,tramHint,setTgt:(t,a,c)=>{tgt=t;appr=a;cur=c},cityOwnCheck,finalizeAppr,turnSep,keyWithTurn,CITY:()=>CITY,OBS:()=>OBS,setOBS:o=>{OBS=o;fitCache.clear();ownCache.clear()},keyBase},wende:{wendeCheck,incidents,W:()=>WENDE,SPD:()=>SPD,setV:(x,h)=>{v=x;heading=h}},bd:{isBd,SIG,setH:h=>{heading=h}},flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,parkingDest,flowBuf,flowRoute,routeCandsFlow,stauCheck,jamPass,jamInherit,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
 if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,tile:loadTile,area:tramTiles,near:tramNear,via:tramVia,state:()=>tramState,rt:()=>RT,apply:rtApply,deps:nextDeps,render:renderTram},gpfCheck,cFuzzy,cityEval,cityLearn,setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},setOwn:(list,lat,lon)=>{OWNS={at:Date.now(),lat,lon,list,busy:false}},ownModel,cityDown,cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
-if(window.__gw)Object.assign(window.__gw,{rq:{queueEta,queueEtaR,set:o=>{if('v'in o)v=o.v;if('cur'in o)cur=o.cur;if('tgt'in o)tgt=o.tgt;if(o.reset)QS={id:null,t:0,st:false,s0:0,ok:false};if('qt'in o){QS.t=o.qt;QS.ok=true}if('qs0'in o){QS.id=tgt.s.id;QS.s0=o.qs0}if('qf'in o)qFast=o.qf;if('fit'in o)fitTurn=o.fit;NAV=null;appr=null;render();return{cd:$('cd').textContent,hint:$('hint').textContent,src:$('src').textContent,cls:$('sig').className,wrap:$('cd').parentElement.classList.contains('qw')}},ev:()=>TRIP?TRIP.ev.filter(e=>e[1]==='rückstau').length:0,evA:()=>TRIP?TRIP.ev.filter(e=>e[1]==='anzeige').map(e=>e.slice(2)):[],cityOn,sigNight,turnT:(R,rs)=>{const o=NAV,ot=tgt;NAV=R;tgt={rs};try{return qTurnBetween(0)}finally{NAV=o;tgt=ot}}}});
+if(window.__gw)Object.assign(window.__gw,{tramAhead,setNav:(R,sm)=>{NAV=R;if(R&&sm!=null)R.s=sm},rq:{queueEta,queueEtaR,set:o=>{if('v'in o)v=o.v;if('cur'in o)cur=o.cur;if('tgt'in o)tgt=o.tgt;if(o.reset)QS={id:null,t:0,st:false,s0:0,ok:false};if('qt'in o){QS.t=o.qt;QS.ok=true}if('qs0'in o){QS.id=tgt.s.id;QS.s0=o.qs0}if('qf'in o)qFast=o.qf;if('fit'in o)fitTurn=o.fit;NAV=null;appr=null;render();return{cd:$('cd').textContent,hint:$('hint').textContent,src:$('src').textContent,cls:$('sig').className,wrap:$('cd').parentElement.classList.contains('qw')}},ev:()=>TRIP?TRIP.ev.filter(e=>e[1]==='rückstau').length:0,evA:()=>TRIP?TRIP.ev.filter(e=>e[1]==='anzeige').map(e=>e.slice(2)):[],cityOn,sigNight,turnT:(R,rs)=>{const o=NAV,ot=tgt;NAV=R;tgt={rs};try{return qTurnBetween(0)}finally{NAV=o;tgt=ot}}}});
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
 
 }
