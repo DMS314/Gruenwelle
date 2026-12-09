@@ -17,11 +17,11 @@ const SCENES=[['kolmstr',51.32010,12.42600],['rathaus_stoetteritz',51.31930,12.4
   await p.addInitScript(()=>{let v;Object.defineProperty(window,'maplibregl',{configurable:true,get:()=>v,set:x=>{const M=x.Map;x.Map=class extends M{constructor(o){super(o);window.__M=this}};v=x}})});
   await p.goto('https://gw.test/');await p.waitForTimeout(7000);
   await p.click('#go').catch(()=>console.log('kein Start-Knopf'));await p.waitForTimeout(2500);
-  await p.evaluate(([la,lo])=>{follow=false;window.__M.jumpTo({center:[lo,la],zoom:18,pitch:0,bearing:0})},[lat,lon]);
-  await p.waitForTimeout(2500);
-  await p.evaluate(([la,lo])=>{follow=false;window.__M.jumpTo({center:[lo,la],zoom:18,pitch:0,bearing:0})},[lat,lon]);
+  // wie ein Wischen auf der Karte: die App folgt dann 15 s nicht dem GPS
+  const go=()=>p.evaluate(([la,lo])=>{const m=window.__M;m.fire('dragstart',{originalEvent:{}});m.jumpTo({center:[lo,la],zoom:18,pitch:0,bearing:0})},[lat,lon]);
+  await go();await p.waitForTimeout(2500);await go();
   await p.evaluate(()=>new Promise(r=>{const m=window.__M;if(m.loaded())return setTimeout(r,1500);m.once('idle',()=>setTimeout(r,800));setTimeout(r,15000)}));
-  const info=await p.evaluate(()=>{const s=[...TRAM.stops.values()];const c=window.__M.getCenter();return s.filter(x=>Math.abs(x.lat-c.lat)<0.0012&&Math.abs(x.lon-c.lng)<0.002).map(x=>[x.n,x.p||'',x.lat,x.lon,x.l.map(l=>l[0]).join(' ')])});
+  const info=await p.evaluate(()=>{const s=[...__gw.oepnv.get().stops.values()];const c=window.__M.getCenter();return s.filter(x=>Math.abs(x.lat-c.lat)<0.0012&&Math.abs(x.lon-c.lng)<0.002).map(x=>[x.n,x.p||'',x.lat,x.lon,x.l.map(l=>l[0]).join(' ')])});
   console.log(name,mode,JSON.stringify(info));
   await p.screenshot({path:path.join(OUT,`${name}_${mode}.png`)});await ctx.close()}
  await b.close()})().catch(e=>{console.error(e);process.exit(1)});
