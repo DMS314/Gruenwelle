@@ -425,7 +425,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='09.12.2026 · 3';
+const APP_VERSION='09.12.2026 · 4';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1147,12 +1147,12 @@ const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.get
 // Kachel-Form (v2): je Linie+Ziel [ΔMinute, ΔFahrt, Halt-Nr., ...]; beim ersten Gebrauch je Haltestelle zu Zeilen
 // [Minute, Linie, Ziel, Tage-Maske, Fahrt-ID, Halt-Nr.] ausgepackt
 function depRows(s){if(s.rows)return s.rows;const T=s.T,j=s.j,out=[];
- for(const[li,hi,f]of j.g||[]){let m=0,x=0;for(let i=0;i<f.length;i+=3){m+=f[i];x+=f[i+1];out.push([m,li,hi,T.M[x]||0,T.F[x],f[i+2]])}}
+ for(const[li,hi,f,nb,pb]of j.g||[]){let m=0,x=0;for(let i=0;i<f.length;i+=3){m+=f[i];x+=f[i+1];out.push([m,li,hi,T.M[x]||0,T.F[x],f[i+2],nb,pb])}}
  return s.rows=out}
 function nextDeps(s,nowMs,fromS,toS){const T=s.T,j=s.j,now=new Date(nowMs),di=tramDay(T,now),out=[];if(!j)return out;const R=depRows(s);
  for(const dd of[di-1,di]){if(dd<0||dd>=T.days)continue;
   for(const r of R){const[m,li,hi,mask]=r;if(!(mask>>dd&1))continue;const t=new Date(T.y,T.m-1,T.d+dd,0,m).getTime(),rel=(t-nowMs)/1000;
-   if(rel>=fromS&&rel<=toS)out.push({t,L:T.L[li],h:j.h[hi],tid:r[4],seq:r[5],day:ymd(new Date(T.y,T.m-1,T.d+dd))})}}
+   if(rel>=fromS&&rel<=toS)out.push({t,L:T.L[li],h:j.h[hi],tid:r[4],seq:r[5],nb:r[6],pb:r[7],day:ymd(new Date(T.y,T.m-1,T.d+dd))})}}
  return out.sort((a,b)=>a.t-b.t)}
 function showTram(id){const s=TRAM&&TRAM.stops.get(id);if(!s)return;closeSheets();tramOpen=id;
  $('trN').textContent=s.n+(s.p?' · Steig '+s.p:'');$('trL').innerHTML=s.l.map(lineBadge).join('');$('trS').textContent='';$('tramSheet').classList.add('on');
@@ -1186,13 +1186,24 @@ function rtApply(x){const o={...x,rt:x.t,d:null,cx:false};if(!x.tid||!set.rt||SI
  let d=e[2];if(d==null&&e[1]&&e[0]===x.seq)d=e[1]-x.t/1000;if(d==null)return o;
  o.d=d;o.rt=x.t+d*1000;return o}
 // Straßenbahn an der Ampel voraus: fährt in Kürze an einer Haltestelle in der Nähe ab?
+// Richtung (09.12.2026, Marco: „Richtung beachten“): Seit die Kacheln je Steig die Richtung zur nächsten (nb) und von der vorigen
+// Haltestelle (pb) kennen, zählt eine Abfahrt nur, wenn die Bahn über diese Ampel fährt:
+//  - nach der Abfahrt Richtung Ampel (nb zeigt zur Ampel, ±80°): Zeitpunkt wie bisher die Abfahrt,
+//  - oder sie ist vorher über die Ampel gekommen (Ampel liegt in Richtung pb vor dem Steig): Zeitpunkt etwa 20 s Halt
+//    plus Fahrzeit (~6 m/s) vor der Abfahrt.
+// Fährt sie von der Ampel weg, zählt sie nicht. Steig ≤ 15 m an der Ampel oder alte Kacheln ohne Richtung: wie bisher.
+const TRAM_VIA=80;
+function tramVia(t,s,x){if(x.nb==null&&x.pb==null)return 0;const d=dist(t,s);if(d<=15)return 0;
+ if(x.nb!=null&&Math.abs(adiff(x.nb,bearing(t,s)))<=TRAM_VIA)return 0;
+ if(x.pb!=null&&Math.abs(adiff(x.pb,bearing(s,t)))<=TRAM_VIA)return-Math.round(20+d/6);
+ return null}
 const TRAMNEAR=new Map();
 function tramNear(s,hor=150){if(!(set.tram||set.bus)||!TRAM||!s)return null;let near=TRAMNEAR.get(s.id);
  if(!near){tramTiles(s.lat,s.lon);near=[...TRAM.stops.values()].filter(t=>(t.t||t.b)&&Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
  if(!near.length)return null;const now=Date.now();let best=null;
- const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),hor)){if(isBus(x.L)?!set.bus:!set.tram)continue;cand.push([t,x])}
+ const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),hor+60)){if(isBus(x.L)?!set.bus:!set.tram)continue;const off=tramVia(t,s,x);if(off==null)continue;cand.push([t,x,off])}
  rtWant(cand.map(c=>c[1]));
- for(const[t,x0]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n,live:x.d!=null,d:x.d,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null}}
+ for(const[t,x0,off]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000+off;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n+(t.p?' Steig '+t.p:''),her:off<0,live:x.d!=null,d:x.d,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null}}
  return best}
 // Fahrtlog (03.12., T1): Bahn-Hinweis bei jeder Änderung [Ampel, Linie, Ziel, Sekunden bis Abfahrt, Echtzeit ja/nein, Verspätung s, Haltestelle, ab 09.12.: Planzeit HH:MM, Alter der Echtzeit-Abfrage s]
 let tramSig='';
@@ -1211,7 +1222,7 @@ function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s
   const sig=$('sig'),cdEl=$('cd');if(!b.bus&&/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
    const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);$('hint').textContent=`Ampel in ${fmt(d)} · kann jederzeit umschalten`;$('band').style.width='0'}}
  if(!due){el.classList.remove('on');return}
- const w=b.dt<=10?"fährt ab":`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
+ const w=b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
  el.textContent=`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} ${w} · Ampel kann umschalten`;el.classList.add('on')}
 // ---------- Wetterwarnungen (DWD über Bright Sky) ----------
 const WX={list:[],at:0,pos:null,state:'aus',seen:new Set(LS.get('gw_wxseen',[])),loc:''};
@@ -2941,7 +2952,7 @@ async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
 if(location.hostname=='gw.test')window.__gw={OPS,own:{ownSig,fitTurn,cityOwn,cityAlt,cityBad,CQ,trustRec,cityBed,grnJudge,CT:()=>CTRUST,setCT:x=>{CTRUST=x},HYS:()=>HYS,tramHint,setTgt:(t,a,c)=>{tgt=t;appr=a;cur=c},cityOwnCheck,finalizeAppr,turnSep,keyWithTurn,CITY:()=>CITY,OBS:()=>OBS,setOBS:o=>{OBS=o;fitCache.clear();ownCache.clear()},keyBase},wende:{wendeCheck,incidents,W:()=>WENDE,SPD:()=>SPD,setV:(x,h)=>{v=x;heading=h}},bd:{isBd,SIG,setH:h=>{heading=h}},flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,parkingDest,flowBuf,flowRoute,routeCandsFlow,stauCheck,jamPass,jamInherit,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
-if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,tile:loadTile,area:tramTiles,near:tramNear,state:()=>tramState,rt:()=>RT,apply:rtApply,deps:nextDeps,render:renderTram},gpfCheck,cFuzzy,cityEval,cityLearn,setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
+if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,tile:loadTile,area:tramTiles,near:tramNear,via:tramVia,state:()=>tramState,rt:()=>RT,apply:rtApply,deps:nextDeps,render:renderTram},gpfCheck,cFuzzy,cityEval,cityLearn,setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
 if(window.__gw)Object.assign(window.__gw,{rq:{queueEta,queueEtaR,set:o=>{if('v'in o)v=o.v;if('cur'in o)cur=o.cur;if('tgt'in o)tgt=o.tgt;if(o.reset)QS={id:null,t:0,st:false,s0:0,ok:false};if('qt'in o){QS.t=o.qt;QS.ok=true}if('qs0'in o){QS.id=tgt.s.id;QS.s0=o.qs0}if('qf'in o)qFast=o.qf;if('fit'in o)fitTurn=o.fit;NAV=null;appr=null;render();return{cd:$('cd').textContent,hint:$('hint').textContent,src:$('src').textContent,cls:$('sig').className,wrap:$('cd').parentElement.classList.contains('qw')}},ev:()=>TRIP?TRIP.ev.filter(e=>e[1]==='rückstau').length:0,evA:()=>TRIP?TRIP.ev.filter(e=>e[1]==='anzeige').map(e=>e.slice(2)):[],cityOn,sigNight,turnT:(R,rs)=>{const o=NAV,ot=tgt;NAV=R;tgt={rs};try{return qTurnBetween(0)}finally{NAV=o;tgt=ot}}}});
 $('startInfo').textContent=(Object.keys(OBS).length?`Bisher gelernt: ${Object.keys(OBS).length} Ampel-Richtungen. `:'')+'Version '+APP_VERSION;
 

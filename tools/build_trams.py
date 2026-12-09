@@ -10,7 +10,8 @@ Ergebnis:
                          an seiner echten Lage, Steige einer Haltestelle näher als 15 m zusammen; Steig = platform_code,
                          Haupt = 1 beim Steig mit den meisten Abfahrten der Haltestelle, dort zeigt die App den Namen),
                          T Fahrt-IDs (trip_id aus gtfs.de, für die Echtzeit), M Tage-Bitmaske je Fahrt,
-                         d Abfahrten je Haltestelle {h: Ziele, g: [[Linie, Ziel, [ΔMinute, ΔFahrt, Halt-Nr., ...]], ...]}
+                         d Abfahrten je Haltestelle {h: Ziele, g: [[Linie, Ziel, [ΔMinute, ΔFahrt, Halt-Nr., ...], Richtung weiter,
+                         Richtung her], ...]} (Richtungen ab 09.12.2026: Kompass-Grad zur nächsten / von der vorigen Haltestelle, sonst null)
                          (je Linie+Ziel nach Minute sortiert; ΔMinute/ΔFahrt = Abstand zum Vorgänger in derselben Gruppe,
                          Fahrt = Index in T, Halt-Nr. = stop_sequence). So bleibt die Kachel trotz Fahrt-IDs etwa so klein
                          wie vorher (größte Kachel ~650 kB, komprimiert ~120 kB).
@@ -223,8 +224,22 @@ deps = collections.defaultdict(lambda: collections.defaultdict(int))
 heads = {}
 line_ids = {}
 lines = []
+# Fahrtrichtung je Steig, Linie und Ziel (09.12.2026, Bahn-Hinweis an der Ampel): Richtung zur nächsten und von der
+# vorigen Haltestelle der Fahrt (Kompass-Grad). Die App zählt damit nur Bahnen/Busse, die wirklich über die Ampel fahren.
+dirv = collections.defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])
+
+
+def brg(a, b):
+    y = math.sin(math.radians(b[1] - a[1])) * math.cos(math.radians(b[0]))
+    x = (math.cos(math.radians(a[0])) * math.sin(math.radians(b[0]))
+         - math.sin(math.radians(a[0])) * math.cos(math.radians(b[0])) * math.cos(math.radians(b[1] - a[1])))
+    return math.atan2(y, x)
+
+
 for tid, lst in trip_lists.items():
     lseq, last = last_of[tid]
+    full = per_trip[tid]  # nach Halt-Nr. sortiert, mit Endhalt (falls im Gebiet)
+    pos = {q: i for i, (q, _, _) in enumerate(full)}
     rid, mask, head = trips[tid]
     short, col, kind = routes[rid]
     if not head:
@@ -251,6 +266,28 @@ for tid, lst in trip_lists.items():
         hd = heads.setdefault(ck, {})
         hi = hd.setdefault(head, len(hd))
         deps[ck][(mins, li, hi, tid, seq)] |= mask
+        a = (stops[sid][1], stops[sid][2])
+        i = pos[seq]
+        nx = full[i + 1][1] if i + 1 < len(full) else (last if last in stops and last != sid else None)
+        pv = full[i - 1][1] if i > 0 else None
+        v = dirv[(ck, li, hi)]
+        if nx is not None and dist_m(a, stops[nx][1:3]) > 20:
+            r = brg(a, stops[nx][1:3])
+            v[0] += math.sin(r)
+            v[1] += math.cos(r)
+        if pv is not None and dist_m(stops[pv][1:3], a) > 20:
+            r = brg(stops[pv][1:3], a)
+            v[2] += math.sin(r)
+            v[3] += math.cos(r)
+
+
+def deg(sn, cs):
+    return None if abs(sn) + abs(cs) < 1e-9 else round(math.degrees(math.atan2(sn, cs))) % 360
+
+
+dir_by = collections.defaultdict(dict)
+for (c, li, hi), v in dirv.items():
+    dir_by[c][(li, hi)] = (deg(v[0], v[1]), deg(v[2], v[3]))
 
 if len(groups) < int(os.environ.get('MIN_STOPS', '30')):
     sys.exit(f'Zu wenige Haltestellen gefunden ({len(groups)}), nichts geschrieben')
@@ -292,21 +329,22 @@ for n_, (g, gr) in enumerate(sorted(groups.items(), key=lambda x: (x[1]['name'],
     t['s'].append([n_, gr['name'], round(la, 6), round(lo, 6), sorted(loc(x) for x in sorted(gr['lines'], key=lambda x: remap[x])),
                    steig, 1 if g[1] == 0 else 0])
     hl = [h for h, _ in sorted(heads[g].items(), key=lambda x: x[1])]
-    t['_rows'][n_] = (hl, [(m, loc(li), hi, tid, seq) for (m, li, hi, tid, seq) in deps[g]])
+    t['_rows'][n_] = (hl, [(m, loc(li), hi, tid, seq) for (m, li, hi, tid, seq) in deps[g]],
+                      {(loc(li), hi): d for (li, hi), d in dir_by[g].items()})
     n_stops += 1
 size = 0
 for k, t in tiles.items():
     del t['_li']
     # Fahrten der Kachel nach Linie und erster Abfahrt nummerieren (kleine Abstände = kleine Datei)
     first = {}
-    for _, rows in t['_rows'].values():
+    for _, rows, _ in t['_rows'].values():
         for m, li, hi, tid, seq in rows:
             if tid not in first or (li, m) < first[tid]:
                 first[tid] = (li, m)
     t['T'] = sorted(first, key=lambda x: (first[x], x))
     ti = {x: i for i, x in enumerate(t['T'])}
     t['M'] = [trips[x][1] for x in t['T']]
-    for n_, (hl, rows) in t.pop('_rows').items():
+    for n_, (hl, rows, dirs) in t.pop('_rows').items():
         grp = {}
         for m, li, hi, tid, seq in sorted(rows):
             grp.setdefault((li, hi), []).append((m, ti[tid], seq))
@@ -316,7 +354,8 @@ for k, t in tiles.items():
             for m, x, seq in lst:
                 flat += [m - pm, x - pt, seq]
                 pm, pt = m, x
-            out.append([li, hi, flat])
+            # [Linie, Ziel, Abfahrten, Richtung zur nächsten Haltestelle, Richtung von der vorigen] (Grad oder null)
+            out.append([li, hi, flat, *dirs.get((li, hi), (None, None))])
         t['d'][n_] = {'h': hl, 'g': out}
     fn = os.path.join(tmp, 'v2', 'k', f'{k}.json')
     with open(fn, 'w', encoding='utf-8') as f:
