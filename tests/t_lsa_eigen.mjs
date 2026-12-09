@@ -49,7 +49,10 @@ test("Keine Daten in der letzten Stunde: keine Vorhersage", () => {
 
 test("Letzter Start länger als 200 s her (Ampel aus oder Lücke): still", () => {
   const hist = festzeit(NOW - 7 * 3600, 90, 280, 2).filter((t) => t < NOW - 600);
-  assert.equal(modell(hist.slice(-5), hist, NOW).status, "still");
+  const m = modell(hist.slice(-5), hist, NOW);
+  assert.equal(m.status, "still");
+  assert.ok(Math.abs(m.cyc - 90) <= 1 && m.sicher === true, "Umlauf für Rückfall erhalten");
+  assert.equal(fensterVorhersage(m, NOW), null, "still: keine Vorhersage für den Vergleich");
 });
 
 test("Halber Umlauf wird nicht als Takt gewählt (Abstand = Umlauf)", () => {

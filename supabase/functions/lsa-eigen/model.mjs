@@ -62,8 +62,9 @@ export function modell(live, hist, now) {
   const L = live.filter((t) => t <= now).sort((a, b) => a - b);
   if (!L.length) return { status: "keine_daten" };
   const last = L[L.length - 1];
-  if (now - last > STILL) return { status: "still", last };
   const u = umlauf(abstaende([...hist].sort((a, b) => a - b)));
+  // still: keine neuen Grünbeginne (Ampel aus oder Stadt-Prognose fällt aus). Umlauf bleibt für den Rückfall in der App erhalten (09.12.).
+  if (now - last > STILL) return u ? { status: "still", last, cyc: u.cyc, conf: u.conf, n: u.n, sicher: u.conf >= SICHER } : { status: "still", last };
   if (!u) return { status: "zu_wenig", last };
   return { status: "ok", last, cyc: u.cyc, conf: u.conf, n: u.n, next: naechster(last, u.cyc, now), sicher: u.conf >= SICHER };
 }
