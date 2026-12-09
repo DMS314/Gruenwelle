@@ -1,0 +1,6 @@
+kolmstr vorher [["Kolmstr.","",51.320126,12.425902,"79 4 74 E2 N8"]]
+kolmstr nachher [["Kolmstr.","1",51.320084,12.426488,"4 74 N8"],["Kolmstr.","2",51.320034,12.42562,"4 74 N8"],["Kolmstr.","3/4",51.32023,12.425659,"79 E2"]]
+rathaus_stoetteritz vorher [["Rathaus Stötteritz","",51.319213,12.419468,"4 74 N8"]]
+rathaus_stoetteritz nachher [["Rathaus Stötteritz","1",51.31926,12.419835,"4 74 N8"],["Rathaus Stötteritz","3",51.319164,12.419093,"74 N8"],["Rathaus Stötteritz","2",51.31946,12.419246,"4"]]
+richard_lehmann_zwickauer vorher [["Richard-Lehmann-/Zwickauer Str.","",51.3142,12.394487,"16 70"]]
+richard_lehmann_zwickauer nachher [["Richard-Lehmann-/Zwickauer Str.","3",51.314236,12.394474,"16"],["Richard-Lehmann-/Zwickauer Str.","4",51.31383,12.394614,"16"],["Richard-Lehmann-/Zwickauer Str.","1",51.314564,12.393731,"70"],["Richard-Lehmann-/Zwickauer Str.","2",51.314648,12.394965,"70"]]
