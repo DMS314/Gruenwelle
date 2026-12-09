@@ -420,7 +420,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='07.12.2026 · 2';
+const APP_VERSION='08.12.2026 · 2';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -598,7 +598,7 @@ async function routeCandsFlow(a,b,o={}){const r=await routeCands(a,b,o);if(!flow
  await flowRank(r.list,o.fms||4000);if(o.detour!==false){const ex=await flowDetour(a,b,r.list,{...o,L:r.L});for(const X of ex)if(!r.list.some(Y=>sameRoute(Y,X)))r.list.push(X)}
  return r}
 // C: Stauwarnung unterwegs. Jede Minute die restliche Route prüfen; bei Stau neu rechnen und eine schnellere Route anbieten
-// (übernimmt sie nach 15 s von selbst, „Bleiben“ behält die alte). Ohne schnellere Route nur eine Warnung.
+// (wird nur durch Tippen auf „Neue Route“ übernommen, „Bleiben“ behält die alte). Ohne schnellere Route nur eine Warnung.
 const STAU={t:0,busy:false,altT:0,key:'',said:new Set(),offer:null,tm:0};
 async function stauCheck(){const R=NAV;if(!R||STAU.busy||!flowOn()||FLOW.stop||!cur||R.offN>0||rerouting||document.hidden||STAU.offer)return;
  if(Date.now()-STAU.t<60000)return;STAU.t=Date.now();STAU.busy=true;
@@ -613,10 +613,11 @@ async function stauCheck(){const R=NAV;if(!R||STAU.busy||!flowOn()||FLOW.stop||!
   if(save>=120&&save>=remT*.08){stauOffer(R,alt,save,dTo,min);return}
   if(!STAU.said.has(key)){STAU.said.add(key);toast(`Stau in ${fmt(dTo)} · etwa +${min} Min · keine schnellere Route`);announce('vwd',`Stau in ${dTo<1000?Math.max(100,Math.round(dTo/100)*100)+' Metern':(dTo/1000).toFixed(1).replace('.',',')+' Kilometern'}, etwa ${min} Minute${min==1?'':'n'} länger. Keine schnellere Route.`,0)}}
  catch(e){}finally{STAU.busy=false}}
-function stauOffer(R,alt,save,dTo,min){const m=Math.max(2,Math.round(save/60)),el=$('stauBox');STAU.offer={R,alt};let n=15;
- $('sbT').textContent=`Stau in ${fmt(dTo)} · +${min} Min`;$('sbD').textContent=`Schnellere Route spart ca. ${m} Min`;$('sbYes').textContent=`Neue Route (${n})`;el.classList.add('on');
+// Kein Countdown mehr: das Angebot bleibt stehen, bis der Fahrer „Neue Route“ oder „Bleiben“ tippt oder die Fahrt endet.
+function stauOffer(R,alt,save,dTo,min){const m=Math.max(2,Math.round(save/60)),el=$('stauBox');STAU.offer={R,alt};
+ $('sbT').textContent=`Stau in ${fmt(dTo)} · +${min} Min`;$('sbD').textContent=`Schnellere Route spart ca. ${m} Min`;$('sbYes').textContent='Neue Route';el.classList.add('on');
  announce('vwd',`Stau voraus. Eine schnellere Route spart etwa ${m} Minuten.`,0);
- clearInterval(STAU.tm);STAU.tm=setInterval(()=>{if(NAV!==R){stauClose();return}n--;$('sbYes').textContent=`Neue Route (${n})`;if(n<=0)stauTake()},1000)}
+ clearInterval(STAU.tm);STAU.tm=setInterval(()=>{if(NAV!==R)stauClose()},1000)}
 function stauClose(){clearInterval(STAU.tm);STAU.offer=null;$('stauBox').classList.remove('on')}
 function stauTake(){const o=STAU.offer;stauClose();if(!o||NAV!==o.R)return;const r=o.alt,d=o.R.dest;r.crit=o.R.crit||'fast';tripEv('stauRoute',Math.round(r.total),Math.round(tT(r)));
  NAV=r;NAV.dest=d;NAV.last=Date.now()/1000;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);announce('reroute','Neue Route übernommen',0);toast('Neue Route um den Stau');if(cur)updateNav(cur)}
@@ -805,6 +806,8 @@ const C_BUS=SVG(72,72,'0 0 40 40',SH(20,37.8,13)+
  `<circle cx="12" cy="27.6" r="1.8" fill="#ffe066" stroke="${K}" stroke-width="1.3"/><circle cx="28" cy="27.6" r="1.8" fill="#ffe066" stroke="${K}" stroke-width="1.3"/>`+
  `<rect x="9.4" y="31" width="5.2" height="5" rx="1.6" fill="${K}"/><rect x="25.4" y="31" width="5.2" height="5" rx="1.6" fill="${K}"/>`+
  `<path d="M8.6 9.8a3.6 3.6 0 0 1 2.6-1.4" stroke="#fff" stroke-width="1.2" opacity=".8" fill="none"/>`);
+// Haltestelle mit Bahn UND Bus: Bahn-Symbol mit kleinem Bus-Aufkleber oben rechts (Marco 08.12.: kombiniertes Symbol)
+const C_TB=C_TRAM.replace('</svg>',`<circle cx="33" cy="8" r="6" fill="#ffd43b" stroke="${K}" stroke-width="1.6"/><rect x="29.6" y="5.4" width="6.8" height="4.6" rx="1.2" fill="#1c7ed6" stroke="${K}" stroke-width=".9"/></svg>`);
 const C_FAV=SVG(64,64,'0 0 40 40',SH(20,37.2,11)+
  `<path d="${STAR(20,19,17,7.8,5)}" fill="#ffd43b" stroke="${K}" stroke-width="2.3"/><path d="M20 26.4L12.6 30.7l1.6-8.4" fill="#fab005"/><path d="${STAR(20,19,17,7.8,5)}" fill="none" stroke="${K}" stroke-width="2.3"/>`+
  `<path d="M15.2 14.6l2.4-1.3" stroke="#fff" stroke-width="1.5" opacity=".9"/>`);
@@ -819,7 +822,7 @@ const SPERR=()=>{const K='#1f1f1f';return `<svg xmlns="http://www.w3.org/2000/sv
  `<rect x="5" y="22" width="54" height="15" rx="4" fill="#fff"/><g clip-path="url(#s)" fill="#e5484d"><path d="M12 22h7l-8 15h-7zM26 22h7l-8 15h-7zM40 22h7l-8 15h-7zM54 22h7l-8 15h-7z"/></g><rect x="5" y="22" width="54" height="15" rx="4" fill="none" stroke="${K}" stroke-width="3"/>`+
  `<circle cx="17" cy="14" r="5.5" fill="#ff5252" stroke="${K}" stroke-width="3"/><circle cx="47" cy="14" r="5.5" fill="#ff5252" stroke="${K}" stroke-width="3"/><circle cx="15.3" cy="12.3" r="1.6" fill="#fff"/><circle cx="45.3" cy="12.3" r="1.6" fill="#fff"/>`+
  `<g stroke="#ff5252" stroke-width="2.6" stroke-linecap="round"><path d="M8 8l2.5 2.5M17 1.5v3M26 8l-2.5 2.5M38 8l2.5 2.5M47 1.5v3M56 8l-2.5 2.5"/></g></svg>`};
-return{C_BLITZ,C_MOB,C_POL,C_UNF,C_STAU,C_GEF,C_TRAM,C_BUS,C_FAV,C_ZIEL,SPERR}})();
+return{C_BLITZ,C_MOB,C_POL,C_UNF,C_STAU,C_GEF,C_TRAM,C_BUS,C_TB,C_FAV,C_ZIEL,SPERR}})();
 const ICONS={
  'ico-ampel-u':AMPEL(false,false),'ico-ampel-l':AMPEL(true,false),'ico-ampel-t':AMPEL(true,true),
  // Alle Kartensymbole im Comic-Stil (Wunsch Nutzer 27.11.): Blitzer fest/mobil, Polizei, Unfall, Stau, Gefahr, ÖPNV, Favorit, Ziel
@@ -828,7 +831,7 @@ const ICONS={
  'ico-bau':BAKE(1,1),'ico-bau-l':BAKE(1,0),'ico-bau-r':BAKE(0,1),
  // Vollsperrung: rot-weiße Absperrschranke (gleiche Form wie die Bake)
  'ico-sperr':COMIC.SPERR(),
- 'ico-tram':COMIC.C_TRAM,'ico-bus':COMIC.C_BUS,'ico-fav':COMIC.C_FAV,'ico-ziel':COMIC.C_ZIEL};
+ 'ico-tram':COMIC.C_TRAM,'ico-bus':COMIC.C_BUS,'ico-tram-bus':COMIC.C_TB,'ico-fav':COMIC.C_FAV,'ico-ziel':COMIC.C_ZIEL};
 // Nachts bekommen die Kartensymbole einen weißen Aufkleber-Rand (Kontur der Form, per SVG-Filter), damit sie auf der dunklen Karte gut sichtbar sind
 const RIM=svg=>svg.replace(/(<svg[^>]*>)/,'$1<defs><filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#rim)">').replace(/<\/svg>\s*$/,'</g></svg>');
 let iconsNight=null;
@@ -1105,7 +1108,7 @@ function tramTiles(lat,lon){if(!TRAM||!(set.tram||set.bus)||lat==null)return;con
 function tramArea(){if(cur)tramTiles(cur.lat,cur.lon);if(mapReady&&map.getZoom()>=13){const c=map.getCenter();tramTiles(c.lat,c.lng)}}
 whenMap(()=>map.on('moveend',tramArea));setInterval(()=>{if(!document.hidden)tramArea()},10000);
 // Haltestelle mit Straßenbahn: Bahn-Symbol (wenn Straßenbahn an), sonst Bus-Symbol (wenn Bus an)
-function stopIco(s){return set.tram&&s.t?'ico-tram':set.bus&&s.b?'ico-bus':null}
+function stopIco(s){const tr=set.tram&&s.t,bu=set.bus&&s.b;return tr&&bu?'ico-tram-bus':tr?'ico-tram':bu?'ico-bus':null}
 function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollection',features:[...TRAM.stops.values()].filter(stopIco).map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.id,n:s.n,ico:stopIco(s)}}))}:EMPTY)}
 const tramDay=(T,dt)=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(T.y,T.m-1,T.d))/864e5);
 // nächste Abfahrten einer Haltestelle: [{t (ms), L, h, tid, seq, day}]
@@ -1384,12 +1387,13 @@ function fit(key,now,noCity){
  if(f===fa&&C.some(([x])=>x&&x!==fa&&Math.abs(x.C-fa.C)>1&&x.conf>.3))f={...fa,conf:fa.conf*.8};
  let res={n,nOwn,nJ,nC,ok:false};
  if(f){res={n,nOwn,nJ,nC,ok:f.conf>.35&&f.wi>=1.8,conf:f.conf,C:f.C,g0:f.g0,G:f.G,sd:f.sd,inl:f.inl,wi:f.wi,amb:f.amb,wlo:f.wlo,whi:f.whi,prog}}
- // Nachts: genug Nachtbeobachtungen, aber kein Takt → Ampel nachts vermutlich aus. Zu wenige → Tagesdaten, aber deutlich unsicherer.
+ // Nachts: genug Nachtbeobachtungen, aber kein Takt → Ampel nachts vermutlich aus. Zu wenige → unbekannt (unkN), kein Rückfall auf Tagesdaten:
+ // der Tagestakt passt nachts oft nicht, die Ampel kann aus sein oder gelb blinken (08.12.2026 00:41 Rostocker/Göteborger: aus, App zeigte Rot aus Tagesdaten).
  if(nN&&res.ok&&!(res.conf>.5&&res.wi>=3))res.ok=false;   // nachts strenger: wenige zufällige Halte an einer ausgeschalteten Ampel passen sonst leicht zu irgendeinem Takt
  // „Aus“ nur ohne Hinweis auf Betrieb: nächtliche Grünbeginne der Stadt (≥ 2) oder ein eigener Halt mit ≥ 10 s Warten zeigen, dass die Ampel läuft.
  // Dann schaltet sie nachts verkehrsabhängig (auf Anforderung, ohne festen Takt): irrN statt offN (Fahrt 03.12.2026: 5 Ampeln fälschlich „aus“).
  if(nN&&!res.ok){const nw=wsum(all),onN=CS.filter(t=>sigNight(t)).length>=2||o.r.some(([a,z])=>sigNight(a)&&z-a>=10);if(nw>=3){if(onN)res.irrN=true;else res.offN=true}
-  else{const d=mkAll(()=>true),fd=fitCore(d.G,d.P,d.R);if(fd){const cf=fd.conf*.6;res={n,nOwn,nJ,nC,ok:cf>.35&&fd.wi>=1.8,conf:cf,C:fd.C,g0:fd.g0,G:fd.G,sd:fd.sd,inl:fd.inl,wi:fd.wi,amb:fd.amb,wlo:fd.wlo,whi:fd.whi,prog:'Tagesdaten, nachts unsicher'}}}}
+  else{res={n,nOwn,nJ,nC,ok:false};if(onN)res.irrN=true;else res.unkN=true}}
  fitCache.set(ck,res);if(fitCache.size>400)fitCache.clear();return res}
 // Tempoempfehlung nur, wenn die Ampel regelmäßig schaltet und die Schätzung sicher genug ist
 const canAdvise=m=>!!(m&&m.ok&&m.conf>=.55&&m.sd<=3.5&&m.inl>=.7&&m.wi>=2.5&&!m.amb);
@@ -1749,17 +1753,18 @@ function renderCore(){
  if(!cur){grnShow(false);return}
  if(!tgt||!tgt.s){grnShow(false);$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
  const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s),m0=(appr&&appr.id===tgt.s.id&&cityModel(appr,now))||fitTurn(tgt.key,now,tgt.sep);lastTgt=tgt.s.id;if(tgtId!==tgt.s.id){tgtId=tgt.s.id;updateSigs()}
- const m=m0.offN&&appr&&appr.id===tgt.s.id&&cityOn(appr,now)?{...m0,offN:false,irrN:true}:m0;
+ const m=(m0.offN||m0.unkN)&&appr&&appr.id===tgt.s.id&&cityOn(appr,now)?{...m0,offN:false,unkN:false,irrN:true}:m0;
  const waiting=appr&&appr.id===tgt.s.id&&appr.stopT&&!appr.departT&&d<60&&!appr.past;if(waiting)appr.line=grnAtLine(appr.key,d);grnShow(waiting&&v<1&&set.grn&&appr.line);
  const q=m.offN?null:queueAt(tgt.s,d,waiting);$('cd').parentElement.classList.toggle('qw',!!q);
  if(!m.ok){const o=merged(tgt.key)||{g:[],p:[]},gn=o.g.length,pn=o.p.length,qn=(o.q||[]).length,ow=OBS[tgt.key],oth=Math.max(0,gn+pn+qn-(ow?ow.g.length+ow.p.length+(ow.q||[]).length:0));
   if(m.offN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Nachts vermutlich aus · Vorfahrt beachten'}
   else if(waiting){sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));$('cd').textContent='Rot · du wartest';$('hint').textContent='Die App merkt sich, wann es grün wird'}
   else if(q){sig.className='sig unk q';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;$('hint').textContent=`Ampel in ${fmt(d)} · Abstand halten`;if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d)})}
+  else if(m.unkN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Nachts unbekannt · vorausschauend fahren'}
   else if(m.irrN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Nachts verkehrsabhängig · schaltet unregelmäßig'}
   else{sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent=m.own?'Eigenes Abbiegesignal · App lernt es':'Noch keine Schaltzeiten · vorausschauend fahren'}
   $('src').textContent=tNote(m)+(gn||pn?`Lernt: ${gn} Halt${gn==1?'':'e'}${qn?` · ${qn}× angerollt`:''} · ${pn} Durchfahrt${pn==1?'':'en'}${oth?` (${oth} von anderen)`:''}${m.nJ?` · ${m.nJ}\u00a0von der Kreuzung`:''}`:m.nJ?`Lernt über die Kreuzung: ${m.nJ}\u00a0Beobachtungen`:'Erste Fahrt hier, App lernt mit');$('band').style.width='0';return}
- const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),ca=canAdvise(m);sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains(ph.st)));
+ const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),ca=canAdvise(m);sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList.contains(ph.st)));   // unsicher (08.12.): keine Lampe leuchten lassen, nur der Text zeigt die Schätzung
  // Unregelmäßige (verkehrsabhängige) Ampel: statt einer Sekunde das Zeitfenster zeigen, in dem es meist umschaltet
  const wide=!ca&&(m.whi||0)-(m.wlo||0)>=4,rg=()=>{const x=Math.max(1,Math.round(ph.left+m.wlo)),y=Math.max(x,Math.round(ph.left+m.whi));return y-x>=2?x+'–'+y:''+x},tx=wide?rg():lf;
  $('cd').textContent='ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`);
