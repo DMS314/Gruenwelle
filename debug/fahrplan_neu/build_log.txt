@@ -1,9 +1,0 @@
-429 Straßenbahn-, 23249 Buslinien (bundesweit)
-3792 Haltepunkte im Gebiet
-1992623 Fahrten im Zeitraum (bundesweit)
-50372049 Haltezeiten gelesen, 32878 Fahrten mit Halt im Gebiet
-2148 Haltestellen in 190 Kacheln (8.3 MB, größte 631 kB), 162 Linien im Gebiet (1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 14, 15, 16, 51, 54, 56, N10, N17, 023, 025, 60, 61, 62, 63, 64, 65, 66, 67, 70, 71, 72, 73, 74, 75, 76, 77, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 100, 101, 106, 107, 108, 120, 121, 123, 124, 131, 132, 141, 143, 144, 145, 146, 161, 162, 163, 164, 165, 167, 172, 173, 175, 176, 182, 190, 191, 192, 193, 195, 196, 197, 207, 208, 209, 211, 212, 213, 214, 215, 217, 220, 221, 230, 233, 264, 272, 275, 276, 277, 360, 361, 412, 609, 617, 640, 641, 642, 644, 645, 680, 682, 683, 684, 689, 690, 691, 724, 732, 737, 738, 739, 743, 777, 780, 781, 783, 1304, 3N, A, E, E1, E2, N1, N13, N1367, N1389, N2, N23, N3, N3216, N367, N4, N452, N5, N6, N60, N66, N67, N7, N780, N8, N86, N881, N9, N95, S3, S4, SEV14, SEV3, SEV8), 727446 Abfahrtszeilen, 32840 Fahrten
--rw-r--r-- 1 runner runner 401913 Dec  9 11:39 2567_413.json
--rw-r--r-- 1 runner runner 474825 Dec  9 11:39 2567_412.json
--rw-r--r-- 1 runner runner 630507 Dec  9 11:39 2566_412.json
-Gruppen 10731 mit Richtung weiter 10730 mit Richtung her 9849
