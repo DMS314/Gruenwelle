@@ -1161,9 +1161,9 @@ function tramNear(s,hor=150){if(!(set.tram||set.bus)||!TRAM||!s)return null;let 
  if(!near.length)return null;const now=Date.now();let best=null;
  const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),hor)){if(isBus(x.L)?!set.bus:!set.tram)continue;cand.push([t,x])}
  rtWant(cand.map(c=>c[1]));
- for(const[t,x0]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n,live:x.d!=null,d:x.d,bus:isBus(x.L)}}
+ for(const[t,x0]of cand){const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n,live:x.d!=null,d:x.d,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null}}
  return best}
-// Fahrtlog (03.12., T1): Bahn-Hinweis bei jeder Änderung [Ampel, Linie, Ziel, Sekunden bis Abfahrt, Echtzeit ja/nein, Verspätung s, Haltestelle]
+// Fahrtlog (03.12., T1): Bahn-Hinweis bei jeder Änderung [Ampel, Linie, Ziel, Sekunden bis Abfahrt, Echtzeit ja/nein, Verspätung s, Haltestelle, ab 09.12.: Planzeit HH:MM, Alter der Echtzeit-Abfrage s]
 let tramSig='';
 // Bahn-Kreuzung (03.12., T3, Fahrt 15:37 Theodor-Heuss-/Riesaer Str.: Bahn kreuzte, Stadt zeigte „Grün noch 5 s“): Ist an einer Haltestelle
 // ≤ 130 m von der Ampel eine Bahn fällig (−20 … +90 s), kann die Ampel für sie umschalten → kein fester Countdown, stattdessen Hinweis.
@@ -1174,7 +1174,7 @@ const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?M
 const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=90;
 function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta);
  const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
- if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
+ if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
  if(due&&tgt&&tgt.s){if(appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
   // Nur Straßenbahnen ersetzen den Countdown; der Bus-Hinweis lässt die Ampelzeit stehen (Marco, 06.12.)
   const sig=$('sig'),cdEl=$('cd');if(!b.bus&&/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
