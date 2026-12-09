@@ -1,32 +1,55 @@
-name: Prüfung Haltestellen-Zusammenfassung (Diagnose)
+name: Prüfung Haltestellen je Steig (Diagnose)
 
-# Nur Diagnose für die falsch sitzenden Haltestellen-Symbole. Läuft nur auf diesem Arbeitszweig, ändert die App nicht.
+# Nur Diagnose und Vorschau für die Haltestellen-Symbole je Steig. Läuft nur auf diesem Arbeitszweig,
+# ersetzt den Zweig fahrplan nicht und ändert die App nicht. Wird vor dem Zusammenführen wieder entfernt.
 on:
   push:
     branches: [claude/project-thread-f21xw8]
     paths:
       - tools/check_stops.py
+      - tools/build_trams.py
+      - tools/preview_stops.js
+      - index.html
       - .github/workflows/stops-check.yml
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: stops-check
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      BBOX: 12.15,51.20,12.62,51.48
     steps:
       - uses: actions/checkout@v4
       - name: Nahverkehrs-Fahrplan laden (gtfs.de, DELFI, CC BY 4.0)
         run: curl -fL --retry 3 --retry-delay 20 -o /tmp/nv.zip https://download.gtfs.de/germany/nv_free/latest.zip && ls -lh /tmp/nv.zip
-      - name: Auswerten
-        run: python3 tools/check_stops.py /tmp/nv.zip debug/haltestellen_check.json 12.15,51.20,12.62,51.48
+      - name: Neuen Fahrplan bauen (je Steig)
+        run: |
+          mkdir -p debug/fahrplan_neu/v2/k
+          python3 tools/build_trams.py /tmp/nv.zip /tmp/fp_neu "$BBOX" | tee debug/fahrplan_neu/build_log.txt
+          ls -l /tmp/fp_neu/v2/k | sort -k5 -n | tail -5 >> debug/fahrplan_neu/build_log.txt
+          cp /tmp/fp_neu/v2/meta.json debug/fahrplan_neu/v2/
+          for y in 2564 2565 2566 2567 2568; do for x in 412 413 414 415; do
+            [ -f /tmp/fp_neu/v2/k/${y}_${x}.json ] && cp /tmp/fp_neu/v2/k/${y}_${x}.json debug/fahrplan_neu/v2/k/; done; done
+          python3 tools/check_stops.py /tmp/nv.zip debug/haltestellen_check.json "$BBOX" > /dev/null
+      - name: Vorschau vorher/nachher mit echter Karte
+        run: |
+          mkdir -p debug/vorschau
+          npm i --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tools/preview_stops.js /tmp/fp_neu debug/vorschau | tee debug/vorschau/log.txt || true
       - name: Ergebnis committen
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add debug/haltestellen_check.json
-          git commit -m "Prüfung Haltestellen: Ergebnis" || exit 0
+          git add debug/haltestellen_check.json debug/fahrplan_neu debug/vorschau
+          git commit -m "Prüfung Haltestellen je Steig: Ergebnis und Vorschau" || exit 0
           git pull --rebase -X theirs || true
           git push
