@@ -1,0 +1,32 @@
+name: Prüfung Haltestellen-Zusammenfassung (Diagnose)
+
+# Nur Diagnose für die falsch sitzenden Haltestellen-Symbole. Läuft nur auf diesem Arbeitszweig, ändert die App nicht.
+on:
+  push:
+    branches: [claude/project-thread-f21xw8]
+    paths:
+      - tools/check_stops.py
+      - .github/workflows/stops-check.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nahverkehrs-Fahrplan laden (gtfs.de, DELFI, CC BY 4.0)
+        run: curl -fL --retry 3 --retry-delay 20 -o /tmp/nv.zip https://download.gtfs.de/germany/nv_free/latest.zip && ls -lh /tmp/nv.zip
+      - name: Auswerten
+        run: python3 tools/check_stops.py /tmp/nv.zip debug/haltestellen_check.json 12.15,51.20,12.62,51.48
+      - name: Ergebnis committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add debug/haltestellen_check.json
+          git commit -m "Prüfung Haltestellen: Ergebnis" || exit 0
+          git pull --rebase -X theirs || true
+          git push
