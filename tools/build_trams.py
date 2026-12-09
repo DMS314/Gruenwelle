@@ -5,7 +5,10 @@ Aufruf: python3 build_trams.py <gtfs.zip> <zielordner> <west,süd,ost,nord>
 Ergebnis:
   <ziel>/v2/meta.json       Stand, Quelle, Kachelgröße und Liste der Kacheln
   <ziel>/v2/k/<y>_<x>.json  Kachel (0,02° x 0,03°, ca. 2 x 2 km), für sich vollständig: u Stand, start/days Gültigkeit,
-                         L Linien [Name, Farbe, Art] mit Art 't' Straßenbahn / 'b' Bus, s Haltestellen [Nr, Name, lat, lon, Linien],
+                         L Linien [Name, Farbe, Art] mit Art 't' Straßenbahn / 'b' Bus,
+                         s Haltestellen-Steige [Nr, Name, lat, lon, Linien, Steig, Haupt] (ab 09.12.2026: je Steig ein Eintrag
+                         an seiner echten Lage, Steige einer Haltestelle näher als 15 m zusammen; Steig = platform_code,
+                         Haupt = 1 beim Steig mit den meisten Abfahrten der Haltestelle, dort zeigt die App den Namen),
                          T Fahrt-IDs (trip_id aus gtfs.de, für die Echtzeit), M Tage-Bitmaske je Fahrt,
                          d Abfahrten je Haltestelle {h: Ziele, g: [[Linie, Ziel, [ΔMinute, ΔFahrt, Halt-Nr., ...]], ...]}
                          (je Linie+Ziel nach Minute sortiert; ΔMinute/ΔFahrt = Abstand zum Vorgänger in derselben Gruppe,
@@ -76,13 +79,14 @@ for r in table('routes.txt'):
 print(f"{sum(1 for v in routes.values() if v[2] == 't')} Straßenbahn-, {sum(1 for v in routes.values() if v[2] == 'b')} Buslinien (bundesweit)")
 
 # Haltestellen im Gebiet
-stops, parent_of = {}, {}
+stops, parent_of, plat = {}, {}, {}
 for s in table('stops.txt'):
     try:
         lat, lon = float(s['stop_lat']), float(s['stop_lon'])
     except (ValueError, KeyError):
         continue
     stops[s['stop_id']] = (s.get('stop_name', '').strip(), lat, lon)
+    plat[s['stop_id']] = (s.get('platform_code') or '').strip()
     if s.get('parent_station'):
         parent_of[s['stop_id']] = s['parent_station']
 inbox = {sid for sid, (_, la, lo) in stops.items() if S <= la <= N and W <= lo <= E}
@@ -163,6 +167,50 @@ def gkey(sid):
     return p if p else 'n:' + stops[sid][0]
 
 
+def dist_m(a, b):
+    dy = (a[0] - b[0]) * 111320
+    dx = (a[1] - b[1]) * 111320 * math.cos(math.radians((a[0] + b[0]) / 2))
+    return math.hypot(dx, dy)
+
+
+# Abfahrten je Fahrt (der Endhalt ist keine Abfahrt)
+trip_lists = {}
+dep_n = collections.Counter()
+for tid, lst in per_trip.items():
+    lst.sort()
+    lseq, last = last_of[tid]
+    if lst and lst[-1][0] == lseq:
+        lst = lst[:-1]
+    if lst:
+        trip_lists[tid] = lst
+        for _, sid, _ in lst:
+            dep_n[sid] += 1
+
+# Steige statt Haltestellen (09.12.2026): Früher lagen alle Steige einer Haltestelle in einem Symbol in ihrer Mitte,
+# oft 25 bis 100 m neben den echten Steigen und mitten auf der Straße (Kolmstr., Rathaus Stötteritz,
+# Richard-Lehmann-/Zwickauer Str.). Jetzt bekommt jeder Steig seinen eigenen Punkt; Steige derselben Haltestelle,
+# die näher als STEIG_M beieinander liegen, bleiben ein Punkt. Der erste Punkt (Steig mit den meisten Abfahrten) ist der Hauptsteig.
+STEIG_M = 15
+members = collections.defaultdict(set)
+for lst in trip_lists.values():
+    for _, sid, _ in lst:
+        members[gkey(sid)].add(sid)
+sid2c = {}
+for g, mem in members.items():
+    cl = []
+    for sid in sorted(mem, key=lambda x: (-dep_n[x], x)):
+        p = (stops[sid][1], stops[sid][2])
+        for c in cl:
+            if dist_m(p, c[0]) < STEIG_M:
+                c[1].append(sid)
+                break
+        else:
+            cl.append((p, [sid]))
+    for i, (_, sids) in enumerate(cl):
+        for sid in sids:
+            sid2c[sid] = (g, i)
+
+
 def clean(name):
     for p in ('Leipzig, ', 'Leipzig '):
         if name.startswith(p):
@@ -175,13 +223,8 @@ deps = collections.defaultdict(lambda: collections.defaultdict(int))
 heads = {}
 line_ids = {}
 lines = []
-for tid, lst in per_trip.items():
-    lst.sort()
+for tid, lst in trip_lists.items():
     lseq, last = last_of[tid]
-    if lst and lst[-1][0] == lseq:
-        lst = lst[:-1]  # Endhalt ist keine Abfahrt
-    if not lst:
-        continue
     rid, mask, head = trips[tid]
     short, col, kind = routes[rid]
     if not head:
@@ -195,18 +238,19 @@ for tid, lst in per_trip.items():
         lines[line_ids[lk]][1] = col
     li = line_ids[lk]
     for seq, sid, mins in lst:
-        g = gkey(sid)
-        if g not in groups:
-            groups[g] = {'pts': [], 'lines': set(), 'name': None}
-        gr = groups[g]
-        gr['pts'].append((stops[sid][1], stops[sid][2]))
+        ck = sid2c[sid]
+        g = ck[0]
+        if ck not in groups:
+            groups[ck] = {'sids': set(), 'lines': set(), 'name': None}
+        gr = groups[ck]
+        gr['sids'].add(sid)
         gr['lines'].add(li)
         if gr['name'] is None:
             pn = stops.get(g, (None,))[0] if not g.startswith('n:') else None
             gr['name'] = clean(pn or stops[sid][0])
-        hd = heads.setdefault(g, {})
+        hd = heads.setdefault(ck, {})
         hi = hd.setdefault(head, len(hd))
-        deps[g][(mins, li, hi, tid, seq)] |= mask
+        deps[ck][(mins, li, hi, tid, seq)] |= mask
 
 if len(groups) < int(os.environ.get('MIN_STOPS', '30')):
     sys.exit(f'Zu wenige Haltestellen gefunden ({len(groups)}), nichts geschrieben')
@@ -231,9 +275,11 @@ os.makedirs(os.path.join(tmp, 'v2', 'k'))
 # verschiedener Läufe durcheinander geraten (z. B. aus dem Offline-Speicher der App).
 tiles = {}
 n_stops = 0
-for n_, (g, gr) in enumerate(sorted(groups.items(), key=lambda x: x[1]['name'])):
-    la = sum(p[0] for p in gr['pts']) / len(gr['pts'])
-    lo = sum(p[1] for p in gr['pts']) / len(gr['pts'])
+for n_, (g, gr) in enumerate(sorted(groups.items(), key=lambda x: (x[1]['name'], x[0][0], x[0][1]))):
+    # Lage = Mitte der (höchstens STEIG_M auseinanderliegenden) Steige dieses Punkts, nicht mehr der ganzen Haltestelle
+    la = sum(stops[x][1] for x in gr['sids']) / len(gr['sids'])
+    lo = sum(stops[x][2] for x in gr['sids']) / len(gr['sids'])
+    steig = '/'.join(sorted({plat.get(x, '') for x in gr['sids']} - {''}, key=lambda v: (len(v), v)))
     k = tkey(la, lo)
     t = tiles.setdefault(k, {'u': today.isoformat(), 'start': today.isoformat(), 'days': DAYS, 'L': [], 's': [], 'd': {}, '_li': {}, '_rows': {}})
 
@@ -243,7 +289,8 @@ for n_, (g, gr) in enumerate(sorted(groups.items(), key=lambda x: x[1]['name']))
             t['_li'][gi] = len(t['L'])
             t['L'].append(lines[gi])
         return t['_li'][gi]
-    t['s'].append([n_, gr['name'], round(la, 6), round(lo, 6), sorted(loc(x) for x in sorted(gr['lines'], key=lambda x: remap[x]))])
+    t['s'].append([n_, gr['name'], round(la, 6), round(lo, 6), sorted(loc(x) for x in sorted(gr['lines'], key=lambda x: remap[x])),
+                   steig, 1 if g[1] == 0 else 0])
     hl = [h for h, _ in sorted(heads[g].items(), key=lambda x: x[1])]
     t['_rows'][n_] = (hl, [(m, loc(li), hi, tid, seq) for (m, li, hi, tid, seq) in deps[g]])
     n_stops += 1

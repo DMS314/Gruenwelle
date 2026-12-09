@@ -425,7 +425,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='09.12.2026 · 1';
+const APP_VERSION='09.12.2026 · 2';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -670,7 +670,7 @@ map.on('load',()=>{
  map.on('mouseenter','works',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','works',()=>map.getCanvas().style.cursor='');
  map.addSource('trams',{type:'geojson',data:EMPTY});
  map.addLayer({id:'trams',type:'symbol',source:'trams',minzoom:14,layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],14,0.45,16,0.7,18,0.9],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport',
-  'text-field':['step',['zoom'],'',16,['get','n']],'text-size':11,'text-offset':[0,1.5],'text-anchor':'top','text-optional':true,'text-font':['Noto Sans Regular']},paint:{'text-color':'#0b5fa0','text-halo-color':'#ffffff','text-halo-width':1.5}});
+  'text-field':['step',['zoom'],'',16,['case',['==',['get','m'],1],['get','n'],'']],'text-size':11,'text-offset':[0,1.5],'text-anchor':'top','text-optional':true,'text-font':['Noto Sans Regular']},paint:{'text-color':'#0b5fa0','text-halo-color':'#ffffff','text-halo-width':1.5}});
  map.addSource('favs',{type:'geojson',data:EMPTY});
  map.addLayer({id:'favs',type:'symbol',source:'favs',layout:{'icon-image':'ico-fav','icon-size':['interpolate',['linear'],['zoom'],11,0.4,16,0.62],'icon-allow-overlap':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
  map.on('click','favs',e=>{const f=e.features&&e.features[0];if(f)showFav(f.properties.id)});
@@ -1104,7 +1104,7 @@ function fpState(){if(!TRAM)return;let nT=0,nB=0,old=0;for(const s of TRAM.stops
 // Kachel laden und ihre Haltestellen übernehmen
 function loadTile(k){if(TILE.has(k))return Promise.resolve(TILE.get(k));if(TLOAD.has(k))return TLOAD.get(k);
  const pr=fpGet(`k/${k}.json`,{},20000).then(j=>{const[y,m,d]=j.start.split('-').map(Number);const L=j.L.map(x=>[x[0],x[1]||'',x[2]==='b'?'b':'t']),T={k,y,m,d,days:j.days,u:j.u,L,F:j.T||[],M:j.M||[]};
-  for(const[i,n,lat,lon,li]of j.s){const l=li.map(x=>L[x]);TRAM.stops.set(k+':'+i,{id:k+':'+i,n,lat,lon,l,t:l.some(x=>!isBus(x)),b:l.some(isBus),T,j:j.d[i]})}
+  for(const[i,n,lat,lon,li,p,hp]of j.s){const l=li.map(x=>L[x]);TRAM.stops.set(k+':'+i,{id:k+':'+i,n,lat,lon,l,p:p||'',main:hp!==0,t:l.some(x=>!isBus(x)),b:l.some(isBus),T,j:j.d[i]})}
   TILE.set(k,T);TRAMNEAR.clear();fpState();drawTrams();return T}).finally(()=>TLOAD.delete(k));
  TLOAD.set(k,pr);return pr}
 // Kacheln um einen Punkt (3 x 3) nachladen
@@ -1112,9 +1112,11 @@ function tramTiles(lat,lon){if(!TRAM||!(set.tram||set.bus)||lat==null)return;con
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const k=(a+dy)+'_'+(b+dx);if(TRAM.keys.has(k)&&!TILE.has(k))loadTile(k).catch(()=>{})}}
 function tramArea(){if(cur)tramTiles(cur.lat,cur.lon);if(mapReady&&map.getZoom()>=13){const c=map.getCenter();tramTiles(c.lat,c.lng)}}
 whenMap(()=>map.on('moveend',tramArea));setInterval(()=>{if(!document.hidden)tramArea()},10000);
+// Seit 09.12.2026 ist jeder Eintrag ein Steig an seiner echten Lage (vorher: alle Steige einer Haltestelle in einem Punkt in ihrer Mitte,
+// oft mitten auf der Straße). Den Namen zeigt die Karte nur am Hauptsteig (m=1), damit er an großen Haltestellen nicht mehrfach steht.
 // Haltestelle mit Straßenbahn: Bahn-Symbol (wenn Straßenbahn an), sonst Bus-Symbol (wenn Bus an)
 function stopIco(s){const tr=set.tram&&s.t,bu=set.bus&&s.b;return tr&&bu?'ico-tram-bus':tr?'ico-tram':bu?'ico-bus':null}
-function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollection',features:[...TRAM.stops.values()].filter(stopIco).map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.id,n:s.n,ico:stopIco(s)}}))}:EMPTY)}
+function drawTrams(){src('trams',TRAM&&(set.tram||set.bus)?{type:'FeatureCollection',features:[...TRAM.stops.values()].filter(stopIco).map(s=>({type:'Feature',geometry:{type:'Point',coordinates:[s.lon,s.lat]},properties:{i:s.id,n:s.n,m:s.main?1:0,ico:stopIco(s)}}))}:EMPTY)}
 const tramDay=(T,dt)=>Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-new Date(T.y,T.m-1,T.d))/864e5);
 // nächste Abfahrten einer Haltestelle: [{t (ms), L, h, tid, seq, day}]
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -1129,7 +1131,7 @@ function nextDeps(s,nowMs,fromS,toS){const T=s.T,j=s.j,now=new Date(nowMs),di=tr
    if(rel>=fromS&&rel<=toS)out.push({t,L:T.L[li],h:j.h[hi],tid:r[4],seq:r[5],day:ymd(new Date(T.y,T.m-1,T.d+dd))})}}
  return out.sort((a,b)=>a.t-b.t)}
 function showTram(id){const s=TRAM&&TRAM.stops.get(id);if(!s)return;closeSheets();tramOpen=id;
- $('trN').textContent=s.n;$('trL').innerHTML=s.l.map(lineBadge).join('');$('trS').textContent='';$('tramSheet').classList.add('on');
+ $('trN').textContent=s.n+(s.p?' · Steig '+s.p:'');$('trL').innerHTML=s.l.map(lineBadge).join('');$('trS').textContent='';$('tramSheet').classList.add('on');
  renderTram();clearInterval(tramT);tramT=setInterval(()=>{if(!$('tramSheet').classList.contains('on')){clearInterval(tramT);tramOpen=null;return}renderTram()},15000)}
 function renderTram(){const s=TRAM&&TRAM.stops.get(tramOpen);if(!s)return;const now=Date.now();
  if(tramDay(s.T,new Date(now))>=s.T.days){$('trD').innerHTML='<p class="small">Der Fahrplan ist veraltet und wird bald automatisch erneuert.</p>';return}
