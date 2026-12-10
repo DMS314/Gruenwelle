@@ -368,7 +368,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <p class="small">Nach jeder Ampel mit Prognose prüft die App, ob sie stimmte: Grünbeginn höchstens 3 s daneben (bei unregelmäßigen Ampeln: im angezeigten Zeitfenster), keine Durchfahrt bei vorhergesagtem Rot. Einzelheiten stehen im Fahrtprotokoll.</p>
  <p class="small" id="hitInfo"></p>
  <h3>Ampelprognose der Stadt Leipzig (Test)</h3><div class="row"><button class="chip" data-city="1">Anzeigen</button><button class="chip" data-city="0">Nur lernen</button></div>
- <p class="small">Die Stadt Leipzig veröffentlicht für rund 280 Ampelanlagen jede Minute, wann sie in den nächsten 4–5 Minuten voraussichtlich grün werden. Fährst du auf eine dieser Ampeln zu, übernimmt die App die Grünbeginne der Stadt ins Lernen (mit halbem Gewicht, deine eigenen Beobachtungen zählen mehr) und vergleicht danach, ob die Prognose zum Anfahren, zur Taste „Grün!“ und zu Durchfahrten passte. „Anzeigen“ zeigt die Stadt-Prognose direkt statt der gelernten Schätzung, „Nur lernen“ (Standard) nutzt sie nur im Hintergrund. Der Bericht fasst den Vergleich für eine Rückmeldung an die Stadt zusammen. Quelle: Stadt Leipzig über die Mobilithek, BMVI / MDM (Daten verändert).</p>
+ <p class="small">Die Stadt Leipzig veröffentlicht für rund 280 Ampelanlagen jede Minute, wann sie in den nächsten 4–5 Minuten voraussichtlich grün werden. Fährst du auf eine dieser Ampeln zu, übernimmt die App die Grünbeginne der Stadt ins Lernen (mit halbem Gewicht, deine eigenen Beobachtungen zählen mehr) und vergleicht danach, ob die Prognose zum Anfahren, zur Taste „Grün!“ und zu Durchfahrten passte. „Anzeigen“ (Standard) zeigt die Stadt-Prognose direkt, „Nur lernen“ nutzt sie nur im Hintergrund. Sekunden zeigt die App nur, wo die Stadt-Prognose nachweislich genau ist (mindestens 80 % höchstens 10 s daneben, sonst nur den nächsten Wechsel bei guter kurzer Sicht). Selbst gelernte Ampeln zeigen keine Sekunden, sondern nur „eher Grün“, „eher Rot“ oder „wechselt bald“. Der Bericht fasst den Vergleich für eine Rückmeldung an die Stadt zusammen. Quelle: Stadt Leipzig über die Mobilithek, BMVI / MDM (Daten verändert).</p>
  <p class="small" id="cityInfo"></p>
  <div class="row"><button class="btn" id="cityRep">Bericht teilen</button><button class="btn" id="cityDel">Zähler zurücksetzen</button></div>
  <h3>Taste „Grün!“ (Test)</h3><div class="row"><button class="chip" data-grn="1">An</button><button class="chip" data-grn="0">Aus</button></div>
@@ -425,7 +425,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='10.12.2026 · 1';
+const APP_VERSION='10.12.2026 · 2';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1452,7 +1452,7 @@ function fit(key,now,noCity){
  fitCache.set(ck,res);if(fitCache.size>400)fitCache.clear();return res}
 // Tempoempfehlung nur, wenn die Ampel regelmäßig schaltet und die Schätzung sicher genug ist
 const canAdvise=m=>!!(m&&m.ok&&m.conf>=.55&&m.sd<=3.5&&m.inl>=.7&&m.wi>=2.5&&!m.amb);
-const relText=m=>!m.ok?'':canAdvise(m)?(m.conf>=.75?'zuverlässig':'brauchbar'):m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher';
+const relText=m=>!m.ok?'':canAdvise(m)?(m.conf>=.75?'Takt stabil':'Takt meist stabil'):m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher';
 const phaseOf=(m,t)=>{const ph=mod(t-m.g0,m.C);const st=ph<m.G?'g':ph<m.G+3?'y':'r';return{st,left:st=='g'?m.G-ph:m.C-ph}};
 function advice(m,d,t){const lim=effLim()/3.6,vmin=MODES[set.mode].vmin/3.6,mg=1.5+(1-m.conf)*6,ph=mod(t-m.g0,m.C);
  for(let k=0;k<4;k++){const a=k*m.C-ph+mg,b=k*m.C-ph+m.G-mg;if(b<=1)continue;const hi=Math.min(lim,a<=0?lim:d/a),lo=Math.max(vmin,d/b);if(lo<=hi)return{lo,hi}}return null}
@@ -1624,6 +1624,12 @@ function cityBad(grp){const L=grp&&CTRUST[grp]?CTRUST[grp].slice(-4):[];const w=
 const KURZ_H=120,KQ_N=20,KQ10=.75,KQ3=.5;
 function cityOwnBad(grp){const L=grp&&CTRUST[grp]?CTRUST[grp].slice(-4):[];const w=L.filter(x=>!x[1]).length;return w>=2&&w>L.length-w}
 function cityShortOk(grp){const q=grp&&CQ.get(grp);return!!q&&!cityOwnBad(grp)&&q.sn>=CQ_N&&q.s10/q.sn>=KQ10&&q.s3/q.sn>=KQ3}
+// Ehrliche Anzeigeregel (10.12.2026, Weg A „90 % zuverlässig“): Sekunden aus der Stadt-Prognose nur, wenn die Gruppe nachweislich genau ist:
+// lange Sicht (90–240 s voraus) mindestens 80 % höchstens 10 s daneben (ab 30 Vorhersagen), sonst nur der nächste Wechsel bei guter kurzer Sicht
+// (cityShortOk/cityFuzzOk). Geprüft an den Server-Daten: Auswahl 04.–07.12., danach 08.–10.12. 96 % auf 10 s. Gruppen ohne Messung zeigen keine Sekunden.
+// Eigene Treffer (CTRUST) heben die Regel nicht mehr auf, eigene klare Fehlschläge sperren weiter.
+const CQ_SEK=.8;
+function cityLongOk(grp){const q=grp&&CQ.get(grp);return!!q&&!cityOwnBad(grp)&&q.n>=CQ_N&&q.ok/q.n>=CQ_SEK}
 function cityFuzzOk(grp){const q=grp&&CQ.get(grp);return!!q&&!cityOwnBad(grp)&&q.zn>=KQ_N&&q.z10/q.zn>=KQ10&&q.z3/q.zn>=KQ3}
 function trustRec(a){if(SIM.on||a.tram||a.past||!a.cy)return;let ch=0;
  for(const r of a.cy){if(!r||!r.grp||r.aus||(r.unscharf&&!(a.pred&&a.pred.evt)))continue;let v=null;   // 09.12.: unscharfe Gruppe zählt, wenn ihr nächster Wechsel angezeigt wurde
@@ -1717,9 +1723,12 @@ function cityEvtModel(g,pub,now,kurz){const e=cEvt(g,now);if(!e||e.none)return n
 // Anzeige mit der Stadt-Prognose (Schalter set.city): Grünfenster der Hauptgruppe als Takt für die vorhandene Anzeige
 // Liefert die Stadt gerade eine Prognose (auch eine unscharfe) für die Signalgruppe, ist die Anlage in Betrieb: dann nie „vermutlich aus“.
 function cityOn(a,now){if(!a||!a.cs||!a.cs.length||!a.cg)return false;const S=a.cs[a.cs.length-1],g=S.G[a.cg];return!!g&&now-S.pub<=180&&now<=g.e}
-function cityModel(a,now){if(!set.city||!a||!a.cs||!a.cs.length)return null;const bad=cityBad(a.cg),kurz=bad&&cityShortOk(a.cg);a.cdis=bad&&!kurz;if(a.cdis)return null;
- const S=a.cs[a.cs.length-1],g=S.G[a.cg];if(!g||now-S.pub>180||now>g.e-5)return null;
- if(g.fz||kurz)return(!g.fz||cityFuzzOk(a.cg))?cityEvtModel(g,S.pub,now,kurz):null;
+function cityModel(a,now){if(!set.city||!a||!a.cs||!a.cs.length)return null;const S=a.cs[a.cs.length-1],g=S.G[a.cg];
+ const lang=!!g&&!g.fz&&cityLongOk(a.cg),kurz=!!g&&!lang&&(g.fz?cityFuzzOk(a.cg):cityShortOk(a.cg)),q=CQ.get(a.cg);
+ // Warum keine Stadt-Sekunden: 'ungenau' = gemessen und zu ungenau, 'ungeprüft' = noch zu wenig Messungen
+ a.cdis=!g||lang||kurz?false:(cityOwnBad(a.cg)||(q&&(q.n>=CQ_N||q.sn>=CQ_N||q.zn>=KQ_N)))?'ungenau':'ungeprüft';if(a.cdis)return null;
+ if(now-S.pub>180||now>g.e-5)return null;
+ if(!lang)return cityEvtModel(g,S.pub,now,!g.fz);
  const W=cWin(g),i=W.findIndex(w=>w[1]>now);if(i<0)return null;const w=W[i],st=W.filter(x=>!x[2]).map(x=>x[0]),df=[];for(let k=1;k<st.length;k++)df.push(st[k]-st[k-1]);df.sort((x,y)=>x-y);
  const G=Math.max(1,w[1]-w[0]);let C=df.length?df[df.length>>1]:2*(g.e-g.b);C=Math.max(C,G+Math.max(0,w[0]-now)+5);
  return{n:0,ok:true,conf:.9,C,g0:w[0],G,sd:1,inl:1,wi:5,amb:false,wlo:0,whi:0,city:S.pub}}
@@ -1830,7 +1839,7 @@ const fmt=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).re
 let lastTgt=null;
 function grnShow(on){const w=$('spdW'),b=$('grnBtn');on=!!on;w.classList.toggle('grn-on',on);if(!on)return;const done=!!(appr&&appr.btnT);b.classList.toggle('done',done);b.innerHTML=done?'Gemerkt ✓':'Grün!<small>bei Rot-Gelb</small>'}
 // Zeile über der Quelle: für welche Fahrtrichtung die Anzeige gilt, Grünpfeil-Schild, Rückgriff auf Geradeaus-Daten
-function tNote(m){const t=tgt&&tgt.turn,p=[];if(!m.city&&appr&&tgt&&tgt.s&&appr.id===tgt.s.id&&appr.cdis)p.push('Stadt hier zuletzt ungenau');if(t&&TURN_TXT[t])p.push('Für '+TURN_TXT[t]+(m&&m.fb?' (aus Geradeaus-Daten)':m&&m.own?' (eigenes Abbiegesignal)':''));
+function tNote(m){const t=tgt&&tgt.turn,p=[];if(!m.city&&appr&&tgt&&tgt.s&&appr.id===tgt.s.id&&appr.cdis)p.push(appr.cdis==='ungeprüft'?'Stadt-Prognose hier noch ungeprüft':'Stadt hier nicht genau genug');if(t&&TURN_TXT[t])p.push('Für '+TURN_TXT[t]+(m&&m.fb?' (aus Geradeaus-Daten)':m&&m.own?' (eigenes Abbiegesignal)':''));
  if(tgt&&(t==='r'||!t)&&(tgt.rtr||rtrTag(VL.m)))p.push('Grünpfeil: nach Halt rechts frei');return p.length?p.join(' · ')+' · ':''}
 // ---------- Rückstau ----------
 // Steht man mehr als 45 m vor der Ampel, stehen Autos davor: ca. 7,5 m je Auto, gezählt ab ca. 10 m vor dem Ampelpunkt (Haltelinie).
@@ -1882,11 +1891,14 @@ function renderCore(){
   else if(m.irrN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Nachts verkehrsabhängig · schaltet unregelmäßig'}
   else{sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent=m.own?'Eigenes Abbiegesignal · App lernt es':'Noch keine Schaltzeiten · vorausschauend fahren'}
   $('src').textContent=tNote(m)+(gn||pn?`Lernt: ${gn} Halt${gn==1?'':'e'}${qn?` · ${qn}× angerollt`:''} · ${pn} Durchfahrt${pn==1?'':'en'}${oth?` (${oth} von anderen)`:''}${m.nJ?` · ${m.nJ}\u00a0von der Kreuzung`:''}`:m.nJ?`Lernt über die Kreuzung: ${m.nJ}\u00a0Beobachtungen`:'Erste Fahrt hier, App lernt mit');$('band').style.width='0';return}
- const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),ca=canAdvise(m);sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList.contains(ph.st)));   // unsicher (08.12.): keine Lampe leuchten lassen, nur der Text zeigt die Schätzung
+ const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),sek=!!m.city,ca=sek&&canAdvise(m);sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList.contains(ph.st)));
+ // Ehrliche Anzeige (10.12.2026, Weg A): Sekunden und Tempoband nur aus geprüfter Stadt-Prognose. Gelerntes und Server-Takt lagen am 10.12. 5 von 6 Mal
+ // 8–42 s daneben → nur Tendenz ohne Zahl („eher Grün“, „eher Rot“, „wechselt bald“), und nur wenn das Gelernte als zuverlässig gilt.
+ const tend=!sek&&canAdvise(m)?(lf<=8?'wechselt bald':ph.st=='g'?'eher Grün':'eher Rot'):'';   // unsicher (08.12.): keine Lampe leuchten lassen, nur der Text zeigt die Schätzung
  // Unregelmäßige (verkehrsabhängige) Ampel: statt einer Sekunde das Zeitfenster zeigen, in dem es meist umschaltet
  const wide=!ca&&(m.whi||0)-(m.wlo||0)>=4,rg=()=>{const x=Math.max(1,Math.round(ph.left+m.wlo)),y=Math.max(x,Math.round(ph.left+m.whi));return y-x>=2?x+'–'+y:''+x},tx=wide?rg():lf;
- $('cd').textContent='ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`);
- if(appr&&appr.id===tgt.s.id&&!appr.pred)appr.pred={t:now,C:m.C,g0:m.g0,G:m.G,conf:m.conf,wlo:m.wlo||0,whi:m.whi||0,fenster:wide,adv:ca,stadt:!!m.city,srv:!!m.srv,evt:m.evt||null};
+ $('cd').textContent=sek?'ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`):tend||'Ampel in '+fmt(d);
+ if(appr&&appr.id===tgt.s.id&&!appr.pred)appr.pred={t:now,C:m.C,g0:m.g0,G:m.G,conf:m.conf,wlo:m.wlo||0,whi:m.whi||0,fenster:wide,adv:ca,stadt:!!m.city,srv:!!m.srv,evt:m.evt||null,sek,tend:tend||null};
  let a=ca?advice(m,d,now):null;
  // Kein Flackern (03.12., F): Wechsel zwischen Tempoband und „ausrollen lassen“ erst, wenn der neue Zustand 2 s anhält
  // (Abstand kommt nur mit jedem GPS-Punkt, die Zeit läuft dazwischen weiter → wechselte vorher zweimal pro Sekunde).
@@ -1897,13 +1909,14 @@ function renderCore(){
  else{$('src').textContent=tNote(m)+`${m.n}\u00a0Beobachtungen${m.nJ?` (${m.nJ}\u00a0von der Kreuzung)`:''}${m.nC?` +\u00a0${m.nC}\u00a0Stadt`:''} · ${relText(m)} · Umlauf ${m.C}\u00a0s${m.prog&&m.prog!=='alle Zeiten'?' · '+(m.prog.startsWith('um')?'gelernt '+m.prog:'Programm '+m.prog):''}`}
  // Rückstau: Ampel blass, statt der Ampelzeit die geschätzte Grünphase, in der man selbst über die Haltelinie kommt
  if(q){const e=queueEtaR(m,q.n,now);sig.className='sig est q';$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;
-  $('hint').textContent=`Durch: ${qPhase(e.lo,e.hi)}\u00a0· ${qTime(e.eta)}`;$('band').style.width='0';
-  $('src').textContent=`Ampel vorne: ${ph.st=='g'?`Grün noch ${tx}\u00a0s`:`Grün in ${tx}\u00a0s`}\u00a0· `+(m.city?'Stadt Leipzig':m.srv?'Server-Takt':`aus\u00a0${m.n}\u00a0Beobachtungen`);
+  $('hint').textContent=sek?`Durch: ${qPhase(e.lo,e.hi)}\u00a0· ${qTime(e.eta)}`:tend?`Durch: ${qPhase(e.lo,e.hi)}\u00a0(geschätzt)`:`Ampel in ${fmt(d)} · Abstand halten`;$('band').style.width='0';
+  $('src').textContent=`Ampel vorne: ${sek?(ph.st=='g'?`Grün noch ${tx}\u00a0s`:`Grün in ${tx}\u00a0s`):tend||'keine sichere Prognose'}\u00a0· `+(m.city?'Stadt Leipzig':m.srv?'Server-Takt':`aus\u00a0${m.n}\u00a0Beobachtungen`);
   if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d),phase:e.k,lo:e.lo,hi:e.hi,eta:e.eta,ampel:ph.st,rest:lf});renderStats();return}
  // Schaltet nach Bedarf: Stadt-Prognose sagt lange Rot, die Ampel schaltet aber oft schon, wenn jemand wartet
  if(m.city&&ph.st!=='g'&&lf>20&&cityBed(tgt.key)){const w=bedWait(tgt.key);sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Schaltet nach Bedarf';
   $('hint').textContent=`Ampel in ${fmt(d)} · `+(w?`grün meist nach ~${w}\u00a0s Warten`:'Stadt-Zeit unsicher, vorausschauend fahren');$('band').style.width='0';renderStats();return}
- if(!ca){$('hint').textContent=`Ampel in ${fmt(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher, vorausschauend fahren'}`;$('band').style.width='0'}
+ if(!sek){$('hint').textContent=tend?`Ampel in ${fmt(d)} · nur geschätzt`:`Ampel in ${fmt(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher'}, vorausschauend fahren`;$('band').style.width='0'}
+ else if(!ca){$('hint').textContent=`Ampel in ${fmt(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher, vorausschauend fahren'}`;$('band').style.width='0'}
  else if(a){const lo=Math.round(a.lo*3.6),hi=Math.round(a.hi*3.6);$('hint').textContent=`Ampel in ${fmt(d)} · ${lo==hi?lo:lo+'–'+hi} km/h für Grün`;
   $('band').style.left=lo/max*100+'%';$('band').style.width=Math.max(2,(hi-lo)/max*100)+'%'}
  else{$('hint').textContent=`Ampel in ${fmt(d)} · ausrollen lassen`;$('band').style.width='0'}
