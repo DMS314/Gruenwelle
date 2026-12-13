@@ -1,6 +1,6 @@
 # Grünwelle Live
 
-Ampel-Assistent als Web-App: Hybrid aus TrafficPilot (Ampelprognose, Tempo-Empfehlung) und Waze (Meldungen).
+Ampel-Assistent als Web-App.
 
 - Echtes GPS im Browser (Safari auf dem iPhone), Home-Bildschirm-App
 - Ampelstandorte, Blitzer und Baustellen aus OpenStreetMap und der Autobahn-API (täglich per GitHub Action)
