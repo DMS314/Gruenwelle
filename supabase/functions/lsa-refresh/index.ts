@@ -141,10 +141,19 @@ Deno.serve(async (req) => {
     // Haltelinien: wenn älter als 60 Min oder leer
     const { data: last } = await sb.from("lsa_stop").select("updated").order("updated", { ascending: false }).limit(1);
     const stale = !last?.length || Date.now() - Date.parse(last[0].updated) > 60 * 60_000;
-    const [px, sx] = await Promise.all([pull(PROG), stale ? pull(STOP) : Promise.resolve(null)]);
+    // 13.12.2026 (H): Schlägt der stündliche Haltelinien-Abruf fehl, darf die Prognose dieser Minute nicht mit ausfallen.
+    // Vorher Promise.all: ein Fehler bei STOP verwarf auch PROG, und das jede Minute, bis STOP wieder klappte. Jetzt läuft PROG weiter
+    // mit den gespeicherten Haltelinien, STOP wird in der nächsten Minute erneut versucht (lsa_stop bleibt ja „stale“).
+    const [pr, sr] = await Promise.allSettled([pull(PROG), stale ? pull(STOP) : Promise.resolve(null)]);
+    if (pr.status === "rejected") throw pr.reason;
+    const px = pr.value;
+    let sx: any = null, stopErr: string | null = null;
+    if (sr.status === "fulfilled") sx = sr.value; else stopErr = String(sr.reason).slice(0, 120);
     let stopsNew: any[] | null = null, want: Set<string>;
-    if (sx) { stopsNew = parseStop(sx); want = new Set(stopsNew.map((s) => s.grp)); }
+    if (sx) { try { stopsNew = parseStop(sx); } catch (e) { stopErr = "parse: " + String(e).slice(0, 110); stopsNew = null; } }
+    if (stopsNew && stopsNew.length) { want = new Set(stopsNew.map((s) => s.grp)); }
     else {
+      stopsNew = null;   // leeres oder kaputtes Haltelinien-Ergebnis nie schreiben (lsa_put löscht sonst erst ab > 100 Zeilen, trotzdem sicher)
       want = new Set();
       for (let off = 0; off < 20000; off += 1000) { // PostgREST liefert max. 1000 Zeilen je Abfrage
         const { data, error } = await sb.from("lsa_stop").select("grp").order("id").range(off, off + 999);
@@ -162,7 +171,7 @@ Deno.serve(async (req) => {
       const K = p.rows.map((r: any) => kurz(r, pubS)).filter(Boolean);
       const { data, error: e2 } = await sb.rpc("lsa_kurz", { p: K, p_pub: p.pub }); kz = e2 ? { err: e2.message.slice(0, 120) } : data;
     } catch (e) { kz = { err: String(e).slice(0, 120) }; }
-    const out = { ok: true, pub: p.pub, res, kz, ms: Math.round(performance.now() - t0), ...(stopsNew ? { turns: stopsNew.filter((s) => s.turns).length } : {}) };
+    const out = { ok: true, pub: p.pub, res, kz, ms: Math.round(performance.now() - t0), ...(stopsNew ? { turns: stopsNew.filter((s) => s.turns).length } : {}), ...(stopErr ? { stopErr } : {}) };
     console.log(JSON.stringify(out));
     return Response.json(out);
   } catch (e) {
