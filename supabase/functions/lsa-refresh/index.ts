@@ -44,6 +44,23 @@ const tag = (s: string, n: string) => {
   const b = s.indexOf(`</${n}>`, a); return s.slice(a + n.length + 2, b);
 };
 
+// 13.12.2026: Die Stadt stempelt jede Minute auf :00, der Stand ist aber erst einige Sekunden später abrufbar. Der Cron-Lauf
+// kam in gut der Hälfte der Minuten zu früh und schrieb den 60 s alten Stand. Ist der abgeholte Stand älter als FRESH_S, kurz
+// warten und erneut holen (höchstens FRESH_TRIES Wiederholungen, nie länger als FRESH_MAX_MS ab Start). Danach den besten Stand nehmen.
+const FRESH_S = 30, FRESH_WAIT = 4000, FRESH_TRIES = 3, FRESH_MAX_MS = 20000;
+async function pullFresh(t0: number) {
+  let x = await pull(PROG), n = 0;
+  const age = (s: string) => (Date.now() - Date.parse(tag(s, "publicationTime") || "")) / 1000;
+  while (n < FRESH_TRIES && !(age(x) <= FRESH_S) && performance.now() - t0 + FRESH_WAIT < FRESH_MAX_MS) {
+    await new Promise((r) => setTimeout(r, FRESH_WAIT)); n++;
+    try {
+      const y = await pull(PROG);
+      if (Date.parse(tag(y, "publicationTime") || "") >= Date.parse(tag(x, "publicationTime") || "")) x = y;
+    } catch (_) { /* Wiederholung fehlgeschlagen: alten Stand behalten */ }
+  }
+  return { x, n };
+}
+
 // OpenLR-Linie (Binärformat v3) entschlüsseln: Punkte mit Lage und Peilung. Der letzte Punkt zeigt rückwärts (OpenLR-Regel).
 function olr(b64: string) {
   const s = atob(b64); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
@@ -144,9 +161,9 @@ Deno.serve(async (req) => {
     // 13.12.2026 (H): Schlägt der stündliche Haltelinien-Abruf fehl, darf die Prognose dieser Minute nicht mit ausfallen.
     // Vorher Promise.all: ein Fehler bei STOP verwarf auch PROG, und das jede Minute, bis STOP wieder klappte. Jetzt läuft PROG weiter
     // mit den gespeicherten Haltelinien, STOP wird in der nächsten Minute erneut versucht (lsa_stop bleibt ja „stale“).
-    const [pr, sr] = await Promise.allSettled([pull(PROG), stale ? pull(STOP) : Promise.resolve(null)]);
+    const [pr, sr] = await Promise.allSettled([pullFresh(t0), stale ? pull(STOP) : Promise.resolve(null)]);
     if (pr.status === "rejected") throw pr.reason;
-    const px = pr.value;
+    const px = pr.value.x, retry = pr.value.n;
     let sx: any = null, stopErr: string | null = null;
     if (sr.status === "fulfilled") sx = sr.value; else stopErr = String(sr.reason).slice(0, 120);
     let stopsNew: any[] | null = null, want: Set<string>;
@@ -171,7 +188,7 @@ Deno.serve(async (req) => {
       const K = p.rows.map((r: any) => kurz(r, pubS)).filter(Boolean);
       const { data, error: e2 } = await sb.rpc("lsa_kurz", { p: K, p_pub: p.pub }); kz = e2 ? { err: e2.message.slice(0, 120) } : data;
     } catch (e) { kz = { err: String(e).slice(0, 120) }; }
-    const out = { ok: true, pub: p.pub, res, kz, ms: Math.round(performance.now() - t0), ...(stopsNew ? { turns: stopsNew.filter((s) => s.turns).length } : {}), ...(stopErr ? { stopErr } : {}) };
+    const out = { ok: true, pub: p.pub, res, kz, ms: Math.round(performance.now() - t0), retry, ...(stopsNew ? { turns: stopsNew.filter((s) => s.turns).length } : {}), ...(stopErr ? { stopErr } : {}) };
     console.log(JSON.stringify(out));
     return Response.json(out);
   } catch (e) {
