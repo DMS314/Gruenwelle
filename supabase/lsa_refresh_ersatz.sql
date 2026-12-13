@@ -2,9 +2,12 @@
 -- Anlass: In etwa 5 % der Minuten meldet net._http_response für lsa-refresh einen Timeout nach 30 s, angeblich in der DNS-Auflösung.
 -- Die Funktions-Logs zeigen aber: lsa-refresh lief in diesen Minuten durch und schrieb den frischen Stand, nur dauerte es 31–38 s
 -- (pg_net bricht nach 30 s ab und trägt die Zeit fälschlich als „DNS time“ ein). Der Stand kam dann also spät, nicht gar nicht.
--- Ein zweiter Job wartet 35 s und ruft lsa-refresh nur dann auf, wenn in dieser Minute noch kein neuer Stand der Stadt in lsa_prog
--- steht. Er hilft vor allem, wenn lsa-refresh trotz Wiederholungen nur den alten Stand bekam (Mobilithek verspätet). Läuft der erste
--- Aufruf noch (langsame Minute), holt der zweite denselben Stand doppelt; das ist harmlos (lsa_put überschreibt, lsa_kurz s. u.).
+-- Ursache (gemessen mit lsa-refresh v9, PR #71): Die Mobilithek hält eine Anfrage fest, bis der Stand der neuen Minute fertig ist,
+-- manchmal bis etwa 38 s nach der vollen Minute. Langsame Läufe bringen also den frischen Stand; das ist nicht zu beschleunigen.
+-- Deshalb wartet pg_net beim Hauptjob 55 s statt 30 s (keine falschen Timeouts mehr, Abschnitt 3).
+-- Ein zweiter Job wartet 45 s und ruft lsa-refresh nur dann auf, wenn in dieser Minute noch kein neuer Stand der Stadt in lsa_prog
+-- steht. Er hilft, wenn lsa-refresh trotz Wiederholungen nur den alten Stand bekam (Mobilithek verspätet). Bei :45 ist auch ein
+-- langsamer erster Aufruf fertig, doppelte Abrufe gibt es damit praktisch nicht mehr (bei :35 kam das vor; harmlos dank lsa_kurz s. u.).
 -- Damit ein doppelt geschriebener Stand die Kurzfrist-Statistik (lsa_q) nicht doppelt zählt, wertet lsa_kurz jeden pub nur einmal aus.
 
 -- 1) lsa_kurz: jeden Stand (pub) nur einmal auswerten
@@ -47,11 +50,11 @@ end $function$;
 revoke all on function public.lsa_kurz(jsonb, timestamptz) from public, anon, authenticated;
 grant execute on function public.lsa_kurz(jsonb, timestamptz) to service_role;
 
--- 2) Ersatz-Job: jede Minute, 35 s nach dem Hauptjob, nur wenn der Stand dieser Minute fehlt.
+-- 2) Ersatz-Job: jede Minute, 45 s nach dem Hauptjob, nur wenn der Stand dieser Minute fehlt.
 -- now() ist hier der Start des Jobs (volle Minute), max(pub) wird erst nach dem Warten gelesen.
 select cron.unschedule('lsa-refresh-ersatz') where exists (select 1 from cron.job where jobname = 'lsa-refresh-ersatz');
 select cron.schedule('lsa-refresh-ersatz', '* * * * *', $cron$
-  select pg_sleep(35);
+  select pg_sleep(45);
   select net.http_post(
     url := 'https://mevgfarshklqbszhtabr.supabase.co/functions/v1/lsa-refresh',
     headers := jsonb_build_object('Content-Type', 'application/json',
@@ -59,6 +62,17 @@ select cron.schedule('lsa-refresh-ersatz', '* * * * *', $cron$
     body := '{"ersatz":true}'::jsonb,
     timeout_milliseconds := 24000)
   where coalesce((select max(pub) from public.lsa_prog), 'epoch'::timestamptz) < date_trunc('minute', now());
+$cron$);
+
+-- 3) Hauptjob: pg_net wartet 55 s statt 30 s, damit ein spät gelieferter Stand nicht als Timeout gemeldet wird.
+select cron.alter_job((select jobid from cron.job where jobname = 'lsa-refresh'), command := $cron$
+  select net.http_post(
+    url := 'https://mevgfarshklqbszhtabr.supabase.co/functions/v1/lsa-refresh',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'x-gw-token', (select decrypted_secret from vault.decrypted_secrets where name = 'gw_token')),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 55000
+  );
 $cron$);
 
 -- Prüfen:
