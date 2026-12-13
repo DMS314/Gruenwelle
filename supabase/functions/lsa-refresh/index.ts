@@ -45,20 +45,24 @@ const tag = (s: string, n: string) => {
 };
 
 // 13.12.2026: Die Stadt stempelt jede Minute auf :00, der Stand ist aber erst einige Sekunden später abrufbar. Der Cron-Lauf
-// kam in gut der Hälfte der Minuten zu früh und schrieb den 60 s alten Stand. Ist der abgeholte Stand älter als FRESH_S, kurz
-// warten und erneut holen (höchstens FRESH_TRIES Wiederholungen, nie länger als FRESH_MAX_MS ab Start). Danach den besten Stand nehmen.
-const FRESH_S = 30, FRESH_WAIT = 4000, FRESH_TRIES = 3, FRESH_MAX_MS = 20000;
-async function pullFresh(t0: number) {
-  let x = await pull(PROG), n = 0;
-  const age = (s: string) => (Date.now() - Date.parse(tag(s, "publicationTime") || "")) / 1000;
-  while (n < FRESH_TRIES && !(age(x) <= FRESH_S) && performance.now() - t0 + FRESH_WAIT < FRESH_MAX_MS) {
+// kam in gut der Hälfte der Minuten zu früh und schrieb den 60 s alten Stand. Stammt der abgeholte Stand nicht aus der Minute,
+// in der der Lauf begann, kurz warten und erneut holen (höchstens FRESH_TRIES Wiederholungen, nie länger als FRESH_MAX_MS ab Start).
+// Danach den besten Stand nehmen. „Aus der Minute“ statt „jünger als 30 s“, damit der Ersatz-Aufruf um :35 nicht unnötig wartet.
+// pulls: Dauer (ms) jedes Abrufs, zur Messung in der Antwort.
+const FRESH_WAIT = 4000, FRESH_TRIES = 3, FRESH_MAX_MS = 20000;
+async function pullFresh(t0: number, minute: number) {
+  const pulls: number[] = [];
+  const timed = async () => { const a = performance.now(); try { return await pull(PROG); } finally { pulls.push(Math.round(performance.now() - a)); } };
+  const pubOf = (s: string) => Date.parse(tag(s, "publicationTime") || "");
+  let x = await timed(), n = 0;
+  while (n < FRESH_TRIES && !(pubOf(x) >= minute) && performance.now() - t0 + FRESH_WAIT < FRESH_MAX_MS) {
     await new Promise((r) => setTimeout(r, FRESH_WAIT)); n++;
     try {
-      const y = await pull(PROG);
-      if (Date.parse(tag(y, "publicationTime") || "") >= Date.parse(tag(x, "publicationTime") || "")) x = y;
+      const y = await timed();
+      if (pubOf(y) >= pubOf(x)) x = y;
     } catch (_) { /* Wiederholung fehlgeschlagen: alten Stand behalten */ }
   }
-  return { x, n };
+  return { x, n, pulls };
 }
 
 // OpenLR-Linie (Binärformat v3) entschlüsseln: Punkte mit Lage und Peilung. Der letzte Punkt zeigt rückwärts (OpenLR-Regel).
@@ -146,7 +150,12 @@ function kurz(r: any, pub: number) {
   return { g: r.g, fs, fz: f / (n + 1) > .3 || mx < .9 ? 1 : 0, gs };
 }
 
+// Messung (13.12.2026): Wie oft diese Instanz schon lief und wie lange der letzte Lauf her ist. Langsame Läufe (28–38 s) traten
+// auf warmen Instanzen auf; Verdacht: wiederverwendete, inzwischen tote Verbindung zur Mobilithek.
+let runs = 0, lastEnd = 0;
+
 Deno.serve(async (req) => {
+  const tReq = performance.now();
   // Token-Prüfung: Sollwert im Vault (gw_token), Vergleich in der Datenbank. Der Token verlässt die Datenbank nicht.
   const tok = req.headers.get("x-gw-token") || "";
   if (tok.length < 32) return new Response(null, { status: 404 });
@@ -154,16 +163,22 @@ Deno.serve(async (req) => {
   if (tokErr) console.error("gw_token_ok", tokErr.message);
   if (tokOk !== true) return new Response(null, { status: 404 });
   const t0 = performance.now();
+  const minute = Math.floor(Date.now() / 60000) * 60000;
+  const inst = { run: ++runs, idle: lastEnd ? Math.round((t0 - lastEnd) / 1000) : null };
+  const T: Record<string, number> = { tok: Math.round(t0 - tReq) };
+  let tm = t0; const lap = (k: string) => { const n = performance.now(); T[k] = Math.round(n - tm); tm = n; };
   try {
     // Haltelinien: wenn älter als 60 Min oder leer
     const { data: last } = await sb.from("lsa_stop").select("updated").order("updated", { ascending: false }).limit(1);
     const stale = !last?.length || Date.now() - Date.parse(last[0].updated) > 60 * 60_000;
+    lap("stale");
     // 13.12.2026 (H): Schlägt der stündliche Haltelinien-Abruf fehl, darf die Prognose dieser Minute nicht mit ausfallen.
     // Vorher Promise.all: ein Fehler bei STOP verwarf auch PROG, und das jede Minute, bis STOP wieder klappte. Jetzt läuft PROG weiter
     // mit den gespeicherten Haltelinien, STOP wird in der nächsten Minute erneut versucht (lsa_stop bleibt ja „stale“).
-    const [pr, sr] = await Promise.allSettled([pullFresh(t0), stale ? pull(STOP) : Promise.resolve(null)]);
+    const [pr, sr] = await Promise.allSettled([pullFresh(t0, minute), stale ? pull(STOP) : Promise.resolve(null)]);
+    lap("pull");
     if (pr.status === "rejected") throw pr.reason;
-    const px = pr.value.x, retry = pr.value.n;
+    const px = pr.value.x, retry = pr.value.n; T.pulls = pr.value.pulls as any;
     let sx: any = null, stopErr: string | null = null;
     if (sr.status === "fulfilled") sx = sr.value; else stopErr = String(sr.reason).slice(0, 120);
     let stopsNew: any[] | null = null, want: Set<string>;
@@ -179,8 +194,11 @@ Deno.serve(async (req) => {
         if (!data || data.length < 1000) break;
       }
     }
+    lap("want");
     const p = parseProg(px, want);
+    lap("parse");
     const { data: res, error } = await sb.rpc("lsa_put", { p_prog: p.rows, p_pub: p.pub, p_stops: stopsNew });
+    lap("put");
     if (error) throw error;
     let kz: any = null;   // Messung darf den Abruf nie stören
     try {
@@ -188,7 +206,8 @@ Deno.serve(async (req) => {
       const K = p.rows.map((r: any) => kurz(r, pubS)).filter(Boolean);
       const { data, error: e2 } = await sb.rpc("lsa_kurz", { p: K, p_pub: p.pub }); kz = e2 ? { err: e2.message.slice(0, 120) } : data;
     } catch (e) { kz = { err: String(e).slice(0, 120) }; }
-    const out = { ok: true, pub: p.pub, res, kz, ms: Math.round(performance.now() - t0), retry, ...(stopsNew ? { turns: stopsNew.filter((s) => s.turns).length } : {}), ...(stopErr ? { stopErr } : {}) };
+    lap("kurz"); lastEnd = performance.now();
+    const out = { ok: true, pub: p.pub, res, kz, ms: Math.round(performance.now() - t0), retry, t: T, inst, ...(stopsNew ? { turns: stopsNew.filter((s) => s.turns).length } : {}), ...(stopErr ? { stopErr } : {}) };
     console.log(JSON.stringify(out));
     return Response.json(out);
   } catch (e) {
