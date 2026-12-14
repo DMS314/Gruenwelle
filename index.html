@@ -307,6 +307,11 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .trh .th{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trh .tt{white-space:nowrap;color:var(--blue);font-weight:800}
 .trh .tx2{white-space:nowrap;color:var(--mute);font-weight:500;font-size:15px}
+/* Echtzeit in der Bahn/Bus-Zeile: rot +Minuten Verspätung, grün -Minuten zu früh, grau „Plan“ ohne Echtzeit */
+.rtd{white-space:nowrap;font-size:.9em;font-weight:800;color:var(--red);background:color-mix(in srgb,currentColor 16%,transparent);padding:1px 6px;border-radius:7px;line-height:1.25}
+.trh .rtd{margin-left:-4px}
+.rtd.fr{color:var(--green)}
+.rtd.pl{color:var(--mute);font-weight:600}
 .stats{font-size:15px}
 .stats b{font-size:17px}
 .eta{font-size:15px}
@@ -464,6 +469,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Bahn und Bus</h3>
  <div class="leg">
   <div class="lr"><div class="lx" id="legLines"></div><div><b>Liniensymbol mit Zeit</b><span class="t">Eine Straßenbahn (eckig) oder ein Bus (rund) ist an der Ampel fällig. Die Ampel kann für sie umschalten, die Zeit oben ist dann unsicher.</span></div></div>
+  <div class="lr"><div class="lx" style="flex-direction:column;gap:6px"><span class="rtd">+3</span><span class="rtd pl">Plan</span></div><div><b>Verspätung</b><span class="t">Rot +3: laut Echtzeit 3 Minuten verspätet, grün −1: eine Minute zu früh. Die Zeit davor ist schon angepasst. Ohne Zusatz: pünktlich. Grau „Plan“: keine Echtzeit, Zeit nach Fahrplan (in der Simulation immer).</span></div></div>
  </div>
  <h3>Ampeln auf der Karte</h3>
  <div class="leg">
@@ -636,7 +642,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='14.12.2026 · 3';
+const APP_VERSION='14.12.2026 · 4';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1484,10 +1490,14 @@ function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s
 const TRVEH={t:'<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5.5 1.5h5M8 1.5v2" stroke-width="1.4"/><rect x="3.5" y="3.5" width="9" height="9" rx="2" stroke-width="1.5"/><path d="M3.8 7.6h8.4" stroke-width="1.3"/><path d="M5.6 10.4h.1M10.3 10.4h.1" stroke-width="1.8"/><path d="M5.4 12.6l-1.2 2.2M10.6 12.6l1.2 2.2" stroke-width="1.3"/></svg>',
  b:'<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round"><rect x="2.5" y="2" width="11" height="10.5" rx="2" stroke-width="1.5"/><path d="M2.8 7.2h10.4" stroke-width="1.3"/><path d="M5.2 10h.1M10.7 10h.1" stroke-width="1.8"/><path d="M4.6 12.6v1.6M11.4 12.6v1.6" stroke-width="1.7"/></svg>'};
 const lineIco=L=>{const[c,f]=lineCol(L),bus=isBus(L);return`<span class="lb lv${bus?' bus':''}" style="background:${c};color:${f}">${TRVEH[bus?'b':'t']}${esc(L[0])}</span>`};
+// Echtzeit-Kennung: b.live = Echtzeit vorhanden, b.d = Verspätung in s (die Zeit trWhen enthält sie schon)
+const trDm=b=>b.live&&b.d!=null?Math.round(b.d/60):null;
+const trDl=b=>{const m=trDm(b);return!b.live?'<span class="rtd pl">Plan</span>':m>0?`<span class="rtd">+${m}</span>`:m<0?`<span class="rtd fr">−${-m}</span>`:''};
+const trDlT=b=>{const m=trDm(b);return!b.live?', Zeit nach Fahrplan':m>0?`, laut Echtzeit ${m} Minuten verspätet`:m<0?`, laut Echtzeit ${-m} Minuten zu früh`:', laut Echtzeit pünktlich'};
 const trWhen=b=>b.dt<=10?(b.her?'kommt':'fährt ab'):'in '+(b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min');
-function tramRow(el,b,ex){const L=b.bus?[b.L[0],b.L[1],'b']:b.L,k=[L[0],L[1],L[2],b.h,trWhen(b),ex].join('|');el.classList.add('on');if(el._k===k)return;el._k=k;
- el.innerHTML=`${lineIco(L)}<span class="th">${esc(b.h)}</span><b class="tt">${trWhen(b)}</b>${ex?`<span class="tx2">· ${esc(ex)}</span>`:''}`;
- el.setAttribute('aria-label',`${b.bus?'Bus':'Straßenbahn'} ${b.L[0]} Richtung ${b.h} ${tramW(b)}, ${ex?ex+' ':''}Ampel kann umschalten`)}
+function tramRow(el,b,ex){const L=b.bus?[b.L[0],b.L[1],'b']:b.L,k=[L[0],L[1],L[2],b.h,trWhen(b),trDl(b),ex].join('|');el.classList.add('on');if(el._k===k)return;el._k=k;
+ el.innerHTML=`${lineIco(L)}<span class="th">${esc(b.h)}</span><b class="tt">${trWhen(b)}</b>${trDl(b)}${ex?`<span class="tx2">· ${esc(ex)}</span>`:''}`;
+ el.setAttribute('aria-label',`${b.bus?'Bus':'Straßenbahn'} ${b.L[0]} Richtung ${b.h} ${tramW(b)}${trDlT(b)}, ${ex?ex+' ':''}Ampel kann umschalten`)}
 // ---------- Wetterwarnungen (DWD über Bright Sky) ----------
 const WX={list:[],at:0,pos:null,state:'aus',seen:new Set(LS.get('gw_wxseen',[])),loc:''};
 const WXRANK={minor:1,moderate:2,severe:3,extreme:4},WXNAME={minor:'Wetterwarnung',moderate:'Markantes Wetter',severe:'Unwetterwarnung',extreme:'Extremes Unwetter'};
