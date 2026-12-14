@@ -7,8 +7,10 @@ on:
       - .github/workflows/trams.yml
       - tools/build_trams.py
   schedule:
-    # täglich, damit die Fahrt-IDs zum Echtzeit-Strom von gtfs.de passen (gtfs.de erneuert den Fahrplan häufig)
-    - cron: '41 2 * * *'
+    # Alle 30 Minuten nur prüfen, gebaut wird bei neuem Stand von gtfs.de oder neuem Tag (Schritt „Neuer Stand?“).
+    # Vorher täglich um 02:41 UTC; GitHub startete den Lauf aber erst zwischen 15:26 und 18:38 UTC, gtfs.de erneuert den Fahrplan
+    # gegen 11:49 UTC und vergibt dabei neue Fahrt-IDs. Bis zum Neubau passte die Echtzeit nicht (Fahrt 14.12.2026: 6 von 110 Fahrten).
+    - cron: '13,43 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,7 +18,7 @@ permissions:
 
 concurrency:
   group: trams
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -25,14 +27,39 @@ jobs:
     env:
       BBOX: 12.15,51.20,12.62,51.48
     steps:
+      # Neuer Stand? Last-Modified von gtfs.de mit feed.txt im Zweig fahrplan vergleichen, dazu das Datum der Kacheln
+      # (die Tage-Bitmaske beginnt mit dem Bautag). Handstart und Push bauen immer.
+      - name: Neuer Stand?
+        id: chk
+        env:
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          LM=$(curl -sfIL --retry 3 https://download.gtfs.de/germany/nv_free/latest.zip | tr -d '\r' | awk -F': ' 'tolower($1)=="last-modified"{v=$2} END{print v}')
+          OLD=$(curl -sf "https://raw.githubusercontent.com/$REPO/fahrplan/feed.txt" | head -1 | tr -d '\r' || true)
+          UPD=$(curl -sf "https://raw.githubusercontent.com/$REPO/fahrplan/v2/meta.json" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("updated",""))' 2>/dev/null || true)
+          TODAY=$(TZ=Europe/Berlin date +%Y-%m-%d)
+          echo "gtfs.de: '$LM' · Zweig: '$OLD' · Kacheln vom '$UPD', heute '$TODAY'"
+          echo "lm=$LM" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = "schedule" ] && [ -n "$LM" ] && [ "$LM" = "$OLD" ] && [ "$UPD" = "$TODAY" ]; then
+            echo "run=0" >> "$GITHUB_OUTPUT"; echo "Nichts zu tun."
+          else
+            echo "run=1" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.chk.outputs.run == '1'
       - name: Nahverkehrs-Fahrplan laden (gtfs.de, DELFI, CC BY 4.0)
+        if: steps.chk.outputs.run == '1'
         run: curl -fL --retry 3 --retry-delay 20 -o /tmp/nv.zip https://download.gtfs.de/germany/nv_free/latest.zip && ls -lh /tmp/nv.zip
       - name: Straßenbahn- und Bus-Fahrplan bauen (Kacheln)
+        if: steps.chk.outputs.run == '1'
+        env:
+          FEED_LM: ${{ steps.chk.outputs.lm }}
         run: python3 tools/build_trams.py /tmp/nv.zip /tmp/fahrplan "$BBOX"
       # Die Daten liegen im Zweig "fahrplan", der bei jedem Lauf komplett ersetzt wird (ein einziger Stand, kein Verlauf).
       # So wächst das Repo nicht. Die App lädt sie über raw.githubusercontent.com.
       - name: Zweig fahrplan ersetzen
+        if: steps.chk.outputs.run == '1'
         env:
           TOKEN: ${{ github.token }}
         run: |

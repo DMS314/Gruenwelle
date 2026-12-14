@@ -18,6 +18,9 @@ Ergebnis:
                          (bis 03.12.2026 lagen die Kacheln ohne v2/ und ohne Fahrt-IDs im Zweig)
   <ziel>/trips.txt       alle Fahrt-IDs der Kacheln (eine je Zeile), damit der Echtzeit-Abruf (Supabase-Funktion oepnv-rt)
                          nur die Leipziger Fahrten aus dem bundesweiten Strom behält
+  <ziel>/tripstops.json  Halte je Fahrt (Halt-Nr. und stop_id, nur im Gebiet) zur Prüfung der Echtzeit in oepnv-rt (ab 14.12.2026)
+  <ziel>/feed.txt        Stand des gtfs.de-Fahrplans (Last-Modified), aus dem gebaut wurde; der Workflow baut nur bei neuem
+                         Stand oder neuem Tag neu
 Die Daten liegen im Zweig 'fahrplan' (ohne Verlauf, bei jedem Lauf ersetzt), nicht in main.
 Die Bitmaske gilt ab 'start' (Datum der Erstellung, Ortszeit) für 'days' Tage.
 """
@@ -364,10 +367,29 @@ for k, t in tiles.items():
 rt_trips = sorted({k[3] for v in deps.values() for k in v})
 with open(os.path.join(tmp, 'trips.txt'), 'w', encoding='utf-8') as f:
     f.write('\n'.join(rt_trips) + '\n')
+# Halte je Fahrt (ab 14.12.2026) für die Prüfung in oepnv-rt: Der Echtzeit-Strom nennt je Halt die stop_id. Passt sie nicht zur
+# stop_id dieser Fahrt-ID im Fahrplan, gehören Echtzeit und Kacheln zu verschiedenen Fahrplan-Ständen (gtfs.de vergibt die
+# Fahrt-IDs bei jedem Stand neu) und die Verspätung gehört zu einer fremden Fahrt. Gleiche Haltefolgen teilen sich einen Eintrag:
+# {"feed": Stand von gtfs.de, "p": [[Halt-Nr., stop_id, Halt-Nr., stop_id, ...], ...], "t": {trip_id: Index in p}}
+FEED = os.environ.get('FEED_LM', '').strip()
+pat_ix, pats, tmap = {}, [], {}
+for tid in rt_trips:
+    key = tuple(x for q, sid, _ in sorted(per_trip.get(tid, [])) for x in (q, sid))
+    if not key:
+        continue
+    if key not in pat_ix:
+        pat_ix[key] = len(pats)
+        pats.append(list(key))
+    tmap[tid] = pat_ix[key]
+with open(os.path.join(tmp, 'tripstops.json'), 'w', encoding='utf-8') as f:
+    json.dump({'feed': FEED, 'p': pats, 't': tmap}, f, separators=(',', ':'), ensure_ascii=False)
+with open(os.path.join(tmp, 'feed.txt'), 'w', encoding='utf-8') as f:
+    f.write(FEED + '\n')
+print(f'tripstops.json: {len(tmap)} Fahrten, {len(pats)} Haltefolgen, Stand gtfs.de: {FEED or "unbekannt"}')
 meta = {
     'updated': today.isoformat(), 'days': DAYS,
     'source': 'Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0',
-    'tile': [TLAT, TLON], 'tiles': sorted(tiles), 'stops': n_stops, 'trips': len(rt_trips),
+    'tile': [TLAT, TLON], 'tiles': sorted(tiles), 'stops': n_stops, 'trips': len(rt_trips), 'feed': FEED,
 }
 with open(os.path.join(tmp, 'v2', 'meta.json'), 'w', encoding='utf-8') as f:
     json.dump(meta, f, separators=(',', ':'), ensure_ascii=False)
