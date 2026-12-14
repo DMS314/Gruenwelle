@@ -279,10 +279,26 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .spd{width:68px;height:68px;border-width:3.5px}
 .spd b{font-size:30px;font-weight:800}
 .spd small{font-size:12px}
-.panel>.vlim{position:absolute;left:12px;bottom:calc(100% + 12px);width:60px;height:60px;border-width:6px;font-size:24px;z-index:1}
-.panel>.vlim.w3{font-size:20px}
-.panel>.vlim.none{border-width:2px}
-#app:has(.panel>.vlim.on) .alert{bottom:calc(var(--panh,0px) + 84px)}
+/* Tempo und Tempolimit als eine Anzeige: Schild oben (erlaubtes Tempo), darunter überlappend der Kreis mit dem eigenen Tempo */
+.spdc{position:relative;flex:none;display:flex;flex-direction:column;align-items:center}
+.spdc .vlim{order:-1;position:relative;margin-bottom:-10px;width:42px;height:42px;border-width:4.5px;font-size:18px;z-index:1}
+.spdc .vlim.w3{font-size:14px;letter-spacing:-.8px}
+.spdc .vlim.none{border-width:2px}
+.spdw.grn-on .spdc{display:none}
+.spdc.over .spd{border-color:var(--red)}
+.spdc.over .spd b{color:var(--red)}
+/* Mit Navigation sitzt die Anzeige oben in der Navi-Karte, Schild links am Kreis (nebeneinander, damit die Karte nicht höher wird).
+   Der „dann“-Hinweis steht dafür in der Straßenzeile darunter. */
+#nav .head .spdc{flex-direction:row;align-items:center}
+#nav .head .spdc .vlim{margin:0 -8px 0 0;width:38px;height:38px;border-width:4px}
+#nav .head .vlim b{font-size:16px}
+#nav .head .vlim.w3 b{font-size:13px}
+#nav .head .spd{width:58px;height:58px;border-width:3px}
+#nav .head .spd b{font-size:25px;line-height:1}
+#nav .cur .then{display:none;position:static;margin-left:auto;overflow:visible;-webkit-line-clamp:unset;font-size:13px}
+#nav .cur .then.on{display:inline-flex}
+#nav .cur:has(.then.on){display:flex}
+#nav .head:has(.spdc) .tx span{-webkit-line-clamp:3}
 .trh{display:none;align-items:center;gap:9px;margin:8px 0 0;padding:6px 10px 6px 6px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:17px;font-weight:600;line-height:1.2;min-width:0}
 .trh.on{display:flex}
 .lb.lv{display:inline-flex;align-items:center;gap:4px;height:30px;min-width:0;padding:0 9px 0 6px;font-size:17px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #0002}
@@ -318,7 +334,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .leg .sig{cursor:default}
 .leg .sig i{width:13px;height:13px}
 .leg .sig b{font-size:17px}
-.leg .vlim{width:46px;height:46px;font-size:18px}
+.leg .spdc .vlim{width:28px;height:28px;border-width:3px;font-size:12px;margin-bottom:-7px}
 .leg .spd{width:52px;height:52px}
 .leg .spd b{font-size:21px}
 .leg .spd small{font-size:10px}
@@ -366,14 +382,17 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .spd{width:60px;height:60px;border-width:3px}
 .spd b{font-size:26px}
 .spd small{font-size:11px}
-.panel>.vlim{width:54px;height:54px;border-width:5px;font-size:21px}
-.panel>.vlim.w3{font-size:17px}
+.spdc .vlim{width:38px;height:38px;border-width:4px;font-size:16px;margin-bottom:-9px}
+.spdc .vlim.w3{font-size:13px}
 #nav b{font-size:23px}
+#nav .head .spdc .vlim{width:34px;height:34px}
+#nav .head .vlim b{font-size:14px}
+#nav .head .vlim.w3 b{font-size:12px}
+#nav .head .spd{width:52px;height:52px}
+#nav .head .spd b{font-size:22px}
 .trh{font-size:16px}
 }
 @media (orientation:landscape) and (max-height:540px){
-.panel>.vlim{left:calc(100% + 10px);bottom:0}
-#app:has(.panel>.vlim.on) .alert{bottom:calc(env(safe-area-inset-bottom) + 10px)}
 .cd{font-size:22px}
 .hint{font-size:15px}
 .src{font-size:13px}
@@ -388,9 +407,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <div id="nav"><div class="main"><div class="head" id="navHead" role="button" aria-expanded="false" aria-label="Weitere Abbiegungen anzeigen">
   <div class="ni"><svg viewBox="0 0 48 48" id="navIco"></svg></div>
   <div class="tx"><b id="navD">–</b><span id="navT">–</span></div>
-  <span class="then" id="navThen"></span>
   <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div class="cur" id="navCur" aria-live="off"><svg viewBox="0 0 24 24"><path d="M7 21L10 3M17 21L14 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 6v2.2M12 11v2.2M12 16v2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="navCurT"></span></div>
+  <div class="cur" id="navCur" aria-live="off"><svg viewBox="0 0 24 24"><path d="M7 21L10 3M17 21L14 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 6v2.2M12 11v2.2M12 16v2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="navCurT"></span><span class="then" id="navThen"></span></div>
   <div class="lanes" id="lanes"><div class="ln" id="laneBox"></div><div class="lt"><b id="laneT"></b><span id="laneS"></span></div></div></div>
   <div class="more"><div id="navSteps"></div><div class="acts"><button class="btn" id="navOv">Übersicht</button><button class="btn" id="navX">Beenden</button></div></div></div>
  <div id="arr" role="dialog" aria-labelledby="arrT" aria-describedby="arrF"><div class="hd"><div class="fl"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><pattern id="arrChk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#1f1f1f"/><rect x="5" y="5" width="5" height="5" fill="#1f1f1f"/></pattern></defs><ellipse cx="15" cy="60" rx="8" ry="2.2" fill="#0004"/><g class="sw"><path d="M15 59V6" stroke="#1f1f1f" stroke-width="4.5" stroke-linecap="round"/><path d="M15 59V6" stroke="#c9ced3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="5" r="3.4" fill="#ffc72c" stroke="#1f1f1f" stroke-width="1.6"/><path fill="url(#arrChk)" stroke="#1f1f1f" stroke-width="2.2" stroke-linejoin="round" d="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"><animate attributeName="d" dur=".9s" repeatCount="indefinite" values="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z;M16 8C27 14 37 2 58 10L58 36C37 29 27 41 16 34Z;M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"/></path><path d="M20 9.5C26 6.5 31 9 35 10.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></g></svg></div><div style="min-width:0;flex:1"><b id="arrT">Ziel erreicht</b><span class="s" id="arrS"></span><span class="s" id="arrF"></span></div></div><div class="q">Fahrt beendet. Weitere Route starten?</div><div class="acts"><button class="btn pri" id="arrNew">Neues Ziel</button><button class="btn" id="arrBack">Rückfahrt</button><button class="btn" id="arrNo">Nein</button></div></div>
@@ -401,11 +419,10 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <div class="alert" id="stauBox" style="z-index:556"><div class="dot" style="background:#e53935">!</div><div class="tx"><b id="sbT"></b><span id="sbD"></span></div><button class="btn pri" id="sbYes">Neue Route</button><button class="btn" id="sbNo">Bleiben</button></div>
  <div class="alert" id="alert"><div class="dot" id="aDot">!</div><div class="tx"><b id="aT"></b><span id="aD"></span></div><button class="btn pri" id="aYes">Noch da</button><button class="btn" id="aNo">Weg</button></div>
  <div class="panel">
-  <div class="vlim" id="vlim" role="img" aria-label="Tempolimit"><b id="vlimN"></b></div>
   <div class="pilot" id="pilot">
    <button class="sig unk" id="sig" aria-label="Legende: was die Ampelanzeige bedeutet"><i class="r"></i><i class="y"></i><i class="g"></i><b>?</b></button>
    <div><div class="cd" id="cd">Bereit</div><div class="hint" id="hint">Fahrt starten, um GPS zu nutzen</div><div class="src" id="src"></div></div>
-   <div class="spdw" id="spdW"><div class="spd"><b id="spd">0</b><small>km/h</small></div><button class="grn" id="grnBtn" aria-label="Bei Rot-Gelb drücken: Grünbeginn melden">Grün!<small>bei Rot-Gelb</small></button></div>
+   <div class="spdw" id="spdW"><div class="spdc" id="spdC"><div class="spd"><b id="spd">0</b><small>km/h</small></div><div class="vlim" id="vlim" role="img" aria-label="Tempolimit"><b id="vlimN"></b></div></div><button class="grn" id="grnBtn" aria-label="Bei Rot-Gelb drücken: Grünbeginn melden">Grün!<small>bei Rot-Gelb</small></button></div>
   </div>
   <div class="trh" id="trH"></div>
   <div class="tape"><div class="band" id="band"></div><div class="ndl" id="ndl"></div></div>
@@ -430,8 +447,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Tempo</h3>
  <div class="leg">
   <div class="lr"><div class="lx"><span class="lband"><i></i><u></u></span></div><div><b>Grün gestreifte Leiste</b><span class="t">Mit diesem Tempo erreichst du die Ampel bei Grün. Der Strich ist dein aktuelles Tempo.</span></div></div>
-  <div class="lr"><div class="lx"><span class="vlim on"><b>50</b></span></div><div><b>Schild über dem Feld</b><span class="t">Erlaubtes Tempo der Straße. Blass: nur vermutet. Gestreift: keine Begrenzung.</span></div></div>
-  <div class="lr"><div class="lx"><span class="spdw over"><span class="spd"><b>57</b><small>km/h</small></span></span></div><div><b>Dein Tempo</b><span class="t">Wird rot, wenn du mehr als 3 km/h schneller fährst als erlaubt.</span></div></div>
+  <div class="lr"><div class="lx"><span class="spdw"><span class="spdc"><span class="spd"><b>48</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Tempo und Tempolimit</b><span class="t">Die Zahl im Kreis ist dein Tempo, das Schild daran das erlaubte Tempo der Straße. Mit Navigation steht die Anzeige oben in der Navi-Karte. Blasses Schild: nur vermutet. Gestreift: keine Begrenzung.</span></div></div>
+  <div class="lr"><div class="lx"><span class="spdw over"><span class="spdc"><span class="spd"><b>57</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Rot</b><span class="t">Du fährst mehr als 3 km/h schneller als erlaubt.</span></div></div>
  </div>
  <h3>Bahn und Bus</h3>
  <div class="leg">
@@ -2312,7 +2329,7 @@ function renderVL(){const el=$('vlim'),x=set.vlim&&cur&&VL.cur?VL.cur.v:null,kmh
  el.classList.toggle('on',x!=null);el.classList.toggle('none',x==='none');el.classList.toggle('imp',!!(VL.cur&&VL.cur.imp===2));
  if(typeof x==='number'){$('vlimN').textContent=x;el.classList.toggle('w3',x>=100);el.setAttribute('aria-label',`Tempolimit ${x} km/h${VL.cur.cond?' (zeitlich begrenzt)':''}${VL.cur.imp===2?' (vermutet, nicht eingetragen)':''}`)}
  else if(x==='none')el.setAttribute('aria-label','Kein Tempolimit');
- $('spdW').classList.toggle('over',typeof x==='number'&&!(VL.cur&&VL.cur.imp===2)&&kmh>x+3)}
+ const ov=typeof x==='number'&&!(VL.cur&&VL.cur.imp===2)&&kmh>x+3;$('spdW').classList.toggle('over',ov);$('spdC').classList.toggle('over',ov)}
 
 // ---------- Navigation ----------
 let NAV=null;
@@ -2866,7 +2883,9 @@ function updateLanes(R){const el=$('lanes'),a=midNarrow(R)||laneAdvice(R);
  {const nx=R.next>0?R.next:R.steps.length-1,cs=R.steps[nx],same=cs&&Math.abs(cs.s-a.M.s)<2;$('laneS').textContent=a.mid?(a.mid==1?'Danach einspurig':`Danach ${a.mid} Spuren`):same?'':`für ${lf(a.M.text)} in ${fmt(Math.max(0,a.M.s-R.s))}`}laneMove(true);
  const trig=town?290:Math.max(350,v*22);if(!a.D.said&&a.d<=trig){a.D.said=1;const lt=laneText(a,several,a.d>farD);if(lt===laneSaid.t&&Date.now()-laneSaid.at<20000)return;laneSaid={t:lt,at:Date.now()};announce('lane',lt,a.side==='left'?-0.8:a.side==='right'?0.8:0)}}
 // Blitzerwarnung während der Navigation in die Navi-Karte holen, danach zurück an ihren Platz
-function blitzHome(inNav){const b=$('blitz'),main=document.querySelector('#nav .main');if(inNav){if(b.parentNode!==main)main.appendChild(b)}else if(b.parentNode===main)$('simBar').before(b);requestAnimationFrame(setNavh)}
+function blitzHome(inNav){const b=$('blitz'),main=document.querySelector('#nav .main');if(inNav){if(b.parentNode!==main)main.appendChild(b)}else if(b.parentNode===main)$('simBar').before(b);spdHome(inNav);requestAnimationFrame(setNavh)}
+// Tempo-Anzeige oben (14.12.2026, Wunsch Nutzer): mit Navigation in der Navi-Karte vor dem Aufklapp-Pfeil, sonst im unteren Feld
+function spdHome(inNav){const c=$('spdC'),h=$('navHead'),w=$('spdW');if(inNav){if(c.parentNode!==h)h.insertBefore(c,h.querySelector('.chev'))}else if(c.parentNode!==w)w.prepend(c)}
 new MutationObserver(()=>{if(NAV)requestAnimationFrame(setNavh)}).observe($('blitz'),{attributes:true,attributeFilter:['class']});
 function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);el.classList.add('on');el.classList.toggle('off',R.offN>0);requestAnimationFrame(()=>document.documentElement.style.setProperty('--navh',el.offsetHeight+'px'));
  updateLanes(R);
