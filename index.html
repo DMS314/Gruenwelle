@@ -409,7 +409,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   </div>
   <div class="sg">
    <div class="sr"><div class="sl">Tempolimit zeigen<button class="si" aria-label="Erklärung zum Tempolimit" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-vlim="1">An</button><button class="chip" data-vlim="0">Aus</button></div><p class="small sx">Zeigt das erlaubte Tempo der Straße aus OpenStreetMap neben deiner Geschwindigkeit, auch zeitlich begrenzte Limits (z. B. 30 vor Schulen). Fährst du mehr als 3 km/h schneller, wird deine Geschwindigkeit rot. Die Daten können fehlen oder veraltet sein, es gelten immer die Schilder.</p></div>
-   <div class="sr"><div class="sl">Blitzer<button class="si" aria-label="Erklärung und rechtlicher Hinweis zu Blitzern" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-blitz="1">An</button><button class="chip" data-blitz="0">Aus</button></div><p class="small sx">Zeigt feste Blitzer aus OpenStreetMap von Nutzern gemeldete mobile Blitzer (3 Stunden sichtbar, länger wenn bestätigt) sowie amtlich angekündigte Kontrollen des Tages als rot gestrichelte Straße (bisher nur Stadt Bonn, für Sachsen gibt es keine freie Quelle) und warnt beim Annähern: immer auf dem Bildschirm, mit Ton nur, wenn du schneller als erlaubt fährst. <b>In Deutschland ist die Nutzung während der Fahrt für Fahrer verboten (§ 23 Abs. 1c StVO, Bußgeld und Punkt), auch über das Handy des Beifahrers.</b> Einschalten auf eigene Verantwortung, z. B. zur Planung vor der Fahrt.</p></div>
+   <div class="sr"><div class="sl">Blitzer<button class="si" aria-label="Erklärung und rechtlicher Hinweis zu Blitzern" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-blitz="1">An</button><button class="chip" data-blitz="0">Aus</button></div><p class="small sx">Zeigt feste Blitzer aus OpenStreetMap und von Nutzern gemeldete mobile Blitzer (3 Stunden sichtbar, länger wenn bestätigt) und warnt beim Annähern: immer auf dem Bildschirm, mit Ton nur, wenn du schneller als erlaubt fährst. <b>In Deutschland ist die Nutzung während der Fahrt für Fahrer verboten (§ 23 Abs. 1c StVO, Bußgeld und Punkt), auch über das Handy des Beifahrers.</b> Einschalten auf eigene Verantwortung, z. B. zur Planung vor der Fahrt. Amtlich angekündigte mobile Kontrollen gibt es für Leipzig nicht als freie Daten, die App zeigt deshalb keine.</p></div>
   </div>
  </section>
  <!-- Ampeln: Prognose, Taste „Grün!“, Trefferquote -->
@@ -451,7 +451,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   </div>
   <details class="sdt" id="tripsBox"><summary>Fahrtprotokoll</summary><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div></details>
   <details class="sdt"><summary>Diagnose</summary><div id="diag" class="small" style="line-height:1.5"></div></details>
-  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Angekündigte Kontrollen: Stadt Bonn, Open Data (CC0). Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
+  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
  </section>
  </div></div>
 
@@ -488,7 +488,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='14.12.2026 · 1';
+const APP_VERSION='14.12.2026 · 2';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1156,7 +1156,7 @@ async function loadCams(){if(camFresh||Date.now()-camTry<60000)return;camTry=Dat
 function drawCams(){src('cams',set.blitz&&CAMS?{type:'FeatureCollection',features:CAMS.map(c=>({type:'Feature',geometry:{type:'Point',coordinates:[c.lon,c.lat]},properties:{}}))}:EMPTY)}
 function setBlitz(){if(set.blitz){loadCams();loadAnn()}else{camState='aus';$('blitz').classList.remove('on');camCur=null}drawCams();drawAnn();renderTypes();drawReps()}
 // ---------- Amtlich angekündigte mobile Kontrollen (Tag + Straße, mobile.json aus tools/build_mobile.py) ----------
-let ANN=null,annState='lädt …',annT=0;const annWarned=new Map(),ANNSRC={bonn:'Stadt Bonn'};
+let ANN=null,annState='lädt …',annT=0;const annWarned=new Map(),ANNSRC={};   // Quellen-Namen (Bonn am 14.12.2026 entfernt, für Leipzig gibt es keine freie amtliche Quelle)
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const annToday=()=>{if(!ANN)return[];const k=dayKey();return(ANN.j.items||[]).filter(it=>it.d===k&&ANN.lines.has(it.s+'|'+it.n))};
 async function loadAnn(force){if(!set.blitz)return;if(!force&&ANN&&Date.now()-annT<6*3600e3){drawAnn();return}annT=Date.now();
