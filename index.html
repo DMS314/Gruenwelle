@@ -287,10 +287,10 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .spdw.grn-on .spdc{display:none}
 .spdc.over .spd{border-color:var(--red)}
 .spdc.over .spd b{color:var(--red)}
-/* Mit Navigation sitzt die Anzeige oben in der Navi-Karte, Schild links am Kreis (nebeneinander, damit die Karte nicht höher wird).
+/* Mit Navigation sitzt die Anzeige oben in der Navi-Karte, Schild über dem Kreis wie im unteren Feld und in der Legende.
    Der „dann“-Hinweis steht dafür in der Straßenzeile darunter. */
-#nav .head .spdc{flex-direction:row;align-items:center}
-#nav .head .spdc .vlim{margin:0 -8px 0 0;width:38px;height:38px;border-width:4px}
+#nav .head .spdc{margin:2px 0}
+#nav .head .spdc .vlim{margin-bottom:-9px;width:36px;height:36px;border-width:4px}
 #nav .head .vlim b{font-size:16px}
 #nav .head .vlim.w3 b{font-size:13px}
 #nav .head .spd{width:58px;height:58px;border-width:3px}
@@ -385,7 +385,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .spdc .vlim{width:38px;height:38px;border-width:4px;font-size:16px;margin-bottom:-9px}
 .spdc .vlim.w3{font-size:13px}
 #nav b{font-size:23px}
-#nav .head .spdc .vlim{width:34px;height:34px}
+#nav .head .spdc .vlim{width:32px;height:32px;margin-bottom:-8px}
 #nav .head .vlim b{font-size:14px}
 #nav .head .vlim.w3 b{font-size:12px}
 #nav .head .spd{width:52px;height:52px}
@@ -400,6 +400,17 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .spd{width:58px;height:58px}
 .spd b{font-size:25px}
 .trh{font-size:15px;margin-top:6px}
+/* Navi-Karte und unteres Feld teilen sich die Höhe: Tempo-Anzeige kleiner, Quelle weg, solange die Spurempfehlung steht;
+   reicht es trotzdem nicht, wird das untere Feld unten abgeschnitten statt die Navi-Karte zu überdecken */
+#nav .head{padding-top:5px;padding-bottom:5px}
+#nav .head .spdc .vlim{width:30px;height:30px;border-width:3.5px;margin-bottom:-7px}
+#nav .head .vlim b{font-size:13px}
+#nav .head .vlim.w3 b{font-size:11px}
+#nav .head .spd{width:48px;height:48px;border-width:2.5px}
+#nav .head .spd b{font-size:20px}
+#nav .head .spd small{font-size:10px}
+#app:has(#nav.lanes-on) .panel .src{display:none}
+.nav-on .panel{max-height:calc(100dvh - var(--navh,64px) - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:hidden}
 }
 </style></head><body>
 <div id="app">
@@ -447,7 +458,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Tempo</h3>
  <div class="leg">
   <div class="lr"><div class="lx"><span class="lband"><i></i><u></u></span></div><div><b>Grün gestreifte Leiste</b><span class="t">Mit diesem Tempo erreichst du die Ampel bei Grün. Der Strich ist dein aktuelles Tempo.</span></div></div>
-  <div class="lr"><div class="lx"><span class="spdw"><span class="spdc"><span class="spd"><b>48</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Tempo und Tempolimit</b><span class="t">Die Zahl im Kreis ist dein Tempo, das Schild daran das erlaubte Tempo der Straße. Mit Navigation steht die Anzeige oben in der Navi-Karte. Blasses Schild: nur vermutet. Gestreift: keine Begrenzung.</span></div></div>
+  <div class="lr"><div class="lx"><span class="spdw"><span class="spdc"><span class="spd"><b>48</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Tempo und Tempolimit</b><span class="t">Die Zahl im Kreis ist dein Tempo, das Schild darüber das erlaubte Tempo der Straße. Mit Navigation steht die Anzeige oben in der Navi-Karte. Blasses Schild: nur vermutet. Gestreift: keine Begrenzung.</span></div></div>
   <div class="lr"><div class="lx"><span class="spdw over"><span class="spdc"><span class="spd"><b>57</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Rot</b><span class="t">Du fährst mehr als 3 km/h schneller als erlaubt.</span></div></div>
  </div>
  <h3>Bahn und Bus</h3>
