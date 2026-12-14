@@ -52,9 +52,6 @@ html{background:var(--card)}body{background:var(--bg)}
 .spd{text-align:center;border:3px solid var(--line);border-radius:50%;width:56px;height:56px;display:grid;place-content:center;line-height:1}
 .spd b{font-size:21px}.spd small{font-size:11px;color:var(--mute)}
 .spdw{display:flex;align-items:center;gap:6px}
-.grn{display:none;min-width:104px;height:64px;border-radius:18px;border:3px solid #0b3d1f;background:var(--green);color:#06210f;font:inherit;font-size:24px;font-weight:900;letter-spacing:.3px;cursor:pointer;box-shadow:0 4px 0 #0b3d1f;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.grn small{display:block;font-size:12px;font-weight:700;line-height:1;margin-top:2px}.grn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b3d1f}.grn.done{background:var(--card);color:var(--ink);font-size:16px;border-color:var(--line);box-shadow:none}
-.spdw.grn-on .grn{display:block}.spdw.grn-on .spd,.spdw.grn-on .vlim{display:none!important}
 .vlim{display:none;width:46px;height:46px;border-radius:50%;border:5px solid #e53935;background:#fff;color:#1d2329;place-items:center;font-weight:800;font-size:18px;letter-spacing:-.5px;box-sizing:border-box;flex:none;box-shadow:0 0 0 1.5px #fff,0 2px 6px -2px #0008}
 .vlim.on{display:grid}.vlim.imp{opacity:.55;border-color:#e5393599}.vlim.w3{font-size:15px}
 .vlim.none{border:2px solid #9aa3aa;background:#fff repeating-linear-gradient(135deg,transparent 0 5px,#4b5359 5px 7px);background-size:100% 100%}
@@ -284,7 +281,6 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .spdc .vlim{order:-1;position:relative;margin-bottom:-10px;width:42px;height:42px;border-width:4.5px;font-size:18px;z-index:1}
 .spdc .vlim.w3{font-size:14px;letter-spacing:-.8px}
 .spdc .vlim.none{border-width:2px}
-.spdw.grn-on .spdc{display:none}
 .spdc.over .spd{border-color:var(--red)}
 .spdc.over .spd b{color:var(--red)}
 /* Mit Navigation sitzt die Anzeige oben in der Navi-Karte, Schild über dem Kreis wie im unteren Feld und in der Legende.
@@ -438,7 +434,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <div class="pilot" id="pilot">
    <button class="sig unk" id="sig" aria-label="Legende: was die Ampelanzeige bedeutet"><i class="r"></i><i class="y"></i><i class="g"></i><b>?</b></button>
    <div><div class="cd" id="cd">Bereit</div><div class="hint" id="hint">Fahrt starten, um GPS zu nutzen</div><div class="src" id="src"></div></div>
-   <div class="spdw" id="spdW"><div class="spdc" id="spdC"><div class="spd"><b id="spd">0</b><small>km/h</small></div><div class="vlim" id="vlim" role="img" aria-label="Tempolimit"><b id="vlimN"></b></div></div><button class="grn" id="grnBtn" aria-label="Bei Rot-Gelb drücken: Grünbeginn melden">Grün!<small>bei Rot-Gelb</small></button></div>
+   <div class="spdw" id="spdW"><div class="spdc" id="spdC"><div class="spd"><b id="spd">0</b><small>km/h</small></div><div class="vlim" id="vlim" role="img" aria-label="Tempolimit"><b id="vlimN"></b></div></div></div>
   </div>
   <div class="trh" id="trH"></div>
   <div class="tape"><div class="band" id="band"></div><div class="ndl" id="ndl"></div></div>
@@ -565,17 +561,14 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <div class="sr"><div class="sl">Blitzer<button class="si" aria-label="Erklärung und rechtlicher Hinweis zu Blitzern" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-blitz="1">An</button><button class="chip" data-blitz="0">Aus</button></div><p class="small sx">Zeigt feste Blitzer aus OpenStreetMap und von Nutzern gemeldete mobile Blitzer (3 Stunden sichtbar, länger wenn bestätigt) und warnt beim Annähern: immer auf dem Bildschirm, mit Ton nur, wenn du schneller als erlaubt fährst. <b>In Deutschland ist die Nutzung während der Fahrt für Fahrer verboten (§ 23 Abs. 1c StVO, Bußgeld und Punkt), auch über das Handy des Beifahrers.</b> Einschalten auf eigene Verantwortung, z. B. zur Planung vor der Fahrt. Amtlich angekündigte mobile Kontrollen gibt es für Leipzig nicht als freie Daten, die App zeigt deshalb keine.</p></div>
   </div>
  </section>
- <!-- Ampeln: Prognose, Taste „Grün!“, Trefferquote -->
+ <!-- Ampeln: Prognose, Trefferquote -->
  <section class="spane" data-pane="ampel" role="tabpanel">
   <div class="sg">
    <div class="sr"><div class="sl">Legende der Ampelanzeige</div><button class="btn" id="legBtn">Anzeigen</button></div>
    <div class="sr"><div class="sl">Stadt-Prognose<button class="si" aria-label="Erklärung zur Ampelprognose der Stadt Leipzig" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-city="1">Anzeigen</button><button class="chip" data-city="0">Nur lernen</button></div>
-    <p class="small sx">Die Stadt Leipzig veröffentlicht für rund 280 Ampelanlagen jede Minute, wann sie in den nächsten 4–5 Minuten voraussichtlich grün werden. Fährst du auf eine dieser Ampeln zu, übernimmt die App die Grünbeginne der Stadt ins Lernen (mit halbem Gewicht, deine eigenen Beobachtungen zählen mehr) und vergleicht danach, ob die Prognose zum Anfahren, zur Taste „Grün!“ und zu Durchfahrten passte. „Anzeigen“ (Standard) zeigt die Stadt-Prognose direkt, „Nur lernen“ nutzt sie nur im Hintergrund. Sekunden zeigt die App nur, wo die Stadt-Prognose nachweislich genau ist (mindestens 80 % höchstens 10 s daneben, sonst nur den nächsten Wechsel bei guter kurzer Sicht). Selbst gelernte Ampeln zeigen keine Sekunden, sondern nur „eher Grün“, „eher Rot“ oder „wechselt bald“. Der Bericht fasst den Vergleich für eine Rückmeldung an die Stadt zusammen. Quelle: Stadt Leipzig über die Mobilithek, BMVI / MDM (Daten verändert).</p>
+    <p class="small sx">Die Stadt Leipzig veröffentlicht für rund 280 Ampelanlagen jede Minute, wann sie in den nächsten 4–5 Minuten voraussichtlich grün werden. Fährst du auf eine dieser Ampeln zu, übernimmt die App die Grünbeginne der Stadt ins Lernen (mit halbem Gewicht, deine eigenen Beobachtungen zählen mehr) und vergleicht danach, ob die Prognose zum Anfahren und zu Durchfahrten passte. „Anzeigen“ (Standard) zeigt die Stadt-Prognose direkt, „Nur lernen“ nutzt sie nur im Hintergrund. Sekunden zeigt die App nur, wo die Stadt-Prognose nachweislich genau ist (mindestens 80 % höchstens 10 s daneben, sonst nur den nächsten Wechsel bei guter kurzer Sicht). Selbst gelernte Ampeln zeigen keine Sekunden, sondern nur „eher Grün“, „eher Rot“ oder „wechselt bald“. Der Bericht fasst den Vergleich für eine Rückmeldung an die Stadt zusammen. Quelle: Stadt Leipzig über die Mobilithek, BMVI / MDM (Daten verändert).</p>
     <p class="small sst" id="cityInfo"></p>
     <div class="sbtns"><button class="btn" id="cityRep">Bericht teilen</button><button class="btn" id="cityDel">Zähler zurücksetzen</button></div></div>
-   <div class="sr"><div class="sl">Taste „Grün!“<button class="si" aria-label="Erklärung zur Taste Grün" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-grn="1">An</button><button class="chip" data-grn="0">Aus</button></div>
-    <p class="small sx">Stehst du ganz vorne an der Haltelinie einer Ampel, erscheint statt der Geschwindigkeit eine große Taste „Grün!“ (die App merkt sich je Ampel, wie weit vorne man dort stehen kann). Tippe sie, sobald Rot-Gelb aufleuchtet: Rot-Gelb dauert in Deutschland immer 1 s, so rechnet die App den Grünbeginn fast ohne Reaktionszeit aus und kennt ihn genauer als aus dem Losfahren. Drückst du erst bei Grün, ist das 1 s später, zählt aber trotzdem. Gezählt wird nur im Stand vor der Ampel; weicht der Druck mehr als 3 s vom gelernten Takt ab, wird er verworfen. Bei einer Ampel ohne Takt wird er erst vorgemerkt und zählt, sobald der Takt feststeht oder zwei Tasten-Meldungen zueinander passen. Nur auf diesem Gerät, nur im Stand tippen.</p>
-    <p class="small sst" id="grnInfo"></p></div>
    <div class="sr"><div class="sl">Trefferquote<button class="si" aria-label="Erklärung zur Trefferquote" aria-expanded="false">i</button></div>
     <p class="small sx">Nach jeder Ampel mit Prognose prüft die App, ob sie stimmte: Grünbeginn höchstens 3 s daneben (bei unregelmäßigen Ampeln: im angezeigten Zeitfenster), keine Durchfahrt bei vorhergesagtem Rot. Einzelheiten stehen im Fahrtprotokoll.</p>
     <p class="small sst" id="hitInfo"></p></div>
@@ -642,7 +635,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='14.12.2026 · 4';
+const APP_VERSION='14.12.2026 · 5';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -660,8 +653,10 @@ const adiff=(a,b)=>((a-b+540)%360)-180;
 const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
-const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,grn:1,city:1,park:1},LS.get('gw_set',{}));if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
+const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1},LS.get('gw_set',{}));if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
 let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
+// Taste „Grün!“ entfernt (14.12.2026): vorgemerkte Tastendrücke (o.k) und Tasten-Zähler (gw_grn) aufräumen
+for(const k in OBS)if(OBS[k]&&OBS[k].k)delete OBS[k].k;try{localStorage.removeItem('gw_grn')}catch(e){}
 // Einmalig: vier Halte an ausgeschalteten Ampeln vom 28.11.2026 05:04–05:26 Uhr entfernen (fälschlich als Rot gelernt)
 if(!LS.get('gw_fix1',0)){const inW=t=>t>=1795838600&&t<=1795840100;
  for(const k of['13587066995_1','730672048_0','3997380927_7','2432412821_0']){const o=OBS[k];if(!o)continue;
@@ -1596,36 +1591,32 @@ const rtrTag=m=>{const g=m&&m.tg;return!!g&&(g['red_turn:right']==='yes'||g['red
 const OWN_N=2,ownCache=new Map();
 // Eigene Abbiegeampel, die in den Stadtdaten fehlt (Fahrt 03.12.2026 BMW-Allee → rechts Am Schenkberg: eigene Pfeilampel, Stadt kennt nur
 // eine Gruppe für geradeaus + rechts und zeigte „Grün in 170 s“, nach 14 s wurde es grün). Je Abbieger-Schlüssel merkt sich die App in o.cw,
-// ob die Stadt-Gruppe gepasst hat [Zeit, 1 = klar daneben / 0 = passt]: klar daneben = Grün-Taste ≥ 10 s neben dem Grünbeginn der Stadt
-// oder Durchfahrt ohne Halt, während die Stadt klar Rot meldet; passt = Taste ≤ 4 s oder Durchfahrt bei Grün der Stadt.
+// ob die Stadt-Gruppe gepasst hat [Zeit, 1 = klar daneben / 0 = passt]: klar daneben = Durchfahrt ohne Halt, während die Stadt klar Rot meldet;
+// passt = Durchfahrt bei Grün der Stadt. (Bis 14.12.2026 zählte auch die Taste „Grün!“, die es nicht mehr gibt.)
 // Von den letzten 4 Vergleichen mindestens 2 daneben und mehr daneben als passend → Richtung gilt als eigenes Signal: eigener Lernschlüssel,
 // keine Stadt-Gruppe, kein Stadt-Verlauf, kein Rückfall auf geradeaus („Eigenes Abbiegesignal · App lernt es“).
 const CW_N=2;
 // Bessere Gruppe derselben Zufahrt (Fahrt 03.12.2026 Theodor-Heuss-/Riesaer Str., geradeaus): Die gewählte Gruppe lag 61 s daneben,
 // eine andere Gruppe der Zufahrt passte auf 3 s (vor Ort laut Nutzer kein eigener Pfeil, Ursache offen: Zufall/Straßenbahn-Vorrang/Zuordnung).
 // Darum erst nach wiederholtem Treffer umstellen. Je Schlüssel merkt sich die App
-// in o.ca [Zeit, Gruppe], welche Gruppe bei Taste / Anfahren / Durchfahrt gepasst hat, wenn die gewählte klar daneben lag (≥ 10 s bzw. p < 0,2)
+// in o.ca [Zeit, Gruppe], welche Gruppe bei Anfahren / Durchfahrt gepasst hat, wenn die gewählte klar daneben lag (≥ 10 s bzw. p < 0,2)
 // und genau eine andere gut passte (≤ 4 s bzw. p ≥ 0,9); passt die gewählte (≤ 4 s bzw. p ≥ 0,5), zählt das für sie.
 // Von den letzten 4 Einträgen ≥ 2 für dieselbe andere Gruppe und mehr als für jede andere → diese Gruppe gilt für den Schlüssel.
 function cityAlt(key){const o=OBS[key],L=o&&o.ca?o.ca.slice(-4):[];const n={};for(const x of L)n[x[1]]=(n[x[1]]||0)+(x[2]?1:0);
  let best=null;for(const g in n)if(n[g]>=2&&(!best||n[g]>n[best]))best=g;if(!best)return null;const own=L.filter(x=>!x[2]).length;return n[best]>own?best:null}
 const cityPickK=(G,t,key)=>{const al=key&&cityAlt(key);return al&&G[al]?al:cityPick(G,t,1)};
 function cityAltCheck(a,x){if(SIM.on||a.tram||!a.cg||!a.cs||!a.cs.length||a.past)return null;const S=[...a.cs].reverse().find(s=>s.pub<=x-1);if(!S||!S.G[a.cg]||S.G[a.cg].fz)return null;
- const durch=!a.stopT,ts=durch?x:a.btnT?a.btnT+GRN_VOR:a.departT?a.departT-1-Math.max(0,(a.stopD-12)/7)*2:null;if(ts==null)return null;
+ const durch=!a.stopT,ts=durch?x:a.departT?a.departT-1-Math.max(0,(a.stopD-12)/7)*2:null;if(ts==null)return null;
  const sc={};for(const k in S.G){const g=S.G[k];if(g.fz||ts<g.b||ts>g.e)continue;if(durch){sc[k]=cP(g,ts)}else{const st=cWin(g).filter(w=>!w[2]).map(w=>w[0]);if(!st.length)continue;
   let b=st[0];for(const y of st)if(Math.abs(ts-y)<Math.abs(ts-b))b=y;sc[k]=Math.abs(ts-b)}}
  const c=sc[a.cg];if(c==null)return null;const good=k=>durch?sc[k]>=.9:sc[k]<=4,bad=durch?c<.2:c>=10;let e=null;
  if(durch?c>=.5:c<=4)e=[Math.round(x),a.cg,0];else if(bad){const alt=Object.keys(sc).filter(k=>k!==a.cg&&good(k));if(alt.length===1)e=[Math.round(x),alt[0],1]}
  if(!e)return null;const o=OBS[a.key]||(OBS[a.key]={g:[],p:[],r:[],q:[]}),vor=cityAlt(a.key);(o.ca||(o.ca=[])).push(e);o.ca=o.ca.slice(-8);const nach=cityAlt(a.key);
  if(nach&&nach!==vor){o.c=[];o.cr=[];fitCache.clear()}   // Grünbeginne der bisher falschen Gruppe verwerfen
- return{grp:a.cg,besser:e[2]?e[1]:null,wert:durch?+c.toFixed(2):+c.toFixed(1),quelle:durch?'durch':a.btnT?'Taste':'Anfahren',vorher:vor,jetzt:nach}}
+ return{grp:a.cg,besser:e[2]?e[1]:null,wert:durch?+c.toFixed(2):+c.toFixed(1),quelle:durch?'durch':'Anfahren',vorher:vor,jetzt:nach}}
 function cityOwn(tk){const o=OBS[tk],L=o&&o.cw?o.cw.slice(-4):[];const w=L.filter(x=>x[1]).length;return w>=CW_N&&w>L.length-w}
-// Abstand x zum nächsten Grünbeginn der Gruppe a.cg in der letzten vorher veröffentlichten Prognose (ohne Zählung); null = nicht auswertbar
-function cityAbw(a,x){if(!a.cs||!a.cg)return null;const S=[...a.cs].reverse().find(s=>s.pub<=x-1),g=S&&S.G[a.cg];if(!g||g.fz||x<g.b||x>g.e)return null;
- const st=cWin(g).filter(w=>!w[2]).map(w=>w[0]);if(!st.length)return null;let b=st[0];for(const y of st)if(Math.abs(x-y)<Math.abs(x-b))b=y;return+(x-b).toFixed(1)}
 function cityOwnCheck(a,x){if(SIM.on||a.tram||!a.turn||a.turn==='s'||!a.cg||a.past)return null;let w=null,why='';
- if(a.stopT&&a.departT&&a.btnT){const ab=cityAbw(a,a.btnT+GRN_VOR);if(ab==null)return null;if(Math.abs(ab)>=10){w=1;why='Taste '+ab+' s neben Stadt'}else if(Math.abs(ab)<=4){w=0;why='Taste passt ('+ab+' s)'}}
- else if(!a.stopT){const S=[...(a.cs||[])].reverse().find(s=>s.pub<=x-1),g=S&&S.G[a.cg];if(!g||g.fz)return null;const pp=cP(g,x);if(pp==null)return null;
+ if(!a.stopT){const S=[...(a.cs||[])].reverse().find(s=>s.pub<=x-1),g=S&&S.G[a.cg];if(!g||g.fz)return null;const pp=cP(g,x);if(pp==null)return null;
   if(pp<.2){w=1;why='durch bei Stadt-Rot'}else if(pp>=.5){w=0;why='durch bei Stadt-Grün'}}
  if(w==null)return null;const tk=keyWithTurn(keyBase(a.key),a.turn),o=OBS[tk]||(OBS[tk]={g:[],p:[],r:[],q:[]}),vor=cityOwn(tk);
  (o.cw||(o.cw=[])).push([Math.round(x),w]);o.cw=o.cw.slice(-8);const nach=cityOwn(tk);
@@ -1769,8 +1760,6 @@ function finalizeAppr(a,t){
  a.calt=cityAltCheck(a,a.stopT?a.departT:t);
  if(a.calt){tripEv('bessereGruppe',a.id,a.key,a.calt);if(a.calt.jetzt)a.cg=a.calt.jetzt}
  a.gpf=gpfCheck(a,a.stopT?a.departT:t);
- // Grün-Taste hat Vorrang (03.12.): wer „Grün!“ drückt, hat eine grüne Ampel gesehen → kein Grünpfeil laut Stadt (nur ein OSM-Schild bleibt)
- if(a.gpf&&a.btnT&&/^Stadt/.test(a.gpf))a.gpf=null;
  // Stadt-Gruppe passt nicht zur Abbiegerichtung? Vergleich merken; klar daneben → diese Beobachtung gehört zum eigenen Abbieger-Schlüssel
  a.cown=a.calt&&a.calt.besser?null:cityOwnCheck(a,a.stopT?a.departT:t);
  if(a.cown){tripEv('eigenesSignal',a.id,a.cown.tk,{stadtGruppe:a.cown.grp,passt:!a.cown.w,grund:a.cown.why,erkanntVorher:a.cown.vorher,erkanntJetzt:a.cown.jetzt});
@@ -1782,14 +1771,10 @@ function finalizeAppr(a,t){
  if(a.gpf){tripEv('grünpfeil',a.id,a.key,{grund:a.gpf})}   // nach Halt bei Rot rechts abgebogen: kein Grünbeginn
  else if(a.stopT&&a.departT&&a.stopD<60&&!a.past){(o.sd||(o.sd=[])).push(Math.round(a.stopD));o.sd=o.sd.slice(-12);const lf0=lineFront(a.key),gsA=a.departT-1-Math.max(0,(a.stopD-(lf0!=null?Math.min(lf0,LINE_MAX)+2:12))/7)*2;   // Autos davor ab gelernter Haltelinie (14.12.2026), sonst ab 12 m vor dem Ampelpunkt
  let gs=gsA,full=a.departT-a.stopT>=HALT_KURZ;
-  const b=a.btnT?grnJudge(a,gsA,t):null;if(b&&b.st==='übernommen'){gs=b.gb;full=true}
   if(!full){const m=fit(a.key,t,1);if(m.ok){let dd=mod(gs-m.g0,m.C);if(dd>m.C/2)dd-=m.C;full=Math.abs(dd)<=3}}
-  if(full&&!(b&&b.st==='übernommen')&&ausreisser(o,a,gs,t,'halt'))full=false;
-  predEval(a,'halt',gs);a.cy=[cityEval(a,'halt',gsA)];if(b&&!/Losfahren/.test(b.st))a.cy.push(cityEval(a,'taste',b.gb));
-  if(full){o.g.push(+gs.toFixed(1));o.r.push([+a.stopT.toFixed(1),+(gs-0.5).toFixed(1)]);a.full=1}else{(o.q||(o.q=[])).push(+gs.toFixed(1));a.soft=gs;a.short=1}
-  if(b&&b.st==='vorgemerkt'){(o.k||(o.k=[])).push([+b.gb.toFixed(1),+gs.toFixed(1),full?'g':'q']);o.k=o.k.slice(-20)}
-  if(b)grnStat(b);if(o.k&&o.k.length)grnPending(a.key,t,b&&b.st==='vorgemerkt'?b:null)}
- else if(a.btnT)grnStat(a.btn={st:'verworfen (kein gültiger Halt vor der Ampel)',diff:null});
+  if(full&&ausreisser(o,a,gs,t,'halt'))full=false;
+  predEval(a,'halt',gs);a.cy=[cityEval(a,'halt',gsA)];
+  if(full){o.g.push(+gs.toFixed(1));o.r.push([+a.stopT.toFixed(1),+(gs-0.5).toFixed(1)]);a.full=1}else{(o.q||(o.q=[])).push(+gs.toFixed(1));a.soft=gs;a.short=1}}
  if(!a.stopT&&!a.gpf){drive.green++;predEval(a,'durch',t);a.cy=[cityEval(a,'durch',t)];if(!ausreisser(o,a,t,t,'durch'))o.p.push(+t.toFixed(1))}else if(a.departT&&!a.past&&!a.gpf)o.p.push(+t.toFixed(1));
  // Ohne Halt, aber vorher fast stehen geblieben und geradeaus weiter: die Ampel wurde vermutlich gerade grün (unsichere Beobachtung)
  if(!a.stopT&&a.vmin!=null&&a.vmin<2.2&&(a.v0||0)>6&&a.dmin<45&&a.h0!=null&&heading!=null&&Math.abs(adiff(heading,a.h0))<30){
@@ -1797,7 +1782,7 @@ function finalizeAppr(a,t){
  trustRec(a);
  for(const k of['g','p','r','q'])if(o[k]&&o[k].length>200)o[k]=o[k].slice(-200);
  const nc=a.past?0:cityLearn(a,o);if(a.cityNone&&CITY.list.length){CST.keine++;LS.set('gw_city',CST)}
- saveObs();queueObs(a,t);renderLearn();const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.gpf?'grünpfeil':a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':'durch',{richtung:a.turn||'s',quelle:a.turnSrc||'Route',eigenesSignal:a.cown&&a.cown.jetzt?'erkannt (fehlt bei der Stadt)':a.sep===1?'laut Stadt':a.sep===2?'unbekannt':'nein'},...(a.hit||a.ausr?[{...(a.hit?{prognose:a.hit}:{}),...(a.ausr?{ausreisser:a.ausr}:{})}]:[]),...(a.btn?[{taste:a.btn.st,druck:a.btn.druck||null,gruenAusTaste:a.btn.gruen||null,anfahrenMinusTaste:a.btn.diff,taktAbw:a.btn.dd??null,druecke:a.btnN}]:[]),...(a.cs||a.cityNone?[{stadt:(a.cy||[]).filter(Boolean),stadtGruppe:a.cg||null,stadtStaende:(a.cs||[]).length,stadtGelernt:nc,keineHaltelinie:!!a.cityNone,...(a.trust?{vertrauen:a.trust}:{})}]:[]),...(a.tram?[{bahn:a.tram}]:[]))}
+ saveObs();queueObs(a,t);renderLearn();const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.gpf?'grünpfeil':a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':'durch',{richtung:a.turn||'s',quelle:a.turnSrc||'Route',eigenesSignal:a.cown&&a.cown.jetzt?'erkannt (fehlt bei der Stadt)':a.sep===1?'laut Stadt':a.sep===2?'unbekannt':'nein'},...(a.hit||a.ausr?[{...(a.hit?{prognose:a.hit}:{}),...(a.ausr?{ausreisser:a.ausr}:{})}]:[]),...(a.cs||a.cityNone?[{stadt:(a.cy||[]).filter(Boolean),stadtGruppe:a.cg||null,stadtStaende:(a.cs||[]).length,stadtGelernt:nc,keineHaltelinie:!!a.cityNone,...(a.trust?{vertrauen:a.trust}:{})}]:[]),...(a.tram?[{bahn:a.tram}]:[]))}
 // ---------- Ausreißer (01.12.) ----------
 // Steht der Takt schon sicher fest und passt ein Halt (Grünbeginn mehr als 6 s daneben, bei unregelmäßigen Ampeln außerhalb des Zeitfensters + 3 s)
 // oder eine Durchfahrt mitten im Rot (über 6 s) nicht dazu, war es vermutlich ein Sonderfall (Abbieger, Fußgänger, Bus, falscher Ampelpunkt).
@@ -1829,11 +1814,11 @@ function hitInfo(){const el=$('hitInfo');if(!el)return;if(!HITS.n){el.textConten
 // Haltelinie ≤ 60 m vom Ampelpunkt, Peilung der Haltelinie (= Fahrtrichtung) ≤ 45° zur eigenen Richtung. Hauptgruppe = Gruppe für die eigene Abbiegerichtung
 // (seit 01.12. aus den Verkehrsströmen, siehe cityPick), ohne Richtungsangaben die mit den meisten Fahrstreifen, bei Gleichstand die nächste. v = [Sekunde ab b, Grün-Wahrscheinlichkeit, …] ist eine Zeitreihe bis e (kein Umlauf!).
 // Nutzen: (1) Grünbeginne der Stadt gehen als eigene Art o.c ins Lernen ein (halbes Gewicht, ab 3 eigenen Halten 0,2; Plausibilitätsprüfungen
-// rechnen ohne sie). (2) Vergleich mit dem, was wirklich passiert (Anfahren, Taste „Grün!“, Durchfahrt) für eine Rückmeldung an die Stadt.
+// rechnen ohne sie). (2) Vergleich mit dem, was wirklich passiert (Anfahren, Durchfahrt) für eine Rückmeldung an die Stadt.
 // Verglichen wird immer mit der letzten Prognose, die vor dem Ereignis veröffentlicht war. Quelle: BMVI / MDM (Daten verändert), mobilithek.info.
 const CITY_BOX=p=>p&&Math.abs(p.lat-51.34)<.2&&Math.abs(p.lon-12.37)<.3;
 let CITY={at:0,lat:0,lon:0,list:[],pub:null,busy:false,err:''};
-const CST0=()=>({since:Date.now(),halt:{n:0,ok:0,best:0,sa:0},taste:{n:0,ok:0,best:0,sa:0},durch:{n:0,ok:0,best:0},keine:0,aussen:0,obs:0,wid:{n:0,w:0,ex:[]},anl:{}});
+const CST0=()=>({since:Date.now(),halt:{n:0,ok:0,best:0,sa:0},durch:{n:0,ok:0,best:0},keine:0,aussen:0,obs:0,wid:{n:0,w:0,ex:[]},anl:{}});
 let CST=LS.get('gw_city',null)||CST0();
 // Unscharfe Prognose (02.12.): nachts/verkehrsabhängig liefert die Stadt oft nur Wahrscheinlichkeiten zwischen 0,1 und 0,9 → nicht lernen, nicht anzeigen, im Bericht getrennt
 function cFuzzy(g){const n=Math.floor(g.e-g.b);if(n<10)return true;let f=0,mx=0;for(let k=0;k<=n;k++){const p=cP(g,g.b+k);if(p==null)continue;if(p>.1&&p<.9)f++;if(k>=5&&p>mx)mx=p}return f/(n+1)>.3||mx<.9}
@@ -1882,7 +1867,7 @@ function cityAttach(a){if(!CITY.list.length||!CITY.pub||(a.stopT&&a.departT))ret
  if(!Object.keys(G).length){a.cityNone=1;return}a.cityNone=0;for(const k in G)G[k].fz=cFuzzy(G[k])?1:0;
  a.cg=a.turn&&a.turn!=='s'&&a.key&&cityOwn(keyWithTurn(keyBase(a.key),a.turn))?null:cityPickK(G,a.turn,a.key);   // Signalgruppe passend zur Abbiegerichtung (ohne Route: geradeaus); erkannte eigene Abbiegeampel: keine
  (a.cs||(a.cs=[])).push({pub,G});if(a.cs.length>6)a.cs.shift()}
-// Vergleich nach der Ampel. art: 'halt' (Grünbeginn aus dem Anfahren), 'taste' (Grünbeginn aus der Taste), 'durch' (Durchfahrt ohne Halt)
+// Vergleich nach der Ampel. art: 'halt' (Grünbeginn aus dem Anfahren), 'durch' (Durchfahrt ohne Halt)
 function cityEval(a,art,x){if(SIM.on||!a.cs||!a.cs.length)return null;const S=[...a.cs].reverse().find(s=>s.pub<=x-1);if(!S)return null;
  const R={};for(const k in S.G){const g=S.G[k];if(x<g.b||x>g.e){R[k]={aus:1};continue}
   if(art==='durch'){const p=cP(g,x);R[k]={p,ok:p>=.5};continue}
@@ -1895,7 +1880,7 @@ function cityEval(a,art,x){if(SIM.on||!a.cs||!a.cs.length)return null;const S=[.
  const g=S.G[a.cg],A=CST.anl[g.anl]||(CST.anl[g.anl]={name:g.name,n:0,ok:0});A.n++;if(m.ok)A.ok++;LS.set('gw_city',CST);cityInfo();
  return{art,grp:a.cg,anl:g.anl,ok:m.ok,abw:m.abw??null,p:m.p??null,vorlauf:Math.round(x-S.pub),spuren:Object.keys(R).length>1?Object.fromEntries(Object.entries(R).map(([k,r])=>[k,r.abw??r.p??null])):null}}
 // Vertrauen je Stadt-Gruppe (03.12., E): Ergebnis jedes Vergleichs [Zeit, 1 = Treffer / 0 = klar daneben] je Gruppe in gw_ctrust.
-// Klar daneben: Taste oder Anfahren ganz vorne (≤ 15 m) ≥ 8 s neben dem Grünbeginn, Durchfahrt bei p < 0,2. Treffer: cityEval ok.
+// Klar daneben: Anfahren ganz vorne (≤ 15 m) ≥ 8 s neben dem Grünbeginn, Durchfahrt bei p < 0,2. Treffer: cityEval ok.
 // Von den letzten 4 ≥ 2 klar daneben und mehr daneben als Treffer → Stadt-Prognose dieser Gruppe nicht anzeigen und nicht lernen
 // (Anzeige aus dem Gelernten, Hinweis „Stadt hier zuletzt ungenau“). Bahn fällig oder unscharf: kein Eintrag.
 let CTRUST=LS.get('gw_ctrust',{});
@@ -1922,7 +1907,7 @@ function cityLongOk(grp){const q=grp&&CQ.get(grp);return!!q&&!cityOwnBad(grp)&&q
 function cityFuzzOk(grp){const q=grp&&CQ.get(grp);return!!q&&!cityOwnBad(grp)&&q.zn>=KQ_N&&q.z10/q.zn>=KQ10&&q.z3/q.zn>=KQ3}
 function trustRec(a){if(SIM.on||a.tram||a.past||!a.cy)return;let ch=0;
  for(const r of a.cy){if(!r||!r.grp||r.aus||(r.unscharf&&!(a.pred&&a.pred.evt)))continue;let v=null;   // 09.12.: unscharfe Gruppe zählt, wenn ihr nächster Wechsel angezeigt wurde
-  if(r.ok)v=1;else if(r.art==='durch'&&r.p!=null&&r.p<.2)v=0;else if(r.abw!=null&&Math.abs(r.abw)>=8&&(r.art==='taste'||(a.stopD||99)<=15))v=0;
+  if(r.ok)v=1;else if(r.art==='durch'&&r.p!=null&&r.p<.2)v=0;else if(r.abw!=null&&Math.abs(r.abw)>=8&&(a.stopD||99)<=15)v=0;
   if(v==null)continue;const L=CTRUST[r.grp]||(CTRUST[r.grp]=[]);L.push([Math.round(Date.now()/1000),v]);CTRUST[r.grp]=L.slice(-8);ch=1;a.trust=(a.trust||[]).concat([[r.grp,v,cityBad(r.grp)]])}
  if(ch){const ks=Object.keys(CTRUST);if(ks.length>400)for(const k of ks.slice(0,ks.length-400))delete CTRUST[k];LS.set('gw_ctrust',CTRUST)}}
 // Grünbeginne der Stadt ins Lernen übernehmen (Hauptgruppe, alle Prognose-Stände, doppelte innerhalb 5 s nur einmal)
@@ -1946,19 +1931,17 @@ function cityHistApply(j,nAsk){let n=0,nk=0;const now0=Date.now();
   for(const ts of x.t){const t=+ts-CLK.off/1000;if(!L.some(y=>Math.abs(y-t)<5)){L.push(+t.toFixed(1));n++}}   // Serverzeit → Gerätezeit
   if(L.length>200){L.sort((a,b)=>a-b);o.c=L.slice(-200)}}
  if(n){CST.hist=(CST.hist||0)+n;LS.set('gw_city',CST);fitCache.clear();saveObs();renderLearn()}tripEv('stadtVerlauf',{ampeln:nAsk,zugeordnet:nk,gruenbeginne:n});return n}
-function cityInfo(){const el=$('cityInfo');if(!el)return;const f=x=>x.toFixed(1).replace('.',','),pc=(a,b)=>b?Math.round(a/b*100)+' %':'–',H=CST.halt,T=CST.taste,D=CST.durch,W=CST.wid;
+function cityInfo(){const el=$('cityInfo');if(!el)return;const f=x=>x.toFixed(1).replace('.',','),pc=(a,b)=>b?Math.round(a/b*100)+' %':'–',H=CST.halt,D=CST.durch,W=CST.wid;
  const parts=[];if(H.n)parts.push(`Grünbeginn beim Anfahren: ${H.ok} von ${H.n} höchstens 3 s daneben (${pc(H.ok,H.n)}), im Mittel ${f(H.sa/H.n)} s.`);
- if(T.n)parts.push(`Mit Taste „Grün!“: ${T.ok} von ${T.n} (${pc(T.ok,T.n)}), im Mittel ${f(T.sa/T.n)} s.`);
  if(D.n)parts.push(`Durchfahrten: ${D.ok} von ${D.n} laut Stadt bei Grün (${pc(D.ok,D.n)}).`);
  if(CST.unscharf)parts.push(`${CST.unscharf} Fälle mit unscharfer Prognose (meist nachts) nicht gewertet.`);
  if(W.n)parts.push(`Widersprüche im Datensatz (Zustand passt nicht zur Wahrscheinlichkeit): ${W.w} von ${W.n} (${pc(W.w,W.n)}).`);
  if(CST.obs||CST.hist)parts.push(`${(CST.obs||0)+(CST.hist||0)} Grünbeginne der Stadt ins Lernen übernommen${CST.hist?` (${CST.hist} aus dem Verlauf für Routen)`:''}.`);
  el.textContent=parts.length?parts.join(' '):'Noch keine Ampel mit Stadt-Prognose passiert.'+(CITY.err?' Letzter Abruf: '+CITY.err:'')}
-function cityReport(){const H=CST.halt,T=CST.taste,D=CST.durch,W=CST.wid,pc=(a,b)=>b?Math.round(a/b*100)+' %':'–',f=x=>x.toFixed(1).replace('.',','),dt=t=>new Date(t).toLocaleString('de-DE');
+function cityReport(){const H=CST.halt,D=CST.durch,W=CST.wid,pc=(a,b)=>b?Math.round(a/b*100)+' %':'–',f=x=>x.toFixed(1).replace('.',','),dt=t=>new Date(t).toLocaleString('de-DE');
  const L=['Grünwelle: Rückmeldung zur LSA-Schaltzeitprognose Leipzig (Mobilithek)',`Zeitraum: ${dt(CST.since)} bis ${dt(Date.now())}`,
   'Methode: Messung im Auto (iPhone-GPS). Verglichen wird mit der letzten Prognose, die vor dem Ereignis veröffentlicht war. Grünbeginn der Prognose = erste Sekunde mit probabiltyForGo ≥ 0,5. Zuordnung über Haltelinienposition und -richtung; bei mehreren Signalgruppen zählt die zur Fahrtrichtung passende (Verkehrsströme der Haltelinien: Route bzw. tatsächliche Fahrtrichtung, sonst geradeaus).','',
   `Grünbeginn aus dem Anfahren (GPS, Unsicherheit ca. 1–3 s): ${H.n} Fälle, davon ±3 s: ${H.ok} (${pc(H.ok,H.n)}), mittlere Abweichung ${H.n?f(H.sa/H.n):'–'} s; mit passender Signalgruppe irgendeines Fahrstreifens: ${H.best} (${pc(H.best,H.n)})`,
-  `Grünbeginn per Taste (Fahrer drückt bei Rot-Gelb): ${T.n} Fälle, davon ±3 s: ${T.ok} (${pc(T.ok,T.n)}), mittlere Abweichung ${T.n?f(T.sa/T.n):'–'} s`,
   `Durchfahrten ohne Halt: ${D.n}, davon laut Prognose Grün (p ≥ 0,5): ${D.ok} (${pc(D.ok,D.n)})`,
   `Ereignis außerhalb des Prognosezeitraums: ${CST.aussen}`,
   `Nicht gewertet, weil die Prognose unscharf war (über 30 % der Sekunden mit Wahrscheinlichkeit zwischen 0,1 und 0,9 oder nie über 0,9, meist nachts/verkehrsabhängig): ${CST.unscharf||0}`,
@@ -2035,53 +2018,6 @@ function cityModel(a,now){if(!set.city||!a||!a.cs||!a.cs.length)return null;cons
 const CITY_HOLD=8;
 function cityModelH(a,now){if(!set.city||!a)return null;const m=cityModel(a,now);if(m){a.lcm={m,t:now};return m}
  const l=a.lcm;if(!l||a.cdis||now-l.t>CITY_HOLD||now-l.m.city>185)return null;return{...l.m,hold:1}}
-// ---------- Taste „Grün!“ (Test) ----------
-// Im Stand vor einer Ampel meldet der Fahrer den Grünbeginn selbst. Das ist genauer als die Schätzung aus dem Losfahren (Reaktion, Schlange vor einem).
-// Absicherung: nur im Stand vor dem Ampelpunkt, Losfahren muss bis 10 s nach dem Druck folgen, Abweichung vom gelernten Takt höchstens ±3 s.
-// Ohne Takt wird der Druck vorgemerkt (o.k = [[Taste, Anfahr-Wert, 'g'|'q']]) und ersetzt den Anfahr-Wert erst, wenn der Takt feststeht
-// oder mindestens zwei vorgemerkte Drücke zu einem gemeinsamen Takt passen.
-// Gedrückt wird bei Rot-Gelb: das dauert in Deutschland für Autos fest 1 s (RiLSA). Grünbeginn = Druck + 1 s Rot-Gelb - ca. 0,5 s Reaktion.
-// So fällt die Reaktionszeit fast weg; wer erst bei Grün drückt, liegt 1 s daneben und bleibt damit noch innerhalb der ±3 s.
-const GRN_VOR=.5,GRN_TOL=3;
-let GRNS=LS.get('gw_grn',{ok:0,no:0,wait:0,d:[]});
-// Nur ganz vorne an der Haltelinie: OSM-Ampelpunkte liegen mal an der Haltelinie, mal mitten auf der Kreuzung. Darum merkt sich die App je Ampel-Richtung,
-// wie nah man dort schon gestanden hat (kleinster Halteabstand = vorderste Position), und zeigt die Taste nur bis 6 m dahinter (ein Auto ist ca. 5 m lang,
-// das zweite steht ca. 7–8 m weiter hinten). Ohne Erfahrung gilt bis 15 m vor dem Ampelpunkt, nie über 25 m. Bei schlechtem GPS (> 20 m) keine Taste.
-const grnFront=key=>{const L=(OBS[key]||{}).sd;return L&&L.length?Math.min(...L):null};
-function grnAtLine(key,d){if(cur&&cur.acc>20)return false;const f=grnFront(key);return d<=Math.min(25,f!=null?Math.max(f+6,8):15)}
-function grnPress(){const a=appr;if(!set.grn||!a||!a.stopT||a.departT||a.past||v>=1||!a.line)return;const t=Date.now()/1000;
- a.btnT=t;a.btnN=(a.btnN||0)+1;tripEv('grünTaste',a.id,a.key,{druck:hms(t),gruenBerechnet:hms(t+GRN_VOR),kmh:Math.round(v*36)/10,stehtSeit:Math.round(t-a.stopT)});render()}
-const hms=t=>{const d=new Date(t*1000);return d.toLocaleTimeString('de-DE')+','+Math.floor(d.getMilliseconds()/100)};
-function grnJudge(a,gsA,t){const gb=a.btnT+GRN_VOR,lag=a.departT-a.btnT,b={gb,diff:+(gsA-gb).toFixed(1),druck:hms(a.btnT),gruen:hms(gb)};a.btn=b;
- if(lag<-1||lag>10){b.st='verworfen (Losfahren passt nicht zum Druck)';return b}
- const m=fit(a.key,t,1);if(grnRef(m)){let dd=mod(gb-m.g0,m.C);if(dd>m.C/2)dd-=m.C;b.dd=+dd.toFixed(1);b.st=Math.abs(dd)<=GRN_TOL?'übernommen':'verworfen (passt nicht zum Takt)';return b}
- b.st='vorgemerkt';return b}
-// Takt sicher genug, um einen Druck zu verwerfen? (03.12.: Zweinaundorfer Str. Druck verworfen, obwohl die App „noch keine Schaltzeiten“ zeigte)
-// Sonst wird der Druck vorgemerkt statt verworfen.
-const grnRef=m=>!!(m&&m.ok&&m.conf>=.55&&m.sd<=3.5);
-// Vorgemerkte Drücke prüfen: passende ersetzen ihren Anfahr-Wert (kein doppeltes Zählen), unpassende fallen weg.
-function grnPending(key,t,b){const o=OBS[key];if(!o||!o.k||!o.k.length)return;
- const nN=sigNight(t),K=o.k.filter(x=>sigNight(x[0])===nN);if(!K.length)return;   // Tag und Nacht getrennt, wie beim Lernen
- const promote=x=>{const[gb,ga,kind]=x,L=o[kind]||[],i=L.lastIndexOf(ga);if(i>=0)L.splice(i,1);o.g.push(gb)};
- const near=(x,c,g0)=>{let dd=mod(x[0]-g0,c);if(dd>c/2)dd-=c;return Math.abs(dd)<=GRN_TOL};
- const m=fit(key,t,1);let ref=grnRef(m)?m:null;
- if(!ref&&nN)return;   // nachts ohne Takt (verkehrsabhängig): Drücke nicht gegeneinander prüfen und verwerfen, sondern vorgemerkt lassen (Fahrt 03.12.2026)
- if(!ref&&K.length>=2){const sub=new Set(K.map(x=>x[1])),f0=x=>sigNight(x)===nN&&!sub.has(x);
-  const G=[...o.g.filter(f0).map(x=>[x,1]),...(o.q||[]).filter(f0).map(x=>[x,.5]),...K.map(x=>[x[0],1])];
-  const f=fitCore(G,o.p.filter(x=>sigNight(x)===nN).map(x=>[x,1]),o.r.filter(([x])=>sigNight(x)===nN).map(([x,y])=>[x,y,1]));
-  if(f&&f.conf>.35&&f.wi>=1.8&&!f.amb&&K.filter(x=>near(x,f.C,f.g0)).length>=2)ref=f}
- // Unsicherer Takt (03.12.): passen mindestens 2 Drücke dazu, werden diese übernommen; unpassende bleiben vorgemerkt statt verworfen
- let weak=0;if(!ref&&m.ok&&K.filter(x=>near(x,m.C,m.g0)).length>=2){ref=m;weak=1}
- if(!ref)return;let n=0,d=0,mine=null;const done=[];
- for(const x of K){const okx=near(x,ref.C,ref.g0);if(okx){promote(x);n++;done.push(x)}else if(!weak){d++;done.push(x)}if(b&&Math.abs(x[0]-b.gb)<.05)mine=okx?1:weak?null:0}
- o.k=o.k.filter(x=>!done.includes(x));fitCache.clear();if(b&&mine!=null)b.st=mine?'vorgemerkt, jetzt übernommen':'vorgemerkt, verworfen';
- GRNS.ok+=n;GRNS.no+=d;GRNS.wait=Math.max(0,GRNS.wait-n-d);tripEv('grünTasteVorgemerkt',key,n,d);LS.set('gw_grn',GRNS);grnInfo()}
-function grnStat(b){if(b.st==='übernommen')GRNS.ok++;else if(b.st==='vorgemerkt')GRNS.wait++;else GRNS.no++;
- if(b.diff!=null&&!/^verworfen/.test(b.st)){GRNS.d.push(b.diff);GRNS.d=GRNS.d.slice(-200)}LS.set('gw_grn',GRNS);grnInfo()}
-function grnInfo(){const el=$('grnInfo');if(!el)return;const D=GRNS.d,n=GRNS.ok+GRNS.no+GRNS.wait;
- if(!n){el.textContent='Noch keine Tasten-Meldungen.';return}
- const avg=D.length?D.reduce((s,x)=>s+x,0)/D.length:0,ab=D.length?D.reduce((s,x)=>s+Math.abs(x),0)/D.length:0,f=x=>x.toFixed(1).replace('.',',');
- el.textContent=`Bisher ${n} Meldungen: ${GRNS.ok} übernommen, ${GRNS.wait} vorgemerkt, ${GRNS.no} verworfen.`+(D.length?` Die Erkennung am Losfahren lag im Mittel ${f(Math.abs(avg))} s ${avg>=0?'später':'früher'} als deine Taste (durchschnittlich ${f(ab)} s Unterschied).`:'')}
 // Standortsuche: Die ersten Werte nach „Fahrt starten“ sind oft nur grob (WLAN/Funkzelle, ±100 m bis einige km).
 // Früher wurde der Sprung zur ersten genauen Messung als Fahrt gewertet (z. B. 500 m in 1 s = 1.800 km/h) und der Pfeil
 // sauste quer über die Karte. Jetzt: Pfeil erst ab genauer Messung (±50 m; nach 12 s auch ±150 m, nach 30 s ±1 km),
@@ -2144,7 +2080,7 @@ function onFix(pos){
 const fmt=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 // Entfernung zur Haltelinie statt zum Ampelpunkt (Fahrt 14.12.2026: „Ampel in 10 m“, obwohl man vorne an der Haltelinie stand).
 // OSM-Ampelpunkte (und die Haltelinien-Punkte der Stadt) liegen oft 10–45 m hinter der Haltelinie, am Überweg oder Mast.
-// Die App kennt je Ampel-Richtung die vorderste Halteposition (kleinster Halteabstand, wie für die Taste „Grün!“). Ab 3 Halten
+// Die App kennt je Ampel-Richtung die vorderste Halteposition (kleinster Halteabstand). Ab 3 Halten
 // zählt die Anzeige ab dort (2 m Puffer, höchstens 50 m Abzug; gezählt wird der kleinste der letzten 12 Halte, ein Halt im Stau verschiebt also nichts); ohne Erfahrung wie bisher.
 // Unter 8 m zeigt sie „An der Ampel“ statt der kleinsten Stufe „10 m“.
 const LINE_N=3,LINE_MAX=50;
@@ -2152,7 +2088,6 @@ function lineFront(key){const L=(OBS[key]||{}).sd;return L&&L.length>=LINE_N?Mat
 function lineOff(key){const f=lineFront(key);return f==null?0:Math.min(LINE_MAX,Math.max(0,f-2))}
 const ampIn=d=>d<8?'An der Ampel':'Ampel in '+fmt(d);
 let lastTgt=null;
-function grnShow(on){const w=$('spdW'),b=$('grnBtn');on=!!on;w.classList.toggle('grn-on',on);if(!on)return;const done=!!(appr&&appr.btnT);b.classList.toggle('done',done);b.innerHTML=done?'Gemerkt ✓':'Grün!<small>bei Rot-Gelb</small>'}
 // Zeile über der Quelle: für welche Fahrtrichtung die Anzeige gilt, Grünpfeil-Schild, Rückgriff auf Geradeaus-Daten
 function tNote(m){const t=tgt&&tgt.turn,p=[];if(!m.city&&appr&&tgt&&tgt.s&&appr.id===tgt.s.id&&appr.cdis)p.push(appr.cdis==='ungeprüft'?'Stadt-Prognose hier noch ungeprüft':'Stadt hier nicht genau genug');if(t&&TURN_TXT[t])p.push('Für '+TURN_TXT[t]+(m&&m.fb?' (aus Geradeaus-Daten)':m&&m.own?' (eigenes Abbiegesignal)':''));
  if(tgt&&(t==='r'||!t)&&(tgt.rtr||rtrTag(VL.m)))p.push('Grünpfeil: nach Halt rechts frei');return p.length?p.join(' · ')+' · ':''}
@@ -2192,11 +2127,11 @@ function renderCore(){
  const now=Date.now()/1000,kmh=Math.round(v*3.6),max=Math.max(effLim()+10,30);
  $('spd').textContent=kmh;$('tMax').textContent=max+' km/h';$('ndl').style.left=Math.min(100,kmh/max*100)+'%';
  const sig=$('sig'),lamps=sig.querySelectorAll('i');
- if(!cur){grnShow(false);return}
- if(!tgt||!tgt.s){grnShow(false);$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
+ if(!cur)return
+ if(!tgt||!tgt.s){$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
  const dRaw=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s),dOff=lineOff(tgt.key),d=Math.max(0,dRaw-dOff),mL=fitTurn(tgt.key,now,tgt.sep),m0=(appr&&appr.id===tgt.s.id&&(cityModelH(appr,now)||ownModel(appr,now,mL)))||mL;lastTgt=tgt.s.id;if(tgtId!==tgt.s.id){tgtId=tgt.s.id;updateSigs()}
  const m=(m0.offN||m0.unkN)&&appr&&appr.id===tgt.s.id&&cityOn(appr,now)?{...m0,offN:false,unkN:false,irrN:true}:m0;
- const waiting=appr&&appr.id===tgt.s.id&&appr.stopT&&!appr.departT&&dRaw<60&&!appr.past;if(waiting)appr.line=grnAtLine(appr.key,dRaw);grnShow(waiting&&v<1&&set.grn&&appr.line);
+ const waiting=appr&&appr.id===tgt.s.id&&appr.stopT&&!appr.departT&&dRaw<60&&!appr.past;
  // Rückstau: Autos ab der gelernten Haltelinie zählen (sonst ab ca. Q_L m vor dem Ampelpunkt)
  const q=m.offN?null:queueAt(tgt.s,dOff?d+Q_L:dRaw,waiting);$('cd').parentElement.classList.toggle('qw',!!q);
  if(!m.ok){const o=merged(tgt.key)||{g:[],p:[]},gn=o.g.length,pn=o.p.length,qn=(o.q||[]).length,ow=OBS[tgt.key],oth=Math.max(0,gn+pn+qn-(ow?ow.g.length+ow.p.length+(ow.q||[]).length:0));
@@ -3186,7 +3121,6 @@ let tt;const toast=(m,ms)=>{const e=$('toast');e.textContent=m;e.classList.add('
 const closeSheets=()=>{document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));if(typeof healSoon==='function')healSoon()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('searchSheet').addEventListener('click',e=>{if(e.target.matches('[data-close]')){clearTimeout(qt);qn++}});
-$('grnBtn').addEventListener('pointerdown',e=>{e.preventDefault();grnPress()});$('grnBtn').onclick=e=>e.preventDefault();
 // Legende (14.12.2026): Tipp auf das Ampelsymbol, aber nicht während der Fahrt (ab ca. 11 km/h nur Hinweis), oder Einstellungen › Ampeln
 function openLeg(){const im=(lit,ring,o)=>`<img alt="" src="data:image/svg+xml;utf8,${encodeURIComponent(AMPEL(lit,ring))}"${o?` style="opacity:${o}"`:''}>`,A={l:[true,false],u:[false,false],t:[true,true],b:[false,false,.35]};
  document.querySelectorAll('#legSheet [data-amp]').forEach(e=>{const x=A[e.dataset.amp];e.innerHTML=im(...x)});
@@ -3216,7 +3150,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  document.querySelectorAll('[data-vwd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwd==set.vwd));
  document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.flow==set.flow));renderFlowInfo();
  document.querySelectorAll('[data-vlim]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vlim==set.vlim));
- document.querySelectorAll('[data-grn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.grn==set.grn));grnInfo();hitInfo();
+ hitInfo();
  document.querySelectorAll('[data-park]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.park==set.park));
  document.querySelectorAll('[data-city]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.city==set.city));cityInfo();
  renderVoices();renderCritSet();
@@ -3232,7 +3166,6 @@ document.addEventListener('click',e=>{const rc=e.target.closest('[data-rcrit]');
  const wq=e.target.closest('[data-wx]');if(wq){set.wx=+wq.dataset.wx;saveSet();renderSet();fetchWx(cur,true);drawWx()}
  const vw=e.target.closest('[data-vwd]');if(vw){set.vwd=+vw.dataset.vwd;saveSet();renderSet();if(set.vwd)loadVwd(true);else{drawVwd();$('alert').classList.remove('info')}}
  const pk=e.target.closest('[data-park]');if(pk){set.park=+pk.dataset.park;saveSet();renderSet()}
- const gq=e.target.closest('[data-grn]');if(gq){set.grn=+gq.dataset.grn;saveSet();renderSet();render()}
  const cq=e.target.closest('[data-city]');if(cq){set.city=+cq.dataset.city;saveSet();renderSet();render()}
  if(e.target.closest('#cityRep'))shareCity();
  if(e.target.closest('#cityDel')&&confirm('Zähler der Stadt-Prognose zurücksetzen? Die übernommenen Grünbeginne bleiben erhalten.')){CST=CST0();LS.set('gw_city',CST);cityInfo()}
@@ -3296,7 +3229,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
 $('paste').onclick=async()=>{let txt;try{txt=await navigator.clipboard.readText()}catch(e){toast('Einfügen nicht erlaubt. Bitte erneut tippen und „Einfügen“ bestätigen.',5000);return}
  try{importData(txt)}catch(err){impErr(err)}};
 $('reload').onclick=()=>{if(cur)loadSignals(cur,true);else toast('Erst Fahrt starten')};
-$('wipe').onclick=()=>{if($('wipe').dataset.sure){OBS={};GRNS={ok:0,no:0,wait:0,d:[]};LS.set('gw_grn',GRNS);REPS=[];saveObs();saveReps();fitCache.clear();drawReps();renderLearn();LEARNED=new Set();updateSigs();toast('Gelöscht');delete $('wipe').dataset.sure;$('wipe').textContent='Alle Daten löschen'}
+$('wipe').onclick=()=>{if($('wipe').dataset.sure){OBS={};REPS=[];saveObs();saveReps();fitCache.clear();drawReps();renderLearn();LEARNED=new Set();updateSigs();toast('Gelöscht');delete $('wipe').dataset.sure;$('wipe').textContent='Alle Daten löschen'}
  else{$('wipe').dataset.sure=1;$('wipe').textContent='Wirklich löschen?';setTimeout(()=>{delete $('wipe').dataset.sure;$('wipe').textContent='Alle Daten löschen'},4000)}};
 // ---------- Vollbild ----------
 const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches;
@@ -3399,7 +3332,7 @@ async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'
   let n=0;try{n=+sessionStorage.getItem('gw_upd')||0}catch(e){}if(n>2)return;try{sessionStorage.setItem('gw_upd',n+1)}catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
-if(location.hostname=='gw.test')window.__gw={OPS,fz:{buildRoute,computeOnRoute,pendTurns,cur:()=>cur,SIG:()=>SIG},own:{ownSig,fitTurn,cityOwn,cityAlt,cityBad,CQ,trustRec,cityBed,grnJudge,CT:()=>CTRUST,setCT:x=>{CTRUST=x},HYS:()=>HYS,tramHint,setTgt:(t,a,c)=>{tgt=t;appr=a;cur=c},cityOwnCheck,finalizeAppr,turnSep,keyWithTurn,CITY:()=>CITY,OBS:()=>OBS,setOBS:o=>{OBS=o;fitCache.clear();ownCache.clear()},keyBase},wende:{wendeCheck,incidents,W:()=>WENDE,SPD:()=>SPD,setV:(x,h)=>{v=x;heading=h}},bd:{isBd,SIG,setH:h=>{heading=h}},flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,parkingDest,flowBuf,flowRoute,routeCandsFlow,stauCheck,jamPass,jamInherit,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
+if(location.hostname=='gw.test')window.__gw={OPS,fz:{buildRoute,computeOnRoute,pendTurns,cur:()=>cur,SIG:()=>SIG},own:{ownSig,fitTurn,cityOwn,cityAlt,cityBad,CQ,trustRec,cityBed,CT:()=>CTRUST,setCT:x=>{CTRUST=x},HYS:()=>HYS,tramHint,setTgt:(t,a,c)=>{tgt=t;appr=a;cur=c},cityOwnCheck,finalizeAppr,turnSep,keyWithTurn,CITY:()=>CITY,OBS:()=>OBS,setOBS:o=>{OBS=o;fitCache.clear();ownCache.clear()},keyBase},wende:{wendeCheck,incidents,W:()=>WENDE,SPD:()=>SPD,setV:(x,h)=>{v=x;heading=h}},bd:{isBd,SIG,setH:h=>{heading=h}},flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,parkingDest,flowBuf,flowRoute,routeCandsFlow,stauCheck,jamPass,jamInherit,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
 if(window.__gw)Object.assign(window.__gw,{oepnv:{load:loadTrams,get:()=>TRAM,ico:stopIco,show:showTram,tile:loadTile,area:tramTiles,near:tramNear,via:tramVia,state:()=>tramState,rt:()=>RT,apply:rtApply,deps:nextDeps,render:renderTram},gpfCheck,cFuzzy,cEvt,cityEvtModel,cityModel,cityShortOk,cityFuzzOk,cityLacks,cityEval,cityLearn,setCity:(list,pub,lat,lon)=>{CITY={at:Date.now(),lat,lon,list,pub,busy:false,err:''};cityWid()},setOwn:(list,lat,lon)=>{OWNS={at:Date.now(),lat,lon,list,busy:false}},ownModel,cityDown,cst:()=>CST,histApply:(j,n)=>cityHistApply(j,n),cityRep:()=>cityReport(),setOpt:(k,x)=>{set[k]=x},render:()=>render(),src:()=>$('src').textContent,routeTurn,keyOf,fitTurn,cityPick,turnSep,junctionObs,pend:()=>PENDA.length,setVLm:m=>{VL.m=m}});
 if(window.__gw)Object.assign(window.__gw,{tramAhead,setNav:(R,sm)=>{NAV=R;if(R&&sm!=null)R.s=sm},rq:{queueEta,queueEtaR,set:o=>{if('v'in o)v=o.v;if('cur'in o)cur=o.cur;if('tgt'in o)tgt=o.tgt;if(o.reset)QS={id:null,t:0,st:false,s0:0,ok:false};if('qt'in o){QS.t=o.qt;QS.ok=true}if('qs0'in o){QS.id=tgt.s.id;QS.s0=o.qs0}if('qf'in o)qFast=o.qf;if('fit'in o)fitTurn=o.fit;NAV=null;appr=null;render();return{cd:$('cd').textContent,hint:$('hint').textContent,src:$('src').textContent,cls:$('sig').className,wrap:$('cd').parentElement.classList.contains('qw')}},ev:()=>TRIP?TRIP.ev.filter(e=>e[1]==='rückstau').length:0,evA:()=>TRIP?TRIP.ev.filter(e=>e[1]==='anzeige').map(e=>e.slice(2)):[],cityOn,sigNight,turnT:(R,rs)=>{const o=NAV,ot=tgt;NAV=R;tgt={rs};try{return qTurnBetween(0)}finally{NAV=o;tgt=ot}}}});
