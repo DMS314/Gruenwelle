@@ -488,7 +488,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='13.12.2026 · 2';
+const APP_VERSION='14.12.2026 · 1';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -644,13 +644,38 @@ async function flowRoute(R,s0=0,s1=Infinity,ms=5000){if(!flowOn()||FLOW.stop||!R
  for(let s=s0;;s+=150){const p=routeAt(R,Math.min(s,s1)),[x,y]=tileOf(p.lat,p.lon,FZ);T.set(x+'/'+y,[x,y]);if(s>=s1)break}
  if(T.size>40)return null;
  const all=await Promise.race([Promise.all([...T.values()].map(([x,y])=>flowTileSegs(x,y).catch(()=>[]))),new Promise(r=>setTimeout(()=>r(null),ms))]);if(!all)return null;
- const G=flowGrid(all.flat()),st=R.steps||[],D=25;let k=0,extra=0,exT=0,cl=0,hit=0,n=0,J=null,last=-1;const jams=[];
+ const G=flowGrid(all.flat()),st=R.steps||[],D=25;let k=0,extra=0,exT=0,cl=0,hit=0,n=0,J=null,last=-1;const jams=[],cls=[];
  const spm=s=>{while(k+1<st.length&&st[k+1].s<=s)k++;const x=st[k]&&st[k].st;return x&&x.distance>20&&x.duration>0?x.duration/x.distance:R.duration/Math.max(1,R.total)};
- for(let s=s0;s<s1;s+=D){const p=routeAt(R,s),q=routeAt(R,Math.min(s+D,end)),sg=flowAt(G,p,bearing(p,q),14),c=sg?sg.c:-1;n++;let ex=0;
-  if(sg){hit++;if(c===4){if(last!==4){ex=600;cl++}}else if(sg.l<.75)ex=D*spm(s)*(.75/Math.max(sg.l,.1)-1)}
+ for(let s=s0;s<s1;s+=D){const p=routeAt(R,s),q=routeAt(R,Math.min(s+D,end)),br=bearing(p,q),sg=flowAt(G,p,br,14);let c=sg?sg.c:-1;if(c===4){if(clOk(p.lat,p.lon,br))c=-1;else cls.push([p.lon,p.lat,Math.round(br)])}n++;let ex=0;
+  if(sg){hit++;if(c===-1){}else if(c===4){if(last!==4){ex=600;cl++}}else if(sg.l<.75)ex=D*spm(s)*(.75/Math.max(sg.l,.1)-1)}
   extra+=ex;if(c!==4)exT+=ex;last=c;
   if(c>=2){if(!J||s-J.s1>60){J={s0:s,s1:s+D,c,pts:[],ex:0,cl:0,exT:0};jams.push(J)}J.s1=s+D;J.c=Math.max(J.c,c);J.ex+=ex;if(c===4){if(!J.cl)J.cs=s;J.cl=1}else J.exT+=ex;J.pts.push([p.lon,p.lat])}}
- return{extra,exT,cl,jams:jams.filter(j=>j.s1-j.s0>=100||j.c>=3),hit,n,s0,s1,t:Date.now()}}
+ clSeen(cls);return{extra,exT,cl,cls,jams:jams.filter(j=>j.s1-j.s0>=100||j.c>=3),hit,n,s0,s1,t:Date.now()}}
+// Befahrene Sperrungen (Fahrt 14.12.2026, Zuckelhäuser Str.): TomTom meldete eine einseitige Sperrung in Fahrtrichtung (deckt sich mit der Stadt),
+// befahren ließ sie sich trotzdem; die App rechnete +10 Min und sagte „danach eine Sperrung“ an. Fährt man zügig (> 15 km/h) durch einen
+// gemeldeten Sperrabschnitt (einer der zuletzt berechneten Routen, auch abseits der eigenen), merkt sich die App die Stelle mit Fahrtrichtung 14 Tage
+// und zählt TomTom-Sperrungen dort in dieser Richtung (±60°, 40 m) nicht mehr. Seit Sperrungen umfahren werden (closureDetour), lernt sie so auch,
+// wenn man trotzdem hindurchfährt. Gegenrichtung zählt nicht: einseitige Sperrungen bleiben in der gesperrten Richtung bestehen.
+const CLOK_MS=14*864e5;let CLOK=LS.get("gw_clok",[]).filter(x=>Date.now()-x.t<CLOK_MS);
+const clOk=(lat,lon,br)=>CLOK.some(x=>dist(x,{lat,lon})<40&&(x.br==null||br==null||Math.abs(adiff(x.br,br))<60));
+let CLSEEN=[];   // zuletzt gemeldete Sperrpunkte aller berechneten Routen: [lon, lat, Richtung, Zeit]
+function clSeen(P){const now=Date.now();for(const p of P||[])if(!CLSEEN.some(q=>Math.abs(q[0]-p[0])<2e-4&&Math.abs(q[1]-p[1])<1.5e-4&&Math.abs(adiff(q[2],p[2]))<60))CLSEEN.push([p[0],p[1],p[2],now]);
+ CLSEEN=CLSEEN.filter(q=>now-q[3]<6*3600e3).slice(-400)}
+function clPass(p){if(!CLSEEN.length||SIM.on||v<4.2||(p.acc||0)>25||heading==null)return;const h=CLSEEN.find(([lo,la,br])=>dist(p,{lat:la,lon:lo})<15&&Math.abs(adiff(br,heading))<45);if(!h||clOk(h[1],h[0],h[2]))return;
+ CLOK.push({lat:h[1],lon:h[0],br:h[2],t:Date.now()});CLOK=CLOK.filter(x=>Date.now()-x.t<CLOK_MS).slice(-100);LS.set("gw_clok",CLOK);tripEv("sperrungBefahren",+h[1].toFixed(5),+h[0].toFixed(5),h[2],Math.round(v*3.6))}
+// Sperrungen laut TomTom umfahren (14.12.2026, Route nach Schloss Hohenprießnitz): Die App fuhr mitten durch die gemeldete Sperrung der B 107 bei Eilenburg
+// und rechnete pauschal 10 Min, Apple Maps umfuhr sie über Rödgen. Jetzt gehen die Sperrpunkte aller Vorschläge (nur in Fahrtrichtung, nicht als befahrbar
+// gelernt) wie die Sperrungen der Stadt an Valhalla; die Umfahrung kommt als eigener Vorschlag dazu. Solange es eine Route ohne Sperrung gibt, wählt die App
+// keine mit (rankRoutes); die Route durch die Sperrung bleibt mit ihren geschätzten +10 Min sichtbar.
+async function closureDetour(a,b,list,o={}){const P=[];for(const R of list)for(const p of(R.ft&&R.ft.cls)||[])if(!P.some(q=>Math.abs(q[0]-p[0])<3e-4&&Math.abs(q[1]-p[1])<2e-4))P.push(p);
+ if(!P.length)return[];
+ const BL=(o.L||incidents()).filter(x=>x.block),hit=new Set();for(const X of list)for(const x of incOn(X,BL))hit.add(x);
+ const bp=blockPolys([{lat:P[0][1],lon:P[0][0],pts:P},...hit],a,b);if(!bp.length)return[];
+ try{const rs=await fetchValhalla(a,b,{alt:1,heading:o.heading,excl:bp},o.ms||9000),out=[];
+  for(const r of rs||[]){try{const X=buildRoute(r,b);X.src='valhalla';X.clUm=1;timeAdj(X,TFAC);out.push(X)}catch(e){}}
+  await flowRank(out,4000);if(o.adj)out.forEach(o.adj);
+  tripEv('sperrUmfahrung',P.length,out.map(X=>[Math.round(X.total),Math.round(tT(X)),X.ft?X.ft.cl:null]),list.map(X=>Math.round(tT(X))));return out}
+ catch(e){tripEv('sperrUmfahrung',P.length,'Fehler');return[]}}
 const tT=R=>R.duration+(R.ft?R.ft.extra:0);   // Fahrzeit mit Verkehr
 async function flowRank(list,ms=5000){if(!flowOn()||!list.length)return;await Promise.all(list.map(R=>flowRoute(R,0,Infinity,ms).then(f=>{R.ft=f}).catch(()=>{})))}
 // B: Stauabschnitte der schnellsten Route wie Sperrungen an Valhalla geben (kleine Quadrate, ohne die ersten/letzten 150 m) und neu rechnen
@@ -660,15 +685,17 @@ async function flowDetour(a,b,list,o={}){const Rs=list.filter(R=>R.ft).sort((x,y
  const fake=J.map(j=>{const P=j.pts.filter(([lo,la])=>dist({lat:la,lon:lo},a)>150&&dist({lat:la,lon:lo},b)>150);if(!P.length)return null;const m=P[P.length>>1];return{lat:m[1],lon:m[0],pts:P}}).filter(Boolean);
  if(!fake.length)return[];const bp=blockPolys([...fake,...hit],a,b);if(!bp.length)return[];
  try{const rs=await fetchValhalla(a,b,{alt:1,heading:o.heading,excl:bp},o.ms||9000),out=[];
-  for(const r of rs||[]){try{const X=buildRoute(r,b);X.src='valhalla';X.stau=1;out.push(X)}catch(e){}}
+  for(const r of rs||[]){try{const X=buildRoute(r,b);X.src='valhalla';X.stau=1;timeAdj(X,TFAC);out.push(X)}catch(e){}}
   await flowRank(out,4000);if(o.adj)out.forEach(o.adj);tripEv('stauUmfahrung',J.length,Math.round(sum),out.map(X=>Math.round(tT(X))),Math.round(tT(R)));return out}catch(e){return[]}}
 // Routensuche mit Verkehr: Vorschläge bewerten, bei Stau zusätzlich eine Umfahrung suchen
 async function routeCandsFlow(a,b,o={}){const r=await routeCands(a,b,o);if(!flowOn()||!r.list.length)return r;
- await flowRank(r.list,o.fms||4000);if(o.adj)r.list.forEach(o.adj);if(o.detour!==false){const ex=await flowDetour(a,b,r.list,{...o,L:r.L});for(const X of ex)if(!r.list.some(Y=>sameRoute(Y,X)))r.list.push(X)}
+ await flowRank(r.list,o.fms||4000);if(o.adj)r.list.forEach(o.adj);
+ const[cx,ex]=await Promise.all([closureDetour(a,b,r.list,{...o,L:r.L,ms:o.detour===false?5000:9000}),o.detour!==false?flowDetour(a,b,r.list,{...o,L:r.L}):[]]);
+ for(const X of[...cx,...ex])if(!r.list.some(Y=>sameRoute(Y,X)))r.list.push(X)
  return r}
 // C: Stauwarnung unterwegs. Jede Minute die restliche Route prüfen; bei Stau neu rechnen und eine schnellere Route anbieten
 // (wird nur durch Tippen auf „Neue Route“ übernommen, „Bleiben“ behält die alte). Ohne schnellere Route nur eine Warnung.
-const STAU={t:0,busy:false,altT:0,key:'',said:new Set(),offer:null,tm:0};
+const STAU={t:0,busy:false,altT:0,key:'',said:[],offer:null,tm:0};
 async function stauCheck(){const R=NAV;if(!R||STAU.busy||!flowOn()||FLOW.stop||!cur||R.offN>0||rerouting||document.hidden||STAU.offer)return;
  if(Date.now()-STAU.t<60000)return;STAU.t=Date.now();STAU.busy=true;
  try{const f=await flowRoute(R,Math.max(0,R.s),Infinity,8000);if(!f||NAV!==R)return;R.fx={extra:f.extra,s:R.s};
@@ -683,7 +710,11 @@ async function stauCheck(){const R=NAV;if(!R||STAU.busy||!flowOn()||FLOW.stop||!
   list.forEach(computeOnRoute);const best=rankRoutes(list,L),alt=best[crit]||list[0],save=remT-tT(alt);
   tripEv('stau',Math.round(dTo),Math.round(sum),Math.round(save),alt.src||'',alt.stau?'umfahrung':'',sp.cl?'sperrung':'');
   if(save>=120&&save>=remT*.08){stauOffer(R,alt,save,dTo,min,sp);return}
-  if(!STAU.said.has(key)){STAU.said.add(key);
+  // Schon angesagt? (Fahrt 14.12.2026: derselbe Stau bei km 10,3–10,8 wurde 4× angesagt, weil der Schlüssel aus allen gerundeten
+  // Abschnitts-Anfängen kleine Verschiebungen als neuen Stau las.) Jetzt zählt die Lage des ersten Staus: innerhalb 700 m = derselbe;
+  // erneut nur, wenn er um mindestens 3 Minuten länger geworden ist.
+  const j0=(J[0].pts||[])[0],o0=j0?{lat:j0[1],lon:j0[0]}:null,sd=o0&&STAU.said.find(x=>dist(x,o0)<700);
+  if(o0&&(!sd||min>=sd.min+3)){if(sd)sd.min=min;else{STAU.said.push({...o0,min});STAU.said=STAU.said.slice(-50)}
    if(sp.cl){toast(`${stauTitle(dTo,min,sp)} · keine andere Route`);announce('vwd',`${sp.first?'Sperrung':'Stau'} in ${sayDist(dTo)}${sp.first?'':', danach eine Sperrung'}. Keine andere Route.`,0)}
    else{toast(`Stau in ${fmt(dTo)} · etwa +${min} Min · keine schnellere Route`);announce('vwd',`Stau in ${sayDist(dTo)}, etwa ${min} Minute${min==1?'':'n'} länger. Keine schnellere Route.`,0)}}}
  catch(e){}finally{STAU.busy=false}}
@@ -1293,7 +1324,7 @@ function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s
  if(due&&tgt&&tgt.s){if(appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
   // Nur Straßenbahnen ersetzen den Countdown; der Bus-Hinweis lässt die Ampelzeit stehen (Marco, 06.12.)
   const sig=$('sig'),cdEl=$('cd');if(!b.bus&&/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
-   const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);$('hint').textContent=`Ampel in ${fmt(d)} · kann jederzeit umschalten`;$('band').style.width='0'}}
+   const d=Math.max(0,((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s))-lineOff(tgt.key));$('hint').textContent=`${ampIn(d)} · kann jederzeit umschalten`;$('band').style.width='0'}}
  if(!due){const a=tramAhead(),sa=a?a.sig.id+'|'+a.L[0]+'|'+a.h+'|'+(a.live?1:0)+'|'+Math.round((a.d||0)/30):'';
   // Fahrtlog: Bahn an einer späteren Ampel [Ampel, Linie, Ziel, s bis zur Ampel, Echtzeit, Verspätung s, Haltestelle, Planzeit, Alter der Echtzeit s, Abstand m]
   if(sa!==tramSigA&&cur&&!SIM.on){tramSigA=sa;tripEv('bahnVoraus',...(a?[a.sig.id,a.L[0],a.h,Math.round(a.dt),a.live,a.d!=null?Math.round(a.d):null,a.stop,a.plan,a.rtAlter,Math.round(a.dist)]:[null]))}
@@ -1582,7 +1613,8 @@ function finalizeAppr(a,t){
  // Halt hinter dem Ampelpunkt (z. B. Vorfahrt gewähren bei ausgeschalteter/gelb blinkender Ampel): kein Rot, nichts lernen.
  // Kurzer Halt (< HALT_KURZ s): Losfahren zählt nur halb als Grünbeginn und ohne Rot-Intervall, voll erst, wenn es zum gelernten Takt passt.
  if(a.gpf){tripEv('grünpfeil',a.id,a.key,{grund:a.gpf})}   // nach Halt bei Rot rechts abgebogen: kein Grünbeginn
- else if(a.stopT&&a.departT&&a.stopD<60&&!a.past){(o.sd||(o.sd=[])).push(Math.round(a.stopD));o.sd=o.sd.slice(-12);const gsA=a.departT-1-Math.max(0,(a.stopD-12)/7)*2;let gs=gsA,full=a.departT-a.stopT>=HALT_KURZ;
+ else if(a.stopT&&a.departT&&a.stopD<60&&!a.past){(o.sd||(o.sd=[])).push(Math.round(a.stopD));o.sd=o.sd.slice(-12);const lf0=lineFront(a.key),gsA=a.departT-1-Math.max(0,(a.stopD-(lf0!=null?Math.min(lf0,LINE_MAX)+2:12))/7)*2;   // Autos davor ab gelernter Haltelinie (14.12.2026), sonst ab 12 m vor dem Ampelpunkt
+ let gs=gsA,full=a.departT-a.stopT>=HALT_KURZ;
   const b=a.btnT?grnJudge(a,gsA,t):null;if(b&&b.st==='übernommen'){gs=b.gb;full=true}
   if(!full){const m=fit(a.key,t,1);if(m.ok){let dd=mod(gs-m.g0,m.C);if(dd>m.C/2)dd-=m.C;full=Math.abs(dd)<=3}}
   if(full&&!(b&&b.st==='übernommen')&&ausreisser(o,a,gs,t,'halt'))full=false;
@@ -1819,7 +1851,9 @@ function cityModel(a,now){if(!set.city||!a||!a.cs||!a.cs.length)return null;cons
  const lang=!!g&&!g.fz&&cityLongOk(a.cg),kurz=!!g&&!lang&&(g.fz?cityFuzzOk(a.cg):cityShortOk(a.cg)),q=CQ.get(a.cg);
  // Warum keine Stadt-Sekunden: 'ungenau' = gemessen und zu ungenau, 'ungeprüft' = noch zu wenig Messungen
  a.cdis=!g||lang||kurz?false:(cityOwnBad(a.cg)||(q&&(q.n>=CQ_N||q.sn>=CQ_N||q.zn>=KQ_N)))?'ungenau':'ungeprüft';if(a.cdis)return null;
- if(now-S.pub>180||now>g.e-5)return null;
+ // Fahrt 14.12.2026 15:32: Nach einem Wechsel auf eine besser passende Signalgruppe enthielt der letzte Stand diese Gruppe nicht
+ // (g leer) und g.e brach die Anzeige ab (15 Fehler in 6 s). Ohne Gruppe im Stand: keine Stadt-Anzeige.
+ if(!g||now-S.pub>180||now>g.e-5)return null;
  if(!lang)return cityEvtModel(g,S.pub,now,!g.fz);
  const W=cWin(g),i=W.findIndex(w=>w[1]>now);if(i<0)return null;const w=W[i],st=W.filter(x=>!x[2]).map(x=>x[0]),df=[];for(let k=1;k<st.length;k++)df.push(st[k]-st[k-1]);df.sort((x,y)=>x-y);
  const G=Math.max(1,w[1]-w[0]);let C=df.length?df[df.length>>1]:2*(g.e-g.b);C=Math.max(C,G+Math.max(0,w[0]-now)+5);
@@ -1913,7 +1947,7 @@ function onFix(pos){
   else{if(cs!=null)fixLock=true;gv=cs!=null?Math.min(cs,70):fixLock?Math.max(0,dd-Math.max(pa,p.acc||0))/dt:0;v=v*0.4+gv*0.6}}}
  const hv=c.heading!=null&&!isNaN(c.heading)&&c.heading>=0&&v>2;if(hv)heading=c.heading;
  if(!lastMove)lastMove=p;else if(dist(lastMove,p)>8){if(!hv&&v>1.5&&dist(lastMove,p)>Math.max(8,(c.accuracy||10)*0.8))heading=bearing(lastMove,p);lastMove=p}
- prev=p;cur=p;accShow();SM.fixT=performance.now();if(SM.on&&v<1.2&&dist(SM,p)>Math.max(20,(p.acc||0)*1.5))SM.snap=true;DIAG.fixes++;DIAG.acc=c.accuracy;
+ prev=p;cur=p;accShow();clPass(p);SM.fixT=performance.now();if(SM.on&&v<1.2&&dist(SM,p)>Math.max(20,(p.acc||0)*1.5))SM.snap=true;DIAG.fixes++;DIAG.acc=c.accuracy;
  DIAG.gpsTxt='±'+Math.round(c.accuracy)+' m';$('gps').classList.toggle('warn',c.accuracy>30);if(!STR.name||c.accuracy>30)$('gps').textContent=DIAG.gpsTxt;
  applyView();
  if(Date.now()-sigDrawT>3000&&(!sigDrawAt||dist(p,sigDrawAt)>80||(heading!=null&&sigDrawH!=null&&Math.abs(adiff(heading,sigDrawH))>30)))updateSigs();
@@ -1941,6 +1975,15 @@ function onFix(pos){
  checkAlerts(p);checkCams(p);render();if(set.wx)fetchWx(p);tripRec(p,c)}
 // ---------- Anzeige ----------
 const fmt=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+// Entfernung zur Haltelinie statt zum Ampelpunkt (Fahrt 14.12.2026: „Ampel in 10 m“, obwohl man vorne an der Haltelinie stand).
+// OSM-Ampelpunkte (und die Haltelinien-Punkte der Stadt) liegen oft 10–45 m hinter der Haltelinie, am Überweg oder Mast.
+// Die App kennt je Ampel-Richtung die vorderste Halteposition (kleinster Halteabstand, wie für die Taste „Grün!“). Ab 3 Halten
+// zählt die Anzeige ab dort (2 m Puffer, höchstens 50 m Abzug; gezählt wird der kleinste der letzten 12 Halte, ein Halt im Stau verschiebt also nichts); ohne Erfahrung wie bisher.
+// Unter 8 m zeigt sie „An der Ampel“ statt der kleinsten Stufe „10 m“.
+const LINE_N=3,LINE_MAX=50;
+function lineFront(key){const L=(OBS[key]||{}).sd;return L&&L.length>=LINE_N?Math.min(...L):null}
+function lineOff(key){const f=lineFront(key);return f==null?0:Math.min(LINE_MAX,Math.max(0,f-2))}
+const ampIn=d=>d<8?'An der Ampel':'Ampel in '+fmt(d);
 let lastTgt=null;
 function grnShow(on){const w=$('spdW'),b=$('grnBtn');on=!!on;w.classList.toggle('grn-on',on);if(!on)return;const done=!!(appr&&appr.btnT);b.classList.toggle('done',done);b.innerHTML=done?'Gemerkt ✓':'Grün!<small>bei Rot-Gelb</small>'}
 // Zeile über der Quelle: für welche Fahrtrichtung die Anzeige gilt, Grünpfeil-Schild, Rückgriff auf Geradeaus-Daten
@@ -1984,17 +2027,18 @@ function renderCore(){
  const sig=$('sig'),lamps=sig.querySelectorAll('i');
  if(!cur){grnShow(false);return}
  if(!tgt||!tgt.s){grnShow(false);$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
- const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s),mL=fitTurn(tgt.key,now,tgt.sep),m0=(appr&&appr.id===tgt.s.id&&(cityModelH(appr,now)||ownModel(appr,now,mL)))||mL;lastTgt=tgt.s.id;if(tgtId!==tgt.s.id){tgtId=tgt.s.id;updateSigs()}
+ const dRaw=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s),dOff=lineOff(tgt.key),d=Math.max(0,dRaw-dOff),mL=fitTurn(tgt.key,now,tgt.sep),m0=(appr&&appr.id===tgt.s.id&&(cityModelH(appr,now)||ownModel(appr,now,mL)))||mL;lastTgt=tgt.s.id;if(tgtId!==tgt.s.id){tgtId=tgt.s.id;updateSigs()}
  const m=(m0.offN||m0.unkN)&&appr&&appr.id===tgt.s.id&&cityOn(appr,now)?{...m0,offN:false,unkN:false,irrN:true}:m0;
- const waiting=appr&&appr.id===tgt.s.id&&appr.stopT&&!appr.departT&&d<60&&!appr.past;if(waiting)appr.line=grnAtLine(appr.key,d);grnShow(waiting&&v<1&&set.grn&&appr.line);
- const q=m.offN?null:queueAt(tgt.s,d,waiting);$('cd').parentElement.classList.toggle('qw',!!q);
+ const waiting=appr&&appr.id===tgt.s.id&&appr.stopT&&!appr.departT&&dRaw<60&&!appr.past;if(waiting)appr.line=grnAtLine(appr.key,dRaw);grnShow(waiting&&v<1&&set.grn&&appr.line);
+ // Rückstau: Autos ab der gelernten Haltelinie zählen (sonst ab ca. Q_L m vor dem Ampelpunkt)
+ const q=m.offN?null:queueAt(tgt.s,dOff?d+Q_L:dRaw,waiting);$('cd').parentElement.classList.toggle('qw',!!q);
  if(!m.ok){const o=merged(tgt.key)||{g:[],p:[]},gn=o.g.length,pn=o.p.length,qn=(o.q||[]).length,ow=OBS[tgt.key],oth=Math.max(0,gn+pn+qn-(ow?ow.g.length+ow.p.length+(ow.q||[]).length:0));
-  if(m.offN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Nachts vermutlich aus · Vorfahrt beachten'}
+  if(m.offN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=ampIn(d);$('hint').textContent='Nachts vermutlich aus · Vorfahrt beachten'}
   else if(waiting){sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));$('cd').textContent='Rot · du wartest';$('hint').textContent='Die App merkt sich, wann es grün wird'}
-  else if(q){sig.className='sig unk q';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;$('hint').textContent=`Ampel in ${fmt(d)} · Abstand halten`;if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d)})}
-  else if(m.unkN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Nachts unbekannt · vorausschauend fahren'}
-  else if(m.irrN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent='Nachts verkehrsabhängig · schaltet unregelmäßig'}
-  else{sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Ampel in '+fmt(d);$('hint').textContent=m.own?'Eigenes Abbiegesignal · App lernt es':'Noch keine Schaltzeiten · vorausschauend fahren'}
+  else if(q){sig.className='sig unk q';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;$('hint').textContent=`${ampIn(d)} · Abstand halten`;if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d)})}
+  else if(m.unkN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=ampIn(d);$('hint').textContent='Nachts unbekannt · vorausschauend fahren'}
+  else if(m.irrN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=ampIn(d);$('hint').textContent='Nachts verkehrsabhängig · schaltet unregelmäßig'}
+  else{sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=ampIn(d);$('hint').textContent=m.own?'Eigenes Abbiegesignal · App lernt es':'Noch keine Schaltzeiten · vorausschauend fahren'}
   $('src').textContent=tNote(m)+(gn||pn?`Lernt: ${gn} Halt${gn==1?'':'e'}${qn?` · ${qn}× angerollt`:''} · ${pn} Durchfahrt${pn==1?'':'en'}${oth?` (${oth} von anderen)`:''}${m.nJ?` · ${m.nJ}\u00a0von der Kreuzung`:''}`:m.nJ?`Lernt über die Kreuzung: ${m.nJ}\u00a0Beobachtungen`:'Erste Fahrt hier, App lernt mit');$('band').style.width='0';return}
  const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),sek=!!m.city,ca=sek&&canAdvise(m);sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList.contains(ph.st)));
  // Ehrliche Anzeige (10.12.2026, Weg A): Sekunden und Tempoband nur aus geprüfter Stadt-Prognose. Gelerntes und Server-Takt lagen am 10.12. 5 von 6 Mal
@@ -2002,7 +2046,7 @@ function renderCore(){
  const tend=!sek&&canAdvise(m)?(lf<=8?'wechselt bald':ph.st=='g'?'eher Grün':'eher Rot'):'';   // unsicher (08.12.): keine Lampe leuchten lassen, nur der Text zeigt die Schätzung
  // Unregelmäßige (verkehrsabhängige) Ampel: statt einer Sekunde das Zeitfenster zeigen, in dem es meist umschaltet
  const wide=!ca&&(m.whi||0)-(m.wlo||0)>=4,rg=()=>{const x=Math.max(1,Math.round(ph.left+m.wlo)),y=Math.max(x,Math.round(ph.left+m.whi));return y-x>=2?x+'–'+y:''+x},tx=wide?rg():lf;
- $('cd').textContent=sek?'ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`):tend||'Ampel in '+fmt(d);
+ $('cd').textContent=sek?'ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`):tend||ampIn(d);
  if(appr&&appr.id===tgt.s.id&&!appr.pred)appr.pred={t:now,C:m.C,g0:m.g0,G:m.G,conf:m.conf,wlo:m.wlo||0,whi:m.whi||0,fenster:wide,adv:ca,stadt:!!m.city,srv:!!m.srv,evt:m.evt||null,sek,tend:tend||null,
   // Messung (13.12.2026): Alter des Stadt-Stands beim ersten Anzeigen und Sekunden seit Erkennen der Ampel, für den Vergleich vorher/nachher im Fahrtprotokoll
   alter:m.city?Math.round(now-m.city):null,ab:appr.ts?+(now-appr.ts).toFixed(1):null,uhr:CLK.off};
@@ -2016,17 +2060,17 @@ function renderCore(){
  else{$('src').textContent=tNote(m)+`${m.n}\u00a0Beobachtungen${m.nJ?` (${m.nJ}\u00a0von der Kreuzung)`:''}${m.nC?` +\u00a0${m.nC}\u00a0Stadt`:''} · ${relText(m)} · Umlauf ${m.C}\u00a0s${m.prog&&m.prog!=='alle Zeiten'?' · '+(m.prog.startsWith('um')?'gelernt '+m.prog:'Programm '+m.prog):''}`}
  // Rückstau: Ampel blass, statt der Ampelzeit die geschätzte Grünphase, in der man selbst über die Haltelinie kommt
  if(q){const e=queueEtaR(m,q.n,now);sig.className='sig est q';$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;
-  $('hint').textContent=sek?`Durch: ${qPhase(e.lo,e.hi)}\u00a0· ${qTime(e.eta)}`:tend?`Durch: ${qPhase(e.lo,e.hi)}\u00a0(geschätzt)`:`Ampel in ${fmt(d)} · Abstand halten`;$('band').style.width='0';
+  $('hint').textContent=sek?`Durch: ${qPhase(e.lo,e.hi)}\u00a0· ${qTime(e.eta)}`:tend?`Durch: ${qPhase(e.lo,e.hi)}\u00a0(geschätzt)`:`${ampIn(d)} · Abstand halten`;$('band').style.width='0';
   $('src').textContent=`Ampel vorne: ${sek?(ph.st=='g'?`Grün noch ${tx}\u00a0s`:`Grün in ${tx}\u00a0s`):tend||'keine sichere Prognose'}\u00a0· `+(m.city?'Stadt Leipzig':m.srv?'Server-Takt':`aus\u00a0${m.n}\u00a0Beobachtungen`);
   if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d),phase:e.k,lo:e.lo,hi:e.hi,eta:e.eta,ampel:ph.st,rest:lf});renderStats();return}
  // Schaltet nach Bedarf: Stadt-Prognose sagt lange Rot, die Ampel schaltet aber oft schon, wenn jemand wartet
  if(m.city&&ph.st!=='g'&&lf>20&&cityBed(tgt.key)){const w=bedWait(tgt.key);sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Schaltet nach Bedarf';
-  $('hint').textContent=`Ampel in ${fmt(d)} · `+(w?`grün meist nach ~${w}\u00a0s Warten`:'Stadt-Zeit unsicher, vorausschauend fahren');$('band').style.width='0';renderStats();return}
- if(!sek){$('hint').textContent=tend?`Ampel in ${fmt(d)} · nur geschätzt`:`Ampel in ${fmt(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher'}, vorausschauend fahren`;$('band').style.width='0'}
- else if(!ca){$('hint').textContent=`Ampel in ${fmt(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher, vorausschauend fahren'}`;$('band').style.width='0'}
- else if(a){const lo=Math.round(a.lo*3.6),hi=Math.round(a.hi*3.6);$('hint').textContent=`Ampel in ${fmt(d)} · ${lo==hi?lo:lo+'–'+hi} km/h für Grün`;
+  $('hint').textContent=`${ampIn(d)} · `+(w?`grün meist nach ~${w}\u00a0s Warten`:'Stadt-Zeit unsicher, vorausschauend fahren');$('band').style.width='0';renderStats();return}
+ if(!sek){$('hint').textContent=tend?`${ampIn(d)} · nur geschätzt`:`${ampIn(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher'}, vorausschauend fahren`;$('band').style.width='0'}
+ else if(!ca){$('hint').textContent=`${ampIn(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher, vorausschauend fahren'}`;$('band').style.width='0'}
+ else if(a){const lo=Math.round(a.lo*3.6),hi=Math.round(a.hi*3.6);$('hint').textContent=`${ampIn(d)} · ${lo==hi?lo:lo+'–'+hi} km/h für Grün`;
   $('band').style.left=lo/max*100+'%';$('band').style.width=Math.max(2,(hi-lo)/max*100)+'%'}
- else{$('hint').textContent=`Ampel in ${fmt(d)} · ausrollen lassen`;$('band').style.width='0'}
+ else{$('hint').textContent=`${ampIn(d)} · ausrollen lassen`;$('band').style.width='0'}
  renderStats()}
 // Übliche eigene Wartezeit an einer Ampel-Richtung (Median der Rot-Zeiten eigener Halte, ab 2 Halten), auf 5 s gerundet
 const bedWait=k=>{const o=OBS[k],r=o&&o.r?o.r.slice(-10).map(x=>x[1]-x[0]).filter(x=>x>0&&x<300).sort((a,b)=>a-b):[];return r.length>=2?Math.max(5,Math.round(r[r.length>>1]/5)*5):0};
@@ -2350,6 +2394,22 @@ function settleSoft(jobs,soft){return new Promise(res=>{const out=jobs.map(()=>(
  const fin=()=>{if(done)return;done=true;clearTimeout(tm);res(out.map(x=>({...x})))};if(!left)return fin();
  jobs.forEach((p,i)=>p.then(v=>{out[i]={status:'fulfilled',value:v}},e=>{out[i]={status:'rejected',reason:e}}).then(()=>{left--;if(!left)return fin();
   if(soft&&!tm&&out.some(x=>x.status==='fulfilled'&&x.value&&x.value.length))tm=setTimeout(fin,Math.max(600,soft-(Date.now()-t0)))}))})}
+// Grundzeit je Abschnitt (14.12.2026, Route nach Schloss Hohenprießnitz: App 1 h 05, Apple Maps 53 Min). Valhalla rechnet rund 1,2× langsamer als OSRM.
+// In Leipzig passte Valhalla (13.12.: 17,6 Min geschätzt, 17 gefahren), über Land war es zu langsam (B 87 46 statt 54 km/h, Zscheppliner Straße 27 km/h;
+// Weg über Rödgen: Valhalla 61 Min, OSRM 47 + TomTom 8 = 55, Apple 53). Bisher wurden alle OSRM-Zeiten auf Valhalla hochgerechnet und der TomTom-Stau
+// kam noch obendrauf, die Vorsicht zählte über Land also doppelt. Jetzt: im Stadtverkehr (dichte Ampeln laut Ampeldatei: Leipzig mit Taucha, Markkleeberg,
+// Schkeuditz …) Valhalla-Zeit, außerhalb OSRM-Zeit. OSRM-Abschnitte in der Stadt × f, Valhalla-Abschnitte außerhalb ÷ f; f = Verhältnis der schnellsten
+// Vorschläge beider Dienste (wie bisher), sonst der zuletzt gemessene Wert (anfangs 1,2). Ohne Ampeldatei zählt alles als Stadt (wie bisher).
+const TF0=1.2;let TFAC=TF0;const CG={n:-1,G:null};
+function cityGrid(){if(CG.n===SIG.size)return CG.G;CG.n=SIG.size;const G=new Map();let k=0;
+ for(const x of SIG.values()){if(!x.f)continue;k++;const c=Math.floor(x.lat/.01)+'_'+Math.floor(x.lon/.015);G.set(c,(G.get(c)||0)+1)}CG.G=k?G:null;return CG.G}
+// Stadtverkehr: mindestens 4 Ampeln der Ampeldatei im Umkreis von rund 1,5 km (3×3 Zellen à ~1 km)
+function cityPt(p){const G=cityGrid();if(!G)return true;const y=Math.floor(p.lat/.01),x=Math.floor(p.lon/.015);let n=0;
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)n+=G.get((y+i)+'_'+(x+j))||0;return n>=4}
+function timeAdj(R,f){if(!R||R.tAdj||!R.steps)return R;R.tAdj=1;f=f>.6&&f<2.5?f:TF0;const osrm=R.src==='osrm';let d0=0,d1=0,tc=0;
+ for(const x of R.steps){const st=x.st,L=st.distance||0,t=st.duration||0;if(!(t>0))continue;const n=Math.max(1,Math.round(L/250));let c=0;
+  for(let i=0;i<n;i++)if(cityPt(routeAt(R,x.s+(i+.5)*L/n)))c++;const fc=c/n,k=osrm?fc*f+(1-fc):fc+(1-fc)/f;d0+=t;d1+=t*k;tc+=t*fc;st.duration=t*k}
+ if(d0>0)R.duration*=d1/d0;R.tCity=d0?+(tc/d0).toFixed(2):null;R.tf=+f.toFixed(3);return R}
 async function routeCands(a,b,o={}){const crit=o.crit,ms=o.ms||15000,L=incidents(),ex=exclPolys(a,b,L),want=k=>!crit||crit===k,BL=L.filter(x=>x.block);
  const jt=[];let rounds=0,fac=null;const fwOk=R=>{if(o.heading==null)return true;const b0=startBrg(R);return b0==null||Math.abs(adiff(b0,o.heading))<=110};
  const build=list=>{const Rs=[];for(const r of list){try{const R=buildRoute(r,b);R.src=r._src;Rs.push(R)}catch(e){}}return Rs};
@@ -2363,21 +2423,24 @@ async function routeCands(a,b,o={}){const crit=o.crit,ms=o.ms||15000,L=incidents
   else if(crit==='avoid')J('val',fetchValhalla(a,b,{alt:2,heading:hd,excl:E()},ms));
   if(!osrm)J('osrm',fetchOsrm(a,b,2,ms,hd));
   const oi=kinds.indexOf('osrm'),res=await settleSoft(jobs,o.soft),nv=[];rounds=round+1;
-  res.forEach((r,i)=>{if(r.status==='pending'){if(o.late)jobs[i].then(v=>{if(!v||!v.length)return;let Rs=build(v);if(i===oi&&fac)Rs.forEach(R=>R.duration*=fac);Rs=Rs.filter(fwOk);if(Rs.length)o.late(Rs,kinds[i])}).catch(()=>{});return}
+  res.forEach((r,i)=>{if(r.status==='pending'){if(o.late)jobs[i].then(v=>{if(!v||!v.length)return;let Rs=build(v);Rs.forEach(R=>timeAdj(R,fac||TFAC));Rs=Rs.filter(fwOk);if(Rs.length)o.late(Rs,kinds[i])}).catch(()=>{});return}
    if(r.status!=='fulfilled'||!r.value)return;if(i===oi)osrm=build(r.value);else nv.push(...r.value)});
   if(!osrm)osrm=[];
   if(nv.length||!val.length)val=build(nv);
   const hit=new Set(blocked);for(const R of val)for(const x of incOn(R,BL))hit.add(x);
   if(hit.size===blocked.length||!val.length||Date.now()-t0>ms*1.5)break;blocked=[...hit];tripEv('sperre',blocked.map(x=>x.title||x.n))}
- // OSRM-Zeiten an Valhalla angleichen (Valhalla rechnet Stadtverkehr vorsichtiger), damit „schnellste“ fair verglichen wird
- if(val.length&&osrm.length){const f=Math.min(...val.map(r=>r.duration))/Math.min(...osrm.map(r=>r.duration));if(f>.6&&f<2.5){fac=f;osrm.forEach(R=>R.duration*=f)}}
+ // Zeiten beider Dienste angleichen, damit „schnellste“ fair verglichen wird: Stadt wie Valhalla, außerhalb wie OSRM (timeAdj, 14.12.2026)
+ if(val.length&&osrm.length){const f=Math.min(...val.map(r=>r.duration))/Math.min(...osrm.map(r=>r.duration));if(f>.6&&f<2.5)fac=f}
+ if(fac)TFAC=fac;[...val,...osrm].forEach(R=>timeAdj(R,fac||TFAC));
  let list=[...val,...osrm];
  // Routen, die gleich zu Beginn wenden (Richtung am Start >110° gegen die Fahrtrichtung), nur nehmen, wenn es keine andere gibt
  if(o.heading!=null&&list.length>1){const fw=list.filter(fwOk);if(fw.length&&fw.length<list.length){tripEv('wende',list.length-fw.length);list=fw}}
  return{list,L,jt,rounds}}
 // Richtung der ersten rund 30 m einer Route
 function startBrg(R){const ll=R&&R.ll;if(!ll||ll.length<2)return null;const a={lat:ll[0][0],lon:ll[0][1]};for(let i=1;i<ll.length;i++){const b={lat:ll[i][0],lon:ll[i][1]};if(dist(a,b)>=30||i==ll.length-1)return dist(a,b)<8?null:bearing(a,b)}return null}
-function rankRoutes(Rs0,L){Rs0.forEach(R=>routeMetrics(R,L));const free=Rs0.filter(R=>!R.m.block.length),Rs=free.length?free:Rs0;Rs0.forEach(R=>R.best=[]);const tMin=Math.min(...Rs.map(R=>R.m.t)),best={};
+function rankRoutes(Rs0,L){Rs0.forEach(R=>routeMetrics(R,L));
+ // gesperrt laut Stadt (block) oder laut TomTom (fcl, nicht als befahrbar gelernt): nur, wenn es keine Route ohne gibt (TomTom ab 14.12.2026)
+ const free=Rs0.filter(R=>!R.m.block.length),open=free.filter(R=>!R.m.fcl),Rs=open.length?open:free.length?free:Rs0;Rs0.forEach(R=>R.best=[]);const tMin=Math.min(...Rs.map(R=>R.m.t)),best={};
  for(const[k]of critsNow()){let b=null;for(const R of Rs){if(k!=='fast'&&R.m.t>tMin*1.6+120)continue;if(!b||critScore(k,R.m)<critScore(k,b.m))b=R}if(b)best[k]=b}
  Rs.forEach(R=>R.best=critsNow().map(c=>c[0]).filter(k=>best[k]===R));return best}
 // Vorschau: Kandidaten holen, doppelte entfernen, je Merkmal die beste Route kennzeichnen
@@ -2413,9 +2476,10 @@ function renderPreview(){const R=PREVIEW;if(!R)return;const L=incidents();const 
  $('pvRoutes').innerHTML=PVR.map((x,i)=>{const m=x.m,inc=m.inc.length;
   const r2=[m.sigKnown||x.onRoute?`${m.sig} Ampel${m.sig==1?'':'n'}${m.learned?` (${m.learned} gelernt)`:''}`:'Ampeln …',`${m.turns} Abbiegung${m.turns==1?'':'en'}${m.left?` (${m.left} links)`:''}`,
    m.hw>500?`${(m.hw/1000).toFixed(m.hw<10000?1:0).replace('.',',')} km Autobahn`:'',m.fuel!=null?`≈ ${m.fuel.toFixed(1).replace('.',',')} l`:''].filter(Boolean).join(' · ');
-  const tr=m.tf==null?'':m.fcl?`<span class="w" style="color:#e5484d;font-weight:600">Sperrung${m.tfT>=60?` · Verkehr +${Math.round(m.tfT/60)} Min`:''}${x.stau?' · umfährt Stau':''}</span>`:m.tf>=60?`<span class="w" style="color:${m.jams?'#e5484d':'#ff9800'};font-weight:600">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w" style="color:#21b35b">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
+  const tr=m.tf==null?'':m.fcl?`<span class="w" style="color:#e5484d;font-weight:600">Sperrung laut TomTom (+${10*m.fcl} Min geschätzt)${m.tfT>=60?` · Verkehr +${Math.round(m.tfT/60)} Min`:''}${x.stau?' · umfährt Stau':''}</span>`:m.tf>=60?`<span class="w" style="color:${m.jams?'#e5484d':'#ff9800'};font-weight:600">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w" style="color:#21b35b">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
+  const um=x.clUm&&!m.fcl?`<span class="w" style="color:#21b35b;font-weight:600">umfährt Sperrung</span>`:'';
   return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span>${x.best.map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
-   <div class="r2">${esc(r2)}${tr}${m.block.length?`<span class="w" style="color:#e5484d;font-weight:600">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
+   <div class="r2">${esc(r2)}${tr}${um}${m.block.length?`<span class="w" style="color:#e5484d;font-weight:600">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
  const n=R.m?R.m.learned:0;
  $('pvLearn').textContent=loading?'Ampeln entlang der Routen werden geladen …':R.onRoute&&R.onRoute.length?`${n} von ${R.onRoute.length} Ampeln mit gelernten Schaltzeiten. Die übrigen lernt die App auf dieser Fahrt mit.`:'Keine Ampeln auf dieser Route gefunden.';
  drawAlts()}
@@ -2445,10 +2509,11 @@ async function previewAdd(seq,Rs){if(seq!==PVseq||!PREVIEW||NAV)return;const add
 let PVman=false;
 async function flowPreview(a,b,hd){if(!flowOn()||!PVR.length)return;const my=PVR,same=()=>PVR===my&&PREVIEW&&!NAV;
  await flowRank(my,6000);if(!same())return;renderPreview();
- const ex=await flowDetour(a,b,my,{heading:hd});if(!same())return;const add=ex.filter(X=>!PVR.some(Y=>sameRoute(Y,X)));
+ const[cx,ex]=await Promise.all([closureDetour(a,b,my,{heading:hd}),flowDetour(a,b,my,{heading:hd})]);if(!same())return;
+ const add=[...cx,...ex].filter((X,i,A)=>!PVR.some(Y=>sameRoute(Y,X))&&!A.slice(0,i).some(Y=>sameRoute(Y,X)));
  if(add.length){add.forEach(computeOnRoute);PVR.push(...add);loadRouteSignals(add)}
  const best=rankRoutes(PVR,incidents());if(!PVman&&best[PVC])PREVIEW=best[PVC];
- tripEv('routesVerkehr',PVR.map(R=>[R.src,Math.round(R.duration),R.ft?Math.round(R.ft.extra):null,R.ft?R.ft.jams.length:null,R.stau?1:0,R.best.join('+')]));renderPreview()}
+ tripEv('routesVerkehr',PVR.map(R=>[R.src,Math.round(R.duration),R.ft?Math.round(R.ft.extra):null,R.ft?R.ft.jams.length:null,R.stau?1:R.clUm?2:0,R.best.join('+'),R.ft?R.ft.cl:null,R.tCity]));renderPreview()}
 // alle Vorschläge oberhalb des Auswahlfensters zeigen
 function fitPreview(){if(!PVR.length)return;const la=PVR.flatMap(R=>R.ll.map(c=>c[0])),lo=PVR.flatMap(R=>R.ll.map(c=>c[1])),H=$('map').clientHeight,sh=Math.min(H*.7,$('prevSheet').offsetHeight||0);
  map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:{top:Math.min(90,H*.1),bottom:Math.max(60,sh+20),left:30,right:30},bearing:0,pitch:0,duration:700})}
