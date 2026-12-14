@@ -6,9 +6,8 @@ on:
     paths:
       - .github/workflows/mobile.yml
       - tools/build_mobile.py
-  schedule:
-    - cron: '17 3 * * *'
-    - cron: '17 13 * * *'
+  # Kein Zeitplan, solange es keine Quelle gibt (Bonn am 14.12.2026 entfernt, für Leipzig keine freie amtliche Vorab-Liste).
+  # Mit neuer Quelle in tools/build_mobile.py wieder eintragen, z. B. cron '17 3 * * *' und '17 13 * * *'.
   workflow_dispatch:
 
 permissions:
