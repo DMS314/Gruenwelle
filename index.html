@@ -635,7 +635,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='14.12.2026 · 5';
+const APP_VERSION='15.12.2026 · 1';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1457,24 +1457,32 @@ let tramSig='';
 // Nur wenn die Abfahrt in −20 … +90 s rund um diese Ankunft liegt, zählt sie. „In 2 min“ bei 300 m Abstand zeigt nichts.
 const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);return d/Math.max(v,8.3)};
 const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=90;
+// Anzeige (15.12.2026, Wunsch Nutzer nach Fahrt 05:00, Linie 8 Theodor-Heuss-Str.: Bahn kam laut Plan ~30 s nach der Ankunft, man war
+// schon durch): Eine Bahn, die erst nach einem an der Ampel ist, ist für die Prognose ohne Belang. Gezeigt wird sie nur, wenn sie
+// spätestens 10 s nach der geschätzten Ankunft dort ist; steht man schon wartend an der Ampel (< 5 km/h, ≤ 40 m), bis 30 s.
+// TRAM_DUE (−20 … +90 s) bleibt für die Annäherung (appr.tram): solche Halte zählen weiter nicht fürs Lernen.
+const TRAM_SHOW_FAHRT=10,TRAM_SHOW_WARTEN=30;
+const TRAM_SHOW=(b,eta,d)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=(v<1.4&&d!=null&&d<=40?TRAM_SHOW_WARTEN:TRAM_SHOW_FAHRT);
 // Bahn an den nächsten Ampeln (09.12.2026, Option B, Marco): Der Hinweis hing nur an der Ziel-Ampel und kam deshalb spät
 // (Auswertung 06.12.: erste Anzeige meist ≤ 60 s vor der Abfahrt, Fahrt 09.12.: meist ≤ 33 s). Mit Route prüft die App zusätzlich
-// die 2 Ampeln nach der Ziel-Ampel bis 900 m voraus. Ankunft dort = Routenabstand / Tempo (mind. 30 km/h), gleiches Fenster wie TRAM_DUE.
+// die 2 Ampeln nach der Ziel-Ampel bis 900 m voraus. Ankunft dort = Routenabstand / Tempo (mind. 30 km/h), seit 15.12. Fenster wie TRAM_SHOW (fahrend: bis 10 s nach der Ankunft).
 // Nur Straßenbahnen (Busse bleiben bei der Ziel-Ampel), der Countdown der Ziel-Ampel bleibt stehen. Holt die Echtzeit dabei schon vorab.
 const TRAM_AHEAD_N=2,TRAM_AHEAD_M=900;let tramSigA='';
 function tramAhead(){if(!NAV||!NAV.onRoute||!cur||NAV.s==null)return null;let n=0;
  for(const o of NAV.onRoute){const d=o.s-NAV.s;if(d<5)continue;if(d>TRAM_AHEAD_M||n>TRAM_AHEAD_N)break;n++;if(tgt&&tgt.s&&o.sig.id===tgt.s.id)continue;
-  const eta=d/Math.max(v,8.3),b=tramNear(o.sig,150+eta,true);if(b&&!b.bus&&TRAM_DUE(b,eta))return{...b,sig:o.sig,dist:d}}
+  const eta=d/Math.max(v,8.3),b=tramNear(o.sig,150+eta,true);if(b&&!b.bus&&TRAM_SHOW(b,eta,null))return{...b,sig:o.sig,dist:d}}
  return null}
 const tramW=b=>b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
-function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta);
+function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta),
+ dS=tgt&&tgt.s&&cur?((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s)):null,show=TRAM_SHOW(b,eta,dS);
  const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
  if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
- if(due&&tgt&&tgt.s){if(appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
+ if(due&&tgt&&tgt.s&&appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
+ if(show&&tgt&&tgt.s){
   // Nur Straßenbahnen ersetzen den Countdown; der Bus-Hinweis lässt die Ampelzeit stehen (Marco, 06.12.)
   const sig=$('sig'),cdEl=$('cd');if(!b.bus&&/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
    const d=Math.max(0,((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s))-lineOff(tgt.key));$('hint').textContent=`${ampIn(d)} · kann jederzeit umschalten`;$('band').style.width='0'}}
- if(!due){const a=tramAhead(),sa=a?a.sig.id+'|'+a.L[0]+'|'+a.h+'|'+(a.live?1:0)+'|'+Math.round((a.d||0)/30):'';
+ if(!show){const a=tramAhead(),sa=a?a.sig.id+'|'+a.L[0]+'|'+a.h+'|'+(a.live?1:0)+'|'+Math.round((a.d||0)/30):'';
   // Fahrtlog: Bahn an einer späteren Ampel [Ampel, Linie, Ziel, s bis zur Ampel, Echtzeit, Verspätung s, Haltestelle, Planzeit, Alter der Echtzeit s, Abstand m]
   if(sa!==tramSigA&&cur&&!SIM.on){tramSigA=sa;tripEv('bahnVoraus',...(a?[a.sig.id,a.L[0],a.h,Math.round(a.dt),a.live,a.d!=null?Math.round(a.d):null,a.stop,a.plan,a.rtAlter,Math.round(a.dist)]:[null]))}
   if(!a){el.classList.remove('on');return}
