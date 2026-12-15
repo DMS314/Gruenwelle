@@ -1,13 +1,18 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='15.12.2026 · 4';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='15.12.2026 · 5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
 <title>Grünwelle Live</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Grünwelle">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
 <style>
+/* Schriften und Kartenbibliothek liegen seit 15.12.2026 im eigenen Repo (vendor/): kein Abruf mehr bei Google Fonts und unpkg.com,
+   also keine IP-Adresse an Dritte beim Start und kein fremder Code ohne Prüfung. Rubik und Baloo 2: SIL Open Font License, variable Schriften 400–800. */
+@font-face{font-family:'Rubik';font-style:normal;font-weight:400 800;font-display:swap;src:url(vendor/fonts/rubik-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:400 800;font-display:swap;src:url(vendor/fonts/rubik-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:500 800;font-display:swap;src:url(vendor/fonts/baloo2-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:500 800;font-display:swap;src:url(vendor/fonts/baloo2-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:light dark;--bg:light-dark(#eef1f4,#121b23);--ink:light-dark(#1d2329,#e9eff4);--mute:light-dark(#66727c,#93a4b2);--card:light-dark(#fff,#1d2935);--line:light-dark(#dfe4e8,#2d3b48);
 --blue:#33ccff;--onblue:#0b1a26;--green:#1fbf5f;--red:#ff4d4f;--amber:#ffc72c;--grey:#8a949b}
 :root[data-ui=day]{color-scheme:light}:root[data-ui=night]{color-scheme:dark}
@@ -625,7 +630,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 </div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<script src="vendor/maplibre-gl.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -1448,7 +1453,13 @@ let tramSig='';
 // Die Annäherung merkt sich das (appr.tram); solche Halte zählen nicht für die automatische Gruppenwahl / eigene Abbiegeampel.
 // Relevanz (06.12.): Maßgeblich ist, wann wir an der Ampel sind, nicht wann die Bahn abfährt. Ankunft = Abstand / Tempo (mind. 30 km/h).
 // Nur wenn die Abfahrt in −20 … +90 s rund um diese Ankunft liegt, zählt sie. „In 2 min“ bei 300 m Abstand zeigt nichts.
-const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);return d/Math.max(v,8.3)};
+// Ankunft an der Ampel (15.12.2026, Fahrt 14:14: 6 von 10 angezeigten Bussen waren vor der eigenen Ankunft weg): vorher Abstand / Tempo, mindestens
+// 30 km/h. Im Stand und im zähen Verkehr war die Ankunft damit viel zu früh geschätzt. Jetzt zählt das über ca. 20 s gemittelte Tempo (vSlow),
+// mindestens 15 km/h; wer zügig fährt, bekommt denselben Wert wie bisher, wer steht oder kriecht, eine spätere Ankunft.
+const ETA_VMIN=4.2,ETA_TAU=20;let vSlow=0,vSlowT=0;
+function vSlowTick(){const now=Date.now();if(!vSlowT||now-vSlowT>30000)vSlow=v;else vSlow+=(v-vSlow)*(1-Math.exp(-(now-vSlowT)/1000/ETA_TAU));vSlowT=now}
+const ETA_AT=d=>d/Math.max(ETA_VMIN,Math.min(vSlow,Math.max(v,8.3)));   // nie früher als die alte Schätzung (Abstand / Tempo, mind. 30 km/h)
+const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);return ETA_AT(d)};
 const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=90;
 // Anzeige (15.12.2026, Wunsch Nutzer nach Fahrt 05:00, Linie 8 Theodor-Heuss-Str.: Bahn kam laut Plan ~30 s nach der Ankunft, man war
 // schon durch): Eine Bahn, die erst nach einem an der Ampel ist, ist für die Prognose ohne Belang. Gezeigt wird sie nur, wenn sie
@@ -1458,15 +1469,15 @@ const TRAM_SHOW_FAHRT=10,TRAM_SHOW_WARTEN=30;
 const TRAM_SHOW=(b,eta,d)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=(v<1.4&&d!=null&&d<=40?TRAM_SHOW_WARTEN:TRAM_SHOW_FAHRT);
 // Bahn an den nächsten Ampeln (09.12.2026, Option B, Marco): Der Hinweis hing nur an der Ziel-Ampel und kam deshalb spät
 // (Auswertung 06.12.: erste Anzeige meist ≤ 60 s vor der Abfahrt, Fahrt 09.12.: meist ≤ 33 s). Mit Route prüft die App zusätzlich
-// die 2 Ampeln nach der Ziel-Ampel bis 900 m voraus. Ankunft dort = Routenabstand / Tempo (mind. 30 km/h), seit 15.12. Fenster wie TRAM_SHOW (fahrend: bis 10 s nach der Ankunft).
+// die 2 Ampeln nach der Ziel-Ampel bis 900 m voraus. Ankunft dort = Routenabstand / gemitteltes Tempo (ETA_AT), seit 15.12. Fenster wie TRAM_SHOW (fahrend: bis 10 s nach der Ankunft).
 // Nur Straßenbahnen (Busse bleiben bei der Ziel-Ampel), der Countdown der Ziel-Ampel bleibt stehen. Holt die Echtzeit dabei schon vorab.
 const TRAM_AHEAD_N=2,TRAM_AHEAD_M=900;let tramSigA='';
 function tramAhead(){if(!NAV||!NAV.onRoute||!cur||NAV.s==null)return null;let n=0;
  for(const o of NAV.onRoute){const d=o.s-NAV.s;if(d<5)continue;if(d>TRAM_AHEAD_M||n>TRAM_AHEAD_N)break;n++;if(tgt&&tgt.s&&o.sig.id===tgt.s.id)continue;
-  const eta=d/Math.max(v,8.3),b=tramNear(o.sig,150+eta,true);if(b&&!b.bus&&TRAM_SHOW(b,eta,null))return{...b,sig:o.sig,dist:d}}
+  const eta=ETA_AT(d),b=tramNear(o.sig,150+eta,true);if(b&&!b.bus&&TRAM_SHOW(b,eta,null))return{...b,sig:o.sig,dist:d}}
  return null}
 const tramW=b=>b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
-function tramHint(){const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta),
+function tramHint(){vSlowTick();const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta),
  dS=tgt&&tgt.s&&cur?((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s)):null,show=TRAM_SHOW(b,eta,dS);
  const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
  if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
@@ -3346,6 +3357,8 @@ async function checkUpdate(){try{if(Date.now()-updT<600000)return;
  const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]===APP_VERSION)updT=Date.now();if(m&&m[1]!==APP_VERSION){if(cur&&(NAV||v>3)){toast('Neue Version verfügbar, wird nach der Fahrt geladen');return}
   let n=0;try{n=+sessionStorage.getItem('gw_upd')||0}catch(e){}if(n>2)return;try{sessionStorage.setItem('gw_upd',n+1)}catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
+// Offline-Start (15.12.2026): Service Worker hält Seite, Karte, Schriften und Datendateien bereit (sw.js). Ohne Netz fehlen Kartenkacheln und Live-Daten.
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
 if(location.hostname=='gw.test')window.__gw={OPS,fz:{buildRoute,computeOnRoute,pendTurns,cur:()=>cur,SIG:()=>SIG},own:{ownSig,fitTurn,cityOwn,cityAlt,cityBad,CQ,trustRec,cityBed,CT:()=>CTRUST,setCT:x=>{CTRUST=x},HYS:()=>HYS,tramHint,setTgt:(t,a,c)=>{tgt=t;appr=a;cur=c},cityOwnCheck,finalizeAppr,turnSep,keyWithTurn,CITY:()=>CITY,OBS:()=>OBS,setOBS:o=>{OBS=o;fitCache.clear();ownCache.clear()},keyBase},wende:{wendeCheck,incidents,W:()=>WENDE,SPD:()=>SPD,setV:(x,h)=>{v=x;heading=h}},bd:{isBd,SIG,setH:h=>{heading=h}},flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,parkingDest,flowBuf,flowRoute,routeCandsFlow,stauCheck,jamPass,jamInherit,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});
