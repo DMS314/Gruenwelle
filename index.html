@@ -34,7 +34,7 @@ html{background:var(--card)}body{background:var(--bg)}
 .scrim{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 24px);background:linear-gradient(color-mix(in srgb,var(--sky,#17212b) 70%,transparent),transparent);pointer-events:none;z-index:450}
 #mapwrap{flex:1;min-height:120px;position:relative;overflow:hidden;background:var(--line)}
 #map{position:absolute;inset:0;background:var(--line)}
-.attr{position:absolute;right:4px;bottom:2px;z-index:400;font-size:11px;background:#ffffffcc;color:#333;padding:0 4px;border-radius:4px}
+.attr{position:absolute;left:4px;bottom:2px;z-index:400;font-size:11px;background:#ffffffcc;color:#333;padding:0 4px;border-radius:4px}
 .attr a{color:inherit}
 .car{width:44px;height:44px;position:relative}.car.weak svg{display:none}.car.weak::after{content:'';position:absolute;left:15px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;box-shadow:0 1px 3px #0006}.car svg{width:44px;height:44px;display:block;filter:drop-shadow(0 2px 3px #0006)}
 .top{justify-content:center;align-items:center;position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:10px;right:10px;display:flex;gap:8px;z-index:500;pointer-events:none}
@@ -43,7 +43,7 @@ html{background:var(--card)}body{background:var(--bg)}
 
 .ibtn{pointer-events:auto;width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:0;background:var(--card);color:var(--ink);font:inherit;font-size:20px;box-shadow:0 4px 14px -6px #0007;cursor:pointer}
 .panel{background:var(--card);padding:8px 14px calc(env(safe-area-inset-bottom) + 8px);border-radius:20px 20px 0 0;box-shadow:0 -8px 24px -12px #0006;z-index:600}
-.pilot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:16px;padding:4px;transition:background .3s}
+.pilot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;border-radius:16px;padding:4px;transition:background .3s}
 .sig{background:#111;border-radius:10px;padding:5px;display:grid;gap:4px;position:relative}
 .sig i{width:13px;height:13px;border-radius:50%;background:#333;display:block}
 .sig i.r.on{background:var(--red);box-shadow:0 0 10px var(--red)}.sig i.y.on{background:var(--amber)}.sig i.g.on{background:var(--green);box-shadow:0 0 10px var(--green)}
@@ -283,18 +283,23 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .spdc .vlim.none{border-width:2px}
 .spdc.over .spd{border-color:var(--red)}
 .spdc.over .spd b{color:var(--red)}
-/* Mit Navigation sitzt die Anzeige oben in der Navi-Karte, Schild über dem Kreis wie im unteren Feld und in der Legende.
-   Der „dann“-Hinweis steht dafür in der Straßenzeile darunter. */
-#nav .head .spdc{margin:2px 0}
-#nav .head .spdc .vlim{margin-bottom:-9px;width:36px;height:36px;border-width:4px}
-#nav .head .vlim b{font-size:16px}
-#nav .head .vlim.w3 b{font-size:13px}
-#nav .head .spd{width:58px;height:58px;border-width:3px}
-#nav .head .spd b{font-size:25px;line-height:1}
+/* Der „dann“-Hinweis steht in der Straßenzeile unter dem Abbiegetext. */
 #nav .cur .then{display:none;position:static;margin-left:auto;overflow:visible;-webkit-line-clamp:unset;font-size:13px}
 #nav .cur .then.on{display:inline-flex}
 #nav .cur:has(.then.on){display:flex}
-#nav .head:has(.spdc) .tx span{-webkit-line-clamp:3}
+/* Tempo-Fenster (15.12.2026, Wunsch Nutzer): Tempolimit-Schild und eigenes Tempo nebeneinander in einem kleinen Fenster,
+   das oben rechts aus dem Ampelfeld ragt. Immer an derselben Stelle, mit und ohne Navigation; die Navi-Karte bleibt frei. */
+:root{--spdh:46px}
+#spdW{position:absolute;right:16px;bottom:calc(100% - 1px);height:var(--spdh);box-sizing:border-box;background:var(--card);border-radius:14px 14px 0 0;padding:5px 12px 0 7px;box-shadow:0 -6px 14px -8px #0006;display:flex;align-items:center;z-index:1}
+#spdW .spdc,.leg .spdc{flex-direction:row;align-items:center;gap:8px}
+#spdW .vlim,.leg .spdc .vlim{order:0;margin:0;width:34px;height:34px;border-width:4px;font-size:15px;box-shadow:none}
+#spdW .vlim.w3,.leg .spdc .vlim.w3{font-size:12px;letter-spacing:-.6px}
+#spdW .spd,.leg .spd{border:0;width:auto;height:auto;display:flex;align-items:baseline;gap:3px;place-content:normal}
+#spdW .spd b{font-size:28px;font-weight:800;line-height:1}
+#spdW .spd small{font-size:12px}
+#spdW.over{background:color-mix(in srgb,var(--red) 18%,var(--card))}
+#spdW.over .spd b,.leg .spdw.over .spd b{color:var(--red)}
+.alert{bottom:calc(var(--panh,0px) + var(--spdh) + 8px)}
 .trh{display:none;align-items:center;gap:9px;margin:8px 0 0;padding:6px 10px 6px 6px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:17px;font-weight:600;line-height:1.2;min-width:0}
 .trh.on{display:flex}
 .lb.lv{display:inline-flex;align-items:center;gap:4px;height:30px;min-width:0;padding:0 9px 0 6px;font-size:17px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #0002}
@@ -335,10 +340,10 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .leg .sig{cursor:default}
 .leg .sig i{width:13px;height:13px}
 .leg .sig b{font-size:17px}
-.leg .spdc .vlim{width:28px;height:28px;border-width:3px;font-size:12px;margin-bottom:-7px}
-.leg .spd{width:52px;height:52px}
-.leg .spd b{font-size:21px}
-.leg .spd small{font-size:10px}
+.leg .spdc{gap:5px}
+.leg .spdc .vlim{width:28px;height:28px;border-width:3px;font-size:12px}
+.leg .spd b{font-size:19px}
+.leg .spd small{display:none}
 .leg img{width:30px;height:auto}
 .leg .lb.lv{height:26px;font-size:15px;padding:0 6px 0 4px}
 .leg .lb.lv svg{width:14px;height:14px}
@@ -367,7 +372,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  .alert{left:auto;right:calc(env(safe-area-inset-right) + 10px);width:min(360px,44vw);bottom:calc(env(safe-area-inset-bottom) + 10px)}
  #simBar,.nav-on #simBar{top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);right:calc(env(safe-area-inset-right) + 10px)}
  #wx,.nav-on #wx{left:auto;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 10px);max-width:min(300px,38vw)}
- .attr{right:calc(env(safe-area-inset-right) + 4px)}
+ .attr{left:auto;right:calc(env(safe-area-inset-right) + 4px)}
 }
 /* Lange Texte umbrechen statt abschneiden (02.12.2026) */
 #nav .then{position:absolute;right:40px;top:12px}
@@ -386,11 +391,6 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .spdc .vlim{width:38px;height:38px;border-width:4px;font-size:16px;margin-bottom:-9px}
 .spdc .vlim.w3{font-size:13px}
 #nav b{font-size:23px}
-#nav .head .spdc .vlim{width:32px;height:32px;margin-bottom:-8px}
-#nav .head .vlim b{font-size:14px}
-#nav .head .vlim.w3 b{font-size:12px}
-#nav .head .spd{width:52px;height:52px}
-#nav .head .spd b{font-size:22px}
 .trh{font-size:16px}
 }
 @media (orientation:landscape) and (max-height:540px){
@@ -404,14 +404,9 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 /* Navi-Karte und unteres Feld teilen sich die Höhe: Tempo-Anzeige kleiner, Quelle weg, solange die Spurempfehlung steht;
    reicht es trotzdem nicht, wird das untere Feld unten abgeschnitten statt die Navi-Karte zu überdecken */
 #nav .head{padding-top:5px;padding-bottom:5px}
-#nav .head .spdc .vlim{width:30px;height:30px;border-width:3.5px;margin-bottom:-7px}
-#nav .head .vlim b{font-size:13px}
-#nav .head .vlim.w3 b{font-size:11px}
-#nav .head .spd{width:48px;height:48px;border-width:2.5px}
-#nav .head .spd b{font-size:20px}
-#nav .head .spd small{font-size:10px}
 #app:has(#nav.lanes-on) .panel .src{display:none}
-.nav-on .panel{max-height:calc(100dvh - var(--navh,64px) - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:hidden}
+.nav-on .panel{max-height:calc(100dvh - var(--navh,64px) - 30px - var(--spdh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));clip-path:inset(calc(-1 * var(--spdh) - 4px) -40px 0 -40px round 20px)}
+.nav-on .panel>:not(#spdW){overflow:hidden}
 }
 </style></head><body>
 <div id="app">
@@ -431,10 +426,10 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <div class="alert" id="stauBox" style="z-index:556"><div class="dot" style="background:#e53935">!</div><div class="tx"><b id="sbT"></b><span id="sbD"></span></div><button class="btn pri" id="sbYes">Neue Route</button><button class="btn" id="sbNo">Bleiben</button></div>
  <div class="alert" id="alert"><div class="dot" id="aDot">!</div><div class="tx"><b id="aT"></b><span id="aD"></span></div><button class="btn pri" id="aYes">Noch da</button><button class="btn" id="aNo">Weg</button></div>
  <div class="panel">
+  <div class="spdw" id="spdW"><div class="spdc" id="spdC"><div class="spd"><b id="spd">0</b><small>km/h</small></div><div class="vlim" id="vlim" role="img" aria-label="Tempolimit"><b id="vlimN"></b></div></div></div>
   <div class="pilot" id="pilot">
    <button class="sig unk" id="sig" aria-label="Legende: was die Ampelanzeige bedeutet"><i class="r"></i><i class="y"></i><i class="g"></i><b>?</b></button>
    <div><div class="cd" id="cd">Bereit</div><div class="hint" id="hint">Fahrt starten, um GPS zu nutzen</div><div class="src" id="src"></div></div>
-   <div class="spdw" id="spdW"><div class="spdc" id="spdC"><div class="spd"><b id="spd">0</b><small>km/h</small></div><div class="vlim" id="vlim" role="img" aria-label="Tempolimit"><b id="vlimN"></b></div></div></div>
   </div>
   <div class="trh" id="trH"></div>
   <div class="tape"><div class="band" id="band"></div><div class="ndl" id="ndl"></div></div>
@@ -459,7 +454,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Tempo</h3>
  <div class="leg">
   <div class="lr"><div class="lx"><span class="lband"><i></i><u></u></span></div><div><b>Grün gestreifte Leiste</b><span class="t">Mit diesem Tempo erreichst du die Ampel bei Grün. Der Strich ist dein aktuelles Tempo.</span></div></div>
-  <div class="lr"><div class="lx"><span class="spdw"><span class="spdc"><span class="spd"><b>48</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Tempo und Tempolimit</b><span class="t">Die Zahl im Kreis ist dein Tempo, das Schild darüber das erlaubte Tempo der Straße. Mit Navigation steht die Anzeige oben in der Navi-Karte. Blasses Schild: nur vermutet. Gestreift: keine Begrenzung.</span></div></div>
+  <div class="lr"><div class="lx"><span class="spdw"><span class="spdc"><span class="spd"><b>48</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Tempo und Tempolimit</b><span class="t">Im kleinen Fenster oben rechts am Ampelfeld: links das Schild mit dem erlaubten Tempo der Straße, rechts dein Tempo. Blasses Schild: nur vermutet. Gestreift: keine Begrenzung.</span></div></div>
   <div class="lr"><div class="lx"><span class="spdw over"><span class="spdc"><span class="spd"><b>57</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Rot</b><span class="t">Du fährst mehr als 3 km/h schneller als erlaubt.</span></div></div>
  </div>
  <h3>Bahn und Bus</h3>
@@ -635,7 +630,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='15.12.2026 · 1';
+const APP_VERSION='15.12.2026 · 2';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -2849,7 +2844,8 @@ function updateLanes(R){const el=$('lanes'),a=midNarrow(R)||laneAdvice(R);
 // Blitzerwarnung während der Navigation in die Navi-Karte holen, danach zurück an ihren Platz
 function blitzHome(inNav){const b=$('blitz'),main=document.querySelector('#nav .main');if(inNav){if(b.parentNode!==main)main.appendChild(b)}else if(b.parentNode===main)$('simBar').before(b);spdHome(inNav);requestAnimationFrame(setNavh)}
 // Tempo-Anzeige oben (14.12.2026, Wunsch Nutzer): mit Navigation in der Navi-Karte vor dem Aufklapp-Pfeil, sonst im unteren Feld
-function spdHome(inNav){const c=$('spdC'),h=$('navHead'),w=$('spdW');if(inNav){if(c.parentNode!==h)h.insertBefore(c,h.querySelector('.chev'))}else if(c.parentNode!==w)w.prepend(c)}
+// 15.12.2026: Die Tempo-Anzeige bleibt immer im Fenster am Ampelfeld (vorher mit Navigation oben in der Navi-Karte).
+function spdHome(){}
 new MutationObserver(()=>{if(NAV)requestAnimationFrame(setNavh)}).observe($('blitz'),{attributes:true,attributeFilter:['class']});
 function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);el.classList.add('on');el.classList.toggle('off',R.offN>0);requestAnimationFrame(()=>document.documentElement.style.setProperty('--navh',el.offsetHeight+'px'));
  updateLanes(R);
