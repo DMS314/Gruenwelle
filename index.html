@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8">
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='15.12.2026 · 4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -261,7 +261,6 @@ input[type=search]{width:100%;font:inherit;font-size:17px;border:1px solid var(-
 .rcard .r2{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.35}.rcard .r2 .w{color:#e8590c;display:block}
 .rlist{max-height:40vh;overflow-y:auto}
 #prevSheet .rcard{padding:8px 12px}#prevSheet .rcard[aria-pressed=true]{padding:7px 11px}#prevSheet .rcard .r1 b{font-size:18px}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.kv b{font-size:22px;display:block}.kv span{font-size:13px;color:var(--mute)}
 textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)}
 
 /* Fahrpanel neu (14.12.2026, Wunsch Nutzer): größere Schrift, Tempolimit als eigenes Schild über dem Panel (getrennt von der
@@ -630,7 +629,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='15.12.2026 · 3';
+// APP_VERSION steht ganz oben im <head> (eigener Script-Block in den ersten Bytes der Datei), damit die Update-Prüfung nur den Dateianfang laden muss.
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -1285,7 +1284,6 @@ function showVwdAlert(x){const w=x.w,el=$('alert'),n=vwdName(w);el.classList.add
  $('aT').textContent=x.d<60?(w.type==='stau'?'Du bist im '+(n==='Stau'?'Stau':'stockenden Verkehr'):n+' hier'):`${n} in ${fmt(x.d)}`;
  $('aD').textContent=[w.road+(w.sub?' '+w.sub.replace(/^\s+/,''):''),w.delay?`+${w.delay} Min`:'',w.stand?'Stillstand':w.speed?`ca. ${w.speed} km/h`:''].filter(Boolean).join(' · ');
  if(!vwdSaid.has(w.id)&&x.d>150&&x.d<2000){vwdSaid.add(w.id);announce('vwd',`Achtung, ${n} in ${x.d<1000?Math.round(x.d/100)*100+' Metern':(x.d/1000).toFixed(1).replace('.',',')+' Kilometern'}`,0)}}
-const worksOn=R=>!WORKS||!set.works?0:WORKS.filter(w=>{const pts=w.line&&w.line.length?w.line:[[w.lon,w.lat]];return pts.some(([lo,la])=>snap(R,la,lo).d<40)}).length;
 // ---------- Feste Blitzer (nur wenn eingeschaltet) ----------
 let CAMS=null,camState='aus',camWarned=new Map(),camCur=null,mobLast=null,mobAsk=null;
 const mobCams=()=>set.blitz?allReps().filter(r=>r.type==='mob'&&!HIDE[r.sid]).map(r=>({id:'m'+r.id,lat:r.lat,lon:r.lon,max:0,rep:r,m:[{lat:r.lat,lon:r.lon,dir:null}]})):[];
@@ -2336,7 +2334,6 @@ const audioState=()=>`${({aus:'aus',ton:'Töne',sprache:'Sprache'})[set.audio]||
 function renderVol(){const lv=volNow();document.querySelector('.top').dataset.mute=lv;document.querySelectorAll('.vol [data-vol]').forEach(b=>b.setAttribute('aria-checked',b.dataset.vol===lv))}
 function unlockSpeech(){audioInit();if(set.audio!=='sprache')return;try{if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
 const MODS={'uturn':'wenden','sharp right':'scharf rechts','right':'rechts','slight right':'leicht rechts','straight':'geradeaus','slight left':'leicht links','left':'links','sharp left':'scharf links'};
-const ANG={'uturn':180,'sharp right':135,'right':90,'slight right':45,'straight':0,'slight left':-45,'left':-90,'sharp left':-135};
 function stepText(st){const m=st.maneuver||{},mod=MODS[m.modifier]||'',on=st.name?' auf '+st.name:'',into=st.name?' in '+st.name:'';
  switch(m.type){
   case'depart':return 'Losfahren'+on;
@@ -2394,7 +2391,6 @@ async function fetchOsrm(a,b,alt=0,ms=20000,hd=null){const br=hd!=null?`&bearing
  for(const base of ROUTERS[set.mode]){try{const r=await tfetch(`${base}${a.lon.toFixed(6)},${a.lat.toFixed(6)};${b.lon.toFixed(6)},${b.lat.toFixed(6)}?overview=full&geometries=geojson&steps=true&alternatives=${alt||'false'}${br}`,{},ms);
   if(!r.ok)throw new Error(r.status);const j=await r.json();if(j.code!=='Ok'||!j.routes||!j.routes.length)throw new Error(j.code);j.routes.forEach(x=>x._src='osrm');return j.routes}catch(e){}}
  return null}
-async function fetchRoute(a,b){const L=await fetchOsrm(a,b);return L&&L[0]}
 // Ziel auf den zugehörigen Parkplatz (27.11. für große Ziele, 01.12. für alle Ziele mit Parkplatz): Der Suchpunkt liegt oft irgendwo
 // am Gebäude (Paunsdorf Center: Rückseite an der Paunsdorfer Allee), die Route endet dann am Lieferhof. 01.12.: Photon liefert das Center
 // jetzt mit Hausnummer (wurde als Wohnadresse übersprungen) und Overpass brauchte ~7 s (Grenze 3 s) → Parkplätze kommen aus parking.json
@@ -2571,7 +2567,6 @@ async function loadRouteSignals(R0){const Rs=(Array.isArray(R0)?R0:[R0]).filter(
    for(const e of j.elements||[])if(e.type=='node'&&isFinite(e.lat)){if(e.tags&&e.tags.highway==='crossing'){if(e.tags.crossing!=='traffic_signals')CROSS.set(e.id,{lat:+e.lat,lon:+e.lon})}else SIG.set(e.id,{id:e.id,lat:+e.lat,lon:+e.lon})}LS.set('gw_sig',[...SIG.values()].filter(s=>!s.f).slice(-4000))}catch(e){}}
  routeSigLoading=false;drawSignals();onSignalsChanged()}
 function onSignalsChanged(){if(NAV)computeOnRoute(NAV);if(PREVIEW&&!NAV){PVR.forEach(computeOnRoute);renderPreview()}}
-function learnedOn(R){const now=Date.now()/1000;return(R.onRoute||[]).filter(o=>fit(keyOf(o.sig,o.brg,o.turn),now).ok).length}
 // Vorschau
 let PREVIEW=null;
 const fmtDur=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' Min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
@@ -2819,7 +2814,6 @@ function crossBefore(R,Ds){if(!R.onRoute)return null;let x=null;
  return x}
 // Welche Seite verschwindet kurz nach der Kreuzung? (aus turn:lanes merge_to_left/right)
 function sideEnds(R,a,b){if(!R.lp)return{};const o={};for(const x of R.lp)if(x.s>a&&x.s<=b){if(x.endL)o.left=1;if(x.endR)o.right=1}return o}
-const SIDETXT={left:'Linke Spur',middle:'Mittlere Spur',right:'Rechte Spur'},SIDEPL={left:'Linke Spuren',middle:'Mittlere Spuren',right:'Rechte Spuren'};
 // „Auf rechter Spur einordnen“ (weiter weg) / „Auf rechter Spur bleiben“ (kurz davor), Mehrzahl „Auf rechten Spuren …“
 const SIDEADJ={left:'linke',middle:'mittlere',right:'rechte'};
 const laneSay=(side,pl,far)=>`Auf ${SIDEADJ[side]}${pl?'n Spuren':'r Spur'} ${far?'einordnen':'bleiben'}`;
@@ -2842,10 +2836,7 @@ function updateLanes(R){const el=$('lanes'),a=midNarrow(R)||laneAdvice(R);
  {const nx=R.next>0?R.next:R.steps.length-1,cs=R.steps[nx],same=cs&&Math.abs(cs.s-a.M.s)<2;$('laneS').textContent=a.mid?(a.mid==1?'Danach einspurig':`Danach ${a.mid} Spuren`):same?'':`für ${lf(a.M.text)} in ${fmt(Math.max(0,a.M.s-R.s))}`}laneMove(true);
  const trig=town?290:Math.max(350,v*22);if(!a.D.said&&a.d<=trig){a.D.said=1;const lt=laneText(a,several,a.d>farD);if(lt===laneSaid.t&&Date.now()-laneSaid.at<20000)return;laneSaid={t:lt,at:Date.now()};announce('lane',lt,a.side==='left'?-0.8:a.side==='right'?0.8:0)}}
 // Blitzerwarnung während der Navigation in die Navi-Karte holen, danach zurück an ihren Platz
-function blitzHome(inNav){const b=$('blitz'),main=document.querySelector('#nav .main');if(inNav){if(b.parentNode!==main)main.appendChild(b)}else if(b.parentNode===main)$('simBar').before(b);spdHome(inNav);requestAnimationFrame(setNavh)}
-// Tempo-Anzeige oben (14.12.2026, Wunsch Nutzer): mit Navigation in der Navi-Karte vor dem Aufklapp-Pfeil, sonst im unteren Feld
-// 15.12.2026: Die Tempo-Anzeige bleibt immer im Fenster am Ampelfeld (vorher mit Navigation oben in der Navi-Karte).
-function spdHome(){}
+function blitzHome(inNav){const b=$('blitz'),main=document.querySelector('#nav .main');if(inNav){if(b.parentNode!==main)main.appendChild(b)}else if(b.parentNode===main)$('simBar').before(b);requestAnimationFrame(setNavh)}
 new MutationObserver(()=>{if(NAV)requestAnimationFrame(setNavh)}).observe($('blitz'),{attributes:true,attributeFilter:['class']});
 function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);el.classList.add('on');el.classList.toggle('off',R.offN>0);requestAnimationFrame(()=>document.documentElement.style.setProperty('--navh',el.offsetHeight+'px'));
  updateLanes(R);
@@ -2932,20 +2923,32 @@ function renderDiag(){const now=Date.now()/1000,R=NAV;
   return `${tm} · Ampel ${e.id}: ${e.stop?'mit Halt':'ohne Halt'} · ${e.ok?'Schätzung bereit':`${Math.min(e.g,3)} von 3 Halten, ${e.p} Durchfahrten`}`});
  renderTrips();$('diag').innerHTML=rows.map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(v)}</div>`).join('')+'<div style="margin-top:8px"><b>Letzte Ampeln:</b></div>'+(lg.length?lg.map(x=>`<div>${esc(x)}</div>`).join(''):'<div>Noch keine Ampel erfasst.</div>')}
 // ---------- Fahrtprotokoll (für die Fehlersuche, bleibt lokal bis zum Teilen) ----------
-var TRIP=null,TRIPS=null,tripSaveT=0,tripUI={},tripHold=false;
+var TRIP=null,TRIPS=null,tripSaveT=0,tripUI={},tripHold=false,tripStill=0;
 // Die Fahrt wird erst ab Routenstart oder ab 10 km/h (2,8 m/s) aufgezeichnet, nicht schon beim Öffnen der App (05.12.)
 var TRIP_MOVE=2.8;
 // Nach dem Ende (Ziel erreicht oder „Fahrt beenden“) startet keine neue Aufzeichnung von selbst, auch wenn das GPS weiterläuft und man noch rollt
 // (15.12.2026: vorher entstand direkt nach „Ziel erreicht“ ein zweites Protokoll). Wieder frei: neue Route oder „Fahrt starten“.
-function tripEnd(){if(!TRIP)return;TRIP.done=1;TRIP.end=Date.now();tripSave();TRIP=null;tripHold=true}
-function tripLoad(){if(TRIPS)return;TRIPS=LS.get('gw_trips',[]);if(!Array.isArray(TRIPS))TRIPS=[]}
+// Wer nach dem Ziel ohne neue Route weiterfährt, wird trotzdem aufgezeichnet: Die Sperre löst sich, sobald man mindestens 2 Min stand (unter 3,6 km/h)
+// und dann wieder mit mindestens 10 km/h fährt.
+const TRIP_REST=120000;
+function tripEnd(){if(!TRIP)return;TRIP.done=1;TRIP.end=Date.now();tripSave();TRIP=null;tripHold=true;tripStill=0}
+// Speicher (15.12.2026): jede Fahrt unter eigenem Schlüssel gw_trip_<Startzeit>, Liste der Startzeiten in gw_tripix. Vorher lagen alle Fahrten in einem
+// Eintrag (gw_trips), der alle 20 s komplett neu geschrieben wurde; jetzt wird nur die laufende Fahrt geschrieben. Alte Daten werden einmalig übernommen.
+const tripKey=t=>'gw_trip_'+t.start,tripOk=t=>t&&Array.isArray(t.fx)&&Array.isArray(t.ev),lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+// Fahrt-Dateien ohne Eintrag in der Liste entfernen (z. B. nach einem abgebrochenen Schreiben)
+function tripSweep(){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('gw_trip_')&&!TRIPS.some(t=>tripKey(t)===k))lsDel(k)}}catch(e){}}
+function tripLoad(){if(TRIPS)return;TRIPS=[];const old=LS.get('gw_trips',null);
+ if(Array.isArray(old)){TRIPS=old.filter(tripOk);lsDel('gw_trips');for(const t of TRIPS)LS.set(tripKey(t),t);LS.set('gw_tripix',TRIPS.map(t=>t.start));tripSweep();return}
+ const ix=LS.get('gw_tripix',[]);for(const st of Array.isArray(ix)?ix:[]){const t=LS.get('gw_trip_'+st,null);if(tripOk(t))TRIPS.push(t)}tripSweep()}
 function tripNew(){tripLoad();const now=Date.now(),last=TRIPS[TRIPS.length-1];
  tripHold=false;if(!TRIP&&last&&last.end&&!last.done&&now-last.end<5*60000){TRIP=last;tripEv('app','neu gestartet',APP_VERSION);return}   // iOS lädt die Web-App neu: gleiche Fahrt fortsetzen
  TRIP={v:1,app:APP_VERSION,ua:navigator.userAgent,start:now,end:now,km:0,set:JSON.parse(JSON.stringify(set)),fx:[],ev:[]};TRIPS.push(TRIP);tripUI={};tripNav=undefined;
  tripEv('app','start',APP_VERSION)}
 function tripEv(...a){try{if(!TRIP){if(!NAV&&(tripHold||!(v>=TRIP_MOVE)))return;tripNew()}if(TRIP.ev.length>20000)return;TRIP.ev.push([Date.now()-TRIP.start,...a]);TRIP.end=Date.now()}catch(e){}}
 var tripNav;
-function tripRec(p,c){try{const now=Date.now();if(!TRIP&&!NAV&&(tripHold||v<TRIP_MOVE))return;if(!TRIP||now-TRIP.end>10*60000)tripNew();
+function tripRec(p,c){try{const now=Date.now();
+ if(tripHold&&!TRIP&&!NAV){if(v<1)tripStill=tripStill||now;else if(v>=TRIP_MOVE){if(tripStill&&now-tripStill>=TRIP_REST)tripHold=false;tripStill=0}}
+ if(!TRIP&&!NAV&&(tripHold||v<TRIP_MOVE))return;if(!TRIP||now-TRIP.end>10*60000)tripNew();
  const L=TRIP.fx[TRIP.fx.length-1],rt=now-TRIP.start;if(L&&rt-L[0]<900)return;if(TRIP.fx.length>4*3600)return;
  const R=NAV;if(L){const d=dist({lat:L[1],lon:L[2]},p);if(d<2000)TRIP.km+=d/1000}
  TRIP.fx.push([rt,+p.lat.toFixed(6),+p.lon.toFixed(6),Math.round(p.acc||0),Math.round(v*36)/10,heading==null?null:Math.round(heading),c&&c.heading!=null&&!isNaN(c.heading)?Math.round(c.heading):null,R?Math.round(R.s):null,R?R.offN||0:null]);
@@ -2956,8 +2959,9 @@ function tripRec(p,c){try{const now=Date.now();if(!TRIP&&!NAV&&(tripHold||v<TRIP
  for(const k in ui)if(ui[k]!==tripUI[k]){tripUI[k]=ui[k];tripEv('ui',k,ui[k])}
  if(now-tripSaveT>20000)tripSave()}catch(e){}}
 function tripSave(){if(!TRIPS||!TRIP)return;tripSaveT=Date.now();
- const keep=TRIPS.filter(t=>t===TRIP||t.fx.length>=10).slice(-3);TRIPS=keep;
- for(let i=0;i<3;i++){try{localStorage.setItem('gw_trips',JSON.stringify(TRIPS));return}catch(e){if(TRIPS.length>1)TRIPS.shift();else return}}}
+ const keep=TRIPS.filter(t=>t===TRIP||t.fx.length>=10).slice(-3);for(const t of TRIPS)if(!keep.includes(t))lsDel(tripKey(t));TRIPS=keep;
+ for(let i=0;i<3;i++){try{localStorage.setItem(tripKey(TRIP),JSON.stringify(TRIP));localStorage.setItem('gw_tripix',JSON.stringify(TRIPS.map(t=>t.start)));return}
+  catch(e){if(TRIPS.length>1)lsDel(tripKey(TRIPS.shift()));else return}}}
 addEventListener('visibilitychange',()=>{if(document.hidden){tripEv('app','im Hintergrund');tripSave()}else tripEv('app','wieder vorne')});
 addEventListener('pagehide',()=>tripSave());
 addEventListener('error',e=>tripEv('err',String(e.message).slice(0,200),(e.filename||'').split('/').pop()+':'+e.lineno));
@@ -2974,7 +2978,7 @@ function renderTrips(){tripLoad();const el=$('trips');if(!el)return;
  el.innerHTML=(list.length?list.map(([t,i])=>`<div class="row" style="align-items:center;gap:8px;margin:4px 0"><span style="flex:1">${esc(tripName(t))} · ${Math.round((t.end-t.start)/60000)} Min · ${t.km.toFixed(1).replace('.',',')} km${t===TRIP?' · läuft':''}</span><button class="btn" data-trip="${i}">Teilen</button></div>`).join(''):'<div>Noch keine Fahrt aufgezeichnet.</div>')
   +(list.length?'<div class="row"><button class="btn" id="tripDel">Protokolle löschen</button></div>':'');
  el.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>tripShare(+b.dataset.trip));
- const d=$('tripDel');if(d)d.onclick=()=>{TRIPS=[];TRIP=null;LS.set('gw_trips',[]);renderTrips()}}
+ const d=$('tripDel');if(d)d.onclick=()=>{tripLoad();TRIPS.forEach(t=>lsDel(tripKey(t)));TRIPS=[];TRIP=null;LS.set('gw_tripix',[]);renderTrips()}}
 // ---------- Diagnose an der Ampel (09.12.2026, Marco: Ortstermin zu Fuß an der Haltelinie) ----------
 // Tipps mit Zeitstempel: Grün/Gelb/Rot sowie Bahn bzw. Bus fährt in den Haltestellenbereich ein / fährt ab. Daneben schreibt die App mit,
 // was sie erwartet: Stadt-Prognose aller Gruppen ≤ 80 m (Rohdaten je Stand), gelerntes Modell je Fahrtrichtung (bei Änderung, sonst jede Minute),
@@ -3333,8 +3337,13 @@ $('simRnd').onclick=simRandom;
 $('goSim').onclick=simRandom;
 fitApp();setTimeout(()=>{fitApp();healViewport()},500);fsState();
 // Automatische Aktualisierung: aktuelle index.html ohne Cache holen und bei neuer Version neu laden
-async function checkUpdate(){try{const r=await fetch('./?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();
- const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]!==APP_VERSION){if(cur&&(NAV||v>3)){toast('Neue Version verfügbar, wird nach der Fahrt geladen');return}
+// 15.12.2026: vorher lud jede Prüfung (bei jedem Wechsel zurück in die App) die ganze Datei (rund 430 KB). Jetzt zuerst nur der Dateianfang mit
+// APP_VERSION (steht dafür ganz oben im <head>); ist die Version gleich, kommt die nächste Prüfung frühestens nach 10 Min.
+// Liefert der Server keinen Teilabruf, kommt die ganze Datei, und es läuft wie bisher. Ältere App-Stände finden APP_VERSION weiter mit demselben Muster.
+let updT=0;
+async function checkUpdate(){try{if(Date.now()-updT<600000)return;
+ const r=await fetch('./?v='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-599'}});if(!r.ok)return;const t=await r.text();
+ const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]===APP_VERSION)updT=Date.now();if(m&&m[1]!==APP_VERSION){if(cur&&(NAV||v>3)){toast('Neue Version verfügbar, wird nach der Fahrt geladen');return}
   let n=0;try{n=+sessionStorage.getItem('gw_upd')||0}catch(e){}if(n>2)return;try{sessionStorage.setItem('gw_upd',n+1)}catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
