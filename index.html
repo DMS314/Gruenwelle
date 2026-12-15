@@ -630,7 +630,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <script>
 {
 const $=id=>document.getElementById(id);
-const APP_VERSION='15.12.2026 · 2';
+const APP_VERSION='15.12.2026 · 3';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
@@ -2935,15 +2935,17 @@ function renderDiag(){const now=Date.now()/1000,R=NAV;
 var TRIP=null,TRIPS=null,tripSaveT=0,tripUI={},tripHold=false;
 // Die Fahrt wird erst ab Routenstart oder ab 10 km/h (2,8 m/s) aufgezeichnet, nicht schon beim Öffnen der App (05.12.)
 var TRIP_MOVE=2.8;
+// Nach dem Ende (Ziel erreicht oder „Fahrt beenden“) startet keine neue Aufzeichnung von selbst, auch wenn das GPS weiterläuft und man noch rollt
+// (15.12.2026: vorher entstand direkt nach „Ziel erreicht“ ein zweites Protokoll). Wieder frei: neue Route oder „Fahrt starten“.
 function tripEnd(){if(!TRIP)return;TRIP.done=1;TRIP.end=Date.now();tripSave();TRIP=null;tripHold=true}
 function tripLoad(){if(TRIPS)return;TRIPS=LS.get('gw_trips',[]);if(!Array.isArray(TRIPS))TRIPS=[]}
 function tripNew(){tripLoad();const now=Date.now(),last=TRIPS[TRIPS.length-1];
  tripHold=false;if(!TRIP&&last&&last.end&&!last.done&&now-last.end<5*60000){TRIP=last;tripEv('app','neu gestartet',APP_VERSION);return}   // iOS lädt die Web-App neu: gleiche Fahrt fortsetzen
  TRIP={v:1,app:APP_VERSION,ua:navigator.userAgent,start:now,end:now,km:0,set:JSON.parse(JSON.stringify(set)),fx:[],ev:[]};TRIPS.push(TRIP);tripUI={};tripNav=undefined;
  tripEv('app','start',APP_VERSION)}
-function tripEv(...a){try{if(!TRIP){if(!NAV&&!(v>=TRIP_MOVE))return;tripNew()}if(TRIP.ev.length>20000)return;TRIP.ev.push([Date.now()-TRIP.start,...a]);TRIP.end=Date.now()}catch(e){}}
+function tripEv(...a){try{if(!TRIP){if(!NAV&&(tripHold||!(v>=TRIP_MOVE)))return;tripNew()}if(TRIP.ev.length>20000)return;TRIP.ev.push([Date.now()-TRIP.start,...a]);TRIP.end=Date.now()}catch(e){}}
 var tripNav;
-function tripRec(p,c){try{const now=Date.now();if(!TRIP&&!NAV&&v<TRIP_MOVE)return;if(!TRIP||now-TRIP.end>10*60000)tripNew();
+function tripRec(p,c){try{const now=Date.now();if(!TRIP&&!NAV&&(tripHold||v<TRIP_MOVE))return;if(!TRIP||now-TRIP.end>10*60000)tripNew();
  const L=TRIP.fx[TRIP.fx.length-1],rt=now-TRIP.start;if(L&&rt-L[0]<900)return;if(TRIP.fx.length>4*3600)return;
  const R=NAV;if(L){const d=dist({lat:L[1],lon:L[2]},p);if(d<2000)TRIP.km+=d/1000}
  TRIP.fx.push([rt,+p.lat.toFixed(6),+p.lon.toFixed(6),Math.round(p.acc||0),Math.round(v*36)/10,heading==null?null:Math.round(heading),c&&c.heading!=null&&!isNaN(c.heading)?Math.round(c.heading):null,R?Math.round(R.s):null,R?R.offN||0:null]);
@@ -3269,9 +3271,9 @@ cur=null;prev=null;lastMove=null;v=0;fixSeek=Date.now();fixLock=false;accShow();
 startWatch();
  keepAwake();unlockSpeech();$('start').style.display='none';setTimeout(()=>map.resize(),50);$('cd').textContent='Suche Standort …';$('hint').textContent='Der Pfeil erscheint, sobald dein Standort genau genug ist';$('gps').textContent='Suche …';
  Object.assign(drive,{pass:0,green:0,stops:0,halted:true});renderStats()};
-function startWatch(){watch=navigator.geolocation.watchPosition(onFix,err=>{if(SIM.on)return;$('gps').textContent=err.code==1?'GPS nicht erlaubt':'GPS-Fehler';$('gps').classList.add('warn');
+function startWatch(){tripHold=false;watch=navigator.geolocation.watchPosition(onFix,err=>{if(SIM.on)return;$('gps').textContent=err.code==1?'GPS nicht erlaubt':'GPS-Fehler';$('gps').classList.add('warn');
   if(err.code==1){$('cd').textContent='GPS nicht erlaubt';$('hint').textContent='In iOS: Einstellungen › Datenschutz › Ortungsdienste › Safari-Websites erlauben'}},{enableHighAccuracy:true,maximumAge:0,timeout:15000})}
-$('stop').onclick=()=>{pendTurns(cur,1);if(SIM.on)simEnd(true);endNav(true);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;try{wake&&wake.release()}catch(e){}closeSheets();$('start').style.display='';
+$('stop').onclick=()=>{pendTurns(cur,1);if(SIM.on)simEnd(true);endNav(true);tripEv('app','fahrt beendet');tripEnd();if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;try{wake&&wake.release()}catch(e){}closeSheets();$('start').style.display='';
  $('startInfo').textContent=`Letzte Fahrt: ${drive.pass} Ampeln, ${drive.green} bei Grün, ${drive.stops} Stopps.`};
 // ---------- Simulation: fiktive Fahrt entlang einer Route ----------
 // Erzeugt GPS-Positionen wie das iPhone (1 pro Sekunde): Tempo aus der Route, langsamer in Kurven,
