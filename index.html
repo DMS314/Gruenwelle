@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='18.12.2026 · 1';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='19.12.2026 · 2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -593,6 +593,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <section class="spane" data-pane="mehr" role="tabpanel">
   <div class="sg">
    <div class="sr"><div class="sl">Testfahrt<button class="si" aria-label="Erklärung zur Testfahrt" aria-expanded="false">i</button></div><button class="btn" id="simRnd">Simulieren</button><p class="small sx">Fährt eine Route mit erfundener Position ab, um Navigation, Ampelanzeige, Spurassistent und Warnungen zu testen. Ziel über „Wohin?“ wählen und „Simulieren“ tippen, oder hier ein zufälliges Ziel 2 bis 4 km entfernt. Während der Simulation lernt die App nichts und teilt nichts.</p></div>
+   <div class="sr"><div class="sl">Ampel-Qualität auf der Karte<button class="si" aria-label="Erklärung zur Ampel-Qualität auf der Karte" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-ampq="1">An</button><button class="chip" data-ampq="0">Aus</button></div><p class="small sx">Zeigt auf der Karte alle Leipziger Ampelanlagen mit Haltelinien, eingefärbt nach der Qualität der Stadt-Prognose: grün = geprüft, gelb = unscharf, grau = nur Haltelinie (Anlage fehlt im Prognose-Feed der Stadt). Antippen zeigt die Signalgruppen mit Trefferquote. Momentaufnahme aus einer Datei, ohne Abfrage beim Server; der Stand steht im Fenster. Nur zur Orientierung, hat keinen Einfluss auf die Ampelanzeige.</p></div>
    <div class="sr"><div class="sl">Diagnose an der Ampel<button class="si" aria-label="Erklärung zur Diagnose an der Ampel" aria-expanded="false">i</button></div><button class="btn" id="dgGo">Starten</button><p class="small sx">Für einen Ortstermin zu Fuß an der Haltelinie: Du tippst, wann die Ampel Grün, Gelb oder Rot wird und wann Bahn oder Bus in den Haltestellenbereich einfahren und abfahren. Die App schreibt gleichzeitig mit, was sie selbst erwartet (Stadt-Prognose, gelernte Zeiten, Abfahrten mit Echtzeit). Bleibt auf dem Gerät, bis du es teilst. Nicht beim Fahren benutzen.</p><div id="dgList" class="small slist" style="line-height:1.6"></div></div>
   </div>
   <details class="sdt" id="tripsBox"><summary>Fahrtprotokoll</summary><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div></details>
@@ -652,7 +653,7 @@ const adiff=(a,b)=>((a-b+540)%360)-180;
 const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
-const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1},LS.get('gw_set',{}));if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
+const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1,ampq:0},LS.get('gw_set',{}));if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
 let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
 // Taste „Grün!“ entfernt (14.12.2026): vorgemerkte Tastendrücke (o.k) und Tasten-Zähler (gw_grn) aufräumen
 for(const k in OBS)if(OBS[k]&&OBS[k].k)delete OBS[k].k;try{localStorage.removeItem('gw_grn')}catch(e){}
@@ -940,7 +941,7 @@ map.on('load',()=>{
  map.addSource('favs',{type:'geojson',data:EMPTY});
  map.addLayer({id:'favs',type:'symbol',source:'favs',layout:{'icon-image':'ico-fav','icon-size':['interpolate',['linear'],['zoom'],11,0.4,16,0.62],'icon-allow-overlap':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
  map.on('click','favs',e=>{const f=e.features&&e.features[0];if(f)showFav(f.properties.id)});
- map.on('click',e=>{const hit=map.queryRenderedFeatures([[e.point.x-10,e.point.y-10],[e.point.x+10,e.point.y+10]],{layers:['alt-line','favs','reps','vwd','vwd-line','trams','works','works-line','cams','sigs'].filter(id=>map.getLayer(id))});if(!hit.length)showPoint(e.lngLat.lat,e.lngLat.lng)});
+ map.on('click',e=>{const hit=map.queryRenderedFeatures([[e.point.x-10,e.point.y-10],[e.point.x+10,e.point.y+10]],{layers:['alt-line','favs','reps','vwd','vwd-line','trams','works','works-line','cams','lsaq','sigs'].filter(id=>map.getLayer(id))});if(!hit.length)showPoint(e.lngLat.lat,e.lngLat.lng)});
  map.on('click','reps',e=>{const f=e.features&&e.features[0];if(f)showRep(f.properties.rid)});
  map.on('click','trams',e=>{const f=e.features&&e.features[0];if(f)showTram(f.properties.i)});
  for(const id of['works','trams','reps','favs'])map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');
@@ -954,10 +955,13 @@ map.on('load',()=>{
  map.addLayer({id:'ann',type:'line',source:'ann',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#e53935','line-width':['interpolate',['linear'],['zoom'],12,2.5,18,8],'line-opacity':.7,'line-dasharray':[0.5,1.5]}},before);
  map.addSource('cams',{type:'geojson',data:EMPTY});
  map.addLayer({id:'cams',type:'symbol',source:'cams',layout:{'icon-image':'ico-blitz','icon-size':['interpolate',['linear'],['zoom'],13,0.55,16,0.8,18,1],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
+ map.addSource('lsaq',{type:'geojson',data:EMPTY});
+ map.addLayer({id:'lsaq',type:'circle',source:'lsaq',minzoom:10,paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3.5,14,7,17,11],'circle-color':['match',['get','c'],'G','#2fb36b','U','#f0a92b','#7d8896'],'circle-stroke-color':'#ffffff','circle-stroke-width':1.5,'circle-opacity':.92}},'cams');
+ map.on('click','lsaq',e=>{const f=e.features&&e.features[0];if(f)showAmpq(f.properties.i)});
  map.addLayer({id:'dest',type:'symbol',source:'dest',layout:{'icon-image':'ico-ziel','icon-size':['interpolate',['linear'],['zoom'],12,0.7,17,1],'icon-anchor':'bottom-left','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
  loadIcons();
  styleMap();
- mapReady=true;setTimeout(()=>{try{drawFlow();drawCams();drawAnn();drawVwd();drawWorks();drawTrams();drawFavs()}catch(e){}},0);mapQ.splice(0).forEach(f=>{try{f()}catch(e){}});applyView(true)});
+ mapReady=true;setTimeout(()=>{try{drawFlow();drawCams();drawAnn();drawVwd();drawWorks();drawTrams();drawFavs();loadAmpq()}catch(e){}},0);mapQ.splice(0).forEach(f=>{try{f()}catch(e){}});applyView(true)});
 // Kartenfarben Tag und Nacht (Tag je nach Erscheinungsbild LOOK, 'alt' = frühere Waze-ähnliche Farben)
 const THEMES={
  day:{bg:'#e9ecef',land:'#e4e7ea',park:'#cdeac3',water:'#a9d8f3',bld:'#dadde1',bld3:'#d3d7dc',road:'#ffffff',major:'#ffe28a',motor:'#f9c04f',casing:'#c4cad0',text:'#3c4852',halo:'#ffffff',rcase:'#127fb0'},
@@ -1231,6 +1235,21 @@ const worksIcon=ph=>['case',['==',['get','b'],1],'ico-sperr',['==',['get','a'],1
 setInterval(()=>{if(!mapReady||document.hidden||!set.works||!WORKS||!map.getLayer('works'))return;
  if(cur&&(!worksAt||dist(cur,worksAt)>300))drawWorks();
  const ph=v>8.3?'':(bakePh==='l'?'r':'l');if(ph===bakePh&&!ph)return;bakePh=ph;try{map.setLayoutProperty('works','icon-image',worksIcon(ph))}catch(e){}},650);
+// ---------- Ampel-Qualität auf der Karte (19.12.2026, Marco: grafische Übersicht aller Ampeln) ----------
+// lsa_status.json = Momentaufnahme aller Anlagen mit Haltelinien: Klasse G geprüft / U unscharf / H nur Haltelinie, Schaltart F fest / M gemischt / V verkehrsabhängig / ? unbekannt
+// (aus dem eigenen Lernen, Schätzwert), je Gruppe Klasse A Sekunden, B nächster Wechsel, S Spanne, X ungenau, N zu wenig Messungen, H nicht im Feed, Zahl = Treffer ≤ 10 s in %, + = eigenes Lernen sicher.
+// Reine Datei, keine Abfrage beim Server; ändert nichts an der Ampelanzeige.
+let AMPQ=null,ampqState='';
+const AQ_CLS={G:'geprüft',U:'unscharf',H:'nur Haltelinie'},AQ_FEST={F:'fest getaktet',M:'gemischt',V:'verkehrsabhängig','?':'Schaltart unbekannt'},
+ AQ_G={A:'Sekunden anzeigbar',B:'nur nächster Wechsel',S:'Spanne',X:'ungenau',N:'zu wenig Messungen',H:'nicht im Prognose-Feed'};
+function ampqParse(j){const A=[];if(!j||!Array.isArray(j.a))return null;for(const r of j.a){if(!Array.isArray(r)||r.length<7)continue;A.push({id:r[0],lat:r[1],lon:r[2],c:r[3],f:r[4],n:r[5],g:String(r[6])})}return{stand:j.stand||'',a:A}}
+async function loadAmpq(){if(!set.ampq){drawAmpq();return}if(!AMPQ){try{const r=await tfetch('lsa_status.json',{cache:'no-cache'},30000);if(!r.ok)throw new Error(r.status);AMPQ=ampqParse(await r.json());ampqState=AMPQ?'':'Datei unlesbar'}catch(e){ampqState='Datei nicht verfügbar'}}drawAmpq()}
+function drawAmpq(){src('lsaq',set.ampq&&AMPQ?{type:'FeatureCollection',features:AMPQ.a.map((a,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[a.lon,a.lat]},properties:{i,c:a.c}}))}:EMPTY)}
+function showAmpq(i){const a=AMPQ&&AMPQ.a[i];if(!a)return;closeSheets();
+ $('wkT').textContent=a.n||('Anlage '+a.id);$('wkS').textContent=`Anlage ${a.id} · ${AQ_CLS[a.c]||''} · ${AQ_FEST[a.f]||''}`;
+ let h;if(a.c==='H'){const[n,s]=a.g.split('/');h=`<div>${esc(n)} Haltelinien-Gruppen bekannt, aber die Stadt liefert für diese Anlage keine Prognose.${+s?` Eigenes Lernen: ${esc(s)} Gruppen sicher.`:' Das eigene Lernen ist noch nicht sicher.'}</div>`}
+ else h=a.g.split(' ').map(s=>{const m=/^(\d+)([A-Z])(\d*)(\+?)$/.exec(s);return m?`<div><b>${m[1]}</b> · ${AQ_G[m[2]]||m[2]}${m[3]!==''?' · '+m[3]+' % auf 10 s':''}${m[4]?' · eigenes Lernen sicher':''}</div>`:''}).join('');
+ $('wkD').innerHTML=h;$('wkSrc').textContent='Quelle: Stadt Leipzig, Open Data (Mobilithek), Auswertung Grünwelle · Stand '+(AMPQ.stand||'?')+'. Schaltart ist ein Schätzwert aus eigenen Daten.';$('workSheet').classList.add('on')}
 function showWork(i){const w=WORKS&&WORKS[i];if(!w)return;closeSheets();
  $('wkT').textContent=w.title||'Baustelle';$('wkS').textContent=[w.sub,w.blocked?'Sperrung':''].filter(Boolean).join(' · ');
  $('wkD').innerHTML=(w.desc||[]).map(d=>`<div>${esc(d)}</div>`).join('')||'<div>Keine weiteren Angaben.</div>';
@@ -3184,6 +3203,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  document.querySelectorAll('[data-share]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.share==set.share));
  document.querySelectorAll('[data-works]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.works==set.works));
  document.querySelectorAll('[data-blitz]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.blitz==set.blitz));
+ document.querySelectorAll('[data-ampq]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ampq==set.ampq));
  document.querySelectorAll('[data-tram]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tram==set.tram));document.querySelectorAll('[data-bus]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bus==set.bus));
  document.querySelectorAll('[data-wx]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.wx==set.wx));
  document.querySelectorAll('[data-vwd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwd==set.vwd));
@@ -3199,6 +3219,7 @@ document.addEventListener('click',e=>{const rc=e.target.closest('[data-rcrit]');
  const m=e.target.closest('[data-mode]');if(m){set.mode=m.dataset.mode;set.limit=MODES[set.mode].def;saveSet();renderSet();render()}
  const au=e.target.closest('[data-audio]');if(au){set.audio=au.dataset.audio;if(set.audio!=='aus')set.audioLast=set.audio;renderVol();saveSet();renderSet();unlockSpeech();announce('test','Sprachansagen an',0)}
  const sh=e.target.closest('[data-share]');if(sh){set.share=+sh.dataset.share;saveSet();renderSet();drawReps();if(set.share){syncShared(true);fetchReports(true)}}
+ const aq=e.target.closest('[data-ampq]');if(aq){set.ampq=+aq.dataset.ampq;saveSet();renderSet();loadAmpq()}
  const wk=e.target.closest('[data-works]');if(wk){set.works=+wk.dataset.works;saveSet();renderSet();loadWorks()}
  const tr=e.target.closest('[data-tram]');if(tr){set.tram=+tr.dataset.tram;saveSet();renderSet();loadTrams();if(!set.tram)$('trH').classList.remove('on')}
  const bu=e.target.closest('[data-bus]');if(bu){set.bus=+bu.dataset.bus;saveSet();renderSet();loadTrams()}
