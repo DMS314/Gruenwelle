@@ -6,11 +6,11 @@ const store={},els={},calls=[],evs=[],said=[];let timers=[];
 const ctx=`
 const LS={get:(k,d)=>store[k]??d,set:(k,x)=>{store[k]=x}};
 const $=id=>els[id]||(els[id]={textContent:'',_k:'x',classList:{s:new Set(),add(c){this.s.add(c)},remove(c){this.s.delete(c)},contains(c){return this.s.has(c)}}});
-const say=t=>said.push(t),tripEv=(...x)=>evs.push(x),rpc=(fn,p)=>{calls.push([fn,p]);return Promise.resolve()};
+const esc=x=>String(x??''),say=t=>said.push(t),tripEv=(...x)=>evs.push(x),rpc=(fn,p)=>{calls.push([fn,p]);return Promise.resolve()};
 const set={share:1},SIM={on:false};let appr=null,v=0;const tramHint=()=>{};
 const setTimeout=(fn,ms)=>timers.push(fn);
 ${code}
-return {bahnKey,bahnNein,bahnFrage,bahnAntwort,bahnPruef,setV:x=>{v=x},setAppr:x=>{appr=x},getAppr:()=>appr,getBq:()=>bq,BQ_NACH};`;
+return {frageAntwort,bahnKey,bahnNein,bahnFrage,bahnAntwort,bahnPruef,setV:x=>{v=x},setAppr:x=>{appr=x},getAppr:()=>appr,getBq:()=>bq,BQ_NACH};`;
 const M=new Function('store','els','calls','evs','said','timers',ctx)(store,els,calls,evs,said,timers);
 const st={n:'Lindenauer Markt',p:'2'};
 const kF=M.bahnKey(st,{tid:'T1',day:'20261220',L:['3'],t:1}),kP=M.bahnKey(st,{L:['3'],t:1000});
@@ -22,12 +22,12 @@ M.setV(5);M.bahnPruef(B(-15),false,20,77);ok('fahrend → keine Frage',!M.getBq(
 M.setV(0);M.bahnPruef(B(-15),false,80,77);ok('zu weit weg → keine Frage',!M.getBq());
 M.bahnPruef(B(-M.BQ_NACH),false,20,77);ok('wartend, überfällig → Frage',M.getBq()&&els.bQ.classList.contains('on')&&/Bahn 3 → Knautkleeberg gekommen\?/.test(els.bQt.textContent));
 ok('Fahrtprotokoll bahnFrage',evs.some(e=>e[0]==='bahnFrage'&&e[4]==='auto'));
-M.setAppr({id:77,tram:{L:'3'}});M.bahnAntwort('nicht');
+M.setAppr({id:77,tram:{L:'3'}});M.frageAntwort('nicht');
 ok('Kam nicht → Fahrt ausgeblendet',M.bahnNein('K1')&&!els.bQ.classList.contains('on'));
 ok('Kam nicht → Bahn-Sperre der Annäherung weg',M.getAppr().tram===null);
 ok('Kam nicht → gespeichert (lokal + Server)',store.gw_bahn_nein.length===1&&calls[0][0]==='add_bahn_rueck'&&calls[0][1].p.antwort==='nicht'&&calls[0][1].p.linie==='3'&&calls[0][1].p.sig===77);
 M.bahnPruef(B(-20),true,20,77);ok('dieselbe Fahrt nicht nochmal fragen',!M.getBq());
 ok('manuell (Tipp) für andere Fahrt',M.bahnFrage(B(30,'K2'),78,'tipp')&&M.getBq().grund==='tipp');
-M.bahnAntwort('kam');ok('Kam → nicht ausgeblendet, gespeichert',!M.bahnNein('K2')&&calls.length===2&&calls[1][1].p.antwort==='kam');
+M.frageAntwort('kam');ok('Kam → nicht ausgeblendet, gespeichert',!M.bahnNein('K2')&&calls.length===2&&calls[1][1].p.antwort==='kam');
 M.bahnFrage(B(-12,'K3'),79,'auto');timers[timers.length-1]();ok('keine Antwort → verschwindet, nichts gesendet',!M.getBq()&&calls.length===2&&evs.some(e=>e[0]==='bahnAntwort'&&e[4]===null));
 console.log(`${n} ok, ${f} Fehler`);if(f)process.exitCode=1;

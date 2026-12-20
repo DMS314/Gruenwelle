@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='20.12.2026 · 3';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='20.12.2026 · 4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -310,7 +310,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .bq.on{display:flex}
 .bq .bqt{flex:1;min-width:0}
 .bq button{min-height:46px;padding:0 14px;border-radius:10px;border:0;font:inherit;font-weight:800;color:var(--onblue);background:var(--green)}
-.bq button[data-bq=nicht]{background:var(--red);color:#fff}
+.bq button.nein{background:var(--red);color:#fff}
 .lb.lv{display:inline-flex;align-items:center;gap:4px;height:30px;min-width:0;padding:0 9px 0 6px;font-size:17px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #0002}
 .lb.lv.bus{border-radius:15px}
 .lb.lv svg{width:17px;height:17px;flex:none}
@@ -441,7 +441,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <div><div class="cd" id="cd">Bereit</div><div class="hint" id="hint">Fahrt starten, um GPS zu nutzen</div><div class="src" id="src"></div></div>
   </div>
   <div class="trh" id="trH" role="button" tabindex="0"></div>
-  <div class="bq" id="bQ" role="alertdialog" aria-live="assertive"><span class="bqt" id="bQt"></span><button data-bq="kam">Kam</button><button data-bq="nicht">Kam nicht</button></div>
+  <div class="bq" id="bQ" role="alertdialog" aria-live="assertive"><span class="bqt" id="bQt"></span><span id="bQb" style="display:flex;gap:8px"></span></div>
   <div class="tape"><div class="band" id="band"></div><div class="ndl" id="ndl"></div></div>
   <div class="tl"><span>0</span><span id="tMax">60 km/h</span></div>
   <div class="foot">
@@ -1472,16 +1472,21 @@ function tramVia(t,s,x){if(x.nb==null&&x.pb==null)return 0;const d=dist(t,s);if(
 // „Linie x gekommen?“ (Knöpfe Kam / Kam nicht, Ansage bei Sprache, verschwindet nach BQ_ZEIG ms). Antippen der Bahn-Zeile im Stand oder
 // unter 10 km/h stellt dieselbe Frage. „Kam nicht“ blendet genau diese Fahrt BQ_SPERR lang aus und nimmt der Annäherung die Bahn-Sperre
 // (der Halt zählt dann wieder fürs Lernen). Jede Antwort steht im Fahrtprotokoll und geht (bei „Teilen“) anonym an add_bahn_rueck.
+// Rückfrage-Leiste allgemein (20.12.2026 · 4): immer nur eine Frage, Knöpfe je Frage, ohne Antwort weg nach ms
+let FQ=null;
+function frage(text,btns,cb,ms,laut){if(FQ)return false;const me=FQ={cb};$('bQt').textContent=text;
+ $('bQb').innerHTML=btns.map(([v,l,c])=>`<button data-bq="${v}"${c?` class="${c}"`:''}>${esc(l)}</button>`).join('');$('bQ').classList.add('on');if(laut)say(laut);
+ setTimeout(()=>{if(FQ===me)frageAntwort(null)},ms||20000);return true}
+function frageAntwort(x){const q=FQ;FQ=null;$('bQ').classList.remove('on');if(q)q.cb(x)}
 const BQ_NACH=10,BQ_ZEIG=20000,BQ_SPERR=3*3600e3;
 const BAHN_NEIN=new Map((LS.get('gw_bahn_nein',[])||[]).filter(e=>Array.isArray(e)&&Date.now()-e[1]<BQ_SPERR));
 let bq=null,bqSeen=new Set(),bqAsked=new Set();
 const bahnKey=(t,x)=>x.tid?'f|'+x.tid+'|'+(x.day||''):'p|'+t.n+'|'+(t.p||'')+'|'+x.L[0]+'|'+x.t;
 function bahnNein(k){const t=BAHN_NEIN.get(k);return!!t&&Date.now()-t<BQ_SPERR}
 function bahnFrage(b,sigId,grund){if(bq||!b||!b.k||bqAsked.has(b.k))return false;bqAsked.add(b.k);if(bqAsked.size>200)bqAsked=new Set([b.k]);
- bq={b,sig:sigId,grund,t:Date.now()};$('bQt').textContent=`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} gekommen?`;$('bQ').classList.add('on');
- say(`${b.bus?'Bus':'Bahn'} ${b.L[0]} gekommen?`);tripEv('bahnFrage',sigId,b.L[0],b.h,grund,Math.round(b.dt),b.live,b.plan);
- const k=b.k;setTimeout(()=>{if(bq&&bq.b.k===k)bahnAntwort(null)},BQ_ZEIG);return true}
-function bahnAntwort(a){const q=bq;bq=null;$('bQ').classList.remove('on');if(!q)return;const b=q.b;
+ if(!frage(`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} gekommen?`,[['kam','Kam'],['nicht','Kam nicht','nein']],bahnAntwort,BQ_ZEIG,`${b.bus?'Bus':'Bahn'} ${b.L[0]} gekommen?`)){bqAsked.delete(b.k);return false}
+ bq={b,sig:sigId,grund,t:Date.now()};tripEv('bahnFrage',sigId,b.L[0],b.h,grund,Math.round(b.dt),b.live,b.plan);return true}
+function bahnAntwort(a){const q=bq;bq=null;if(!q)return;const b=q.b;
  tripEv('bahnAntwort',q.sig,b.L[0],b.h,a);
  if(a==='nicht'){BAHN_NEIN.set(b.k,Date.now());LS.set('gw_bahn_nein',[...BAHN_NEIN].filter(e=>Date.now()-e[1]<BQ_SPERR).slice(-100));
   if(appr&&appr.tram&&appr.tram.L===b.L[0])appr.tram=null;$('trH')._k=null;try{tramHint()}catch(e){}}
@@ -1824,6 +1829,41 @@ function nachtDurch(a,t){const S=a.cs&&a.cs.length?[...a.cs].reverse().find(s=>s
  if(p!=null)return p>=(g.fz?.7:.5)?'gruen':'unbekannt';
  if(g)return'aus';   // Stadt kennt die Gruppe, liefert jetzt aber keine Prognose
  return fit(a.key,t).offN?'aus':'unbekannt'}
+// ---------- Ampel-Rückfragen (20.12.2026 · 4, Marco: „Echtzeit-Assistent, der live nachfragt, wenn Unklares erkennbar ist“) ----------
+// Gefragt wird nie im Fahren: Die Frage zur vorigen Ampel kommt beim nächsten Halt (< 5 km/h), frühestens AQ_MIN s und höchstens AQ_WART s
+// nach der Ampel, sonst verfällt sie. Immer nur eine offene Frage; die Bahn-Frage hat Vorrang (gemeinsame Leiste).
+//  nacht: nachts ohne Halt durch, Zustand unbekannt oder vermutlich aus → „War sie aus?“ War an → zählt nachträglich als Grün und
+//         wird gelernt; War aus → diese Ampel (Schlüssel) gilt nachts AQ_AUS_TAGE lang als aus, wenn die Stadt nichts Grünes meldet.
+//  halt:  voller Halt, Prognose lag mehr als AQ_ABW s daneben → „Bei Grün losgefahren?“ Nein, später (Stau, Ablenkung) → dieser
+//         Grünbeginn wird aus dem Lernen und, solange noch nicht gesendet, aus dem Teilen genommen; die Fehlprognose zählt nicht.
+// Jede Antwort steht im Fahrtprotokoll (ampelFrage/ampelAntwort) und geht bei „Teilen“ anonym an add_ampel_rueck.
+const AQ_MIN=5,AQ_WART=180,AQ_ABW=6,AQ_AUS_TAGE=14;
+const NACHT_AUS=new Map((LS.get('gw_nacht_aus',[])||[]).filter(e=>Array.isArray(e)&&Date.now()-e[1]<AQ_AUS_TAGE*864e5));
+let AQP=null;
+const nachtAusBek=k=>{const t=NACHT_AUS.get(k);return!!t&&Date.now()-t<AQ_AUS_TAGE*864e5};
+function ampFrageMerk(a,o,t){if(SIM.on||a.past||a.gpf)return;
+ if(a.nacht&&!a.stopT)AQP={art:'nacht',a,o,t,at:Date.now()};
+ else if(a.full&&a.hit&&a.hit.art==='halt'&&Math.abs(a.hit.abw)>AQ_ABW)AQP={art:'halt',a,o,t,at:Date.now(),gs:o.g[o.g.length-1],r:o.r[o.r.length-1]}}
+function ampFrageTick(){if(!AQP||FQ)return;const q=AQP,alt=(Date.now()-q.at)/1000;
+ if(alt>AQ_WART){AQP=null;tripEv('ampelFrage',q.a.id,q.a.key,q.art,'verfallen');return}
+ if(alt<AQ_MIN||!(v<1.4))return;
+ const vor=`Vorige Ampel (vor ${alt<60?Math.round(alt)+' s':Math.round(alt/60)+' min'})`;
+ const ok=q.art==='nacht'?frage(vor+': war sie aus?',[['aus','War aus'],['an','War an']],x=>ampAntwort(q,x),20000,'War die vorige Ampel aus?')
+  :frage(vor+': bei Grün losgefahren?',[['ja','Ja'],['spaet','Nein, später','nein']],x=>ampAntwort(q,x),20000,'Bei Grün losgefahren?');
+ if(ok){AQP=null;tripEv('ampelFrage',q.a.id,q.a.key,q.art,q.art==='halt'?q.a.hit.abw:q.a.nacht)}}
+function ampAntwort(q,x){const a=q.a,o=q.o;tripEv('ampelAntwort',a.id,a.key,q.art,x);if(!x)return;
+ if(q.art==='nacht'){
+  if(x==='aus'){NACHT_AUS.set(a.key,Date.now())}
+  else{NACHT_AUS.delete(a.key);if(a.nacht){drive.aus=Math.max(0,drive.aus-1);drive.green++;a.nacht=null;o.p.push(+q.t.toFixed(1));saveObs()}}
+  LS.set('gw_nacht_aus',[...NACHT_AUS].slice(-300))}
+ else if(x==='spaet'){const i=o.g.lastIndexOf(q.gs);if(i>=0)o.g.splice(i,1);const j=o.r.indexOf(q.r);if(j>=0)o.r.splice(j,1);
+  const[sig,sec]=a.key.split('_').map(Number),ts=q.gs!=null?toSrv(q.gs):null;
+  if(ts!=null){PEND=PEND.filter(p=>!(p.sig===sig&&p.sec===sec&&(p.kind==='g'||p.kind==='r')&&Math.abs((p.kind==='r'?p.t2+0.5:p.t)-ts)<1));LS.set('gw_pend',PEND)}
+  const h=a.hit,m=a.pred;if(h&&h.art==='halt'){HITS.n=Math.max(0,HITS.n-1);if(h.ok)HITS.ok=Math.max(0,HITS.ok-1);if(m&&m.adv){HITS.an=Math.max(0,HITS.an-1);if(h.ok)HITS.aok=Math.max(0,HITS.aok-1)}
+   const k=HITS.d.lastIndexOf(h.abw);if(k>=0)HITS.d.splice(k,1);LS.set('gw_hit',HITS);try{hitInfo()}catch(e){}}
+  saveObs()}
+ try{renderStats();renderLearn()}catch(e){}
+ if(set.share&&!SIM.on)rpc('add_ampel_rueck',{p:{sig:a.id,schluessel:a.key,art:q.art,antwort:x,abw:a.hit?a.hit.abw:null,nacht:a.nacht||null,stadt:a.cg||null,stunde:new Date().getHours()}}).catch(()=>{})}
 function finalizeAppr(a,t){
  // Schlüssel nach der tatsächlichen Abbiegerichtung; Stadt-Gruppe passend dazu
  if(a.turn){const s0=SIG.get(a.id),sep=s0?turnSep(s0,a.hb??a.h0,a.turn):0;a.key=sep?keyWithTurn(a.key,a.turn):keyBase(a.key);a.sep=sep;
@@ -1846,7 +1886,7 @@ function finalizeAppr(a,t){
   if(full&&ausreisser(o,a,gs,t,'halt'))full=false;
   predEval(a,'halt',gs);a.cy=[cityEval(a,'halt',gsA)];
   if(full){o.g.push(+gs.toFixed(1));o.r.push([+a.stopT.toFixed(1),+(gs-0.5).toFixed(1)]);a.full=1}else{(o.q||(o.q=[])).push(+gs.toFixed(1));a.soft=gs;a.short=1}}
- if(!a.stopT&&!a.gpf&&!SIM.on&&sigNight(t)){const nz=nachtDurch(a,t);if(nz!=='gruen'){a.nacht=nz;drive.aus++;a.cy=[cityEval(a,'durch',t)]}}
+ if(!a.stopT&&!a.gpf&&!SIM.on&&sigNight(t)){let nz=nachtDurch(a,t);if(nz==='unbekannt'&&nachtAusBek(a.key))nz='aus';if(nz!=='gruen'){a.nacht=nz;drive.aus++;a.cy=[cityEval(a,'durch',t)]}}
  if(!a.stopT&&!a.gpf&&!a.nacht){drive.green++;predEval(a,'durch',t);a.cy=[cityEval(a,'durch',t)];if(!ausreisser(o,a,t,t,'durch'))o.p.push(+t.toFixed(1))}else if(a.departT&&!a.past&&!a.gpf)o.p.push(+t.toFixed(1));
  // Ohne Halt, aber vorher fast stehen geblieben und geradeaus weiter: die Ampel wurde vermutlich gerade grün (unsichere Beobachtung)
  if(!a.stopT&&a.nacht!=='aus'&&a.vmin!=null&&a.vmin<2.2&&(a.v0||0)>6&&a.dmin<45&&a.h0!=null&&heading!=null&&Math.abs(adiff(heading,a.h0))<30){
@@ -1854,7 +1894,7 @@ function finalizeAppr(a,t){
  trustRec(a);
  for(const k of['g','p','r','q'])if(o[k]&&o[k].length>200)o[k]=o[k].slice(-200);
  const nc=a.past?0:cityLearn(a,o);if(a.cityNone&&CITY.list.length){CST.keine++;LS.set('gw_city',CST)}
- saveObs();queueObs(a,t);renderLearn();const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.gpf?'grünpfeil':a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':a.nacht==='aus'?'durch, Ampel aus':a.nacht?'durch, Zustand unbekannt':'durch',{richtung:a.turn||'s',quelle:a.turnSrc||'Route',eigenesSignal:a.cown&&a.cown.jetzt?'erkannt (fehlt bei der Stadt)':a.sep===1?'laut Stadt':a.sep===2?'unbekannt':'nein'},...(a.hit||a.ausr?[{...(a.hit?{prognose:a.hit}:{}),...(a.ausr?{ausreisser:a.ausr}:{})}]:[]),...(a.cs||a.cityNone?[{stadt:(a.cy||[]).filter(Boolean),stadtGruppe:a.cg||null,stadtStaende:(a.cs||[]).length,stadtGelernt:nc,keineHaltelinie:!!a.cityNone,...(a.trust?{vertrauen:a.trust}:{})}]:[]),...(a.wz?[{wartezeit:{lo:a.wz[0],hi:a.wz[1],n:a.wz[2],echt:a.stopT&&a.departT?Math.round(a.departT-a.stopT):null}}]:[]),...(a.tram?[{bahn:a.tram}]:[]))}
+ saveObs();queueObs(a,t);renderLearn();ampFrageMerk(a,o,t);const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.gpf?'grünpfeil':a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':a.nacht==='aus'?'durch, Ampel aus':a.nacht?'durch, Zustand unbekannt':'durch',{richtung:a.turn||'s',quelle:a.turnSrc||'Route',eigenesSignal:a.cown&&a.cown.jetzt?'erkannt (fehlt bei der Stadt)':a.sep===1?'laut Stadt':a.sep===2?'unbekannt':'nein'},...(a.hit||a.ausr?[{...(a.hit?{prognose:a.hit}:{}),...(a.ausr?{ausreisser:a.ausr}:{})}]:[]),...(a.cs||a.cityNone?[{stadt:(a.cy||[]).filter(Boolean),stadtGruppe:a.cg||null,stadtStaende:(a.cs||[]).length,stadtGelernt:nc,keineHaltelinie:!!a.cityNone,...(a.trust?{vertrauen:a.trust}:{})}]:[]),...(a.wz?[{wartezeit:{lo:a.wz[0],hi:a.wz[1],n:a.wz[2],echt:a.stopT&&a.departT?Math.round(a.departT-a.stopT):null}}]:[]),...(a.tram?[{bahn:a.tram}]:[]))}
 // ---------- Ausreißer (01.12.) ----------
 // Steht der Takt schon sicher fest und passt ein Halt (Grünbeginn mehr als 6 s daneben, bei unregelmäßigen Ampeln außerhalb des Zeitfensters + 3 s)
 // oder eine Durchfahrt mitten im Rot (über 6 s) nicht dazu, war es vermutlich ein Sonderfall (Abbieger, Fußgänger, Bus, falscher Ampelpunkt).
@@ -2274,7 +2314,7 @@ const renderLearn=()=>{const now=Date.now()/1000;let n=0;const ks=new Set([...Ob
  const obsN=Object.values(OBS).reduce((s,o)=>s+o.g.length+o.p.length,0);$('dataInfo').textContent=`${Object.keys(OBS).length} Ampel-Richtungen beobachtet, ${obsN} Beobachtungen, ${n} mit Schätzung. ${REPS.length} eigene Meldungen.`;
  const L2=new Set();for(const k of ks)if(fit(k,now).ok)L2.add(+k.split('_')[0]);if(L2.size!==LEARNED.size||[...L2].some(x=>!LEARNED.has(x))){LEARNED=L2;updateSigs()}renderStats()};
 setInterval(()=>{if(cur)render()},500);
-render=function(){renderCore();try{tramHint()}catch(e){}dispLog()};
+render=function(){renderCore();try{tramHint()}catch(e){}try{ampFrageTick()}catch(e){}dispLog()};
 
 // ---------- Tempolimit aus OpenStreetMap (maxspeed) ----------
 // Straßen im Umkreis von 900 m werden per Overpass geladen und lokal mit Position und Fahrtrichtung abgeglichen.
@@ -3258,7 +3298,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  renderVoices();renderCritSet();
  $('audioInfo').textContent={ton:'Kurze Töne über dem Radio, das Radio läuft weiter. Links abbiegen klingt von links, rechts von rechts.',sprache:'Gesprochene Hinweise. Achtung: iOS hält dabei das Radio oder die Musik an und startet sie danach nicht wieder.',aus:'Keine Ansagen, nur Anzeige.'}[set.audio];
  $('limits').innerHTML=MODES[set.mode].limits.map(l=>`<button class="chip" data-lim="${l}" aria-pressed="${l==set.limit}">${l} km/h</button>`).join('')};
-document.addEventListener('click',e=>{const bqb=e.target.closest('[data-bq]');if(bqb){bahnAntwort(bqb.dataset.bq);return}
+document.addEventListener('click',e=>{const bqb=e.target.closest('[data-bq]');if(bqb){frageAntwort(bqb.dataset.bq);return}
  const trh=e.target.closest('#trH');if(trh&&trh._b&&v<2.8){bahnFrage(trh._b,trh._sig,'tipp');return}
  const rc=e.target.closest('[data-rcrit]');if(rc){set.rcrit=rc.dataset.rcrit;saveSet();renderCritSet()}
  const m=e.target.closest('[data-mode]');if(m){set.mode=m.dataset.mode;set.limit=MODES[set.mode].def;saveSet();renderSet();render()}
