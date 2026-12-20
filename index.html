@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='20.12.2026 · 4';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='20.12.2026 · 5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -1244,19 +1244,22 @@ setInterval(()=>{if(!mapReady||document.hidden||!set.works||!WORKS||!map.getLaye
 // ---------- Ampel-Qualität auf der Karte (19.12.2026, Marco: grafische Übersicht aller Ampeln) ----------
 // lsa_status.json = Momentaufnahme aller Anlagen mit Haltelinien: Klasse G geprüft / U unscharf / H nur Haltelinie, Schaltart F fest / M gemischt / V verkehrsabhängig / ? unbekannt
 // (seit 20.12.2026 · 2 gemessen aus lsa_green_u: F alle Gruppen im Takt, M teils, V keine; Feld 8 je Gruppe a+Takt sehr fest, b+Takt erkennbar, c kaum, d kein Raster, n zu selten grün), je Gruppe Klasse A Sekunden, B nächster Wechsel, S Spanne, X ungenau, N zu wenig Messungen, H nicht im Feed, Zahl = Treffer ≤ 10 s in %, + = eigenes Lernen sicher.
+// Feld 9 (seit 20.12.2026 · 5) „i/n“: Die Stadt führt manche benachbarten Kreuzungen als eine Anlage (z. B. 96 Mölkau). Haltelinien, die mehr als
+// 70 m auseinanderliegen (Kette über lsa_stop), bekommen je Kreuzung einen eigenen Punkt mit ihren Gruppen; ein Teil nur mit Bahn-/Fußgängergruppen
+// ohne Eintrag fällt weg. Anlagen „nur Haltelinie“ (H) bleiben ein Punkt, weil ihre Lern-Zählung nicht auf Teile aufteilbar ist.
 // Reine Datei, keine Abfrage beim Server; ändert nichts an der Ampelanzeige.
 let AMPQ=null,ampqState='';
 const AQ_CLS={G:'geprüft',U:'unscharf',H:'nur Haltelinie'},AQ_FEST={F:'fester Takt',M:'teils fester Takt',V:'kein fester Takt erkennbar','?':'Takt nicht gemessen'},
  AQ_T={a:'Takt {} s, sehr regelmäßig',b:'Takt ca. {} s, erkennbar',c:'Takt kaum erkennbar',d:'kein fester Takt',n:'zu selten grün für Taktmessung'},
  AQ_COL={1:['match',['get','c'],'G','#2fb36b','U','#f0a92b','#7d8896'],2:['match',['get','f'],'F','#2fb36b','M','#3b82d6','V','#e0662b','#7d8896']},
  AQ_G={A:'Sekunden anzeigbar',B:'nur nächster Wechsel',S:'Spanne',X:'ungenau',N:'zu wenig Messungen',H:'nicht im Prognose-Feed'};
-function ampqParse(j){const A=[];if(!j||!Array.isArray(j.a))return null;for(const r of j.a){if(!Array.isArray(r)||r.length<7)continue;A.push({id:r[0],lat:r[1],lon:r[2],c:r[3],f:r[4],n:r[5],g:String(r[6]),t:String(r[7]||'')})}return{stand:j.stand||'',takt:j.takt||'',a:A}}
+function ampqParse(j){const A=[];if(!j||!Array.isArray(j.a))return null;for(const r of j.a){if(!Array.isArray(r)||r.length<7)continue;A.push({id:r[0],lat:r[1],lon:r[2],c:r[3],f:r[4],n:r[5],g:String(r[6]),t:String(r[7]||''),teil:String(r[8]||'')})}return{stand:j.stand||'',takt:j.takt||'',a:A}}
 function aqTakt(t){const M={};for(const x of t.split(' ')){const m=/^(\d{3})([a-dn])(\d*)$/.exec(x);if(m)M[+m[1]]=(AQ_T[m[2]]||'').replace('{}',m[3])}return M}
 async function loadAmpq(){if(!set.ampq){drawAmpq();return}if(!AMPQ){try{const r=await tfetch('lsa_status.json',{cache:'no-cache'},30000);if(!r.ok)throw new Error(r.status);AMPQ=ampqParse(await r.json());ampqState=AMPQ?'':'Datei unlesbar'}catch(e){ampqState='Datei nicht verfügbar'}}drawAmpq()}
 function drawAmpq(){if(set.ampq&&map&&map.getLayer&&map.getLayer('lsaq'))try{map.setPaintProperty('lsaq','circle-color',AQ_COL[set.ampq]||AQ_COL[1])}catch(e){}
  src('lsaq',set.ampq&&AMPQ?{type:'FeatureCollection',features:AMPQ.a.map((a,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[a.lon,a.lat]},properties:{i,c:a.c,f:a.f}}))}:EMPTY)}
 function showAmpq(i){const a=AMPQ&&AMPQ.a[i];if(!a)return;closeSheets();
- $('wkT').textContent=a.n||('Anlage '+a.id);$('wkS').textContent=`Anlage ${a.id} · ${AQ_CLS[a.c]||''} · ${AQ_FEST[a.f]||''}`;
+ $('wkT').textContent=a.n||('Anlage '+a.id);$('wkS').textContent=`Anlage ${a.id}${a.teil?' · Kreuzung '+a.teil.replace('/',' von '):''} · ${AQ_CLS[a.c]||''} · ${AQ_FEST[a.f]||''}`;
  let h;if(a.c==='H'){const[n,s]=a.g.split('/');h=`<div>${esc(n)} Haltelinien-Gruppen bekannt, aber die Stadt liefert für diese Anlage keine Prognose.${+s?` Eigenes Lernen: ${esc(s)} Gruppen sicher.`:' Das eigene Lernen ist noch nicht sicher.'}</div>`}
  else{const T=aqTakt(a.t);h=a.g.split(' ').map(s=>{const m=/^(\d+)([A-Z])(\d*)(\+?)$/.exec(s);return m?`<div><b>${m[1]}</b> · ${AQ_G[m[2]]||m[2]}${m[3]!==''?' · '+m[3]+' % auf 10 s':''}${m[4]?' · eigenes Lernen sicher':''}${T[+m[1]]?' · '+T[+m[1]]:''}</div>`:''}).join('')}
  $('wkD').innerHTML=h;$('wkSrc').textContent='Quelle: Stadt Leipzig, Open Data (Mobilithek), Auswertung Grünwelle · Stand '+(AMPQ.stand||'?')+'.'+(AMPQ.takt?' Takt gemessen '+AMPQ.takt+' aus den Grünbeginnen der Stadt-Prognose; ein Sonntag, an Werktagen kann es anders sein.':'');$('workSheet').classList.add('on')}
