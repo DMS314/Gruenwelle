@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='19.12.2026 · 2';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='20.12.2026 · 1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -439,7 +439,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <div class="tape"><div class="band" id="band"></div><div class="ndl" id="ndl"></div></div>
   <div class="tl"><span>0</span><span id="tMax">60 km/h</span></div>
   <div class="foot">
-   <div class="stats"><b id="sGreen">0</b>/<b id="sPass">0</b> Ampeln bei Grün · <b id="sStops">0</b> Stopps · <b id="sLearn">0</b> gelernt</div>
+   <div class="stats"><b id="sGreen">0</b>/<b id="sPass">0</b> Ampeln bei Grün · <b id="sStops">0</b> Stopps<span id="sAus"></span> · <b id="sLearn">0</b> gelernt</div>
    <div class="eta"><b id="etaT">–</b><span id="etaS">–</span></div>
    <button class="rep" id="repBtn" aria-label="Melden">+</button>
   </div>
@@ -1748,7 +1748,7 @@ function advice(m,d,t){const lim=effLim()/3.6,vmin=MODES[set.mode].vmin/3.6,mg=1
  for(let k=0;k<4;k++){const a=k*m.C-ph+mg,b=k*m.C-ph+m.G-mg;if(b<=1)continue;const hi=Math.min(lim,a<=0?lim:d/a),lo=Math.max(vmin,d/b);if(lo<=hi)return{lo,hi}}return null}
 // ---------- Fahrt-Logik ----------
 let cur=null,prev=null,v=0,heading=null,lastMove=null,watch=null,wake=null;
-let tgt=null,appr=null;const drive={pass:0,green:0,stops:0,halted:true};
+let tgt=null,appr=null;const drive={pass:0,green:0,stops:0,aus:0,halted:true};
 function findTarget(p){
  if(NAV&&NAV.onRoute&&!(NAV.offN>0)){const o=NAV.onRoute.find(o=>o.s>NAV.s-2&&o.s-NAV.s<500);if(!o)return null;const sep=turnSep(o.sig,o.brg,o.turn);return{s:o.sig,d:Math.max(0,o.s-NAV.s),rs:o.s,brg:o.brg,turn:o.turn||'s',sep,key:sep?keyWithTurn(o.sig.id+'_'+sector(o.brg),o.turn):o.sig.id+'_'+sector(o.brg)}}
  if(heading==null)return null;let best=null;
@@ -1784,6 +1784,13 @@ function gpfCheck(a,x){if(a.turn!=='r'||a.past)return null;
  if(!a.departT)return null;if(a.rtr)return'Schild (OSM)';
  if(!a.cs||!a.cg)return null;const S=[...a.cs].reverse().find(s=>s.pub<=x-1),g=S&&S.G[a.cg];if(!g)return null;const pp=cP(g,x);if(pp==null||pp>=.5)return null;
  const nx=cWin(g).find(w=>!w[2]&&w[0]>x);return nx&&nx[0]-x>4?'Stadt: noch '+Math.round(nx[0]-x)+' s rot':null}
+// Nachts (20.12.2026, Marco: „nicht unterschieden, ob die Ampel Grün oder aus ist“): Durchfahrt ohne Halt zählt nur als Grün,
+// wenn die Stadt für die Gruppe in dem Moment Grün meldet (unscharfe Gruppe: ≥ 70 %). Sonst „aus“ (keine Stadt-Prognose und
+// eigenes Lernen sagt nachts aus, oder die Stadt-Gruppe liefert nachts gar keine Prognose) oder „unbekannt“. Beides: kein Grün, nichts lernen.
+function nachtDurch(a,t){const S=a.cs&&a.cs.length?[...a.cs].reverse().find(s=>s.pub<=t-1):null,g=S&&a.cg?S.G[a.cg]:null,p=g?cP(g,t):null;
+ if(p!=null)return p>=(g.fz?.7:.5)?'gruen':'unbekannt';
+ if(g)return'aus';   // Stadt kennt die Gruppe, liefert jetzt aber keine Prognose
+ return fit(a.key,t).offN?'aus':'unbekannt'}
 function finalizeAppr(a,t){
  // Schlüssel nach der tatsächlichen Abbiegerichtung; Stadt-Gruppe passend dazu
  if(a.turn){const s0=SIG.get(a.id),sep=s0?turnSep(s0,a.hb??a.h0,a.turn):0;a.key=sep?keyWithTurn(a.key,a.turn):keyBase(a.key);a.sep=sep;
@@ -1806,14 +1813,15 @@ function finalizeAppr(a,t){
   if(full&&ausreisser(o,a,gs,t,'halt'))full=false;
   predEval(a,'halt',gs);a.cy=[cityEval(a,'halt',gsA)];
   if(full){o.g.push(+gs.toFixed(1));o.r.push([+a.stopT.toFixed(1),+(gs-0.5).toFixed(1)]);a.full=1}else{(o.q||(o.q=[])).push(+gs.toFixed(1));a.soft=gs;a.short=1}}
- if(!a.stopT&&!a.gpf){drive.green++;predEval(a,'durch',t);a.cy=[cityEval(a,'durch',t)];if(!ausreisser(o,a,t,t,'durch'))o.p.push(+t.toFixed(1))}else if(a.departT&&!a.past&&!a.gpf)o.p.push(+t.toFixed(1));
+ if(!a.stopT&&!a.gpf&&!SIM.on&&sigNight(t)){const nz=nachtDurch(a,t);if(nz!=='gruen'){a.nacht=nz;drive.aus++;a.cy=[cityEval(a,'durch',t)]}}
+ if(!a.stopT&&!a.gpf&&!a.nacht){drive.green++;predEval(a,'durch',t);a.cy=[cityEval(a,'durch',t)];if(!ausreisser(o,a,t,t,'durch'))o.p.push(+t.toFixed(1))}else if(a.departT&&!a.past&&!a.gpf)o.p.push(+t.toFixed(1));
  // Ohne Halt, aber vorher fast stehen geblieben und geradeaus weiter: die Ampel wurde vermutlich gerade grün (unsichere Beobachtung)
- if(!a.stopT&&a.vmin!=null&&a.vmin<2.2&&(a.v0||0)>6&&a.dmin<45&&a.h0!=null&&heading!=null&&Math.abs(adiff(heading,a.h0))<30){
+ if(!a.stopT&&a.nacht!=='aus'&&a.vmin!=null&&a.vmin<2.2&&(a.v0||0)>6&&a.dmin<45&&a.h0!=null&&heading!=null&&Math.abs(adiff(heading,a.h0))<30){
   const q=a.tmin-1-Math.max(0,(a.dmin-12)/7)*2;/* langsamster Moment = Grün + ca. 1 s Reaktion */(o.q||(o.q=[])).push(+q.toFixed(1));a.soft=q;predEval(a,'rollend',q)}
  trustRec(a);
  for(const k of['g','p','r','q'])if(o[k]&&o[k].length>200)o[k]=o[k].slice(-200);
  const nc=a.past?0:cityLearn(a,o);if(a.cityNone&&CITY.list.length){CST.keine++;LS.set('gw_city',CST)}
- saveObs();queueObs(a,t);renderLearn();const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.gpf?'grünpfeil':a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':'durch',{richtung:a.turn||'s',quelle:a.turnSrc||'Route',eigenesSignal:a.cown&&a.cown.jetzt?'erkannt (fehlt bei der Stadt)':a.sep===1?'laut Stadt':a.sep===2?'unbekannt':'nein'},...(a.hit||a.ausr?[{...(a.hit?{prognose:a.hit}:{}),...(a.ausr?{ausreisser:a.ausr}:{})}]:[]),...(a.cs||a.cityNone?[{stadt:(a.cy||[]).filter(Boolean),stadtGruppe:a.cg||null,stadtStaende:(a.cs||[]).length,stadtGelernt:nc,keineHaltelinie:!!a.cityNone,...(a.trust?{vertrauen:a.trust}:{})}]:[]),...(a.wz?[{wartezeit:{lo:a.wz[0],hi:a.wz[1],n:a.wz[2],echt:a.stopT&&a.departT?Math.round(a.departT-a.stopT):null}}]:[]),...(a.tram?[{bahn:a.tram}]:[]))}
+ saveObs();queueObs(a,t);renderLearn();const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.gpf?'grünpfeil':a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':a.nacht==='aus'?'durch, Ampel aus':a.nacht?'durch, Zustand unbekannt':'durch',{richtung:a.turn||'s',quelle:a.turnSrc||'Route',eigenesSignal:a.cown&&a.cown.jetzt?'erkannt (fehlt bei der Stadt)':a.sep===1?'laut Stadt':a.sep===2?'unbekannt':'nein'},...(a.hit||a.ausr?[{...(a.hit?{prognose:a.hit}:{}),...(a.ausr?{ausreisser:a.ausr}:{})}]:[]),...(a.cs||a.cityNone?[{stadt:(a.cy||[]).filter(Boolean),stadtGruppe:a.cg||null,stadtStaende:(a.cs||[]).length,stadtGelernt:nc,keineHaltelinie:!!a.cityNone,...(a.trust?{vertrauen:a.trust}:{})}]:[]),...(a.wz?[{wartezeit:{lo:a.wz[0],hi:a.wz[1],n:a.wz[2],echt:a.stopT&&a.departT?Math.round(a.departT-a.stopT):null}}]:[]),...(a.tram?[{bahn:a.tram}]:[]))}
 // ---------- Ausreißer (01.12.) ----------
 // Steht der Takt schon sicher fest und passt ein Halt (Grünbeginn mehr als 6 s daneben, bei unregelmäßigen Ampeln außerhalb des Zeitfensters + 3 s)
 // oder eine Durchfahrt mitten im Rot (über 6 s) nicht dazu, war es vermutlich ein Sonderfall (Abbieger, Fußgänger, Bus, falscher Ampelpunkt).
@@ -2228,7 +2236,7 @@ sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList
 // Übliche eigene Wartezeit an einer Ampel-Richtung (Median der Rot-Zeiten eigener Halte, ab 2 Halten), auf 5 s gerundet
 const bedWait=k=>{const o=OBS[k],r=o&&o.r?o.r.slice(-10).map(x=>x[1]-x[0]).filter(x=>x>0&&x<300).sort((a,b)=>a-b):[];return r.length>=2?Math.max(5,Math.round(r[r.length>>1]/5)*5):0};
 const HYS={id:null,md:null,c:null,ct:0,a:null};
-const renderStats=()=>{$('sPass').textContent=drive.pass;$('sGreen').textContent=drive.green;$('sStops').textContent=drive.stops};
+const renderStats=()=>{$('sPass').textContent=drive.pass;$('sGreen').textContent=drive.green;$('sStops').textContent=drive.stops;$('sAus').textContent=drive.aus?` · ${drive.aus} nachts ohne Grün`:''};
 const renderLearn=()=>{const now=Date.now()/1000;let n=0;const ks=new Set([...Object.keys(OBS),...(set.share?Object.keys(SHOBS):[])]);for(const k of ks)if(fit(k,now).ok)n++;$('sLearn').textContent=n;
  const obsN=Object.values(OBS).reduce((s,o)=>s+o.g.length+o.p.length,0);$('dataInfo').textContent=`${Object.keys(OBS).length} Ampel-Richtungen beobachtet, ${obsN} Beobachtungen, ${n} mit Schätzung. ${REPS.length} eigene Meldungen.`;
  const L2=new Set();for(const k of ks)if(fit(k,now).ok)L2.add(+k.split('_')[0]);if(L2.size!==LEARNED.size||[...L2].some(x=>!LEARNED.has(x))){LEARNED=L2;updateSigs()}renderStats()};
@@ -3326,7 +3334,7 @@ $('go').onclick=()=>{if(!('geolocation' in navigator)){$('startInfo').textConten
 cur=null;prev=null;lastMove=null;v=0;fixSeek=Date.now();fixLock=false;accShow();SM.on=false;SM.s=null;try{me.remove()}catch(e){}meOn=false;
 startWatch();
  keepAwake();unlockSpeech();$('start').style.display='none';setTimeout(()=>map.resize(),50);$('cd').textContent='Suche Standort …';$('hint').textContent='Der Pfeil erscheint, sobald dein Standort genau genug ist';$('gps').textContent='Suche …';
- Object.assign(drive,{pass:0,green:0,stops:0,halted:true});renderStats()};
+ Object.assign(drive,{pass:0,green:0,stops:0,aus:0,halted:true});renderStats()};
 function startWatch(){tripHold=false;watch=navigator.geolocation.watchPosition(onFix,err=>{if(SIM.on)return;$('gps').textContent=err.code==1?'GPS nicht erlaubt':'GPS-Fehler';$('gps').classList.add('warn');
   if(err.code==1){$('cd').textContent='GPS nicht erlaubt';$('hint').textContent='In iOS: Einstellungen › Datenschutz › Ortungsdienste › Safari-Websites erlauben'}},{enableHighAccuracy:true,maximumAge:0,timeout:15000})}
 $('stop').onclick=()=>{pendTurns(cur,1);if(SIM.on)simEnd(true);endNav(true);tripEv('app','fahrt beendet');tripEnd();if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;try{wake&&wake.release()}catch(e){}closeSheets();$('start').style.display='';
@@ -3338,7 +3346,7 @@ const SIM={on:false,R:null,s:0,v:0,mul:1,paused:false,tm:null,hadWatch:false,fro
 function simEnter(){if(SIM.on)return;SIM.on=true;document.body.classList.add('sim');$('simBar').classList.add('on');
  SIM.hadWatch=watch!=null;if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null}
  SIM.fromStart=$('start').style.display!=='none';
- if(SIM.fromStart){keepAwake();unlockSpeech();$('start').style.display='none';setTimeout(()=>map.resize(),50);Object.assign(drive,{pass:0,green:0,stops:0,halted:true});renderStats()}
+ if(SIM.fromStart){keepAwake();unlockSpeech();$('start').style.display='none';setTimeout(()=>map.resize(),50);Object.assign(drive,{pass:0,green:0,stops:0,aus:0,halted:true});renderStats()}
  $('gps').textContent='Simulation';$('gps').classList.remove('warn');simUI()}
 function simFix(lat,lon,sp,h){const n=()=>(Math.random()-0.5)*2.4/111195;
  onFix({coords:{latitude:lat+n(),longitude:lon+n()*1.6,accuracy:5,speed:sp,heading:sp>1?h:null},timestamp:Date.now()})}
