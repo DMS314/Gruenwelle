@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='20.12.2026 · 1';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='20.12.2026 · 2';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -593,7 +593,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <section class="spane" data-pane="mehr" role="tabpanel">
   <div class="sg">
    <div class="sr"><div class="sl">Testfahrt<button class="si" aria-label="Erklärung zur Testfahrt" aria-expanded="false">i</button></div><button class="btn" id="simRnd">Simulieren</button><p class="small sx">Fährt eine Route mit erfundener Position ab, um Navigation, Ampelanzeige, Spurassistent und Warnungen zu testen. Ziel über „Wohin?“ wählen und „Simulieren“ tippen, oder hier ein zufälliges Ziel 2 bis 4 km entfernt. Während der Simulation lernt die App nichts und teilt nichts.</p></div>
-   <div class="sr"><div class="sl">Ampel-Qualität auf der Karte<button class="si" aria-label="Erklärung zur Ampel-Qualität auf der Karte" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-ampq="1">An</button><button class="chip" data-ampq="0">Aus</button></div><p class="small sx">Zeigt auf der Karte alle Leipziger Ampelanlagen mit Haltelinien, eingefärbt nach der Qualität der Stadt-Prognose: grün = geprüft, gelb = unscharf, grau = nur Haltelinie (Anlage fehlt im Prognose-Feed der Stadt). Antippen zeigt die Signalgruppen mit Trefferquote. Momentaufnahme aus einer Datei, ohne Abfrage beim Server; der Stand steht im Fenster. Nur zur Orientierung, hat keinen Einfluss auf die Ampelanzeige.</p></div>
+   <div class="sr"><div class="sl">Ampel-Qualität auf der Karte<button class="si" aria-label="Erklärung zur Ampel-Qualität auf der Karte" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-ampq="1">Qualität</button><button class="chip" data-ampq="2">Takt</button><button class="chip" data-ampq="0">Aus</button></div><p class="small sx">Zeigt auf der Karte alle Leipziger Ampelanlagen mit Haltelinien. „Qualität“ färbt nach der Stadt-Prognose: grün = geprüft, gelb = unscharf, grau = nur Haltelinie (Anlage fehlt im Prognose-Feed der Stadt). „Takt“ färbt nach gemessenem Schaltrhythmus: grün = alle Gruppen im festen Takt, blau = teils, orange = kein fester Takt erkennbar, grau = keine Messung. Antippen zeigt die Signalgruppen mit Trefferquote und Takt. Momentaufnahme aus einer Datei, ohne Abfrage beim Server; der Stand steht im Fenster. Nur zur Orientierung, hat keinen Einfluss auf die Ampelanzeige.</p></div>
    <div class="sr"><div class="sl">Diagnose an der Ampel<button class="si" aria-label="Erklärung zur Diagnose an der Ampel" aria-expanded="false">i</button></div><button class="btn" id="dgGo">Starten</button><p class="small sx">Für einen Ortstermin zu Fuß an der Haltelinie: Du tippst, wann die Ampel Grün, Gelb oder Rot wird und wann Bahn oder Bus in den Haltestellenbereich einfahren und abfahren. Die App schreibt gleichzeitig mit, was sie selbst erwartet (Stadt-Prognose, gelernte Zeiten, Abfahrten mit Echtzeit). Bleibt auf dem Gerät, bis du es teilst. Nicht beim Fahren benutzen.</p><div id="dgList" class="small slist" style="line-height:1.6"></div></div>
   </div>
   <details class="sdt" id="tripsBox"><summary>Fahrtprotokoll</summary><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div></details>
@@ -956,7 +956,7 @@ map.on('load',()=>{
  map.addSource('cams',{type:'geojson',data:EMPTY});
  map.addLayer({id:'cams',type:'symbol',source:'cams',layout:{'icon-image':'ico-blitz','icon-size':['interpolate',['linear'],['zoom'],13,0.55,16,0.8,18,1],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
  map.addSource('lsaq',{type:'geojson',data:EMPTY});
- map.addLayer({id:'lsaq',type:'circle',source:'lsaq',minzoom:10,paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3.5,14,7,17,11],'circle-color':['match',['get','c'],'G','#2fb36b','U','#f0a92b','#7d8896'],'circle-stroke-color':'#ffffff','circle-stroke-width':1.5,'circle-opacity':.92}},'cams');
+ map.addLayer({id:'lsaq',type:'circle',source:'lsaq',minzoom:10,paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,3.5,14,7,17,11],'circle-color':AQ_COL[1],'circle-stroke-color':'#ffffff','circle-stroke-width':1.5,'circle-opacity':.92}},'cams');
  map.on('click','lsaq',e=>{const f=e.features&&e.features[0];if(f)showAmpq(f.properties.i)});
  map.addLayer({id:'dest',type:'symbol',source:'dest',layout:{'icon-image':'ico-ziel','icon-size':['interpolate',['linear'],['zoom'],12,0.7,17,1],'icon-anchor':'bottom-left','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
  loadIcons();
@@ -1237,19 +1237,23 @@ setInterval(()=>{if(!mapReady||document.hidden||!set.works||!WORKS||!map.getLaye
  const ph=v>8.3?'':(bakePh==='l'?'r':'l');if(ph===bakePh&&!ph)return;bakePh=ph;try{map.setLayoutProperty('works','icon-image',worksIcon(ph))}catch(e){}},650);
 // ---------- Ampel-Qualität auf der Karte (19.12.2026, Marco: grafische Übersicht aller Ampeln) ----------
 // lsa_status.json = Momentaufnahme aller Anlagen mit Haltelinien: Klasse G geprüft / U unscharf / H nur Haltelinie, Schaltart F fest / M gemischt / V verkehrsabhängig / ? unbekannt
-// (aus dem eigenen Lernen, Schätzwert), je Gruppe Klasse A Sekunden, B nächster Wechsel, S Spanne, X ungenau, N zu wenig Messungen, H nicht im Feed, Zahl = Treffer ≤ 10 s in %, + = eigenes Lernen sicher.
+// (seit 20.12.2026 · 2 gemessen aus lsa_green_u: F alle Gruppen im Takt, M teils, V keine; Feld 8 je Gruppe a+Takt sehr fest, b+Takt erkennbar, c kaum, d kein Raster, n zu selten grün), je Gruppe Klasse A Sekunden, B nächster Wechsel, S Spanne, X ungenau, N zu wenig Messungen, H nicht im Feed, Zahl = Treffer ≤ 10 s in %, + = eigenes Lernen sicher.
 // Reine Datei, keine Abfrage beim Server; ändert nichts an der Ampelanzeige.
 let AMPQ=null,ampqState='';
-const AQ_CLS={G:'geprüft',U:'unscharf',H:'nur Haltelinie'},AQ_FEST={F:'fest getaktet',M:'gemischt',V:'verkehrsabhängig','?':'Schaltart unbekannt'},
+const AQ_CLS={G:'geprüft',U:'unscharf',H:'nur Haltelinie'},AQ_FEST={F:'fester Takt',M:'teils fester Takt',V:'kein fester Takt erkennbar','?':'Takt nicht gemessen'},
+ AQ_T={a:'Takt {} s, sehr regelmäßig',b:'Takt ca. {} s, erkennbar',c:'Takt kaum erkennbar',d:'kein fester Takt',n:'zu selten grün für Taktmessung'},
+ AQ_COL={1:['match',['get','c'],'G','#2fb36b','U','#f0a92b','#7d8896'],2:['match',['get','f'],'F','#2fb36b','M','#3b82d6','V','#e0662b','#7d8896']},
  AQ_G={A:'Sekunden anzeigbar',B:'nur nächster Wechsel',S:'Spanne',X:'ungenau',N:'zu wenig Messungen',H:'nicht im Prognose-Feed'};
-function ampqParse(j){const A=[];if(!j||!Array.isArray(j.a))return null;for(const r of j.a){if(!Array.isArray(r)||r.length<7)continue;A.push({id:r[0],lat:r[1],lon:r[2],c:r[3],f:r[4],n:r[5],g:String(r[6])})}return{stand:j.stand||'',a:A}}
+function ampqParse(j){const A=[];if(!j||!Array.isArray(j.a))return null;for(const r of j.a){if(!Array.isArray(r)||r.length<7)continue;A.push({id:r[0],lat:r[1],lon:r[2],c:r[3],f:r[4],n:r[5],g:String(r[6]),t:String(r[7]||'')})}return{stand:j.stand||'',takt:j.takt||'',a:A}}
+function aqTakt(t){const M={};for(const x of t.split(' ')){const m=/^(\d{3})([a-dn])(\d*)$/.exec(x);if(m)M[+m[1]]=(AQ_T[m[2]]||'').replace('{}',m[3])}return M}
 async function loadAmpq(){if(!set.ampq){drawAmpq();return}if(!AMPQ){try{const r=await tfetch('lsa_status.json',{cache:'no-cache'},30000);if(!r.ok)throw new Error(r.status);AMPQ=ampqParse(await r.json());ampqState=AMPQ?'':'Datei unlesbar'}catch(e){ampqState='Datei nicht verfügbar'}}drawAmpq()}
-function drawAmpq(){src('lsaq',set.ampq&&AMPQ?{type:'FeatureCollection',features:AMPQ.a.map((a,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[a.lon,a.lat]},properties:{i,c:a.c}}))}:EMPTY)}
+function drawAmpq(){if(set.ampq&&map&&map.getLayer&&map.getLayer('lsaq'))try{map.setPaintProperty('lsaq','circle-color',AQ_COL[set.ampq]||AQ_COL[1])}catch(e){}
+ src('lsaq',set.ampq&&AMPQ?{type:'FeatureCollection',features:AMPQ.a.map((a,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[a.lon,a.lat]},properties:{i,c:a.c,f:a.f}}))}:EMPTY)}
 function showAmpq(i){const a=AMPQ&&AMPQ.a[i];if(!a)return;closeSheets();
  $('wkT').textContent=a.n||('Anlage '+a.id);$('wkS').textContent=`Anlage ${a.id} · ${AQ_CLS[a.c]||''} · ${AQ_FEST[a.f]||''}`;
  let h;if(a.c==='H'){const[n,s]=a.g.split('/');h=`<div>${esc(n)} Haltelinien-Gruppen bekannt, aber die Stadt liefert für diese Anlage keine Prognose.${+s?` Eigenes Lernen: ${esc(s)} Gruppen sicher.`:' Das eigene Lernen ist noch nicht sicher.'}</div>`}
- else h=a.g.split(' ').map(s=>{const m=/^(\d+)([A-Z])(\d*)(\+?)$/.exec(s);return m?`<div><b>${m[1]}</b> · ${AQ_G[m[2]]||m[2]}${m[3]!==''?' · '+m[3]+' % auf 10 s':''}${m[4]?' · eigenes Lernen sicher':''}</div>`:''}).join('');
- $('wkD').innerHTML=h;$('wkSrc').textContent='Quelle: Stadt Leipzig, Open Data (Mobilithek), Auswertung Grünwelle · Stand '+(AMPQ.stand||'?')+'. Schaltart ist ein Schätzwert aus eigenen Daten.';$('workSheet').classList.add('on')}
+ else{const T=aqTakt(a.t);h=a.g.split(' ').map(s=>{const m=/^(\d+)([A-Z])(\d*)(\+?)$/.exec(s);return m?`<div><b>${m[1]}</b> · ${AQ_G[m[2]]||m[2]}${m[3]!==''?' · '+m[3]+' % auf 10 s':''}${m[4]?' · eigenes Lernen sicher':''}${T[+m[1]]?' · '+T[+m[1]]:''}</div>`:''}).join('')}
+ $('wkD').innerHTML=h;$('wkSrc').textContent='Quelle: Stadt Leipzig, Open Data (Mobilithek), Auswertung Grünwelle · Stand '+(AMPQ.stand||'?')+'.'+(AMPQ.takt?' Takt gemessen '+AMPQ.takt+' aus den Grünbeginnen der Stadt-Prognose; ein Sonntag, an Werktagen kann es anders sein.':'');$('workSheet').classList.add('on')}
 function showWork(i){const w=WORKS&&WORKS[i];if(!w)return;closeSheets();
  $('wkT').textContent=w.title||'Baustelle';$('wkS').textContent=[w.sub,w.blocked?'Sperrung':''].filter(Boolean).join(' · ');
  $('wkD').innerHTML=(w.desc||[]).map(d=>`<div>${esc(d)}</div>`).join('')||'<div>Keine weiteren Angaben.</div>';
