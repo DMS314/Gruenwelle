@@ -16,12 +16,16 @@ ok('Gruppen-Texte gültig',d.a.filter(x=>x.c!=='H').every(x=>x.g.split(' ').ever
 ok('Haltelinien-Anlagen "n/s"',d.a.filter(x=>x.c==='H').every(x=>/^\d+\/\d+$/.test(x.g)));
 ok('kaputte Datei → null',P({})===null&&P(null)===null&&P({a:[[1]]}).a.length===0);
 ok('Index referenziert Layer lsaq + Schalter',/id:'lsaq'/.test(s)&&/data-ampq="1"/.test(s)&&/ampq:0/.test(s));
-// Takt-Messung (20.12.2026 · 2): Feld 8 je Gruppe, Schaltart F/M/V aus der Messung
+// Takt-Messung (20.12.2026 · 2, seit 22.12.2026 · 2 Montag): Feld 8 je Gruppe, Schaltart F/M/V aus der Messung
 eval(code+';globalThis.TK=aqTakt;globalThis.COL=AQ_COL');
-ok('Takt-Feld gültig',d.a.every(x=>x.t===''||x.t.split(' ').every(t=>/^\d{3}([ab]\d+|[cdn])$/.test(t))));
-ok('Takt-Punkte 256, F/M/V = 97/24/80',d.a.filter(x=>x.t).length===256&&d.a.filter(x=>x.f==='F').length===97&&d.a.filter(x=>x.f==='M').length===24&&d.a.filter(x=>x.f==='V').length===80);
+ok('Takt-Feld gültig',d.a.every(x=>x.t===''||x.t.split(' ').every(t=>/^\d{3}([ab]\d+-?\*?|[cdn])$/.test(t))));
+ok('Takt-Punkte 271, F/M/V = 56/67/114',d.a.filter(x=>x.t).length===271&&d.a.filter(x=>x.f==='F').length===56&&d.a.filter(x=>x.f==='M').length===67&&d.a.filter(x=>x.f==='V').length===114);
+ok('F nur ohne „nicht in jedem Umlauf“ und ohne c/d',d.a.filter(x=>x.f==='F').every(x=>!/-/.test(x.t)&&x.t.split(' ').every(t=>/[abn]/.test(t[3]))));
+ok('Takt nur für Gruppen des Punkts',d.a.every(x=>x.t===''||x.t.split(' ').every(t=>x.g.split(' ').some(g=>g.slice(0,3)===t.slice(0,3)))));
+const t2=TK('001a90* 002b90- 003a60-*');
+ok('Zusätze - und *',t2[1]==='Takt 90 s, sehr regelmäßig · 6–18 Uhr gleich'&&t2[2]==='Raster 90 s, aber nicht in jedem Umlauf grün'&&t2[3]==='Raster 60 s, aber nicht in jedem Umlauf grün · 6–18 Uhr gleich');
 ok('H-Anlagen ohne Takt',d.a.filter(x=>x.c==='H').every(x=>x.t===''&&x.f==='?'));
 const t1=TK('001a90 002b87 003c 004d 005n');
 ok('Takt-Texte',t1[1]==='Takt 90 s, sehr regelmäßig'&&t1[2]==='Takt ca. 87 s, erkennbar'&&t1[3]==='Takt kaum erkennbar'&&t1[4]==='kein fester Takt'&&/selten/.test(t1[5])&&Object.keys(TK('')).length===0);
 ok('Farbmodi Qualität/Takt',COL[1][1][1]==='c'&&COL[2][1][1]==='f'&&/data-ampq="2"/.test(s));
-ok('Stand-Text Takt',j.takt==='So 20.12.2026, 12–16 Uhr');
+ok('Stand-Text Takt',j.takt==='Mo 21.12.2026, 10–14 Uhr'&&!/ein Sonntag, an Werktagen/.test(s));
