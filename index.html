@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='22.12.2026 · 2';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='22.12.2026 · 3';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -459,9 +459,9 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Ampel im unteren Feld</h3>
  <div class="leg">
   <div class="lr"><div class="lx"><span class="sig est"><i class="r"></i><i class="y"></i><i class="g on"></i></span></div><div><b>Lampe leuchtet, Rahmen gestrichelt</b><span class="t">Prognose der Stadt Leipzig, verlässlich: Sekunden bis zum Wechsel („ca. Grün in 12 s“) und eine Tempo-Empfehlung. Die Lampe zeigt die aktuelle Phase.</span></div></div>
-  <div class="lr"><div class="lx"><span class="sig est"><i class="r"></i><i class="y"></i><i class="g"></i></span></div><div><b>Rahmen gestrichelt, keine Lampe an</b><span class="t">Nur ungefähr: Zeit als Spanne oder Tendenz wie „eher Grün“ oder „wechselt bald“, keine Tempo-Empfehlung.</span></div></div>
+  <div class="lr"><div class="lx"><span class="sig est"><i class="r"></i><i class="y"></i><i class="g"></i></span></div><div><b>Rahmen gestrichelt, keine Lampe an</b><span class="t">Ungefähr, ohne Tempo-Empfehlung: Zeit als Spanne, Sekunden aus deinen Fahrten („aus Fahrten gelernt“) oder die Chance, ohne Halt durchzukommen („Meist Grün · 85 %“).</span></div></div>
   <div class="lr"><div class="lx"><span class="sig"><i class="r on"></i><i class="y"></i><i class="g"></i></span></div><div><b>Rot ohne Rahmen</b><span class="t">Du stehst an Rot. Die App merkt sich, wann es grün wird.</span></div></div>
-  <div class="lr"><div class="lx"><span class="sig unk"><i class="r"></i><i class="y"></i><i class="g"></i><b>?</b></span></div><div><b>Fragezeichen</b><span class="t">Keine verlässliche Prognose: noch nichts gelernt, nachts aus, Ampel schaltet nur nach Bedarf oder eine Bahn kommt. Vorausschauend fahren.</span></div></div>
+  <div class="lr"><div class="lx"><span class="sig unk"><i class="r"></i><i class="y"></i><i class="g"></i><b>?</b></span></div><div><b>Fragezeichen</b><span class="t">Kein Takt bekannt. Die Prozentzahl sagt, wie oft man hier ohne Halt durchkommt („Eher Grün · 75 %“), nicht, was die Ampel gerade zeigt. Auch bei: nachts aus, schaltet nach Bedarf. Vorausschauend fahren.</span></div></div>
   <div class="lr"><div class="lx"><span class="sig est q"><i class="r"></i><i class="y"></i><i class="g"></i></span></div><div><b>Blass</b><span class="t">Rückstau vor der Ampel. Angezeigt wird, wann du voraussichtlich durchkommst.</span></div></div>
  </div>
  <h3>Tempo</h3>
@@ -574,7 +574,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <div class="sg">
    <div class="sr"><div class="sl">Legende der Ampelanzeige</div><button class="btn" id="legBtn">Anzeigen</button></div>
    <div class="sr"><div class="sl">Stadt-Prognose<button class="si" aria-label="Erklärung zur Ampelprognose der Stadt Leipzig" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-city="1">Anzeigen</button><button class="chip" data-city="0">Nur lernen</button></div>
-    <p class="small sx">Die Stadt Leipzig veröffentlicht für rund 280 Ampelanlagen jede Minute, wann sie in den nächsten 4–5 Minuten voraussichtlich grün werden. Fährst du auf eine dieser Ampeln zu, übernimmt die App die Grünbeginne der Stadt ins Lernen (mit halbem Gewicht, deine eigenen Beobachtungen zählen mehr) und vergleicht danach, ob die Prognose zum Anfahren und zu Durchfahrten passte. „Anzeigen“ (Standard) zeigt die Stadt-Prognose direkt, „Nur lernen“ nutzt sie nur im Hintergrund. Sekunden zeigt die App nur, wo die Stadt-Prognose nachweislich genau ist (mindestens 80 % höchstens 10 s daneben, sonst nur den nächsten Wechsel bei guter kurzer Sicht). Selbst gelernte Ampeln zeigen keine Sekunden, sondern nur „eher Grün“, „eher Rot“ oder „wechselt bald“. Der Bericht fasst den Vergleich für eine Rückmeldung an die Stadt zusammen. Quelle: Stadt Leipzig über die Mobilithek, BMVI / MDM (Daten verändert).</p>
+    <p class="small sx">Die Stadt Leipzig veröffentlicht für rund 280 Ampelanlagen jede Minute, wann sie in den nächsten 4–5 Minuten voraussichtlich grün werden. Fährst du auf eine dieser Ampeln zu, übernimmt die App die Grünbeginne der Stadt ins Lernen (mit halbem Gewicht, deine eigenen Beobachtungen zählen mehr) und vergleicht danach, ob die Prognose zum Anfahren und zu Durchfahrten passte. „Anzeigen“ (Standard) zeigt die Stadt-Prognose direkt, „Nur lernen“ nutzt sie nur im Hintergrund. Sekunden zeigt die App nur, wo die Stadt-Prognose nachweislich genau ist (mindestens 80 % höchstens 10 s daneben, sonst nur den nächsten Wechsel bei guter kurzer Sicht). Selbst gelernte Ampeln mit stabilem Takt zeigen Sekunden bis Grün, aber keine Tempo-Empfehlung. Sonst steht dort die Chance, ohne Halt durchzukommen. Der Bericht fasst den Vergleich für eine Rückmeldung an die Stadt zusammen. Quelle: Stadt Leipzig über die Mobilithek, BMVI / MDM (Daten verändert).</p>
     <p class="small sst" id="cityInfo"></p>
     <div class="sbtns"><button class="btn" id="cityRep">Bericht teilen</button><button class="btn" id="cityDel">Zähler zurücksetzen</button></div></div>
    <div class="sr"><div class="sl">Trefferquote<button class="si" aria-label="Erklärung zur Trefferquote" aria-expanded="false">i</button></div>
@@ -1917,7 +1917,7 @@ function finalizeAppr(a,t){
  trustRec(a);
  for(const k of['g','p','r','q'])if(o[k]&&o[k].length>200)o[k]=o[k].slice(-200);
  const nc=a.past?0:cityLearn(a,o);if(a.cityNone&&CITY.list.length){CST.keine++;LS.set('gw_city',CST)}
- saveObs();queueObs(a,t);renderLearn();ampFrageMerk(a,o,t);const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.gpf?'grünpfeil':a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':a.nacht==='aus'?'durch, Ampel aus':a.nacht?'durch, Zustand unbekannt':'durch',{richtung:a.turn||'s',quelle:a.turnSrc||'Route',eigenesSignal:a.cown&&a.cown.jetzt?'erkannt (fehlt bei der Stadt)':a.sep===1?'laut Stadt':a.sep===2?'unbekannt':'nein'},...(a.hit||a.ausr?[{...(a.hit?{prognose:a.hit}:{}),...(a.ausr?{ausreisser:a.ausr}:{})}]:[]),...(a.cs||a.cityNone?[{stadt:(a.cy||[]).filter(Boolean),stadtGruppe:a.cg||null,stadtStaende:(a.cs||[]).length,stadtGelernt:nc,keineHaltelinie:!!a.cityNone,...(a.trust?{vertrauen:a.trust}:{})}]:[]),...(a.wz?[{wartezeit:{lo:a.wz[0],hi:a.wz[1],n:a.wz[2],echt:a.stopT&&a.departT?Math.round(a.departT-a.stopT):null}}]:[]),...(a.tram?[{bahn:a.tram}]:[]))}
+ saveObs();queueObs(a,t);renderLearn();ampFrageMerk(a,o,t);const o2=OBS[a.key];logEv({t:Date.now(),id:a.id,key:a.key,stop:!!a.stopT,soft:!!a.soft,g:o2.g.length,p:o2.p.length,ok:fit(a.key,Date.now()/1000).ok});tripEv('ampel',a.id,a.key,a.gpf?'grünpfeil':a.past?'halt hinter Ampel':a.short?'halt kurz':a.stopT?'halt':a.soft?'rollend':a.nacht==='aus'?'durch, Ampel aus':a.nacht?'durch, Zustand unbekannt':'durch',{richtung:a.turn||'s',quelle:a.turnSrc||'Route',eigenesSignal:a.cown&&a.cown.jetzt?'erkannt (fehlt bei der Stadt)':a.sep===1?'laut Stadt':a.sep===2?'unbekannt':'nein'},...(a.hit||a.ausr?[{...(a.hit?{prognose:a.hit}:{}),...(a.ausr?{ausreisser:a.ausr}:{})}]:[]),...(a.cs||a.cityNone?[{stadt:(a.cy||[]).filter(Boolean),stadtGruppe:a.cg||null,stadtStaende:(a.cs||[]).length,stadtGelernt:nc,keineHaltelinie:!!a.cityNone,...(a.trust?{vertrauen:a.trust}:{})}]:[]),...(a.wz?[{wartezeit:{lo:a.wz[0],hi:a.wz[1],n:a.wz[2],echt:a.stopT&&a.departT?Math.round(a.departT-a.stopT):null}}]:[]),...(a.ch?[{chance:{p:a.ch[0],n:a.ch[1],halt:!!a.stopT}}]:[]),...(a.tram?[{bahn:a.tram}]:[]))}
 // ---------- Ausreißer (01.12.) ----------
 // Steht der Takt schon sicher fest und passt ein Halt (Grünbeginn mehr als 6 s daneben, bei unregelmäßigen Ampeln außerhalb des Zeitfensters + 3 s)
 // oder eine Durchfahrt mitten im Rot (über 6 s) nicht dazu, war es vermutlich ein Sonderfall (Abbieger, Fußgänger, Bus, falscher Ampelpunkt).
@@ -1938,6 +1938,7 @@ function predEval(a,art,x){const m=a.pred;if(!m)return;let r;
  if(art==='durch'){const ph=mod(x-m.g0,m.C),rot=ph>=m.G+3;r={art,ok:!rot,abw:rot?+Math.min(ph-m.G-3,m.C-ph).toFixed(1):0}}
  else{let dd=mod(x-m.g0,m.C);if(dd>m.C/2)dd-=m.C;const inW=m.fenster&&dd>=m.wlo-1&&dd<=m.whi+1;r={art,ok:Math.abs(dd)<=3||!!inW,abw:+dd.toFixed(1)}}
  Object.assign(r,{sicher:+m.conf.toFixed(2),tempo:m.adv,umlauf:m.C,fenster:m.fenster?[+m.wlo.toFixed(1),+m.whi.toFixed(1)]:null,vorher:Math.round(x-m.t)});a.hit=r;
+ if(m.lernt&&art==='halt'&&!SIM.on)lernRec(m.lernt,Math.abs(r.abw)<=10);
  if(art==='rollend')return;   // Heranrollen ist selbst zu ungenau für die Statistik, steht nur im Protokoll
  HITS.n++;if(r.ok)HITS.ok++;if(m.adv){HITS.an++;if(r.ok)HITS.aok++}if(art==='halt'){HITS.d.push(r.abw);HITS.d=HITS.d.slice(-200)}LS.set('gw_hit',HITS);hitInfo()}
 function hitInfo(){const el=$('hitInfo');if(!el)return;if(!HITS.n){el.textContent='Noch keine Ampel mit Prognose passiert.';return}
@@ -2049,9 +2050,30 @@ function spanP(grp){const q=grp&&CQ.get(grp);if(!q||cityOwnBad(grp))return 0;ret
 // Rückprüfung (Halte der Protokolle, je Ampel ohne den geprüften Halt): ohne Rand 58 %, mit 30 % Rand 82 % Treffer; die Gesamt-Spanne 8–64 s trifft 84 %.
 // Beim Warten: wie lange noch, aus den Halten, die länger dauerten als bisher (ab 4 solchen).
 const WZ_N=6,wzR=(x,u)=>u(x/5)*5;
-function waitSpan(key,now,el){const o=merged(key);if(!o||!o.r||!o.r.length)return null;const nn=sigNight(now),D=[];for(const[a,z]of o.r){const w=z-a;if(w>=3&&w<=150&&sigNight(a)===nn)D.push(w)}
- if(D.length<WZ_N)return null;let E=D;if(el>0){E=D.filter(w=>w>el+1).map(w=>w-el);if(E.length<4)return null}
+// Unter WZ_N eigenen Halten (22.12.2026 · 3): eigene Halte doppelt gewichtet mit den Wartezeiten aller Ampeln gemischt (Rückprüfung 168 Halte: 82 % Treffer, beim Warten 75–84 %).
+function waitSpan(key,now,el){const o=merged(key),nn=sigNight(now),D=[];for(const[a,z]of o&&o.r||[]){const w=z-a;if(w>=3&&w<=150&&sigNight(a)===nn)D.push(w)}
+ if(D.length<WZ_N){const G=alleStat().w,M=[...D,...D];for(let i=0;i<9;i++)M.push(G[Math.floor((i+.5)/9*G.length)]);
+  const R=(el>0?M.filter(w=>w>el+1).map(w=>w-el):M).sort((x,y)=>x-y);if(R.length<3)return null;const q=f=>R[Math.min(R.length-1,Math.floor(f*R.length))];
+  return{n:D.length,mix:1,lo:Math.max(el>0?1:5,wzR(q(.1),Math.floor)),hi:Math.max(wzR(q(el>0?.85:.8)+3,Math.ceil),el>0?5:10)}}
+ let E=D;if(el>0){E=D.filter(w=>w>el+1).map(w=>w-el);if(E.length<4)return null}
  E.sort((x,y)=>x-y);const q=f=>E[Math.min(E.length-1,Math.floor(f*E.length))];return{n:D.length,lo:Math.max(el>0?1:5,wzR(q(.1)*.7,Math.floor)),hi:Math.max(wzR(q(.9)*1.3+3,Math.ceil),el>0?5:10)}}
+// ---------- Immer eine Prognose (22.12.2026 · 3, Marco: „dass immer eine Prognose abgegeben wird“) ----------
+// Wo weder Stadt noch stabiler gelernter Takt eine Zeit liefern, zeigt die App die Chance, ohne Halt durchzukommen: Anfahrten hier (Tag/Nacht getrennt),
+// mit CH_K gedachten Anfahrten zum Schnitt aller Ampeln gezogen. Rückprüfung an 676 Anfahrten (14.11.–21.12.): angesagt 70–80 % → 73 %, 80–90 % → 88 %, ab 90 % → 95 % ohne Halt.
+const CH_K=6,CH_LUECKE=150,WZ_STD=[7,13,20,28,36,45,50,55,62];
+function anfahrten(o){const L=[];if(!o)return L;for(const k of['g','p','q'])for(const t of o[k]||[])L.push([t,t,0]);for(const[a,z]of o.r||[])L.push([a,z,z-a>=3?1:0]);
+ L.sort((x,y)=>x[0]-y[0]);const V=[];let c=null;for(const[a,z,h]of L){if(!c||a-c.e>CH_LUECKE){c={t:a,e:z,h};V.push(c)}else{c.e=Math.max(c.e,z);if(h)c.h=1}}return V}
+let alleC=null;
+function alleStat(){if(alleC&&Date.now()-alleC.at<600000)return alleC;const n=[0,0],f=[0,0],w=[];
+ for(const k in OBS){for(const v of anfahrten(OBS[k])){const i=sigNight(v.t)?1:0;n[i]++;if(!v.h)f[i]++}for(const[a,z]of OBS[k].r||[]){const d=z-a;if(d>=3&&d<=150)w.push(d)}}
+ w.sort((x,y)=>x-y);return alleC={at:Date.now(),p:[(f[0]+22)/(n[0]+30),(f[1]+26)/(n[1]+30)],w:w.length>=20?w:WZ_STD}}
+function chance(key,now){const nn=sigNight(now),V=anfahrten(merged(key)).filter(v=>sigNight(v.t)===nn),g=alleStat().p[nn?1:0];return{n:V.length,p:(V.filter(v=>!v.h).length+CH_K*g)/(V.length+CH_K)}}
+const chTxt=c=>{const g=c.p>=.5,x=Math.min(95,Math.max(50,Math.round((g?c.p:1-c.p)*20)*5));return`${x>=80?'Meist':'Eher'} ${g?'Grün':'Rot'} · ${x}\u00a0%`};
+const chSrc=c=>c.n?`aus ${c.n}\u00a0Anfahrt${c.n==1?'':'en'} hier`:'hier neu, Schnitt aller Ampeln';
+// Gelernter Takt mit Sekunden: Ergebnis je Ampel-Richtung merken. Von den letzten 4 mindestens 2 und mehr als die Hälfte über 10 s daneben → keine Sekunden mehr.
+let LTRUST=LS.get('gw_ltrust',{});
+function lernBad(key){const L=(LTRUST[key]||[]).slice(-4),w=L.filter(x=>!x).length;return w>=2&&w>L.length-w}
+function lernRec(key,ok){(LTRUST[key]||(LTRUST[key]=[])).push(ok?1:0);LTRUST[key]=LTRUST[key].slice(-8);LS.set('gw_ltrust',LTRUST)}
 const wzTxt=w=>w?(w.lo>=w.hi?`${w.hi}`:`${w.lo}–${w.hi}`)+'\u00a0s':'';
 function cityFuzzOk(grp){const q=grp&&CQ.get(grp);return!!q&&!cityOwnBad(grp)&&q.zn>=KQ_N&&q.z10/q.zn>=KQ10&&q.z3/q.zn>=KQ3}
 function trustRec(a){if(SIM.on||a.tram||a.past||!a.cy)return;let ch=0;
@@ -2273,6 +2295,8 @@ let dispSig='';
 function dispLog(){try{if(!cur||SIM.on)return;if(!tgt||!tgt.s){if(dispSig){dispSig='';tripEv('anzeige',null,null,null,$('cd').textContent,$('hint').textContent,'')}return}
  const cd=$('cd').textContent,hint=$('hint').textContent,sg=tgt.s.id+'|'+$('sig').className+'|'+(cd+'|'+hint).replace(/[\d,.–-]+/g,'#');if(sg===dispSig)return;dispSig=sg;
  const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);tripEv('anzeige',tgt.s.id,tgt.key,Math.round(d),cd,hint,$('src').textContent)}catch(e){}}
+// Chance anzeigen und den ersten gezeigten Wert fürs Fahrtprotokoll merken
+function chZeig(c,id){$('cd').textContent=chTxt(c);if(appr&&appr.id===id&&!appr.ch)appr.ch=[+c.p.toFixed(2),c.n]}
 function render(){renderCore();dispLog()}
 function renderCore(){
  const now=Date.now()/1000,kmh=Math.round(v*3.6),max=Math.max(effLim()+10,30);
@@ -2288,23 +2312,27 @@ function renderCore(){
  if(wz&&appr&&appr.id===tgt.s.id&&!appr.wz&&!waiting)appr.wz=[wz.lo,wz.hi,wz.n];
  // Rückstau: Autos ab der gelernten Haltelinie zählen (sonst ab ca. Q_L m vor dem Ampelpunkt)
  const q=m.offN?null:queueAt(tgt.s,dOff?d+Q_L:dRaw,waiting);$('cd').parentElement.classList.toggle('qw',!!q);
+ // Immer eine Prognose (22.12.2026 · 3): beim Warten die restliche Rotzeit, sonst die Chance ohne Halt
+ const ch=m.offN?null:chance(tgt.key,now),fr=wz?` · falls Rot: meist ${wzTxt(wz)}`:'',rotTxt=wz?`Rot · noch ${wzTxt(wz)}`:'Rot · du wartest',rotHint=wz?(wz.mix?'Meist so lange · Erfahrung aus allen Ampeln':`Meist so lange · aus ${wz.n} Halten hier`):'Die App merkt sich, wann es grün wird';
  if(!m.ok){const o=merged(tgt.key)||{g:[],p:[]},gn=o.g.length,pn=o.p.length,qn=(o.q||[]).length,ow=OBS[tgt.key],oth=Math.max(0,gn+pn+qn-(ow?ow.g.length+ow.p.length+(ow.q||[]).length:0));
   if(m.offN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=ampIn(d);$('hint').textContent='Nachts vermutlich aus · Vorfahrt beachten'}
-  else if(waiting){sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));$('cd').textContent='Rot · du wartest';$('hint').textContent=wz?`Meist noch ${wzTxt(wz)} · aus ${wz.n} Halten hier`:'Die App merkt sich, wann es grün wird'}
+  else if(waiting){sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));$('cd').textContent=rotTxt;$('hint').textContent=rotHint}
   else if(q){sig.className='sig unk q';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;$('hint').textContent=`${ampIn(d)} · Abstand halten`;if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d)})}
-  else if(m.unkN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=ampIn(d);$('hint').textContent='Nachts unbekannt · vorausschauend fahren'+(wz?` · falls Rot: meist ${wzTxt(wz)} warten`:'')}
-  else if(m.irrN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=ampIn(d);$('hint').textContent='Nachts verkehrsabhängig · schaltet unregelmäßig'+(wz?` · falls Rot: meist ${wzTxt(wz)} warten`:'')}
-  else{sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=ampIn(d);$('hint').textContent=(m.own?'Eigenes Abbiegesignal · App lernt es':'Noch keine Schaltzeiten · vorausschauend fahren')+(wz?` · falls Rot: meist ${wzTxt(wz)} warten`:'')}
+  else if(m.unkN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));chZeig(ch,tgt.s.id);$('hint').textContent=`${ampIn(d)} · nachts oft aus${fr}`}
+  else if(m.irrN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));chZeig(ch,tgt.s.id);$('hint').textContent=`${ampIn(d)} · nachts verkehrsabhängig${fr}`}
+  else{sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));chZeig(ch,tgt.s.id);$('hint').textContent=`${ampIn(d)} · ${m.own?'eigenes Abbiegesignal':chSrc(ch)}${fr}`}
   $('src').textContent=tNote(m)+(gn||pn?`Lernt: ${gn} Halt${gn==1?'':'e'}${qn?` · ${qn}× angerollt`:''} · ${pn} Durchfahrt${pn==1?'':'en'}${oth?` (${oth} von anderen)`:''}${m.nJ?` · ${m.nJ}\u00a0von der Kreuzung`:''}`:m.nJ?`Lernt über die Kreuzung: ${m.nJ}\u00a0Beobachtungen`:'Erste Fahrt hier, App lernt mit');$('band').style.width='0';return}
  const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),sek=!!m.city&&lf<=900,ca=sek&&canAdvise(m);   // Fahrt 19.12. 05:03: „ca. Grün in 9998 s“ (Umlauf 9999 nach Stand-Ende) → keine Stadt-Zahl über 15 min
 sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList.contains(ph.st)));
  // Ehrliche Anzeige (10.12.2026, Weg A): Sekunden und Tempoband nur aus geprüfter Stadt-Prognose. Gelerntes und Server-Takt lagen am 10.12. 5 von 6 Mal
  // 8–42 s daneben → nur Tendenz ohne Zahl („eher Grün“, „eher Rot“, „wechselt bald“), und nur wenn das Gelernte als zuverlässig gilt.
- const tend=!sek&&!m.city&&canAdvise(m)?(lf<=8?'wechselt bald':ph.st=='g'?'eher Grün':'eher Rot'):'';   // unsicher (08.12.): keine Lampe leuchten lassen, nur der Text zeigt die Schätzung
+ // 22.12.2026 · 3: Stabil Gelerntes zeigt bei Rot wieder Sekunden (Rückprüfung 20 Halte: 15 höchstens 5 s daneben, seit 04.12. 14 von 16), ohne Lampe und Tempoband; bei Grün
+ // ohne Zahl, weil das Grünende nicht geprüft ist. Eigene Fehlschläge (lernBad) sperren. Server-Takt weiter ohne Sekunden. Steht man bei Rot und der Takt sagt Grün, gilt er nicht.
+ const lz=!m.city&&!m.srv&&ph.st!=='g',tend=!sek&&!m.city&&canAdvise(m)&&(m.srv||!lernBad(tgt.key))&&!(waiting&&ph.st=='g')?(lz?`ca. Grün in ${lf} s`:lf<=8?'Wechselt bald':ph.st=='g'?'Voraussichtlich Grün':'Voraussichtlich Rot'):'';   // unsicher (08.12.): keine Lampe leuchten lassen, nur der Text zeigt die Schätzung
  // Unregelmäßige (verkehrsabhängige) Ampel: statt einer Sekunde das Zeitfenster zeigen, in dem es meist umschaltet
  const wide=!ca&&(m.whi||0)-(m.wlo||0)>=4,rg=()=>{const x=Math.max(1,Math.round(ph.left+m.wlo)),y=Math.max(x,Math.round(ph.left+m.whi));return y-x>=2?x+'–'+y:''+x},tx=wide?rg():lf;
- $('cd').textContent=sek?'ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`):tend||ampIn(d);
- if(appr&&appr.id===tgt.s.id&&!appr.pred)appr.pred={t:now,C:m.C,g0:m.g0,G:m.G,conf:m.conf,wlo:m.wlo||0,whi:m.whi||0,fenster:wide,adv:ca,stadt:!!m.city,srv:!!m.srv,evt:m.evt||null,span:m.cspan||null,sek,tend:tend||null,
+ $('cd').textContent=sek?'ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`):tend||(waiting?rotTxt:chTxt(ch));if(!sek&&!tend&&!waiting)chZeig(ch,tgt.s.id);
+ if(appr&&appr.id===tgt.s.id&&!appr.pred)appr.pred={t:now,C:m.C,g0:m.g0,G:m.G,conf:m.conf,wlo:m.wlo||0,whi:m.whi||0,fenster:wide,adv:ca,stadt:!!m.city,srv:!!m.srv,evt:m.evt||null,span:m.cspan||null,sek,tend:tend||null,lernt:tend&&lz?tgt.key:null,
   // Messung (13.12.2026): Alter des Stadt-Stands beim ersten Anzeigen und Sekunden seit Erkennen der Ampel, für den Vergleich vorher/nachher im Fahrtprotokoll
   alter:m.city?Math.round(now-m.city):null,ab:appr.ts?+(now-appr.ts).toFixed(1):null,uhr:CLK.off};
  let a=ca?advice(m,d,now):null;
@@ -2323,7 +2351,7 @@ sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList
  // Schaltet nach Bedarf: Stadt-Prognose sagt lange Rot, die Ampel schaltet aber oft schon, wenn jemand wartet
  if(m.city&&ph.st!=='g'&&lf>20&&cityBed(tgt.key)){const w=bedWait(tgt.key);sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Schaltet nach Bedarf';
   $('hint').textContent=`${ampIn(d)} · `+(w?`grün meist nach ~${w}\u00a0s Warten`:'Stadt-Zeit unsicher, vorausschauend fahren');$('band').style.width='0';renderStats();return}
- if(!sek){$('hint').textContent=(tend?`${ampIn(d)} · nur geschätzt`:`${ampIn(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher'}, vorausschauend fahren`)+(wz?` · falls Rot: meist ${wzTxt(wz)} warten`:'');$('band').style.width='0'}
+ if(!sek){$('hint').textContent=tend?`${ampIn(d)} · ${m.srv?'geschätzt':'aus Fahrten gelernt'}`:waiting?rotHint:`${ampIn(d)} · ${chSrc(ch)}${fr}`;$('band').style.width='0'}
  else if(!ca){$('hint').textContent=m.cspan?`${ampIn(d)} · Stadt ungenau, meist ±${spanW(m.cspan)}\u00a0s`:`${ampIn(d)} · ${m.sd>3.5||m.inl<.7?'schaltet unregelmäßig':'noch unsicher, vorausschauend fahren'}`;$('band').style.width='0'}
  else if(a){const lo=Math.round(a.lo*3.6),hi=Math.round(a.hi*3.6);$('hint').textContent=`${ampIn(d)} · ${lo==hi?lo:lo+'–'+hi} km/h für Grün`;
   $('band').style.left=lo/max*100+'%';$('band').style.width=Math.max(2,(hi-lo)/max*100)+'%'}
