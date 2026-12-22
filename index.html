@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='22.12.2026 · 3';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='22.12.2026 · 4';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -34,6 +34,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
 html{background:var(--card)}body{background:var(--bg)}
+html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen unter der App in Feldfarbe: dort scheint die Farbe von body durch */
 .ios-short .panel{padding-bottom:6px}.ios-short .panel{box-shadow:none}
 #app{position:fixed;top:0;left:0;right:0;height:100%;height:var(--apph,100%);display:flex;flex-direction:column}
 .scrim{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 24px);background:linear-gradient(color-mix(in srgb,var(--sky,#17212b) 70%,transparent),transparent);pointer-events:none;z-index:450}
@@ -80,10 +81,10 @@ html{background:var(--card)}body{background:var(--bg)}
 .chip{font:inherit;font-size:15px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s;box-shadow:0 -10px 30px -10px #0008;z-index:900}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s;z-index:900}
 .dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.dgk button{grid-column:span 2;min-height:64px;border-radius:14px;border:2px solid #1f1f1f;font:inherit;font-weight:700;font-size:17px;color:#111;-webkit-user-select:none;user-select:none;touch-action:manipulation}.dgk button.w{grid-column:span 3}.dgk button:active{transform:scale(.95)}.dg-g{background:#51cf66}.dg-y{background:#fcc419}.dg-r{background:#fa5252;color:#fff!important}.dg-t{background:#74c0fc}.dg-b{background:#b197fc}
 .dgpill{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:1050;background:#e03131;color:#fff;border:0;border-radius:20px;padding:8px 14px;font:inherit;font-weight:700;display:none;box-shadow:0 4px 12px #0006}
-.sheet.on{transform:none}.sheet h2{margin:0 0 8px;font-size:20px}.sheet h3{font-size:14px;color:var(--mute);font-weight:500;margin:16px 0 6px}
+.sheet.on{transform:none;box-shadow:0 -10px 30px -10px #0008}.sheet h2{margin:0 0 8px;font-size:20px}.sheet h3{font-size:14px;color:var(--mute);font-weight:500;margin:16px 0 6px}
 /* Einstellungen (13.12.2026): Reiter statt einer langen Liste, je Bereich eine Bildschirmseite. Reiter und Umschalter im Stil der
    Lautstärke-Leiste (.vol), Gruppen als Karten auf dem Seitenhintergrund, lange Erklärungen hinter „i“. */
 #setSheet{display:flex;flex-direction:column;height:min(90vh,760px);height:min(90dvh,760px);max-height:none;overflow:hidden;padding:14px 16px calc(env(safe-area-inset-bottom) + 10px)}
@@ -473,7 +474,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <h3>Bahn und Bus</h3>
  <div class="leg">
   <div class="lr"><div class="lx" id="legLines"></div><div><b>Liniensymbol mit Zeit</b><span class="t">Eine Straßenbahn (eckig) oder ein Bus (rund) ist an der Ampel fällig. Die Ampel kann für sie umschalten, die Zeit oben ist dann unsicher.</span></div></div>
-  <div class="lr"><div class="lx" style="flex-direction:column;gap:6px"><span class="rtd">+3</span><span class="rtd pl">Plan</span></div><div><b>Verspätung</b><span class="t">Rot +3: laut Echtzeit 3 Minuten verspätet, grün −1: eine Minute zu früh. Die Zeit davor ist schon angepasst. Ohne Zusatz: pünktlich. Grau „Plan“: keine Echtzeit, Zeit nach Fahrplan (in der Simulation immer).</span></div></div>
+  <div class="lr"><div class="lx" style="flex-direction:column;gap:6px"><span class="rtd">+3</span><span class="rtd pl">Plan</span></div><div><b>Verspätung</b><span class="t">Rot +3: laut Echtzeit 3 Minuten verspätet, grün −1: eine Minute zu früh. Die Zeit davor ist schon angepasst. Ohne Zusatz: pünktlich. Grau „Plan“ mit Uhrzeit: noch keine Echtzeit, nur die Zeit im Fahrplan. Oft kommt sie 1–2 Minuten später, darum ohne Sekunden (in der Simulation immer).</span></div></div>
  </div>
  <h3>Ampeln auf der Karte</h3>
  <div class="leg">
@@ -1464,8 +1465,16 @@ function rtApply(x){const o={...x,rt:x.t,d:null,cx:false};if(!x.tid||!set.rt||SI
  if(v==='x'){o.cx=true;return o}let e=null;
  for(const u of v){if(u[0]===-1||u[0]<=x.seq){if(!e||u[0]>=e[0])e=u}}
  if(!e)return o;if(e[0]===x.seq&&e[3]){o.cx=true;return o}
+ o.rraw=[x.seq,e[0],e[1]==null?null:Math.round(e[1]),e[2]==null?null:Math.round(e[2]),e[3]?1:0,v.length,x.tid];   // Rohmeldung fürs Fahrtprotokoll: [Folgenr. der Abfahrt, Folgenr. der Meldung, Zeit, Verspätung s, entfällt, Anzahl Meldungen, Fahrt]
+ // Platzhalter (22.12.2026, Fahrt 13:04: Bahn 8 „in 40 s“, stand aber erst ~80 s später an der Haltestelle): gtfs.de setzt an jede Fahrt einen
+ // Eintrag „Halt 0, Verspätung 0“, auch wenn noch gar nichts gemeldet ist. Das heißt „unbekannt“, nicht „pünktlich“ → wie ohne Echtzeit (Fahrplan).
+ if(e[0]===0&&!e[1]&&!e[2])return o;
  let d=e[2];if(d==null&&e[1]&&e[0]===x.seq)d=e[1]-x.t/1000;if(d==null)return o;
- o.d=d;o.rt=x.t+d*1000;o.weit=e[0]!==-1&&x.seq-e[0]>=RT_WEIT;o.rraw=[x.seq,e[0],e[1]==null?null:Math.round(e[1]),e[2]==null?null:Math.round(e[2]),e[3]?1:0,v.length,x.tid];return o}   // Rohmeldung fürs Fahrtprotokoll: [Folgenr. der Abfahrt, Folgenr. der Meldung, Zeit, Verspätung s, entfällt, Anzahl Meldungen, Fahrt]
+ o.d=d;o.rt=x.t+d*1000;o.weit=e[0]!==-1&&x.seq-e[0]>=RT_WEIT;return o}
+// Ohne Echtzeit (22.12.2026): Bahnen und Busse sind im Mittel gut 1 min nach der vollen Planminute da (Stichprobe 22.12. 14:30, ~250 Fahrten: Mitte +64 s an
+// Halt 1–5, 3 von 4 bis ~+75…120 s). Intern zählt darum Plan + PLAN_SPAET, angezeigt wird nur die Planzeit ohne Sekunden-Countdown; das Fenster
+// bleibt bis PLAN_WEG s danach offen, die Rückfrage kommt erst PLAN_FRAGE s danach (also gut 2 min nach Plan), und die Ampelzeit bleibt stehen.
+const PLAN_SPAET=60,PLAN_WEG=90,PLAN_FRAGE=70;
 // Straßenbahn an der Ampel voraus: fährt in Kürze an einer Haltestelle in der Nähe ab?
 // Richtung (09.12.2026, Marco: „Richtung beachten“): Seit die Kacheln je Steig die Richtung zur nächsten (nb) und von der vorigen
 // Haltestelle (pb) kennen, zählt eine Abfahrt nur, wenn die Bahn über diese Ampel fährt:
@@ -1516,14 +1525,14 @@ function bahnAendern(q,a){const b=q.b;tripEv('bahnAendern',q.sig,b.L[0],b.h,a);
  bahnFrage(b,q.sig,q.grund,true)}
 // Automatische Frage: nur für Fahrten, die vorher angezeigt wurden, und nur wartend an der Ampel
 function bahnPruef(b,show,dS,sigId){if(!b||!b.k||SIM.on)return;if(show)bqSeen.add(b.k);if(bqSeen.size>300)bqSeen=new Set([b.k]);
- if(bqSeen.has(b.k)&&b.dt<=-BQ_NACH&&v<1.4&&dS!=null&&dS<=40)bahnFrage(b,sigId,'auto')}
+ if(bqSeen.has(b.k)&&b.dt<=-(b.live?BQ_NACH:PLAN_FRAGE)&&v<1.4&&dS!=null&&dS<=40)bahnFrage(b,sigId,'auto')}
 const TRAMNEAR=new Map();
 function tramNear(s,hor=150,tramOnly){if(!(set.tram||set.bus)||!TRAM||!s)return null;let near=TRAMNEAR.get(s.id);
  if(!near){tramTiles(s.lat,s.lon);near=[...TRAM.stops.values()].filter(t=>(t.t||t.b)&&Math.abs(t.lat-s.lat)<0.0015&&dist(t,s)<130);TRAMNEAR.set(s.id,near);if(TRAMNEAR.size>300)TRAMNEAR.delete(TRAMNEAR.keys().next().value)}
  if(!near.length)return null;const now=Date.now();let best=null;
- const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),hor+60)){if(isBus(x.L)?(!set.bus||tramOnly):!set.tram)continue;const off=tramVia(t,s,x);if(off==null)continue;cand.push([t,x,off])}
+ const cand=[];for(const t of near)for(const x of nextDeps(t,now,-(PLAN_SPAET+PLAN_WEG+10)-(set.rt&&!SIM.on?RT.back:0),hor+60)){if(isBus(x.L)?(!set.bus||tramOnly):!set.tram)continue;const off=tramVia(t,s,x);if(off==null)continue;cand.push([t,x,off])}
  rtWant(cand.map(c=>c[1]));
- for(const[t,x0,off]of cand){const bk=bahnKey(t,x0);if(bahnNein(bk))continue;const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000+off;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n+(t.p?' Steig '+t.p:''),her:off<0,live:x.d!=null,d:x.d,raw:x.rraw||null,rtT:RT.t||null,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null,k:bk,tid:x0.tid||null,weit:!!x.weit}}
+ for(const[t,x0,off]of cand){const bk=bahnKey(t,x0);if(bahnNein(bk))continue;const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000+off+(x.d==null?PLAN_SPAET:0);if(dt<(x.d==null?-PLAN_WEG:-40)||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n+(t.p?' Steig '+t.p:''),her:off<0,live:x.d!=null,d:x.d,raw:x.rraw||null,rtT:RT.t||null,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null,k:bk,tid:x0.tid||null,weit:!!x.weit}}
  return best}
 // Fahrtlog (19.12.: bahn/bahnVoraus zusätzlich rohe Echtzeitmeldung [seq, absZeit, Verspätung, Ausfall, 1=gestrichen, n Updates, trip] + Abrufzeit):  Bahn-Hinweis bei jeder Änderung [Ampel, Linie, Ziel, Sekunden bis Abfahrt, Echtzeit ja/nein, Verspätung s, Haltestelle, ab 09.12.: Planzeit HH:MM, Alter der Echtzeit-Abfrage s]
 let tramSig='';
@@ -1539,13 +1548,14 @@ const ETA_VMIN=4.2,ETA_TAU=20;let vSlow=0,vSlowT=0;
 function vSlowTick(){const now=Date.now();if(!vSlowT||now-vSlowT>30000)vSlow=v;else vSlow+=(v-vSlow)*(1-Math.exp(-(now-vSlowT)/1000/ETA_TAU));vSlowT=now}
 const ETA_AT=d=>d/Math.max(ETA_VMIN,Math.min(vSlow,Math.max(v,8.3)));   // nie früher als die alte Schätzung (Abstand / Tempo, mind. 30 km/h)
 const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);return ETA_AT(d)};
-const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=90;
+const TRAM_AB=b=>b.live===false?-PLAN_WEG:-20;   // so lange nach der erwarteten Zeit zählt sie noch
+const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=TRAM_AB(b)&&b.dt-eta<=90;
 // Anzeige (15.12.2026, Wunsch Nutzer nach Fahrt 05:00, Linie 8 Theodor-Heuss-Str.: Bahn kam laut Plan ~30 s nach der Ankunft, man war
 // schon durch): Eine Bahn, die erst nach einem an der Ampel ist, ist für die Prognose ohne Belang. Gezeigt wird sie nur, wenn sie
 // spätestens 10 s nach der geschätzten Ankunft dort ist; steht man schon wartend an der Ampel (< 5 km/h, ≤ 40 m), bis 30 s.
 // TRAM_DUE (−20 … +90 s) bleibt für die Annäherung (appr.tram): solche Halte zählen weiter nicht fürs Lernen.
 const TRAM_SHOW_FAHRT=10,TRAM_SHOW_WARTEN=30;
-const TRAM_SHOW=(b,eta,d)=>!!b&&b.dt-eta>=-20&&b.dt-eta<=(v<1.4&&d!=null&&d<=40?TRAM_SHOW_WARTEN:TRAM_SHOW_FAHRT);
+const TRAM_SHOW=(b,eta,d)=>!!b&&b.dt-eta>=TRAM_AB(b)&&b.dt-eta<=(v<1.4&&d!=null&&d<=40?TRAM_SHOW_WARTEN:TRAM_SHOW_FAHRT);
 // Bahn an den nächsten Ampeln (09.12.2026, Option B, Marco): Der Hinweis hing nur an der Ziel-Ampel und kam deshalb spät
 // (Auswertung 06.12.: erste Anzeige meist ≤ 60 s vor der Abfahrt, Fahrt 09.12.: meist ≤ 33 s). Mit Route prüft die App zusätzlich
 // die 2 Ampeln nach der Ziel-Ampel bis 900 m voraus. Ankunft dort = Routenabstand / gemitteltes Tempo (ETA_AT), seit 15.12. Fenster wie TRAM_SHOW (fahrend: bis 10 s nach der Ankunft).
@@ -1555,7 +1565,7 @@ function tramAhead(){if(!NAV||!NAV.onRoute||!cur||NAV.s==null)return null;let n=
  for(const o of NAV.onRoute){const d=o.s-NAV.s;if(d<5)continue;if(d>TRAM_AHEAD_M||n>TRAM_AHEAD_N)break;n++;if(tgt&&tgt.s&&o.sig.id===tgt.s.id)continue;
   const eta=ETA_AT(d),b=tramNear(o.sig,150+eta,true);if(b&&!b.bus&&TRAM_SHOW(b,eta,null))return{...b,sig:o.sig,dist:d}}
  return null}
-const tramW=b=>b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
+const tramW=b=>!b.live?'planmäßig '+b.plan+' Uhr':b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
 function tramHint(){vSlowTick();const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta),
  dS=tgt&&tgt.s&&cur?((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s)):null,show=TRAM_SHOW(b,eta,dS);
  const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
@@ -1564,7 +1574,7 @@ function tramHint(){vSlowTick();const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tr
  if(tgt&&tgt.s)bahnPruef(b,show,dS,tgt.s.id);
  if(show&&tgt&&tgt.s){
   // Nur Straßenbahnen ersetzen den Countdown; der Bus-Hinweis lässt die Ampelzeit stehen (Marco, 06.12.)
-  const sig=$('sig'),cdEl=$('cd');if(!b.bus&&/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
+  const sig=$('sig'),cdEl=$('cd');if(!b.bus&&b.live&&/^ca\. Grün/.test(cdEl.textContent)){sig.className='sig unk';sig.querySelectorAll('i').forEach(e=>e.classList.remove('on'));cdEl.textContent='Bahn kommt';
    const d=Math.max(0,((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s))-lineOff(tgt.key));$('hint').textContent=`${ampIn(d)} · kann jederzeit umschalten`;$('band').style.width='0'}}
  if(!show){const a=tramAhead(),sa=a?a.sig.id+'|'+a.L[0]+'|'+a.h+'|'+(a.live?1:0)+'|'+Math.round((a.d||0)/30):'';
   // Fahrtlog: Bahn an einer späteren Ampel [Ampel, Linie, Ziel, s bis zur Ampel, Echtzeit, Verspätung s, Haltestelle, Planzeit, Alter der Echtzeit s, Abstand m]
@@ -1581,7 +1591,7 @@ const lineIco=L=>{const[c,f]=lineCol(L),bus=isBus(L);return`<span class="lb lv${
 const trDm=b=>b.live&&b.d!=null?Math.round(b.d/60):null;
 const trDl=b=>{const m=trDm(b),q=b.weit?'?':'';return!b.live?'<span class="rtd pl">Plan</span>':b.weit&&!m?'<span class="rtd pl">Plan?</span>':m>0?`<span class="rtd">+${m}${q}</span>`:m<0?`<span class="rtd fr">−${-m}${q}</span>`:''};
 const trDlT=b=>{const m=trDm(b);return!b.live?', Zeit nach Fahrplan':b.weit?(m?`, Verspätung ${m>0?m:-m} Minuten ${m>0?'':'zu früh '}nur vom Start der Fahrt bekannt`:', Echtzeit nur vom Start der Fahrt, Zeit eher nach Fahrplan'):m>0?`, laut Echtzeit ${m} Minuten verspätet`:m<0?`, laut Echtzeit ${-m} Minuten zu früh`:', laut Echtzeit pünktlich'};
-const trWhen=b=>b.dt<=10?(b.her?'kommt':'fährt ab'):'in '+(b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min');
+const trWhen=b=>!b.live?b.plan:b.dt<=10?(b.her?'kommt':'fährt ab'):'in '+(b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min');
 function tramRow(el,b,ex){const L=b.bus?[b.L[0],b.L[1],'b']:b.L,k=[L[0],L[1],L[2],b.h,trWhen(b),trDl(b),ex].join('|');el.classList.add('on');if(el._k===k)return;el._k=k;
  el.innerHTML=`${lineIco(L)}<span class="th">${esc(b.h)}</span><b class="tt">${trWhen(b)}</b>${trDl(b)}${ex?`<span class="tx2">· ${esc(ex)}</span>`:''}`;
  el.setAttribute('aria-label',`${b.bus?'Bus':'Straßenbahn'} ${b.L[0]} Richtung ${b.h} ${tramW(b)}${trDlT(b)}, ${ex?ex+' ':''}Ampel kann umschalten`)}
@@ -2286,6 +2296,8 @@ function queueEtaR(m,n,now){const e=queueEta(m,n,now);e.lo=queueEta(m,Math.max(0
 function queueEta(m,n,now){const ph=phaseOf(m,now),cap=Math.max(3,Math.floor(m.G/Q_S));let rest=n,ts;
  if(ph.st==='g'){const c0=Math.floor(Math.max(0,ph.left)/Q_S);if(rest<c0)return{k:0,eta:Q_S*(rest+1)};rest-=c0;ts=ph.left+m.C-m.G}else ts=ph.left;
  const j=Math.floor(rest/cap);return{k:j+1,eta:Math.round(ts+j*m.C+Q_ANF+Q_S*(rest-j*cap))}}
+// Kennt die Stadt nur den nächsten Wechsel (C = 9999), lässt sich nur dieses bzw. das eine angesagte Grün beurteilen (Fahrt 22.12.: „Durch: 2.–3. Grün · ~333:30 Min“)
+const queueKnown=(m,e,ph)=>e.eta<=900&&(m.C<9999||e.hi<=(ph.st==='g'?0:1));
 const qPhase=(a,b=a)=>a===b?(a===0?'noch dieses Grün':a===1?'nächstes Grün':a===2?'übernächstes Grün':`erst ${a}. Grün`)
  :a===0&&b===1?'dieses oder nächstes Grün':a===1&&b===2?'nächstes/übernächstes Grün':`${Math.max(1,a)}.–${b}. Grün`;
 const qTime=s=>{s=Math.max(5,Math.round(s/10)*10);return s<60?`~${s}\u00a0s`:`~${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}\u00a0Min`};
@@ -2344,10 +2356,10 @@ sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList
  else if(m.srv)$('src').textContent=tNote(m)+`${cityDown()?'Stadt gerade aus':'Stadt hier gerade ohne Daten'} · eigener Server-Takt · Umlauf ${m.C}\u00a0s`;
  else{$('src').textContent=tNote(m)+`${m.n}\u00a0Beobachtungen${m.nJ?` (${m.nJ}\u00a0von der Kreuzung)`:''}${m.nC?` +\u00a0${m.nC}\u00a0Stadt`:''} · ${relText(m)} · Umlauf ${m.C}\u00a0s${m.prog&&m.prog!=='alle Zeiten'?' · '+(m.prog.startsWith('um')?'gelernt '+m.prog:'Programm '+m.prog):''}`}
  // Rückstau: Ampel blass, statt der Ampelzeit die geschätzte Grünphase, in der man selbst über die Haltelinie kommt
- if(q){const e=queueEtaR(m,q.n,now);sig.className='sig est q';$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;
-  $('hint').textContent=sek?`Durch: ${qPhase(e.lo,e.hi)}\u00a0· ${qTime(e.eta)}`:tend?`Durch: ${qPhase(e.lo,e.hi)}\u00a0(geschätzt)`:`${ampIn(d)} · Abstand halten`;$('band').style.width='0';
+ if(q){const e=queueEtaR(m,q.n,now),kn=sek&&queueKnown(m,e,ph);sig.className='sig est q';$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;
+  $('hint').textContent=kn?`Durch: ${qPhase(e.lo,e.hi)}\u00a0· ${qTime(e.eta)}`:tend?`Durch: ${qPhase(e.lo,e.hi)}\u00a0(geschätzt)`:`${ampIn(d)} · Abstand halten`;$('band').style.width='0';
   $('src').textContent=`Ampel vorne: ${sek?(ph.st=='g'?`Grün noch ${tx}\u00a0s`:`Grün in ${tx}\u00a0s`):tend||'keine sichere Prognose'}\u00a0· `+(m.city?'Stadt Leipzig':m.srv?'Server-Takt':`aus\u00a0${m.n}\u00a0Beobachtungen`);
-  if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d),phase:e.k,lo:e.lo,hi:e.hi,eta:e.eta,ampel:ph.st,rest:lf});renderStats();return}
+  if(q.neu)tripEv('rückstau',tgt.s.id,{autos:q.n,abstand:Math.round(d),...(kn||!sek?{phase:e.k,lo:e.lo,hi:e.hi,eta:e.eta}:{}),ampel:ph.st,rest:lf});renderStats();return}
  // Schaltet nach Bedarf: Stadt-Prognose sagt lange Rot, die Ampel schaltet aber oft schon, wenn jemand wartet
  if(m.city&&ph.st!=='g'&&lf>20&&cityBed(tgt.key)){const w=bedWait(tgt.key);sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Schaltet nach Bedarf';
   $('hint').textContent=`${ampIn(d)} · `+(w?`grün meist nach ~${w}\u00a0s Warten`:'Stadt-Zeit unsicher, vorausschauend fahren');$('band').style.width='0';renderStats();return}
