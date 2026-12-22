@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='20.12.2026 · 5';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='22.12.2026 · 1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -311,6 +311,9 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .bq .bqt{flex:1;min-width:0}
 .bq button{min-height:46px;padding:0 14px;border-radius:10px;border:0;font:inherit;font-weight:800;color:var(--onblue);background:var(--green)}
 .bq button.nein{background:var(--red);color:#fff}
+/* 22.12.2026 (Marco: „zwei Buttons in Grün, man muss erst lesen“): immer links Ja = grün mit ✓, rechts Nein = rot mit ✕, Ändern neutral */
+.bq button{display:inline-flex;align-items:center;gap:6px}.bq button svg{width:20px;height:20px;flex:none}
+.bq button.neutral{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .lb.lv{display:inline-flex;align-items:center;gap:4px;height:30px;min-width:0;padding:0 9px 0 6px;font-size:17px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #0002}
 .lb.lv.bus{border-radius:15px}
 .lb.lv svg{width:17px;height:17px;flex:none}
@@ -1452,12 +1455,15 @@ function rtWant(list,cb){if(!set.rt||SIM.on)return;const now=Date.now(),ids=[...
  .catch(e=>{RT.err=e.name==='AbortError'?'Zeitüberschreitung':e.message;for(const t of ids)RT.asked.set(t,now-RT.ttl+120000)})
  .finally(()=>{RT.busy=false;if(RT.asked.size>3000)RT.asked.clear();if(RT.map.size>3000)RT.map.clear();if(cb)cb()})}
 // Abfahrt x um Echtzeit ergänzen: rt (ms, tatsächliche Zeit), d (Verspätung s oder null = keine Echtzeit), cx (fällt aus)
+// Unsichere Echtzeit (22.12.2026, Fahrt 21.12.: Bus 79 „+4“ und „pünktlich“ stammten nur aus einer Meldung vom Start der Fahrt, 4 bzw. 9 Halte
+// zurück): liegt der gemeldete Halt RT_WEIT oder mehr Halte vor diesem, ist die Verspätung nur weitergeschrieben → Anzeige „+4?“ bzw. „Plan?“
+const RT_WEIT=3;
 function rtApply(x){const o={...x,rt:x.t,d:null,cx:false};if(!x.tid||!set.rt||SIM.on)return o;const v=RT.map.get(x.tid+'|'+x.day)||RT.map.get(x.tid+'|');if(!v)return o;
  if(v==='x'){o.cx=true;return o}let e=null;
  for(const u of v){if(u[0]===-1||u[0]<=x.seq){if(!e||u[0]>=e[0])e=u}}
  if(!e)return o;if(e[0]===x.seq&&e[3]){o.cx=true;return o}
  let d=e[2];if(d==null&&e[1]&&e[0]===x.seq)d=e[1]-x.t/1000;if(d==null)return o;
- o.d=d;o.rt=x.t+d*1000;o.rraw=[x.seq,e[0],e[1]==null?null:Math.round(e[1]),e[2]==null?null:Math.round(e[2]),e[3]?1:0,v.length,x.tid];return o}   // Rohmeldung fürs Fahrtprotokoll: [Folgenr. der Abfahrt, Folgenr. der Meldung, Zeit, Verspätung s, entfällt, Anzahl Meldungen, Fahrt]
+ o.d=d;o.rt=x.t+d*1000;o.weit=e[0]!==-1&&x.seq-e[0]>=RT_WEIT;o.rraw=[x.seq,e[0],e[1]==null?null:Math.round(e[1]),e[2]==null?null:Math.round(e[2]),e[3]?1:0,v.length,x.tid];return o}   // Rohmeldung fürs Fahrtprotokoll: [Folgenr. der Abfahrt, Folgenr. der Meldung, Zeit, Verspätung s, entfällt, Anzahl Meldungen, Fahrt]
 // Straßenbahn an der Ampel voraus: fährt in Kürze an einer Haltestelle in der Nähe ab?
 // Richtung (09.12.2026, Marco: „Richtung beachten“): Seit die Kacheln je Steig die Richtung zur nächsten (nb) und von der vorigen
 // Haltestelle (pb) kennen, zählt eine Abfahrt nur, wenn die Bahn über diese Ampel fährt:
@@ -1477,23 +1483,35 @@ function tramVia(t,s,x){if(x.nb==null&&x.pb==null)return 0;const d=dist(t,s);if(
 // (der Halt zählt dann wieder fürs Lernen). Jede Antwort steht im Fahrtprotokoll und geht (bei „Teilen“) anonym an add_bahn_rueck.
 // Rückfrage-Leiste allgemein (20.12.2026 · 4): immer nur eine Frage, Knöpfe je Frage, ohne Antwort weg nach ms
 let FQ=null;
-function frage(text,btns,cb,ms,laut){if(FQ)return false;const me=FQ={cb};$('bQt').textContent=text;
- $('bQb').innerHTML=btns.map(([v,l,c])=>`<button data-bq="${v}"${c?` class="${c}"`:''}>${esc(l)}</button>`).join('');$('bQ').classList.add('on');if(laut)say(laut);
+const FQ_ICO={ja:'<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>',
+ nein:'<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>'};
+function frage(text,btns,cb,ms,laut){if(FQ)return false;const me=FQ={cb,t0:Date.now()};$('bQt').textContent=text;
+ $('bQb').innerHTML=btns.map(([v,l,c])=>`<button data-bq="${v}"${c?` class="${c}"`:''}>${FQ_ICO[c]||''}${esc(l)}</button>`).join('');$('bQ').classList.add('on');if(laut)say(laut);
  setTimeout(()=>{if(FQ===me)frageAntwort(null)},ms||20000);return true}
 function frageAntwort(x){const q=FQ;FQ=null;$('bQ').classList.remove('on');if(q)q.cb(x)}
-const BQ_NACH=10,BQ_ZEIG=20000,BQ_SPERR=3*3600e3;
+// Fehltipp-Schutz (22.12.2026, Fahrt 21.12. 14:02: „Kam nicht“ 0,25 s nach dem Erscheinen, Fenster sofort weg): Tipps in den ersten 0,6 s zählen nicht
+const FQ_SCHUTZ=600;
+function frageKlick(x){if(FQ&&Date.now()-FQ.t0<FQ_SCHUTZ)return false;frageAntwort(x);return true}
+// 22.12.2026 (Marco nach Fahrt 21.12.: „Eingabefenster zu schnell weg, zweites Öffnen nicht möglich“): Frage länger sichtbar (automatisch 45 s,
+// nach Antippen 60 s), Antippen der Bahn-Zeile öffnet sie jederzeit wieder, nach der Antwort 8 s „Gespeichert · Ändern“.
+const BQ_NACH=10,BQ_ZEIG=45000,BQ_ZEIG_TIPP=60000,BQ_OK=8000,BQ_SPERR=3*3600e3;
 const BAHN_NEIN=new Map((LS.get('gw_bahn_nein',[])||[]).filter(e=>Array.isArray(e)&&Date.now()-e[1]<BQ_SPERR));
 let bq=null,bqSeen=new Set(),bqAsked=new Set();
 const bahnKey=(t,x)=>x.tid?'f|'+x.tid+'|'+(x.day||''):'p|'+t.n+'|'+(t.p||'')+'|'+x.L[0]+'|'+x.t;
 function bahnNein(k){const t=BAHN_NEIN.get(k);return!!t&&Date.now()-t<BQ_SPERR}
-function bahnFrage(b,sigId,grund){if(bq||!b||!b.k||bqAsked.has(b.k))return false;bqAsked.add(b.k);if(bqAsked.size>200)bqAsked=new Set([b.k]);
- if(!frage(`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} gekommen?`,[['kam','Kam'],['nicht','Kam nicht','nein']],bahnAntwort,BQ_ZEIG,`${b.bus?'Bus':'Bahn'} ${b.L[0]} gekommen?`)){bqAsked.delete(b.k);return false}
+function bahnFrage(b,sigId,grund,nochmal){if(bq||!b||!b.k||(grund!=='tipp'&&!nochmal&&bqAsked.has(b.k)))return false;const neu=!bqAsked.has(b.k);bqAsked.add(b.k);if(bqAsked.size>200)bqAsked=new Set([b.k]);
+ if(!frage(`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} gekommen?`,[['kam','Kam','ja'],['nicht','Kam nicht','nein']],bahnAntwort,grund==='tipp'?BQ_ZEIG_TIPP:BQ_ZEIG,nochmal?null:`${b.bus?'Bus':'Bahn'} ${b.L[0]} gekommen?`)){if(neu)bqAsked.delete(b.k);return false}
  bq={b,sig:sigId,grund,t:Date.now()};tripEv('bahnFrage',sigId,b.L[0],b.h,grund,Math.round(b.dt),b.live,b.plan);return true}
 function bahnAntwort(a){const q=bq;bq=null;if(!q)return;const b=q.b;
  tripEv('bahnAntwort',q.sig,b.L[0],b.h,a);
  if(a==='nicht'){BAHN_NEIN.set(b.k,Date.now());LS.set('gw_bahn_nein',[...BAHN_NEIN].filter(e=>Date.now()-e[1]<BQ_SPERR).slice(-100));
   if(appr&&appr.tram&&appr.tram.L===b.L[0])appr.tram=null;$('trH')._k=null;try{tramHint()}catch(e){}}
+ if(a)frage('Gespeichert: '+(a==='kam'?'Kam':'Kam nicht'),[['aendern','Ändern','neutral']],x=>{if(x==='aendern')bahnAendern(q,a)},BQ_OK);
  if(a&&set.share&&!SIM.on)rpc('add_bahn_rueck',{p:{sig:q.sig,linie:b.L[0],ziel:b.h,halt:b.stop,plan:b.plan,live:!!b.live,versp:b.d!=null?Math.round(b.d):null,dt:Math.round(b.dt),antwort:a,grund:q.grund,rt_alter:b.rtAlter,fahrt:b.tid}}).catch(()=>{})}
+// Antwort ändern: „Kam nicht“ zurücknehmen (Fahrt wieder sichtbar) und dieselbe Frage neu stellen; die neue Antwort geht zusätzlich an den Server (zählt: letzte je Fahrt)
+function bahnAendern(q,a){const b=q.b;tripEv('bahnAendern',q.sig,b.L[0],b.h,a);
+ if(a==='nicht'){BAHN_NEIN.delete(b.k);LS.set('gw_bahn_nein',[...BAHN_NEIN].filter(e=>Date.now()-e[1]<BQ_SPERR).slice(-100));$('trH')._k=null}
+ bahnFrage(b,q.sig,q.grund,true)}
 // Automatische Frage: nur für Fahrten, die vorher angezeigt wurden, und nur wartend an der Ampel
 function bahnPruef(b,show,dS,sigId){if(!b||!b.k||SIM.on)return;if(show)bqSeen.add(b.k);if(bqSeen.size>300)bqSeen=new Set([b.k]);
  if(bqSeen.has(b.k)&&b.dt<=-BQ_NACH&&v<1.4&&dS!=null&&dS<=40)bahnFrage(b,sigId,'auto')}
@@ -1503,7 +1521,7 @@ function tramNear(s,hor=150,tramOnly){if(!(set.tram||set.bus)||!TRAM||!s)return 
  if(!near.length)return null;const now=Date.now();let best=null;
  const cand=[];for(const t of near)for(const x of nextDeps(t,now,-40-(set.rt&&!SIM.on?RT.back:0),hor+60)){if(isBus(x.L)?(!set.bus||tramOnly):!set.tram)continue;const off=tramVia(t,s,x);if(off==null)continue;cand.push([t,x,off])}
  rtWant(cand.map(c=>c[1]));
- for(const[t,x0,off]of cand){const bk=bahnKey(t,x0);if(bahnNein(bk))continue;const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000+off;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n+(t.p?' Steig '+t.p:''),her:off<0,live:x.d!=null,d:x.d,raw:x.rraw||null,rtT:RT.t||null,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null,k:bk,tid:x0.tid||null}}
+ for(const[t,x0,off]of cand){const bk=bahnKey(t,x0);if(bahnNein(bk))continue;const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000+off;if(dt<-40||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n+(t.p?' Steig '+t.p:''),her:off<0,live:x.d!=null,d:x.d,raw:x.rraw||null,rtT:RT.t||null,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null,k:bk,tid:x0.tid||null,weit:!!x.weit}}
  return best}
 // Fahrtlog (19.12.: bahn/bahnVoraus zusätzlich rohe Echtzeitmeldung [seq, absZeit, Verspätung, Ausfall, 1=gestrichen, n Updates, trip] + Abrufzeit):  Bahn-Hinweis bei jeder Änderung [Ampel, Linie, Ziel, Sekunden bis Abfahrt, Echtzeit ja/nein, Verspätung s, Haltestelle, ab 09.12.: Planzeit HH:MM, Alter der Echtzeit-Abfrage s]
 let tramSig='';
@@ -1559,8 +1577,8 @@ const TRVEH={t:'<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="
 const lineIco=L=>{const[c,f]=lineCol(L),bus=isBus(L);return`<span class="lb lv${bus?' bus':''}" style="background:${c};color:${f}">${TRVEH[bus?'b':'t']}${esc(L[0])}</span>`};
 // Echtzeit-Kennung: b.live = Echtzeit vorhanden, b.d = Verspätung in s (die Zeit trWhen enthält sie schon)
 const trDm=b=>b.live&&b.d!=null?Math.round(b.d/60):null;
-const trDl=b=>{const m=trDm(b);return!b.live?'<span class="rtd pl">Plan</span>':m>0?`<span class="rtd">+${m}</span>`:m<0?`<span class="rtd fr">−${-m}</span>`:''};
-const trDlT=b=>{const m=trDm(b);return!b.live?', Zeit nach Fahrplan':m>0?`, laut Echtzeit ${m} Minuten verspätet`:m<0?`, laut Echtzeit ${-m} Minuten zu früh`:', laut Echtzeit pünktlich'};
+const trDl=b=>{const m=trDm(b),q=b.weit?'?':'';return!b.live?'<span class="rtd pl">Plan</span>':b.weit&&!m?'<span class="rtd pl">Plan?</span>':m>0?`<span class="rtd">+${m}${q}</span>`:m<0?`<span class="rtd fr">−${-m}${q}</span>`:''};
+const trDlT=b=>{const m=trDm(b);return!b.live?', Zeit nach Fahrplan':b.weit?(m?`, Verspätung ${m>0?m:-m} Minuten ${m>0?'':'zu früh '}nur vom Start der Fahrt bekannt`:', Echtzeit nur vom Start der Fahrt, Zeit eher nach Fahrplan'):m>0?`, laut Echtzeit ${m} Minuten verspätet`:m<0?`, laut Echtzeit ${-m} Minuten zu früh`:', laut Echtzeit pünktlich'};
 const trWhen=b=>b.dt<=10?(b.her?'kommt':'fährt ab'):'in '+(b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min');
 function tramRow(el,b,ex){const L=b.bus?[b.L[0],b.L[1],'b']:b.L,k=[L[0],L[1],L[2],b.h,trWhen(b),trDl(b),ex].join('|');el.classList.add('on');if(el._k===k)return;el._k=k;
  el.innerHTML=`${lineIco(L)}<span class="th">${esc(b.h)}</span><b class="tt">${trWhen(b)}</b>${trDl(b)}${ex?`<span class="tx2">· ${esc(ex)}</span>`:''}`;
@@ -1851,8 +1869,8 @@ function ampFrageTick(){if(!AQP||FQ)return;const q=AQP,alt=(Date.now()-q.at)/100
  if(alt>AQ_WART){AQP=null;tripEv('ampelFrage',q.a.id,q.a.key,q.art,'verfallen');return}
  if(alt<AQ_MIN||!(v<1.4))return;
  const vor=`Vorige Ampel (vor ${alt<60?Math.round(alt)+' s':Math.round(alt/60)+' min'})`;
- const ok=q.art==='nacht'?frage(vor+': war sie aus?',[['aus','War aus'],['an','War an']],x=>ampAntwort(q,x),20000,'War die vorige Ampel aus?')
-  :frage(vor+': bei Grün losgefahren?',[['ja','Ja'],['spaet','Nein, später','nein']],x=>ampAntwort(q,x),20000,'Bei Grün losgefahren?');
+ const ok=q.art==='nacht'?frage(vor+': war sie aus?',[['aus','Ja, aus','ja'],['an','Nein, an','nein']],x=>ampAntwort(q,x),20000,'War die vorige Ampel aus?')
+  :frage(vor+': bei Grün losgefahren?',[['ja','Ja','ja'],['spaet','Nein, später','nein']],x=>ampAntwort(q,x),20000,'Bei Grün losgefahren?');
  if(ok){AQP=null;tripEv('ampelFrage',q.a.id,q.a.key,q.art,q.art==='halt'?q.a.hit.abw:q.a.nacht)}}
 function ampAntwort(q,x){const a=q.a,o=q.o;tripEv('ampelAntwort',a.id,a.key,q.art,x);if(!x)return;
  if(q.art==='nacht'){
@@ -3301,7 +3319,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  renderVoices();renderCritSet();
  $('audioInfo').textContent={ton:'Kurze Töne über dem Radio, das Radio läuft weiter. Links abbiegen klingt von links, rechts von rechts.',sprache:'Gesprochene Hinweise. Achtung: iOS hält dabei das Radio oder die Musik an und startet sie danach nicht wieder.',aus:'Keine Ansagen, nur Anzeige.'}[set.audio];
  $('limits').innerHTML=MODES[set.mode].limits.map(l=>`<button class="chip" data-lim="${l}" aria-pressed="${l==set.limit}">${l} km/h</button>`).join('')};
-document.addEventListener('click',e=>{const bqb=e.target.closest('[data-bq]');if(bqb){frageAntwort(bqb.dataset.bq);return}
+document.addEventListener('click',e=>{const bqb=e.target.closest('[data-bq]');if(bqb){frageKlick(bqb.dataset.bq);return}
  const trh=e.target.closest('#trH');if(trh&&trh._b&&v<2.8){bahnFrage(trh._b,trh._sig,'tipp');return}
  const rc=e.target.closest('[data-rcrit]');if(rc){set.rcrit=rc.dataset.rcrit;saveSet();renderCritSet()}
  const m=e.target.closest('[data-mode]');if(m){set.mode=m.dataset.mode;set.limit=MODES[set.mode].def;saveSet();renderSet();render()}

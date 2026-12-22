@@ -1,3 +1,5 @@
+-- !! BEENDET am 22.12.2026: Job lsa-green-u abgeschaltet, nicht wieder so anlegen. Das delete je Minute durchsuchte die ganze Tabelle
+-- (1 Mio. Zeilen, > 3 s); vermutlich dadurch Datenbank 21.12. 20:02 bis 22.12. 05:50 fast im Stillstand. Tabelle bleibt bis zur Auswertung.
 -- Grünwelle · Messung 20.12.2026 (Marco: „Ja, leg die Tabelle und den Job an“). Bereits angewendet (Migration lsa_green_u_messung).
 -- Zweck: vollständige Grünbeginne aller Gruppen (auch unscharfe, die lsa_put seit 02.12. nicht in lsa_green_h schreibt) für die Umlauf-Analyse.
 -- Ändert keine Prognose: weder App noch lsa_near lesen diese Tabelle. Unlogged (kaum Disk IO), Rohdaten 10 Tage.
