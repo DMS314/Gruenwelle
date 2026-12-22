@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='22.12.2026 · 4';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='22.12.2026 · 5';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -37,7 +37,6 @@ html{background:var(--card)}body{background:var(--bg)}
 html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen unter der App in Feldfarbe: dort scheint die Farbe von body durch */
 .ios-short .panel{padding-bottom:6px}.ios-short .panel{box-shadow:none}
 #app{position:fixed;top:0;left:0;right:0;height:100%;height:var(--apph,100%);display:flex;flex-direction:column}
-.scrim{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 24px);background:linear-gradient(color-mix(in srgb,var(--sky,#17212b) 70%,transparent),transparent);pointer-events:none;z-index:450}
 #mapwrap{flex:1;min-height:120px;position:relative;overflow:hidden;background:var(--line)}
 #map{position:absolute;inset:0;background:var(--line)}
 .attr{position:absolute;left:4px;bottom:2px;z-index:400;font-size:11px;background:#ffffffcc;color:#333;padding:0 4px;border-radius:4px}
@@ -423,7 +422,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 }
 </style></head><body>
 <div id="app">
- <div id="mapwrap"><div id="map"></div><div class="scrim"></div><div class="attr"><a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span id="attrTT" style="display:none"> · Verkehr © <a href="https://www.tomtom.com">TomTom</a></span></div></div>
+ <div id="mapwrap"><div id="map"></div><div class="attr"><a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span id="attrTT" style="display:none"> · Verkehr © <a href="https://www.tomtom.com">TomTom</a></span></div></div>
  <div id="nav"><div class="main"><div class="head" id="navHead" role="button" aria-expanded="false" aria-label="Weitere Abbiegungen anzeigen">
   <div class="ni"><svg viewBox="0 0 48 48" id="navIco"></svg></div>
   <div class="tx"><b id="navD">–</b><span id="navT">–</span></div>
@@ -999,7 +998,7 @@ function styleMap(){if(!map.getStyle())return;const T=THEMES[isNight()?'night':'
   else if(l.type==='line'&&sl==='transportation'&&!(l.paint&&l.paint['line-dasharray'])&&!/rail|path|track|pier|ferry|aerialway|cable|transit|footway|cycleway|steps/.test(f))
    P(id,'line-color',/casing|outline/.test(id)?T.casing:/motorway/.test(f)?T.motor:/trunk|primary/.test(f)?T.major:T.road);
   else if(l.type==='symbol'&&l.layout&&l.layout['text-field']){P(id,'text-color',T.text);P(id,'text-halo-color',T.halo)}}
- P('route-case','line-color',T.rcase);$('map').style.background=T.bg;document.documentElement.style.setProperty('--sky',T.bg);
+ P('route-case','line-color',T.rcase);$('map').style.background=T.bg;
  try{map.setSky({'sky-color':T.bg,'horizon-color':T.bg,'fog-color':T.bg,'sky-horizon-blend':1,'horizon-fog-blend':1,'fog-ground-blend':0.85,'atmosphere-blend':0})}catch(e){}
  for(const l of map.getStyle().layers){if(l.type==='symbol'&&(l['source-layer']==='poi'||/poi/.test(l.id))&&!/transit|station|bus|rail/.test(l.id)){try{map.setLayoutProperty(l.id,'visibility','none')}catch(e){}}}
  hideMapBus();shieldsMap()}
