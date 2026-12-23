@@ -1,0 +1,42 @@
+# Auftragsliste für Agentenläufe (Entwurf 23.12.2026)
+
+Reihenfolge = Priorität. Marco ändert/streicht/ergänzt; neue Wünsche am Ende anhängen. Quelle: PROJEKT.md, Projektspeicher (Stand 19.12.), Code `main` vom 23.12. (· 1).
+Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
+
+## A. Fehler und Stabilität (zuerst)
+- [ ] A1 Tests als Prüfung: Workflow, der bei jedem PR alle `tests/t_*.cjs`/`.mjs` ausführt und rot meldet. (Voraussetzung für alles Weitere.)
+- [ ] A2 Bestandsprüfung: alle Tests lokal laufen lassen, kaputte reparieren, fehlende Werkzeuge notieren.
+- [ ] A3 Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
+- [ ] A4 Offline/Service Worker: Start ohne Netz, Update-Prüfung, Cache-Aufräumen mit Testversion zusammen prüfen.
+- [ ] A5 Jede Ladestelle auf Zeitüberschreitung/Fehlerzustand prüfen (Supabase, TomTom, Fahrplan, Overpass): Anzeige statt stilles Scheitern.
+- [ ] A6 Datenjobs: Alter von signals/closures/roadworks/parking/Fahrplan prüfen, Warnung in `debug/` wenn zu alt.
+- [ ] A7 Fahrtprotokoll-Auswertung: neue Protokolle (Marco legt sie ab) nach festem Schema auswerten, Fehler in A-Liste eintragen.
+
+- [M] A8 Aus Marcos bisheriger Sitzung (Version 23.12. · 1, „Nachtfragen“, im Auto ungetestet): Auswertung des nächsten Nachtfahrt-Protokolls: standen alle unsicheren Ampeln in der Liste „Waren diese Ampeln aus?“, stimmt „Rot · noch x–y s“ beim Warten, Rückstau nachts aus/tagsüber ≤ 300 m, Bahnzeile ohne Flackern. Protokoll liefert Marco.
+- [M] A9 Regel „14 Tage keine Nachfrage nach ‚aus‘“ wurde in der alten Sitzung ohne ausdrückliche Absprache eingebaut: Marco bestätigt oder ändert.
+- [ ] A10 Bahn/Bus ohne echte Echtzeitmeldung wird als „Plan“ geführt (22.12. · 4): an weiteren Protokollen gegenprüfen.
+
+## B. Funktionsoptimierung
+- [ ] B1 Start- und Ladezeit messen (Playwright, gedrosselt), größte Posten verkleinern (`index.html` ~460 kB, Fahrplan-Kacheln).
+- [ ] B2 Akku/CPU im Fahrbetrieb: Zeichnen, Timer, GPS-Takt; Messung vorher/nachher.
+- [ ] B3 Speicher: localStorage-Größe (Fahrten, Lernen), Aufräumen alter Daten.
+- [ ] B4 Navigation: Neuberechnung, Sprachansagen, Wende-Logik an nachgestellten Routen (tools/zeitleiste/route*.json) auf Plausibilität prüfen.
+- [ ] B5 Stau-/Fluss-Routing: Fehlalarme (vgl. Sperrung Zuckelhäuser Str.) per Test absichern.
+- [ ] B6 Bahn/Bus-Hinweis: Trefferquote aus Protokollen messen (Ankunftsschätzung, Platzhalter).
+- [M] B7 Ideen von Marco, noch nicht gebaut: dichter Verkehr/Abstandstipps, Ampeln ohne Daten per Nachbar-Versatz, mobile Kontrollen (keine Quelle), Park+Ride-Belegung. Agent liefert nur Entwurf mit Optionen.
+
+## C. Design
+- [ ] C1 Bestandsaufnahme: Screens (Start, Karte, Navi, Einstellungen, Rückfragen, Ampelkarte) auf iPhone SE/15/Max, Tag und Nacht, Liste der Schwächen (Abschneiden, Kontrast, Touch-Ziele < 44 px, Schriftgrößen).
+- [ ] C2 Lesbarkeit beim Fahren: Größe/Kontrast von Tempoband, Ampelzeile, Bahnzeile; Varianten A/B als Bild, Marco wählt.
+- [ ] C3 Konsistenz im Comic-Stil: Abstände, Ecken, Farben vereinheitlichen (kein neuer Stil).
+- [ ] C4 Rückfrage-Dialoge und Meldungen: weniger Text, klarere Knöpfe, auf SE ohne Umbruchfehler.
+- [M] C5 Neue Optik/Symbole/Logo: nur als Vorschlagsbilder.
+
+## D. Ampelprognose (PAUSE, nur Marco)
+- [M] D1 Wartet auf Antwort Hr. Schulz (Abdeckung ~270/460 Anlagen, Bahnanforderung, fehlende Gruppen). Agenten ändern hier nichts; erlaubt: Auswertungen aus vorhandenen Protokollen und Daten, ohne Codeänderung.
+- [M] D2 Danach neu entscheiden: weiter / kleineres Ziel Navi+Tendenz / Ende.
+
+## E. Später, nur mit Marco
+- [M] E1 Recht vor Veröffentlichung (Impressum, Datenschutz, AV-Vertrag, Haftungshinweis).
+- [M] E2 Native App (Capacitor, TestFlight).
+- [M] E3 `index.html` in Dateien aufteilen.
