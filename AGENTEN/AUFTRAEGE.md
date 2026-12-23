@@ -12,6 +12,10 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [ ] A6 Datenjobs: Alter von signals/closures/roadworks/parking/Fahrplan prüfen, Warnung in `debug/` wenn zu alt.
 - [ ] A7 Fahrtprotokoll-Auswertung: neue Protokolle (Marco legt sie ab) nach festem Schema auswerten, Fehler in A-Liste eintragen.
 
+- [M] A8 Aus Marcos bisheriger Sitzung (Version 23.12. · 1, „Nachtfragen“, im Auto ungetestet): Auswertung des nächsten Nachtfahrt-Protokolls: standen alle unsicheren Ampeln in der Liste „Waren diese Ampeln aus?“, stimmt „Rot · noch x–y s“ beim Warten, Rückstau nachts aus/tagsüber ≤ 300 m, Bahnzeile ohne Flackern. Protokoll liefert Marco.
+- [M] A9 Regel „14 Tage keine Nachfrage nach ‚aus‘“ wurde in der alten Sitzung ohne ausdrückliche Absprache eingebaut: Marco bestätigt oder ändert.
+- [ ] A10 Bahn/Bus ohne echte Echtzeitmeldung wird als „Plan“ geführt (22.12. · 4): an weiteren Protokollen gegenprüfen.
+
 ## B. Funktionsoptimierung
 - [ ] B1 Start- und Ladezeit messen (Playwright, gedrosselt), größte Posten verkleinern (`index.html` ~460 kB, Fahrplan-Kacheln).
 - [ ] B2 Akku/CPU im Fahrbetrieb: Zeichnen, Timer, GPS-Takt; Messung vorher/nachher.

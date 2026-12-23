@@ -38,7 +38,7 @@
 2. Nach Ja: PR `entwicklung` → `main` (Version erhöhen, Zeitleiste fortführen). Ein Mensch/Thread führt das aus, nie ein automatischer Lauf.
 3. Danach `main` in `entwicklung` zurückholen.
 
-## Parallele Arbeit (Marcos eigene Sitzung)
-- Marcos Sitzung darf weiter direkt auf `main` arbeiten. Läufe ziehen vor jedem Start `main` nach `entwicklung` (merge, kein Rebase), bei Konflikt: Lauf abbrechen und im Protokoll melden.
+## Parallele Arbeit (Marcos bisherige Sitzung „Cloud-Umgebung und Hybrid-App Setup“)
+- Ziel (Marco 23.12.): zusammenführen, neue Arbeit nur noch hier im Projekt. Bis dahin gilt: Die alte Sitzung merged auf Marcos ausdrückliches Ja direkt in `main` und erhöht die Version selbst. Läufe ziehen vor jedem Start `main` nach `entwicklung` (merge, kein Rebase), bei Konflikt: Lauf abbrechen und im Protokoll melden.
 - Kleine, gezielte Änderungen mit exakten Textersetzungen, kein Umformatieren von `index.html`.
 - Brauchen Marcos Sitzung und ein Lauf dieselbe Stelle: Marcos Sitzung gewinnt, der PR des Laufs wird neu aufgesetzt.
