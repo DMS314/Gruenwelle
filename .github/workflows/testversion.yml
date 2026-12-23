@@ -1,0 +1,36 @@
+name: Testversion bauen
+# Legt den Stand des Zweigs `entwicklung` als Ordner test/ in main ab. GitHub Pages veröffentlicht main wie bisher,
+# die Testversion liegt damit unter https://dms314.github.io/Gruenwelle/test/. Keine Umstellung in den Einstellungen nötig.
+# Dieser Job schreibt ausschließlich in test/.
+on:
+  push:
+    branches: [entwicklung]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testversion
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: live }
+      - uses: actions/checkout@v4
+        with: { ref: entwicklung, path: dev }
+      - name: Testversion bauen
+        run: bash dev/tools/build_test.sh dev live/test ${{ github.run_number }}
+      - name: Nach main/test ablegen
+        working-directory: live
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A test
+          if git diff --cached --quiet; then echo "Keine Änderung"; exit 0; fi
+          git commit -q -m "Testversion aktualisiert"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
