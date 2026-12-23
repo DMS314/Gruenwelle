@@ -6,7 +6,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 let NAV=null,v=0,heading=0,set={},APP_VERSION='t',camState='',SIM={on:false},VL={},now0=1e12;
 const navigator={userAgent:'t'},dist=()=>5,camAhead=()=>null,$=()=>({classList:{contains:()=>false},textContent:''});
 const RealNow=Date.now;let clock=1e12;Date.now=()=>clock;
-eval(code+`;globalThis.T={get TRIP(){return TRIP},get TRIPS(){return TRIPS},set TRIPS(x){TRIPS=x},get hold(){return tripHold},tripLoad,tripNew,tripSave,tripEnd,tripRec,tripEv}`);
+eval("var NQ=[],NQOPEN=false,NQ_H=12;"+code+`;globalThis.T={get TRIP(){return TRIP},get TRIPS(){return TRIPS},set TRIPS(x){TRIPS=x},get hold(){return tripHold},tripLoad,tripNew,tripSave,tripEnd,tripRec,tripEv}`);
 const ok=(n,c)=>console.log((c?'OK  ':'FAIL')+' '+n);const p={lat:51,lon:12,acc:5};
 const fix=(sp,dt=1000)=>{clock+=dt;v=sp;T.tripRec(p,null)};
 // Übernahme alter Daten

@@ -10,7 +10,7 @@ const $=id=>els[id]||(els[id]={textContent:'',innerHTML:'',classList:{s:new Set(
 const esc=x=>String(x??''),say=t=>said.push(t),tripEv=(...x)=>evs.push(x),rpc=(fn,p)=>{calls.push([fn,p]);return Promise.resolve()};
 const set={share:1},SIM={on:false};let v=0,PEND=[];const drive={aus:1,green:0};const HITS={n:5,ok:2,an:1,aok:0,d:[1,-8.5]};
 const saveObs=()=>{},renderStats=()=>{},renderLearn=()=>{},hitInfo=()=>{},toSrv=x=>x+100;
-const setTimeout=fn=>timers.push(fn);
+const setTimeout=fn=>timers.push(fn),setInterval=()=>{},tripEvL=tripEv,toast=()=>{},closeSheets=()=>{},NAV=null,TRIP=null,watch=null,SIG=new Map(),AMPQ=null,OBS={};
 ${code}
 return {frage,frageAntwort,ampFrageMerk,ampFrageTick,nachtAusBek,setV:x=>{v=x},setPend:x=>{PEND=x},getPend:()=>PEND,drive,HITS,getAQP:()=>AQP,setAt:x=>{AQP.at=x}};`;
 const M=new Function('store','els','calls','evs','said','timers',ctx)(store,els,calls,evs,said,timers);

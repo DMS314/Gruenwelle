@@ -17,7 +17,7 @@ r=mk(leer,T0+160e3);ok('nach 2,5 min weg',!r.b);
 r=mk(echt,T0+40e3);ok('mit Echtzeit: +81 s genau, Sekunden-Countdown',r.b.live&&Math.round(r.b.dt)===41&&/^in 40 s$/.test(r.trWhen(r.b)));
 r=mk(echt,T0+125e3);ok('mit Echtzeit: 40 s nach der Zeit weg wie bisher',!r.b);
 ok('„Bahn kommt“ nur mit Echtzeit',s.includes("if(!b.bus&&b.live&&/^ca\\. Grün/"));
-const Q=new Function('phaseOf',cut('const Q_M=','let QS=').replace(/;let.*/,';')+cut('function queueEtaR','const qPhase=')+';return{queueEtaR,queueKnown}');
+const Q=new Function('phaseOf',cut('const Q_MAX_M=','let QS=').replace(/;let.*/,';')+cut('function queueEtaR','const qPhase=')+';return{queueEtaR,queueKnown}');
 const q=(m,ph,n)=>{const M=Q(()=>ph),e=M.queueEtaR(m,n,0);return M.queueKnown(m,e,ph)};
 ok('Grün noch 16 s, 14 Autos, nur nächster Wechsel bekannt → keine Zeit',!q({C:9999,G:16},{st:'g',left:16},14));
 ok('Grün noch 40 s, 5 Autos → dieses Grün',q({C:9999,G:40},{st:'g',left:40},5));
