@@ -1,0 +1,49 @@
+name: Seite veröffentlichen (Live + Testversion)
+# Veröffentlicht main unter / und den Zweig `entwicklung` unter /test/.
+# Voraussetzung (einmalig, Marco): Settings > Pages > Source = "GitHub Actions".
+# Solange die Einstellung noch auf "Deploy from a branch" steht, schlägt nur der Schritt "deploy" fehl; die Live-App bleibt unberührt.
+on:
+  push:
+    branches: [entwicklung]
+  workflow_run:
+    workflows: ["Ampeldaten Leipzig", "Sperrungen Leipzig", "Angekündigte mobile Blitzer"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: live }
+      - uses: actions/checkout@v4
+        id: dev
+        continue-on-error: true
+        with: { ref: entwicklung, path: dev }
+      - name: Seite zusammenbauen
+        run: |
+          mkdir site
+          rsync -a --exclude .git --exclude .github --exclude tests live/ site/
+          if [ -d dev ]; then
+            mkdir site/test
+            rsync -a --exclude .git --exclude .github --exclude tests dev/ site/test/
+            # Tägliche Daten kommen immer aus main (nur der Code unterscheidet sich)
+            for f in signals cameras closures roadworks parking mobile lsa_status; do [ -f live/$f.json ] && cp live/$f.json site/test/$f.json; done
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='23.12.2026 · 1';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='23.12.2026 · 2';</script>
+<script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
+const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
+if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
+Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>R.getItem(P+k),setItem:(k,v)=>R.setItem(P+k,v),removeItem:k=>R.removeItem(P+k),key:i=>ks()[i]??null,clear:()=>ks().forEach(k=>R.removeItem(P+k)),get length(){return ks().length}}})}catch(e){}
+document.addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.textContent='TESTVERSION';d.style.cssText='position:fixed;top:0;left:0;z-index:99999;background:#d00;color:#fff;font:700 10px/1 sans-serif;padding:2px 6px;border-radius:0 0 6px 0;pointer-events:none';document.body.appendChild(d)})}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -3301,7 +3306,7 @@ $('setBtn').addEventListener('click',renderDgList);
 setInterval(()=>{if(DG&&!DG.end)dgRender();else{const p=$('dgPill');if(p)p.style.display='none'}},5000);
 // ---------- Gemeinsame Daten (Supabase) ----------
 const SB={url:'https://mevgfarshklqbszhtabr.supabase.co',key:'sb_publishable_09RKPV31BB101hGl7DsklA_yTGApL25'};
-async function rpc(fn,body){if(SIM.on&&/^(add_obs|add_report|vote_report)$/.test(fn))throw new Error('Simulation: nicht geteilt');const r=await tfetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{})},15000);
+async function rpc(fn,body){if((SIM.on&&/^(add_obs|add_report|vote_report)$/.test(fn))||(GW_TEST&&/^(add_|vote_|delete_)/.test(fn)))throw new Error('Simulation/Testversion: nicht geteilt');const r=await tfetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{})},15000);
  if(!r.ok)throw new Error(fn+' '+r.status);const tx=await r.text();return tx?JSON.parse(tx):null}
 let SHOBS={},SHREPS=[],PEND=LS.get('gw_pend',[]);const SHARE={up:0,down:0,last:'',err:'',fetchedAt:0,center:null,repAt:0};
 function queueObs(a,t){if(!set.share)return;const[sig,sec]=a.key.split('_').map(Number);const o=OBS[a.key];if(!o)return;
