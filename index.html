@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='22.12.2026 · 5';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='23.12.2026 · 1';</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" id="themeColor" content="#1d2935">
@@ -306,6 +306,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .alert{bottom:calc(var(--panh,0px) + var(--spdh) + 8px)}
 .trh{display:none;align-items:center;gap:9px;margin:8px 0 0;padding:6px 10px 6px 6px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:17px;font-weight:600;line-height:1.2;min-width:0}
 .trh.on{display:flex}
+.nq{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.nq .nqn{flex:1;min-width:0}.nq b{display:block;font-size:16px;line-height:1.25}.nq span{font-size:13px;color:var(--mute)}
+.nq button{min-width:56px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700}.nq button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}#nqAll:disabled{opacity:.45}#nqOk{margin-top:14px}
 .bq{display:none;align-items:center;gap:8px;margin:8px 0 0;padding:6px 6px 6px 10px;border-radius:12px;background:color-mix(in srgb,var(--amber) 16%,transparent);font-size:17px;font-weight:700;line-height:1.2}
 .bq.on{display:flex}
 .bq .bqt{flex:1;min-width:0}
@@ -512,6 +514,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <div class="sheet" id="dgSheet"><h2>Diagnose an der Ampel</h2><p class="small" id="dgAmp">Suche Standort …</p><div class="row" style="gap:8px;align-items:center"><button class="btn" id="dgNext">Andere Ampel</button><select id="dgGrp" style="flex:1;min-width:0;font:inherit;padding:8px;border-radius:10px"></select></div><div class="dgk"><button data-dg="gruen" class="dg-g">Grün</button><button data-dg="gelb" class="dg-y">Gelb</button><button data-dg="rot" class="dg-r">Rot</button><button data-dg="bahnEin" class="dg-t w">Bahn fährt ein</button><button data-dg="bahnAb" class="dg-t w">Bahn fährt ab</button><button data-dg="busEin" class="dg-b w">Bus fährt ein</button><button data-dg="busAb" class="dg-b w">Bus fährt ab</button></div><div id="dgApp" class="small" style="line-height:1.5;margin-top:10px"></div><div id="dgLog" class="small" style="line-height:1.5;margin-top:8px"></div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="dgUndo">Rückgängig</button><button class="btn" id="dgEnd">Beenden</button><button class="btn" data-close>Ausblenden</button></div></div>
 <button class="dgpill" id="dgPill">Diagnose läuft · öffnen</button>
 <div class="sheet" id="tramSheet"><h2 id="trN">Haltestelle</h2><div class="tlines" id="trL"></div><div id="trD"></div><p class="small" id="trS" style="margin-top:10px"></p><button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
+
+<div class="sheet" id="nqSheet" role="dialog" aria-labelledby="nqT"><h2 id="nqT">Waren diese Ampeln aus?</h2><p class="small" id="nqS"></p><button class="btn big" id="nqAll">Alle aus</button><div id="nqL"></div><button class="btn big pri" id="nqOk">Überspringen</button></div>
 
 <div class="sheet" id="wxSheet"><h2>Wetterwarnungen</h2><p class="small" id="wxLoc"></p><div id="wxL"></div><p class="small">Amtliche Warnungen des Deutschen Wetterdienstes für deinen aktuellen Ort, abgerufen über Bright Sky. Alle 10 Minuten aktualisiert.</p><button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
@@ -1554,7 +1558,10 @@ const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=TRAM_AB(b)&&b.dt-eta<=90;
 // spätestens 10 s nach der geschätzten Ankunft dort ist; steht man schon wartend an der Ampel (< 5 km/h, ≤ 40 m), bis 30 s.
 // TRAM_DUE (−20 … +90 s) bleibt für die Annäherung (appr.tram): solche Halte zählen weiter nicht fürs Lernen.
 const TRAM_SHOW_FAHRT=10,TRAM_SHOW_WARTEN=30;
-const TRAM_SHOW=(b,eta,d)=>!!b&&b.dt-eta>=TRAM_AB(b)&&b.dt-eta<=(v<1.4&&d!=null&&d<=40?TRAM_SHOW_WARTEN:TRAM_SHOW_FAHRT);
+const TRAM_SHOW=(b,eta,d,x=0)=>!!b&&b.dt-eta>=TRAM_AB(b)-x&&b.dt-eta<=(v<1.4&&d!=null&&d<=40?TRAM_SHOW_WARTEN:TRAM_SHOW_FAHRT)+x;
+// Kein Flackern (23.12.2026, Fahrt 00:45 Linie 3 Arcus Park: Zeile in 9 s neunmal an und aus): Bahn und Ankunft lagen genau auf der Fenstergrenze,
+// die Ankunft springt nur mit jedem GPS-Punkt, die Bahnzeit läuft dazwischen weiter. Eine gezeigte Bahn bleibt, bis sie TRAM_HALT s jenseits der Grenze liegt.
+const TRAM_HALT=8,trKey=(id,b)=>id+'|'+b.L[0]+'|'+b.h+'|'+b.plan;let trOn='',trOnA='';
 // Bahn an den nächsten Ampeln (09.12.2026, Option B, Marco): Der Hinweis hing nur an der Ziel-Ampel und kam deshalb spät
 // (Auswertung 06.12.: erste Anzeige meist ≤ 60 s vor der Abfahrt, Fahrt 09.12.: meist ≤ 33 s). Mit Route prüft die App zusätzlich
 // die 2 Ampeln nach der Ziel-Ampel bis 900 m voraus. Ankunft dort = Routenabstand / gemitteltes Tempo (ETA_AT), seit 15.12. Fenster wie TRAM_SHOW (fahrend: bis 10 s nach der Ankunft).
@@ -1562,11 +1569,11 @@ const TRAM_SHOW=(b,eta,d)=>!!b&&b.dt-eta>=TRAM_AB(b)&&b.dt-eta<=(v<1.4&&d!=null&
 const TRAM_AHEAD_N=2,TRAM_AHEAD_M=900;let tramSigA='';
 function tramAhead(){if(!NAV||!NAV.onRoute||!cur||NAV.s==null)return null;let n=0;
  for(const o of NAV.onRoute){const d=o.s-NAV.s;if(d<5)continue;if(d>TRAM_AHEAD_M||n>TRAM_AHEAD_N)break;n++;if(tgt&&tgt.s&&o.sig.id===tgt.s.id)continue;
-  const eta=ETA_AT(d),b=tramNear(o.sig,150+eta,true);if(b&&!b.bus&&TRAM_SHOW(b,eta,null))return{...b,sig:o.sig,dist:d}}
- return null}
+  const eta=ETA_AT(d),b=tramNear(o.sig,150+eta,true);if(b&&!b.bus&&TRAM_SHOW(b,eta,null,trOnA===trKey(o.sig.id,b)?TRAM_HALT:0)){trOnA=trKey(o.sig.id,b);return{...b,sig:o.sig,dist:d}}}
+ trOnA='';return null}
 const tramW=b=>!b.live?'planmäßig '+b.plan+' Uhr':b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
 function tramHint(){vSlowTick();const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta),
- dS=tgt&&tgt.s&&cur?((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s)):null,show=TRAM_SHOW(b,eta,dS);
+ dS=tgt&&tgt.s&&cur?((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s)):null,show=TRAM_SHOW(b,eta,dS,b&&trOn===trKey(tgt.s.id,b)?TRAM_HALT:0);trOn=show?trKey(tgt.s.id,b):'';
  const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
  if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter,b.raw,b.rtT);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
  if(due&&tgt&&tgt.s&&appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
@@ -1872,9 +1879,32 @@ function nachtDurch(a,t){const S=a.cs&&a.cs.length?[...a.cs].reverse().find(s=>s
 const AQ_MIN=5,AQ_WART=180,AQ_ABW=6,AQ_AUS_TAGE=14;
 const NACHT_AUS=new Map((LS.get('gw_nacht_aus',[])||[]).filter(e=>Array.isArray(e)&&Date.now()-e[1]<AQ_AUS_TAGE*864e5));
 let AQP=null;
+// Liste am Ziel (23.12.2026, Marco: hielt nachts extra an, damit die Frage kommt; bei mehreren ausgeschalteten Ampeln hintereinander ging die vorige verloren.
+// Fahrt 00:36: 10 Durchfahrten, 4 Fragen): Jede nachts unsichere Durchfahrt wird gemerkt (NQ, übersteht einen Neustart der App, höchstens NQ_H Stunden).
+// Unterwegs fragt die Leiste weiter nur zur letzten Ampel und nur, wenn man ohnehin steht. Was offen bleibt, kommt nach dem Fahrtende im Stand als Liste.
+// Ampeln, die in den letzten AQ_AUS_TAGE Tagen schon als aus bestätigt wurden, werden nicht noch einmal gefragt.
+const NQ_H=12,NQ_MAX=40;let NQ=(LS.get('gw_nq',[])||[]).filter(e=>e&&e.key&&Date.now()-e.at<NQ_H*36e5),NQOPEN=false;
+const nqSave=()=>LS.set('gw_nq',NQ);
+function nqDel(key){const n=NQ.length;NQ=NQ.filter(e=>e.key!==key);if(NQ.length!==n)nqSave()}
+function nqAdd(a,t){NQ=NQ.filter(e=>e.key!==a.key);NQ.push({id:a.id,key:a.key,nacht:a.nacht,cg:a.cg||null,t,at:Date.now(),n:a.str||''});NQ=NQ.slice(-NQ_MAX);nqSave()}
+// Name: Kreuzung aus der Stadtliste (≤ 60 m), sonst die befahrene Straße (199 Anlagen stehen ohne Namen in der Liste). Die Liste schneidet Namen bei 50 Zeichen ab → angeschnittenen Teil weglassen
+function nqName(e){const s=SIG.get(e.id);let b=null,bd=60;if(s&&AMPQ)for(const x of AMPQ.a){if(!x.n)continue;const d=dist(s,x);if(d<=bd){bd=d;b=x}}
+ if(!b)return e.n||'Ampel';let n=b.n;if(n.length>=50&&!n.includes('(')&&n.includes('/'))n=n.slice(0,n.lastIndexOf('/'));return n.replace(/^([A-Z]-)?\d+\s*/,'').replace(/\s*\([^)]*\)?/g,'').replace(/\s*\/\s*/g,' / ')}
+function nqRender(){const w=NQ.filter(e=>e.x).length;$('nqS').textContent=`${NQ.length===1?'An dieser Ampel':'An diesen '+NQ.length+' Ampeln'} bist du ohne Halt durchgefahren. Was du nicht weißt, lass einfach offen.`;
+ $('nqL').innerHTML=NQ.map((e,i)=>`<div class="nq"><div class="nqn"><b>${esc(nqName(e))}</b><span>${new Date(e.at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr${e.n&&nqName(e)!==e.n?' · '+esc(e.n):''}</span></div><button data-nq="${i}" data-x="aus" aria-pressed="${e.x==='aus'}">Aus</button><button data-nq="${i}" data-x="an" aria-pressed="${e.x==='an'}">An</button></div>`).join('');
+ $('nqAll').disabled=w===NQ.length;$('nqOk').textContent=w?`Speichern (${w})`:'Überspringen'}
+function nqWahl(i,x){const e=NQ[i];if(!e)return;e.x=e.x===x?null:x;nqSave();nqRender()}
+function nqAlle(){for(const e of NQ)if(!e.x)e.x='aus';nqSave();nqRender()}
+function nqFertig(){const L=NQ;NQ=[];nqSave();for(const e of L){if(e.x)ampAntwort({art:'nacht',a:{id:e.id,key:e.key,nacht:e.nacht,cg:e.cg},o:OBS[e.key]||(OBS[e.key]={g:[],p:[],r:[]}),t:e.t},e.x);else tripEvL('ampelFrage',e.id,e.key,'nacht','offen')}
+ $('nqSheet').classList.remove('on');const n=L.filter(e=>e.x).length;if(n)toast(n===1?'1 Antwort gespeichert':n+' Antworten gespeichert')}
+// Nach dem Fahrtende: sobald man steht (oder das GPS aus ist) und keine neue Route läuft
+function nqTick(){if(!NQOPEN||FQ)return;if(NAV||TRIP){NQOPEN=false;return}if(watch!=null&&!(v<1.4))return;NQOPEN=false;NQ=NQ.filter(e=>Date.now()-e.at<NQ_H*36e5);if(!NQ.length)return;
+ if(AQP&&AQP.art==='nacht')AQP=null;closeSheets();nqRender();$('nqSheet').classList.add('on');if(!AMPQ)nqStadt()}
+async function nqStadt(){try{const r=await tfetch('lsa_status.json',{cache:'no-cache'},30000);if(r.ok&&!AMPQ)AMPQ=ampqParse(await r.json());if($('nqSheet').classList.contains('on'))nqRender()}catch(e){}}
+setInterval(nqTick,1000);
 const nachtAusBek=k=>{const t=NACHT_AUS.get(k);return!!t&&Date.now()-t<AQ_AUS_TAGE*864e5};
 function ampFrageMerk(a,o,t){if(SIM.on||a.past||a.gpf)return;
- if(a.nacht&&!a.stopT)AQP={art:'nacht',a,o,t,at:Date.now()};
+ if(a.nacht&&!a.stopT){if(a.nacht==='aus'&&nachtAusBek(a.key))return;nqAdd(a,t);AQP={art:'nacht',a,o,t,at:Date.now()}}
  else if(a.full&&a.hit&&a.hit.art==='halt'&&Math.abs(a.hit.abw)>AQ_ABW)AQP={art:'halt',a,o,t,at:Date.now(),gs:o.g[o.g.length-1],r:o.r[o.r.length-1]}}
 function ampFrageTick(){if(!AQP||FQ)return;const q=AQP,alt=(Date.now()-q.at)/1000;
  if(alt>AQ_WART){AQP=null;tripEv('ampelFrage',q.a.id,q.a.key,q.art,'verfallen');return}
@@ -1882,9 +1912,9 @@ function ampFrageTick(){if(!AQP||FQ)return;const q=AQP,alt=(Date.now()-q.at)/100
  const vor=`Vorige Ampel (vor ${alt<60?Math.round(alt)+' s':Math.round(alt/60)+' min'})`;
  const ok=q.art==='nacht'?frage(vor+': war sie aus?',[['aus','Ja, aus','ja'],['an','Nein, an','nein']],x=>ampAntwort(q,x),20000,'War die vorige Ampel aus?')
   :frage(vor+': bei Grün losgefahren?',[['ja','Ja','ja'],['spaet','Nein, später','nein']],x=>ampAntwort(q,x),20000,'Bei Grün losgefahren?');
- if(ok){AQP=null;tripEv('ampelFrage',q.a.id,q.a.key,q.art,q.art==='halt'?q.a.hit.abw:q.a.nacht)}}
-function ampAntwort(q,x){const a=q.a,o=q.o;tripEv('ampelAntwort',a.id,a.key,q.art,x);if(!x)return;
- if(q.art==='nacht'){
+ if(ok){AQP=null;tripEvL('ampelFrage',q.a.id,q.a.key,q.art,q.art==='halt'?q.a.hit.abw:q.a.nacht)}}
+function ampAntwort(q,x){const a=q.a,o=q.o;tripEvL('ampelAntwort',a.id,a.key,q.art,x);if(!x)return;
+ if(q.art==='nacht'){nqDel(a.key);
   if(x==='aus'){NACHT_AUS.set(a.key,Date.now())}
   else{NACHT_AUS.delete(a.key);if(a.nacht){drive.aus=Math.max(0,drive.aus-1);drive.green++;a.nacht=null;o.p.push(+q.t.toFixed(1));saveObs()}}
   LS.set('gw_nacht_aus',[...NACHT_AUS].slice(-300))}
@@ -1897,6 +1927,8 @@ function ampAntwort(q,x){const a=q.a,o=q.o;tripEv('ampelAntwort',a.id,a.key,q.ar
  try{renderStats();renderLearn()}catch(e){}
  if(set.share&&!SIM.on)rpc('add_ampel_rueck',{p:{sig:a.id,schluessel:a.key,art:q.art,antwort:x,abw:a.hit?a.hit.abw:null,nacht:a.nacht||null,stadt:a.cg||null,stunde:new Date().getHours()}}).catch(()=>{})}
 function finalizeAppr(a,t){
+ // Nachts (23.12.2026, Fahrt 00:51 Mölkau): Ein Halt ab 60 m vor der Ampel ist kein Warten bei Rot (gelernt wurde daraus schon vorher nichts) → wie Durchfahrt
+ if(a.stopT&&a.stopD>=60&&!a.past&&!SIM.on&&sigNight(t)){tripEv('haltFern',a.id,Math.round(a.stopD));a.stopT=0;a.departT=0}
  // Schlüssel nach der tatsächlichen Abbiegerichtung; Stadt-Gruppe passend dazu
  if(a.turn){const s0=SIG.get(a.id),sep=s0?turnSep(s0,a.hb??a.h0,a.turn):0;a.key=sep?keyWithTurn(a.key,a.turn):keyBase(a.key);a.sep=sep;
   if(a.cs&&a.cs.length)a.cg=cityOwn(keyWithTurn(keyBase(a.key),a.turn))?null:cityPickK(a.cs[a.cs.length-1].G,a.turn,a.key)}
@@ -2250,6 +2282,7 @@ function onFix(pos){
   if(v<1&&d<80&&!appr.stopT){appr.stopT=t;appr.stopD=d;appr.sp=p;appr.past=pastSig(appr,p,s,d);appr.zebra=zebraNear(p)}
   if(appr.stopT&&!appr.departT&&(gv>1.5||dist(appr.sp,p)>4))appr.departT=t;
   if(appr.stopT&&appr.departT&&v<1&&d>15&&t-appr.departT>3){appr.stopT=t;appr.stopD=d;appr.sp=p;appr.departT=0;appr.past=pastSig(appr,p,s,d);appr.zebra=appr.zebra||zebraNear(p)}
+  if(d<80&&!appr.str&&STR.name)appr.str=STR.name;   // Straße für die Liste am Ziel
   if(!appr.stopT){if(d>40&&d<250)appr.v0=Math.max(appr.v0,v);if(d<70){if(appr.vmin==null||v<appr.vmin-.15){appr.vmin=v;appr.tmin=t;appr.dmin=d}else if(v<=appr.vmin+.15){appr.vmin=Math.min(appr.vmin,v);appr.tmin=t;appr.dmin=d}}}}
  if(appr){cityAttach(appr);if(OWNS.list.length&&!appr.ogG)ownAttach(appr);cityFetch(p);const s=SIG.get(appr.id),d=s?dist(p,s):1e9;if(!appr.rtr&&d>12&&d<150&&!appr.stopT&&rtrTag(VL.m))appr.rtr=1}
  // Vorab laden (13.12.2026, C): Mit Route schon vor der Annäherung im Takt abholen, damit beim Erkennen der nächsten Ampel ein frischer Stand
@@ -2280,11 +2313,13 @@ function tNote(m){const t=tgt&&tgt.turn,p=[];if(!m.city&&appr&&tgt&&tgt.s&&appr.
 // Der Rückstau gilt, bis man wieder zügig fährt (> 29 km/h), 30 s nicht mehr gestanden hat oder näher als 35 m an der Ampel ist.
 // Gegen Fehlalarme (Fahrt 03.12.2026: beim Parken „51 Autos“, kurzes Abbremsen „22 Autos“): Rückstau erst, wenn man
 // (1) in den 90 s davor zügig gefahren ist (> 20 km/h), (2) mindestens 4 s steht und (3) auf der Route zwischen Auto und Ampel kein Abbiegen liegt.
-const Q_M=7.5,Q_S=1.8,Q_ANF=2,Q_L=10,Q_STAND=4000;let QS={id:null,t:0,st:false,s0:0,ok:false},qFast=0;
+// 23.12.2026 (Fahrt 00:52, Mölkau: „~54 Autos“ bei leerer Straße): nachts keine Rückstau-Schätzung, tagsüber nur bis Q_MAX_M vor der Ampel
+// (längster belegter Rückstau: 280 m am 02.12.2026).
+const Q_MAX_M=300,Q_M=7.5,Q_S=1.8,Q_ANF=2,Q_L=10,Q_STAND=4000;let QS={id:null,t:0,st:false,s0:0,ok:false},qFast=0;
 function qTurnBetween(d){const R=NAV;if(!R||!R.steps||!tgt||tgt.rs==null)return false;
  return R.steps.some(x=>x.s>R.s+5&&x.s<tgt.rs-40&&!/^(arrive|depart)$/.test(x.st.maneuver.type)&&!/^(straight)$/.test(x.st.maneuver.modifier||''))}
-function queueAt(s,d,waiting){const now=Date.now();if(v>5.5)qFast=now;if(QS.id!==s.id)QS={id:s.id,t:0,st:false,s0:0,ok:false};
- const still=!waiting&&v<1&&d>=45&&d<450;
+function queueAt(s,d,waiting){const now=Date.now();if(sigNight(now/1000)){QS={id:null,t:0,st:false,s0:0,ok:false};return null}if(v>5.5)qFast=now;if(QS.id!==s.id)QS={id:s.id,t:0,st:false,s0:0,ok:false};
+ const still=!waiting&&v<1&&d>=45&&d<=Q_MAX_M;
  if(still){if(!QS.s0)QS.s0=now;if(!QS.ok&&now-QS.s0>=Q_STAND&&QS.s0-qFast<=90000&&!qTurnBetween(d))QS.ok=true;if(QS.ok)QS.t=now}else QS.s0=0;
  const on=QS.ok&&!!QS.t&&!waiting&&d>=35&&v<=8&&now-QS.t<=30000;if(!on){QS.st=false;if(QS.t&&now-QS.t>30000||v>8||d<35){QS.ok=false;QS.t=0}return null}
  const q={n:Math.max(1,Math.round((d-Q_L)/Q_M)),d,neu:still&&!QS.st};QS.st=still;return q}
@@ -2300,6 +2335,10 @@ const queueKnown=(m,e,ph)=>e.eta<=900&&(m.C<9999||e.hi<=(ph.st==='g'?0:1));
 const qPhase=(a,b=a)=>a===b?(a===0?'noch dieses Grün':a===1?'nächstes Grün':a===2?'übernächstes Grün':`erst ${a}. Grün`)
  :a===0&&b===1?'dieses oder nächstes Grün':a===1&&b===2?'nächstes/übernächstes Grün':`${Math.max(1,a)}.–${b}. Grün`;
 const qTime=s=>{s=Math.max(5,Math.round(s/10)*10);return s<60?`~${s}\u00a0s`:`~${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}\u00a0Min`};
+// Stadt sagt Grün, man steht aber an der Haltelinie (23.12.2026, Fahrt 00:53 Zweinaundorfer/Sommerfelder Str.: 15 s bei Rot, Anzeige „ca. Grün noch …“):
+// Nach GW_S s, dazu 2 s je Auto davor (7 m), gilt die Prognose nicht mehr und es erscheint die übliche Rotzeit. Meldet die Stadt wieder Rot, zählt sie neu.
+const GW_S=5;let GWS={id:null,t:0};
+function gruenFalsch(id,d,gruen,now){if(!gruen){GWS={id:null,t:0};return false}if(GWS.id!==id)GWS={id,t:now};return now-GWS.t>=GW_S+Math.max(0,(d-12)/7)*2}
 // Ampelanzeige ins Fahrtprotokoll (Ereignis 'anzeige'), sobald sich Ampel, Art der Anzeige oder Hinweis ändern (Zahlen zählen nicht als Änderung):
 // [Ampel-ID, Schlüssel, Abstand m, große Zeile, Hinweis, Quelle]. So lässt sich nach der Fahrt nachlesen, was die App gezeigt hat.
 let dispSig='';
@@ -2354,6 +2393,8 @@ sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList
  if(m.city)$('src').textContent=tNote(m)+`Stadt Leipzig · Stand ${new Date(m.city*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}${m.evt&&m.evt!=='lang-breit'&&m.evt!=='span'?' · nur nächster Wechsel':''}`;
  else if(m.srv)$('src').textContent=tNote(m)+`${cityDown()?'Stadt gerade aus':'Stadt hier gerade ohne Daten'} · eigener Server-Takt · Umlauf ${m.C}\u00a0s`;
  else{$('src').textContent=tNote(m)+`${m.n}\u00a0Beobachtungen${m.nJ?` (${m.nJ}\u00a0von der Kreuzung)`:''}${m.nC?` +\u00a0${m.nC}\u00a0Stadt`:''} · ${relText(m)} · Umlauf ${m.C}\u00a0s${m.prog&&m.prog!=='alle Zeiten'?' · '+(m.prog.startsWith('um')?'gelernt '+m.prog:'Programm '+m.prog):''}`}
+ if(gruenFalsch(tgt.s.id,d,!!waiting&&sek&&ph.st==='g',now)){const w=waitSpan(tgt.key,now,Math.max(0,now-appr.stopT));sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));
+  $('cd').textContent=w?`Rot · noch ${wzTxt(w)}`:'Rot · du wartest';$('hint').textContent='Stadt meldet Grün, passt hier gerade nicht';$('band').style.width='0';renderStats();return}
  // Rückstau: Ampel blass, statt der Ampelzeit die geschätzte Grünphase, in der man selbst über die Haltelinie kommt
  if(q){const e=queueEtaR(m,q.n,now),kn=sek&&queueKnown(m,e,ph);sig.className='sig est q';$('cd').textContent=`Rückstau · ~${q.n}\u00a0Auto${q.n==1?'':'s'}`;
   $('hint').textContent=kn?`Durch: ${qPhase(e.lo,e.hi)}\u00a0· ${qTime(e.eta)}`:tend?`Durch: ${qPhase(e.lo,e.hi)}\u00a0(geschätzt)`:`${ampIn(d)} · Abstand halten`;$('band').style.width='0';
@@ -3124,7 +3165,9 @@ var TRIP_MOVE=2.8;
 // Wer nach dem Ziel ohne neue Route weiterfährt, wird trotzdem aufgezeichnet: Die Sperre löst sich, sobald man mindestens 2 Min stand (unter 3,6 km/h)
 // und dann wieder mit mindestens 10 km/h fährt.
 const TRIP_REST=120000;
-function tripEnd(){if(!TRIP)return;TRIP.done=1;TRIP.end=Date.now();tripSave();TRIP=null;tripHold=true;tripStill=0}
+function tripEnd(){if(!TRIP)return;TRIP.done=1;TRIP.end=Date.now();tripSave();TRIP=null;tripHold=true;tripStill=0;if(NQ.length)NQOPEN=true}
+// Antworten nach dem Fahrtende (Liste, letzte Ampel) noch ins Protokoll dieser Fahrt schreiben
+function tripEvL(...a){const l=TRIPS&&TRIPS[TRIPS.length-1];if(TRIP||NAV||!l||!l.done||Date.now()-l.end>NQ_H*36e5){tripEv(...a);return}try{l.ev.push([Date.now()-l.start,...a]);LS.set(tripKey(l),l)}catch(e){}}
 // Speicher (15.12.2026): jede Fahrt unter eigenem Schlüssel gw_trip_<Startzeit>, Liste der Startzeiten in gw_tripix. Vorher lagen alle Fahrten in einem
 // Eintrag (gw_trips), der alle 20 s komplett neu geschrieben wurde; jetzt wird nur die laufende Fahrt geschrieben. Alte Daten werden einmalig übernommen.
 const tripKey=t=>'gw_trip_'+t.start,tripOk=t=>t&&Array.isArray(t.fx)&&Array.isArray(t.ev),lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
@@ -3360,7 +3403,8 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  renderVoices();renderCritSet();
  $('audioInfo').textContent={ton:'Kurze Töne über dem Radio, das Radio läuft weiter. Links abbiegen klingt von links, rechts von rechts.',sprache:'Gesprochene Hinweise. Achtung: iOS hält dabei das Radio oder die Musik an und startet sie danach nicht wieder.',aus:'Keine Ansagen, nur Anzeige.'}[set.audio];
  $('limits').innerHTML=MODES[set.mode].limits.map(l=>`<button class="chip" data-lim="${l}" aria-pressed="${l==set.limit}">${l} km/h</button>`).join('')};
-document.addEventListener('click',e=>{const bqb=e.target.closest('[data-bq]');if(bqb){frageKlick(bqb.dataset.bq);return}
+document.addEventListener('click',e=>{const nqb=e.target.closest('[data-nq]');if(nqb){nqWahl(+nqb.dataset.nq,nqb.dataset.x);return}if(e.target.closest('#nqAll')){nqAlle();return}if(e.target.closest('#nqOk')){nqFertig();return}
+ const bqb=e.target.closest('[data-bq]');if(bqb){frageKlick(bqb.dataset.bq);return}
  const trh=e.target.closest('#trH');if(trh&&trh._b&&v<2.8){bahnFrage(trh._b,trh._sig,'tipp');return}
  const rc=e.target.closest('[data-rcrit]');if(rc){set.rcrit=rc.dataset.rcrit;saveSet();renderCritSet()}
  const m=e.target.closest('[data-mode]');if(m){set.mode=m.dataset.mode;set.limit=MODES[set.mode].def;saveSet();renderSet();render()}
