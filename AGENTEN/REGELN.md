@@ -31,7 +31,8 @@
 - Adresse: `https://dms314.github.io/Gruenwelle/test/` (zeigt Zweig `entwicklung`, rotes Schild „TESTVERSION“).
 - Eigener Speicher (Präfix `gwt:`): Orte, Einstellungen, gelernte Ampeln, Fahrten der Live-App bleiben unberührt, die Testversion startet leer (Export/Import der Live-App geht).
 - Teilt nichts: `add_*`, `vote_*`, `delete_*` an Supabase sind gesperrt. Lesen (Stadt-Prognose, Meldungen, Fluss, Fahrplan) funktioniert.
-- Tägliche Datendateien (Ampeln, Sperrungen …) kommen immer aus `main`.
+- Tägliche Datendateien (Ampeln, Sperrungen …) liest sie direkt aus dem Hauptordner der Live-App.
+- `testversion.yml` legt den Stand von `entwicklung` bei jedem Push als Ordner `test/` in `main` ab. `test/` nie von Hand ändern.
 
 ## Übernahme (wöchentlich, Marco sagt „Übernehmen“)
 1. Übersicht aus `PROTOKOLL.md`: was ist neu, was ist getestet, was im Auto prüfen.
