@@ -33,7 +33,15 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [M] B7 Ideen von Marco, noch nicht gebaut: dichter Verkehr/Abstandstipps, Ampeln ohne Daten per Nachbar-Versatz, mobile Kontrollen (keine Quelle), Park+Ride-Belegung. Agent liefert nur Entwurf mit Optionen.
 
 ## C. Design
-- [ ] C1 Bestandsaufnahme: Screens (Start, Karte, Navi, Einstellungen, Rückfragen, Ampelkarte) auf iPhone SE/15/Max, Tag und Nacht, Liste der Schwächen (Abschneiden, Kontrast, Touch-Ziele < 44 px, Schriftgrößen).
+- [x] C1 (24.12., App unverändert) Bestandsaufnahme: Screens (Start, Karte, Navi, Einstellungen, Rückfragen, Ampelkarte) auf iPhone SE/15/Max, Tag und Nacht, Liste der Schwächen (Abschneiden, Kontrast, Touch-Ziele < 44 px, Schriftgrößen).
+- [M] C1a Befunde aus C1, wartet auf Marcos Wahl. Klare Fehler ohne neuen Look:
+  - Stau-Karte und Meldungsfrage (`.alert`): Text in schmaler Spalte (SE 54 px, neun Zeilen, unter dem Knopf) → Knöpfe unter den Text.
+  - iPhone SE: Menü und Menü-Griff bei Navigation mit Spurempfehlung hinter dem Ampelfeld, Lautstärke nicht erreichbar.
+  - Bahnzeile (`#trH .th`): Ziel abgeschnitten, sobald „Ampel in … m“ dabeisteht.
+  - Rückfragen (`.bq`): Text auf SE vierzeilig, Weiß auf Rot 3,2:1, neutrale Knöpfe nachts ohne sichtbaren Rand.
+  - Suche: „attraction“ ohne deutschen Text (`KIND_TXT`).
+  - „Alle eigenen löschen“ (`#delAllReps`) ohne Sicherheitsabfrage.
+- [M] C1b Befunde aus C1, die das Aussehen ändern (erst Varianten als Bild): blaue Annäherungsfüllung läuft durch Text; Routenkarte mit bis zu acht Etiketten und schwachem Kontrast („Verkehr frei“ 2,3:1); Ampelkarte/Legende sehr lang, Schließen nur ganz unten; Tippflächen unter 44 px (Schalter 34, Reiter 37, Kartenknöpfe 40, Menü-Griff 29 breit).
 - [ ] C2 Lesbarkeit beim Fahren: Größe/Kontrast von Tempoband, Ampelzeile, Bahnzeile; Varianten A/B als Bild, Marco wählt.
 - [ ] C3 Konsistenz im Comic-Stil: Abstände, Ecken, Farben vereinheitlichen (kein neuer Stil).
 - [ ] C4 Rückfrage-Dialoge und Meldungen: weniger Text, klarere Knöpfe, auf SE ohne Umbruchfehler.
