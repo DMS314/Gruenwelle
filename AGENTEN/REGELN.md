@@ -1,7 +1,29 @@
-# Regeln für selbstständige Agentenläufe (Entwurf 23.12.2026, wartet auf Marcos Ja)
+# Regeln für selbstständige Agentenläufe (Stand 24.12.2026)
+
+## Dauerregel (Marco, 24.12.2026)
+„Ab jetzt setze immer die empfohlene Option selbstständig um.“ Das heißt:
+- Gibt es mehrere Wege, wählt der Agent den, den er empfiehlt, baut ihn in die Testversion und berichtet danach kurz mit Bild: was gewählt wurde und welche Alternative es gab. Keine Karte dafür.
+- Fragen nur noch, wenn etwas nicht rückgängig zu machen ist, Geld kostet, Daten oder Funktionen verschwinden, oder der Schritt unten verboten ist.
+- Live-App weiterhin nur nach „Übernehmen“. Ausdrückliche Entscheidungen von Marco gelten weiter, auch gegen eine Empfehlung (Zeitleiste gestoppt, Anzeigeregeln der Prognose, „so lassen“-Entscheidungen).
+
+## Bereiche (Marco, 24.12.2026)
+Jeder Bereich hat einen eigenen Thread und bearbeitet nur Aufträge mit seinem Kürzel in `AUFTRAEGE.md`.
+
+| Kürzel | Bereich | Gehört dazu |
+| --- | --- | --- |
+| [DES] | Design, Regeln, Auftragsliste | Aussehen, Lesbarkeit, Bildschirmgrößen; pflegt diese Datei und bündelt die Übernahme in die Live-App |
+| [NAV] | Navigation | Route, Neuberechnung, Ansagen, Spuren, Stau und Sperrungen, Suche und Ziele |
+| [AMP] | Ampelprognose und ÖPNV | Stadt-Prognose, Lernen, Anzeige der Zeiten, Bahn und Bus, Auswertung der Fahrtprotokolle |
+| [OPT] | Debugging und Optimierung | Fehlersuche, Tests, Ladezeit, Akku, Speicher, Offline, Datenjobs |
+| [NEU] | Neue Funktionen | sinnvolle neue Funktionen suchen und einbauen |
+
+- Findet ein Bereich etwas für einen anderen, trägt er es mit dessen Kürzel in die Liste ein und baut es nicht selbst.
+- Berührt ein Auftrag zwei Bereiche, baut der Bereich, dessen Verhalten sich ändert. Reine Optik gehört zu [DES].
+- Vor dem Start: `git fetch`, neuesten Stand von `entwicklung` holen, offene PRs ansehen. Vor dem Zusammenführen noch einmal: `entwicklung` einmergen, fremde Änderungen erhalten, alle Tests erneut laufen lassen, erst bei Grün mergen.
+- `AUFTRAEGE.md` und `PROTOKOLL.md`: nur eigene Zeilen ändern bzw. einen Eintrag ergänzen. Bei Konflikt beide Seiten behalten.
 
 ## Ablauf
-1. Ein Lauf = ein Auftrag aus `AGENTEN/AUFTRAEGE.md` (oberster offener Punkt der erlaubten Bereiche), höchstens 2 Pull Requests.
+1. Ein Lauf = ein Auftrag aus `AGENTEN/AUFTRAEGE.md` (oberster offener Punkt mit dem Kürzel des eigenen Bereichs), höchstens 2 Pull Requests.
 2. Vorher: `PROJEKT.md` lesen, `git fetch`, offene PRs ansehen. Gibt es einen offenen PR (auch von Marcos Sitzung) auf derselben Stelle in `index.html`, den Auftrag überspringen und den nächsten nehmen.
 3. Arbeitszweig `agent/<TT-MM>-<thema>` von `entwicklung`. PR geht gegen `entwicklung`, nie gegen `main`. Sofort als Entwurf (Draft) öffnen: das ist die Sperre für parallele Läufe.
 4. Jede Änderung mit Test (`tests/t_*.cjs`, im Repo), alle Tests laufen lassen (`node tests/alle.mjs`; GitHub prüft jeden PR genauso, Workflow „Tests“), bei Rot nicht mergen. Bei Design: Vorher/Nachher-Bilder für iPhone SE, 15 und Max.
@@ -15,8 +37,8 @@
 - Tests, Aufräumen, PROJEKT.md pflegen.
 
 ## Was Marco vorgelegt wird (nur Vorschlag, nicht bauen ohne Ja)
-- Neue Funktionen, neuer Look (Farben, Symbole, Stil): als Varianten A/B mit Bild, Marco wählt.
-- Alles an der Ampelprognose (Anzeigeregel, Schwellen, Lernen, Stadt-Zuordnung). Pausenbeschluss 10.12./18.12.: Abdeckung wartet auf Antwort Hr. Schulz.
+- Ein ganz neuer Look (anderer Stil, neues Logo). Varianten innerhalb des Comic-Stils und neue Funktionen baut der Agent nach der Dauerregel in die Testversion; neue Funktionen, die Daten teilen, Kosten verursachen oder beim Fahren ablenken können, vorher fragen.
+- Ampelprognose: Verbesserungen darf [AMP] nach der Dauerregel in der Testversion bauen, wenn Fahrtprotokolle oder gemessene Daten sie belegen (Zahl vorher/nachher im Protokoll). Vorher fragen, wenn eine von Marco festgelegte Anzeigeregel gelockert würde (10.12.: Stadt-Sekunden nur ab 80 % Treffern auf 10 s, Gelerntes nie als Sekunden; 18.12.: Spannen).
 - Entfernen von Funktionen, größere Umbauten (z. B. `index.html` aufteilen), neue Abhängigkeiten.
 - Native App / Capacitor.
 
