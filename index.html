@@ -581,6 +581,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
      <p class="small" id="ttInfo"></p></div></div>
   </div>
   <div class="sg">
+   <div class="sr"><div class="sl">Parkplatz des Autos merken</div><div class="seg"><button class="chip" data-carpos="1">An</button><button class="chip" data-carpos="0">Aus</button></div><p class="small sx">Nach jeder Fahrt (länger als 300 m) merkt sich die App, wo du ausgestiegen bist, und zeigt „Mein Auto“ oben in der Suche. Tippen führt dich dorthin zurück, ✕ löscht den Eintrag. Der Ort bleibt auf diesem Gerät und wird nie geteilt.</p></div>
    <div class="sr"><div class="sl">Tempolimit zeigen<button class="si" aria-label="Erklärung zum Tempolimit" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-vlim="1">An</button><button class="chip" data-vlim="0">Aus</button></div><p class="small sx">Zeigt das erlaubte Tempo der Straße aus OpenStreetMap neben deiner Geschwindigkeit, auch zeitlich begrenzte Limits (z. B. 30 vor Schulen). Fährst du mehr als 3 km/h schneller, wird deine Geschwindigkeit rot. Die Daten können fehlen oder veraltet sein, es gelten immer die Schilder.</p></div>
    <div class="sr"><div class="sl">Blitzer<button class="si" aria-label="Erklärung und rechtlicher Hinweis zu Blitzern" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-blitz="1">An</button><button class="chip" data-blitz="0">Aus</button></div><p class="small sx">Zeigt feste Blitzer aus OpenStreetMap und von Nutzern gemeldete mobile Blitzer (3 Stunden sichtbar, länger wenn bestätigt) und warnt beim Annähern: immer auf dem Bildschirm, mit Ton nur, wenn du schneller als erlaubt fährst. <b>In Deutschland ist die Nutzung während der Fahrt für Fahrer verboten (§ 23 Abs. 1c StVO, Bußgeld und Punkt), auch über das Handy des Beifahrers.</b> Einschalten auf eigene Verantwortung, z. B. zur Planung vor der Fahrt. Amtlich angekündigte mobile Kontrollen gibt es für Leipzig nicht als freie Daten, die App zeigt deshalb keine.</p></div>
   </div>
@@ -678,7 +679,7 @@ const adiff=(a,b)=>((a-b+540)%360)-180;
 const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
-const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1,ampq:0},LS.get('gw_set',{}));if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
+const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1,ampq:0,carpos:1},LS.get('gw_set',{}));if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
 let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
 // Taste „Grün!“ entfernt (14.12.2026): vorgemerkte Tastendrücke (o.k) und Tasten-Zähler (gw_grn) aufräumen
 for(const k in OBS)if(OBS[k]&&OBS[k].k)delete OBS[k].k;try{localStorage.removeItem('gw_grn')}catch(e){}
@@ -1586,8 +1587,8 @@ function tramAhead(){if(!NAV||!NAV.onRoute||!cur||NAV.s==null)return null;let n=
 const tramW=b=>!b.live?'planmäßig '+b.plan+' Uhr':b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
 function tramHint(){vSlowTick();const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta),
  dS=tgt&&tgt.s&&cur?((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s)):null,show=TRAM_SHOW(b,eta,dS,b&&trOn===trKey(tgt.s.id,b)?TRAM_HALT:0);trOn=show?trKey(tgt.s.id,b):'';
- const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
- if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter,b.raw,b.rtT);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
+ const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0)+'|'+(show?1:0):'';
+ if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter,b.raw,b.rtT,show?1:0,due?1:0);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
  if(due&&tgt&&tgt.s&&appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
  if(tgt&&tgt.s)bahnPruef(b,show,dS,tgt.s.id);
  if(show&&tgt&&tgt.s){
@@ -3121,7 +3122,7 @@ async function revGeo(lat,lon){try{const r=await tfetch(`https://photon.komoot.i
 async function addFav(lat,lon,label){const f={id:Date.now()*1000+Math.floor(Math.random()*1000),name:label||'Gespeicherter Ort',sub:'',lat,lon,t:Date.now(),when:nowTxt()};FAV.unshift(f);FAV=FAV.slice(0,40);saveFav();toast('Ort gespeichert');
  const g=await revGeo(lat,lon);if(g.name&&!label)f.name=g.name;f.sub=[g.sub||'',`gespeichert ${f.when}`].filter(Boolean).join(' · ');saveFav();if($('searchSheet').classList.contains('on')&&$('q').value.trim().length<3)renderRecent();return f}
 $('saveHere').onclick=async()=>{if(!cur){toast('Noch kein GPS-Signal');return}await addFav(cur.lat,cur.lon,'Mein Standort '+hm())};
-function favRows(L){return L.map(f=>`<div class="fv"><button data-f="${f.id}"><span class="dk">${cur?fmt(dist(cur,f)):''}</span>★ ${esc(f.name)}<small>${esc(f.sub||'')}</small></button><button class="mini" data-fren="${f.id}" aria-label="Umbenennen">✎</button><button class="mini" data-fdel="${f.id}" aria-label="Löschen">✕</button></div>`).join('')}
+function favRows(L){return L.map(f=>`<div class="fv"><button data-f="${f.id}"><span class="dk">${cur?fmt(dist(cur,f)):''}</span>${f.car?'🚗':'★'} ${esc(f.name)}<small>${esc(f.sub||'')}</small></button><button class="mini" data-fren="${f.id}" aria-label="Umbenennen">✎</button><button class="mini" data-fdel="${f.id}" aria-label="Löschen">✕</button></div>`).join('')}
 function renameFav(id){const f=FAV.find(x=>x.id==id);if(!f)return;const n=prompt('Name für diesen Ort',f.name);if(n&&n.trim()){f.name=n.trim().slice(0,60);saveFav()}}
 function delFav(id){FAV=FAV.filter(x=>x.id!=id);saveFav();toast('Ort gelöscht')}
 // Ort auf der Karte: antippen zeigt Adresse, Navigation und Speichern
@@ -3192,7 +3193,11 @@ var TRIP_MOVE=2.8;
 // Wer nach dem Ziel ohne neue Route weiterfährt, wird trotzdem aufgezeichnet: Die Sperre löst sich, sobald man mindestens 2 Min stand (unter 3,6 km/h)
 // und dann wieder mit mindestens 10 km/h fährt.
 const TRIP_REST=120000;
-function tripEnd(){if(!TRIP)return;TRIP.done=1;TRIP.end=Date.now();tripSave();TRIP=null;tripHold=true;tripStill=0;if(NQ.length)NQOPEN=true}
+// Parkplatz merken (24.12.2026, neue Funktion): Beim Fahrtende wird die letzte Position als Eintrag „Mein Auto“ unter den gespeicherten Orten abgelegt (ein Eintrag, wird überschrieben).
+const CAR_MIN_KM=0.3;
+function carSave(){if(!set.carpos||SIM.on||!TRIP||!cur||!(TRIP.km>=CAR_MIN_KM))return;const when=nowTxt(),f={id:'car',name:'Mein Auto',sub:`geparkt ${when}`,lat:cur.lat,lon:cur.lon,t:Date.now(),when,car:1};FAV=FAV.filter(x=>x.id!=='car');FAV.unshift(f);FAV=FAV.slice(0,40);saveFav();
+ revGeo(f.lat,f.lon).then(g=>{if(g&&g.name&&FAV.includes(f)){f.sub=`${g.name} · geparkt ${when}`;saveFav()}}).catch(()=>{})}
+function tripEnd(){carSave();if(!TRIP)return;TRIP.done=1;TRIP.end=Date.now();tripSave();TRIP=null;tripHold=true;tripStill=0;if(NQ.length)NQOPEN=true}
 // Antworten nach dem Fahrtende (Liste, letzte Ampel) noch ins Protokoll dieser Fahrt schreiben
 function tripEvL(...a){const l=TRIPS&&TRIPS[TRIPS.length-1];if(TRIP||NAV||!l||!l.done||Date.now()-l.end>NQ_H*36e5){tripEv(...a);return}try{l.ev.push([Date.now()-l.start,...a]);LS.set(tripKey(l),l)}catch(e){}}
 // Speicher (15.12.2026): jede Fahrt unter eigenem Schlüssel gw_trip_<Startzeit>, Liste der Startzeiten in gw_tripix. Vorher lagen alle Fahrten in einem
@@ -3427,6 +3432,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  document.querySelectorAll('[data-vwd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwd==set.vwd));
  document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.flow==set.flow));renderFlowInfo();
  document.querySelectorAll('[data-vlim]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vlim==set.vlim));
+ document.querySelectorAll('[data-carpos]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.carpos==set.carpos));
  hitInfo();
  document.querySelectorAll('[data-park]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.park==set.park));
  document.querySelectorAll('[data-city]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.city==set.city));cityInfo();
@@ -3454,6 +3460,7 @@ document.addEventListener('click',e=>{const nqb=e.target.closest('[data-nq]');if
  if(e.target.closest('#ttSave')){const v=$('ttKey').value.trim();if(!/^[A-Za-z0-9]{20,64}$/.test(v)){toast('Das sieht nicht wie ein TomTom-Schlüssel aus');return}LS.set('gw_ttkey',v);$('ttKey').value='';FLOW.stop='';FLOW.err='';set.flow=1;saveSet();renderSet();drawFlow();flowTest()}
  if(e.target.closest('#ttDel')){LS.set('gw_ttkey','');try{localStorage.removeItem('gw_ttkey')}catch(x){}FLOW.stop='';drawFlow();toast('Schlüssel gelöscht')}
  if(e.target.closest('#ttTest'))flowTest();
+ const cp=e.target.closest('[data-carpos]');if(cp){set.carpos=+cp.dataset.carpos;saveSet();renderSet();if(!set.carpos&&FAV.some(x=>x.id==='car'))delFav('car')}
  const vq=e.target.closest('[data-vlim]');if(vq){set.vlim=+vq.dataset.vlim;saveSet();renderSet();renderVL()}
  const bz=e.target.closest('[data-blitz]');if(bz){set.blitz=+bz.dataset.blitz;saveSet();renderSet();setBlitz()}
  const th=e.target.closest('[data-theme]');if(th){set.theme=th.dataset.theme;saveSet();renderSet();applyTheme();renderSunHint()}

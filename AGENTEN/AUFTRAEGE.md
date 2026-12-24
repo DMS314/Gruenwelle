@@ -22,7 +22,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [M] A14 [AMP] Drei Anzeigen „ca. Grün in x s“ stammten aus Gelerntem, das widerspricht Anzeigeregel A vom 10.12. (Gelerntes nie als Sekunden). Prüfen, ob Fehler; Prognoselogik nur mit Marco.
 - [M] A15 [AMP] Stufe „Eher Grün 60–75 %“ stimmte nur 2 von 6 Mal (kleine Stichprobe), weiter beobachten.
 - [M] A16 [AMP] Dasselbe Pendeln um 50 % ist auch bei Gruppen möglich, für die nur der nächste Wechsel gezeigt wird (`cEvt`, „nur nächster Wechsel“). Bisher in keinem Protokoll gesehen, deshalb nicht geändert.
-- [ ] A17 [AMP] Fahrtprotokoll: beim Ereignis `bahn` mitschreiben, ob die Bahnzeile sichtbar war (bisher nur, welche Bahn geprüft wurde).
+- [x] A17 [AMP] (24.12., Testversion) Fahrtprotokoll: beim Ereignis `bahn` mitschreiben, ob die Bahnzeile sichtbar war (bisher nur, welche Bahn geprüft wurde).
 
 ## B. Funktionsoptimierung
 - [ ] B1 [OPT] Start- und Ladezeit messen (Playwright, gedrosselt), größte Posten verkleinern (`index.html` ~460 kB, Fahrplan-Kacheln).
@@ -52,6 +52,12 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 ## D. Ampelprognose (Abdeckung wartet auf die Stadt)
 - [M] D1 [AMP] Wartet auf Antwort Hr. Schulz (Abdeckung ~270/460 Anlagen, Bahnanforderung, fehlende Gruppen). Seit 24.12. gibt es dafür einen eigenen Agenten; was er selbst darf, steht in `REGELN.md`.
 - [M] D2 [AMP] Danach neu entscheiden: weiter / kleineres Ziel Navi+Tendenz / Ende.
+
+## F. Neue Funktionen (Agent „Neue Funktionen“)
+- [x] F1 (24.12., Testversion) „Mein Auto“: Parkplatz nach der Fahrt merken.
+- [ ] F2 Ankunftszeit per Teilen-Menü senden („Ich bin um 17:42 da“), nur Text, ohne Standort.
+- [ ] F3 Pendler-Schnellziele: Zuhause/Arbeit oben auf der Startseite mit aktueller Fahrzeit.
+- [M] F4 Spritpreise (Tankerkönig, braucht Schlüssel/Supabase) – nur mit Marco.
 
 ## E. Später, nur mit Marco
 - [M] E1 [DES] Recht vor Veröffentlichung (Impressum, Datenschutz, AV-Vertrag, Haftungshinweis).
