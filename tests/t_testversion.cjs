@@ -14,7 +14,7 @@ for(const p of['/Gruenwelle/test/','/Gruenwelle/test/index.html']){const a=start
 // Jede schreibende Serverfunktion, die irgendwo in der App aufgerufen wird, muss in der Testversion gesperrt sein
 const a=s.indexOf('async function rpc('),kopfRpc=s.slice(a,s.indexOf('const r=await',a))+'return "gesendet"}';
 const rpc=(test,sim)=>vm.runInNewContext('('+kopfRpc+')',{SIM:{on:sim},GW_TEST:test});
-const alle=[...new Set([...s.matchAll(/rpc\('([a-z_]+)'/g)].map(m=>m[1]))],lesend=/^(get_|lsa_)/;
+const alle=[...new Set([...s.matchAll(/rpc2?\('([a-z_]+)'/g)].map(m=>m[1]))],lesend=/^(get_|lsa_)/;
 (async()=>{const geht=async(fn,t)=>{try{return await rpc(t,false)(fn)==='gesendet'}catch(e){return false}};
  ok('Serverfunktionen gefunden ('+alle.length+')',alle.length>=8);
  for(const fn of alle){ok(fn+(lesend.test(fn)?' in der Testversion erlaubt':' in der Testversion gesperrt'),await geht(fn,true)===lesend.test(fn));if(!await geht(fn,false))ok(fn+' live erlaubt',false)}

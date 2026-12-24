@@ -2029,7 +2029,7 @@ function cityGap(now){if(!CITY.upd)return CITY_GAP;if(now-CITY.upd>CITY_NEXT+180
 const rnd3=x=>+x.toFixed(3);
 async function cityFetch(p){if(CITY.busy||!CITY_BOX(p))return;const now0=Date.now();if(now0-CITY.at<cityGap(now0)&&dist(p,CITY)<250)return;CITY.busy=true;
  try{const t0=Date.now(),q0={p_lat:rnd3(p.lat),p_lon:rnd3(p.lon),p_r:600};   // Fahrt 19.12. 05:10: drei Zeitlimit-Fehler (HTTP 500) → einmal nach 1,5 s wiederholen
-  const j=await rpc('lsa_near',q0).catch(async e=>{await new Promise(r=>setTimeout(r,1500));return rpc('lsa_near',q0)}),t1=Date.now();clkSample(j&&j.now,t0,t1);
+  const j=await rpc2('lsa_near',q0),t1=Date.now();clkSample(j&&j.now,t0,t1);
   const list=(j&&j.signals)||[];for(const x of list){if(x.base!=null)x.base=toDev(x.base);if(x.end!=null)x.end=toDev(x.end)}
   const pub=j&&j.pub?new Date(toDev(Date.parse(j.pub))).toISOString():null;
   CITY={at:t1,lat:p.lat,lon:p.lon,list,pub,upd:j&&j.updated?toDev(+j.updated):0,busy:false,err:''};for(const x of CITY.list)if(x.qn!=null||x.sn!=null)CQ.set(x.grp,{n:x.qn||0,ok:x.q10||0,sn:x.sn||0,s3:x.s3||0,s10:x.s10||0,zn:x.zn||0,z3:x.z3||0,z10:x.z10||0});if(CQ.size>3000)CQ.clear();
@@ -2095,14 +2095,15 @@ function spanP(grp){const q=grp&&CQ.get(grp);if(!q||cityOwnBad(grp))return 0;ret
 // Wartezeit-Spanne (18.12.2026, Weg A): Gemessen an 101 Halten (5.–18.12.) trifft ein Grün-Fenster aus dem Gelernten nur in 35 %, die Wartezeit dagegen ist gut beschreibbar
 // (Median 27 s, 80 % unter 49 s). Je Ampel und Tagesart (Tag/Nacht) aus den eigenen Halten (o.r = [Halt, Grün]): 10–90 %-Spanne mit 30 % Rand, ab WZ_N Halten.
 // Rückprüfung (Halte der Protokolle, je Ampel ohne den geprüften Halt): ohne Rand 58 %, mit 30 % Rand 82 % Treffer; die Gesamt-Spanne 8–64 s trifft 84 %.
-// Beim Warten: wie lange noch, aus den Halten, die länger dauerten als bisher (ab 4 solchen).
+// Beim Warten: wie lange noch, aus den Halten, die länger dauerten als bisher (ab 4 solchen, sonst mit allen Ampeln gemischt).
 const WZ_N=6,wzR=(x,u)=>u(x/5)*5;
 // Unter WZ_N eigenen Halten (22.12.2026 · 3): eigene Halte doppelt gewichtet mit den Wartezeiten aller Ampeln gemischt (Rückprüfung 168 Halte: 82 % Treffer, beim Warten 75–84 %).
 function waitSpan(key,now,el){const o=merged(key),nn=sigNight(now),D=[];for(const[a,z]of o&&o.r||[]){const w=z-a;if(w>=3&&w<=150&&sigNight(a)===nn)D.push(w)}
- if(D.length<WZ_N){const G=alleStat().w,M=[...D,...D];for(let i=0;i<9;i++)M.push(G[Math.floor((i+.5)/9*G.length)]);
+ // Fahrt 23.12. 14:11 (A12): Dauerte der Halt länger als die meisten eigenen, fiel „Rot · noch 5–80 s“ nach 27 s auf „du wartest“ zurück. Jetzt dann ebenfalls gemischt.
+ if(D.length<WZ_N||(el>0&&D.filter(w=>w>el+1).length<4)){const G=alleStat().w,M=[...D,...D];for(let i=0;i<9;i++)M.push(G[Math.floor((i+.5)/9*G.length)]);
   const R=(el>0?M.filter(w=>w>el+1).map(w=>w-el):M).sort((x,y)=>x-y);if(R.length<3)return null;const q=f=>R[Math.min(R.length-1,Math.floor(f*R.length))];
   return{n:D.length,mix:1,lo:Math.max(el>0?1:5,wzR(q(.1),Math.floor)),hi:Math.max(wzR(q(el>0?.85:.8)+3,Math.ceil),el>0?5:10)}}
- let E=D;if(el>0){E=D.filter(w=>w>el+1).map(w=>w-el);if(E.length<4)return null}
+ const E=el>0?D.filter(w=>w>el+1).map(w=>w-el):D;
  E.sort((x,y)=>x-y);const q=f=>E[Math.min(E.length-1,Math.floor(f*E.length))];return{n:D.length,lo:Math.max(el>0?1:5,wzR(q(.1)*.7,Math.floor)),hi:Math.max(wzR(q(.9)*1.3+3,Math.ceil),el>0?5:10)}}
 // ---------- Immer eine Prognose (22.12.2026 · 3, Marco: „dass immer eine Prognose abgegeben wird“) ----------
 // Wo weder Stadt noch stabiler gelernter Takt eine Zeit liefern, zeigt die App die Chance, ohne Halt durchzukommen: Anfahrten hier (Tag/Nacht getrennt),
@@ -2137,9 +2138,11 @@ function cityLearn(a,o){if(SIM.on||!a.cs||!a.cg||cityBad(a.cg))return 0;const L=
 // Teil 3 (01.12.): Der Server merkt sich jede Minute die Grünbeginne aller Signalgruppen (Tabelle lsa_green_h). Für eine neue Route holt die App
 // zu allen Ampeln darauf die passende Gruppe und deren Grünbeginne zur gleichen Uhrzeit (±1 h) der letzten 7 Tage (RPC lsa_hist, je Ampel-Richtung höchstens alle 30 Min).
 const HIST_T=new Map();
+// Lesende Abfrage bei Fehler (Zeitlimit des Servers, HTTP 500) einmal nach 1,5 s wiederholen: lsa_near seit 19.12., lsa_hist seit 24.12. (A13)
+const rpc2=(fn,body)=>rpc(fn,body).catch(async()=>{await new Promise(r=>setTimeout(r,1500));return rpc(fn,body)});
 async function cityHist(R){if(SIM.on||!R)return;const now=Date.now(),P=[];
  for(const o of R.onRoute||[]){const k=keyOf(o.sig,o.brg,o.turn);if(cityOwn(k)||cityAlt(k)||!CITY_BOX(o.sig)||now-(HIST_T.get(k)||0)<30*60000)continue;HIST_T.set(k,now);P.push({k,lat:+o.sig.lat.toFixed(5),lon:+o.sig.lon.toFixed(5),brg:Math.round(mod(o.brg,360)),t:o.turn||'s'})}
- for(let i=0;i<P.length;i+=60){const B=P.slice(i,i+60);try{cityHistApply(await rpc('lsa_hist',{p_pts:B}),B.length)}catch(e){B.forEach(p=>HIST_T.delete(p.k));return}}}
+ for(let i=0;i<P.length;i+=60){const B=P.slice(i,i+60);try{cityHistApply(await rpc2('lsa_hist',{p_pts:B}),B.length)}catch(e){B.forEach(p=>HIST_T.delete(p.k))}}}
 // Schaltet nach Bedarf (03.12., B): Der Server speichert nur scharfe Stadt-Grünbeginne. Liefert der Verlauf für eine zugeordnete Gruppe
 // (±1 h der letzten 7 Tage + letzte 3 h) weniger als 25, ist die Prognose dort meist unscharf/verkehrsabhängig (BMW-Allee 159002: 43 in 3 Tagen,
 // normale Gruppen ~1.000). Dann zeigt die App bei Rot statt „Grün in … s“ „Schaltet nach Bedarf“ (o.hn, o.hAt).
@@ -2226,6 +2229,12 @@ function cityModel(a,now){if(!set.city||!a||!a.cs||!a.cs.length)return null;cons
  if(!lang&&!span)return cityEvtModel(g,S.pub,now,!g.fz);
  const W=cWin(g),i=W.findIndex(w=>w[1]>now);if(i<0)return null;const w=W[i],st=W.filter(x=>!x[2]).map(x=>x[0]),df=[];for(let k=1;k<st.length;k++)df.push(st[k]-st[k-1]);df.sort((x,y)=>x-y);
  const G=Math.max(1,w[1]-w[0]);let C=df.length?df[df.length>>1]:2*(g.e-g.b);C=Math.max(C,G+Math.max(0,w[0]-now)+5);
+ // Kein Flackern im unsicheren Anstieg (24.12.2026, A11; Fahrt 23.12. 14:06, 1208007): Die Wahrscheinlichkeit pendelte beim Warten um 50 %, die Anzeige sprang
+ // zwischen „Grün in 1–43 s“ und „Grün noch 5 s“. Hat sie seit Fensterbeginn noch nie 80 % erreicht, bleibt es bei der Spanne bis zum nächsten sicheren Grün.
+ // War das Fenster schon zu Beginn des Stands offen (w[2]), nur wenn die Stadt selbst „wait“ meldet, sonst läuft ein Grün gerade aus.
+ if(!span&&w[0]<=now&&(!w[2]||g.st==='wait')){let sicher=false;for(let t=w[0];t<=now&&!sicher;t++)sicher=(cP(g,t)??0)>=.8;sicher=sicher||(cP(g,now)??0)>=.8;
+  if(!sicher){let hi=now+1;while(hi<g.e&&hi-now<EVT_MAXW&&(cP(g,hi)??0)<.8)hi++;
+   return{n:0,ok:true,conf:.5,C,g0:now+1,G,sd:5,inl:1,wi:5,amb:false,wlo:0,whi:Math.max(4,hi-now-1),city:S.pub,evt:'lang-breit'}}}
  // Breite Rampe auch bei geprüften Gruppen (13.12.2026, E): Steigt die Grün-Wahrscheinlichkeit vor dem nächsten Grün über mehr als 6 s von 0,2 auf 0,8
  // (Anforderung, Straßenbahn), zeigt die App wie bei der kurzen Sicht die Spanne „ca. Grün in x–y s“ ohne Lampe und Tempo statt einer scheinbar genauen Zahl.
  if(!w[2]&&w[0]>now){let lo=w[0],hi=w[0];while(lo>g.b&&w[0]-lo<EVT_MAXW&&(cP(g,lo-1)??0)>.2)lo--;while(hi<g.e&&hi-w[0]<EVT_MAXW&&(cP(g,hi)??0)<.8)hi++;
