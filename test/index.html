@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 50';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 51';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -562,6 +562,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <div class="sr col"><div class="sl">Umfang der Ansagen</div><div class="seg"><button class="chip" data-vol2="alle">Alle</button><button class="chip" data-vol2="wichtig">Wenig sprechen</button></div><p class="small sx">„Wenig sprechen“ sagt nur Wichtiges an: „Jetzt abbiegen“, Neue Route, Blitzer, Wetter- und Verkehrswarnungen sowie den Tempo-Warnton. Die Vorankündigung („In 150 Metern …“), Spurhinweise und Start/Ziel-Ansagen entfallen. Das geht auch im Seitenmenü während der Fahrt.</p></div>
    <div class="sr col" id="voiceBox"><div class="sl">Stimme<button class="si" aria-label="Erklärung zur Stimme" aria-expanded="false">i</button></div><div class="voicerow"><select id="voiceSel" aria-label="Stimme für Sprachansagen"></select><button class="chip" id="voiceTry">Probe</button></div>
     <p class="small" id="voiceMute" style="flex:1 1 100%;margin:2px 0 0;font-weight:700;color:var(--ink);line-height:1.4">Nichts zu hören? Stummschalter (seitlich am iPhone) und Lautstärke prüfen. Die App kann den Stummschalter nicht abfragen.</p>
+    <div class="voicerow"><button class="chip" id="piperBtn" style="flex:1"></button></div><p class="small sx" id="piperInfo"></p>
     <div class="voicerow"><button class="chip" id="voiceAll" style="flex:1">Alle Stimmen anhören</button><button class="chip" id="voiceTake" style="display:none;flex:1">Diese nehmen</button></div>
     <div class="voicerow"><span class="small" style="align-self:center">Tempo</span><select id="voiceRate" aria-label="Sprechtempo"><option value="0.9">Langsamer</option><option value="1">Normal</option><option value="1.1">Schneller</option></select></div><p class="small sx" id="voiceNow" aria-live="polite"></p><p class="small sx" id="voiceInfo"></p></div>
    <div class="sr"><div class="sl">Fahrzeug</div><div class="seg"><button class="chip" data-mode="auto">Auto</button><button class="chip" data-mode="rad">Rad</button></div></div>
@@ -644,7 +645,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   </div>
   <details class="sdt" id="tripsBox"><summary>Fahrtprotokoll</summary><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div></details>
   <details class="sdt"><summary>Diagnose</summary><div id="diag" class="small" style="line-height:1.5"></div></details>
-  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
+  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. Natürliche Stimme (wenn geladen): Piper (MIT) mit der Stimme „Ramona“ (M-AILABS Speech Dataset), eSpeak NG (GPL-3.0), ONNX Runtime (MIT). Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
  </section>
  </div></div>
 
@@ -2652,8 +2653,50 @@ const WICHTIG=new Set(['near','blitz','wx','vwd','test','speed','reroute']);
 const volNow=()=>set.audio==='aus'?'aus':set.vol||'alle';
 function announce(kind,text,pan){tripEv('say',kind,text,set.audio==='aus'||set.vol==='aus'||(set.vol==='wichtig'&&!WICHTIG.has(kind))?'stumm':set.audio);if(set.audio==='aus'||set.vol==='aus')return;if(set.vol==='wichtig'&&!WICHTIG.has(kind))return;if(set.audio==='ton'){beep(TONES[kind]||TONES.far,pan);return}say(text)}
 const panOf=st=>{const m=(st&&st.st.maneuver.modifier)||'';return /left/.test(m)?-0.8:/right/.test(m)?0.8:0};
-function say(text){if(set.audio!=='sprache'||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';voices=voices||pickVoice();if(voices){u.voice=voices;u.lang=voices.lang};u.rate=(set.voice||(voices&&vQual(voices)>=2)?1:0.97)*(+set.vrate||1);u.pitch=1;if(speechSynthesis.paused)speechSynthesis.resume();
+function say(text){if(set.audio!=='sprache')return;if(set.piper&&piperSay(text))return;if(!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';voices=voices||pickVoice();if(voices){u.voice=voices;u.lang=voices.lang};u.rate=(set.voice||(voices&&vQual(voices)>=2)?1:0.97)*(+set.vrate||1);u.pitch=1;if(speechSynthesis.paused)speechSynthesis.resume();
  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),120)}else speechSynthesis.speak(u)}catch(e){}}  // iOS verschluckt speak() direkt nach cancel()
+// ---------- Natürliche Stimme: Piper „Ramona“ auf dem Gerät (24.12.2026, Marco: „etwas normalere Stimmen“, Hörprobe → Ramona) ----------
+// iOS gibt Web-Apps die nachgeladenen Premium-Stimmen nicht weiter. Darum erzeugt ein Web Worker (stimme/worker.js) die Sprache selbst:
+// Piper-Stimme (Modell 61 MB) + eSpeak-Aussprache + ONNX Runtime als WebAssembly, alles kostenlos, ohne Server und Konto, offline nutzbar.
+// Die Dateien (~92 MB) liegen im Zweig `agent/stimme-daten` (tools/stimme_bauen.py), werden einmal geladen und im Zwischenspeicher `gw-stimme-v2` behalten.
+// Solange die Stimme lädt oder falls etwas schiefgeht, spricht weiter die Systemstimme. Neu erzeugte Sätze brauchen ~1 s, darum werden
+// bereits gesprochene Sätze gemerkt und das „Jetzt …“ der nächsten Abbiegung schon bei der Vorankündigung vorbereitet.
+const PIPER_BASE='https://raw.githubusercontent.com/DMS314/Gruenwelle/agent/stimme-daten/',PIPER_MB=92;
+const PIPER={w:null,st:'aus',pct:0,msg:'',cache:new Map(),pend:new Map(),id:0,want:null,src:null,t:0};
+function piperUi(){const b=$('piperBtn'),i=$('piperInfo');if(!b)return;
+ const on=!!set.piper;b.textContent=PIPER.st==='laden'?`Natürliche Stimme lädt … ${PIPER.pct} %`:PIPER.st==='bereit'?(on?'Natürliche Stimme (Ramona): an':'Natürliche Stimme (Ramona): aus'):PIPER.st==='fehler'?'Natürliche Stimme: Fehler, nochmal versuchen':`Natürliche Stimme laden (${PIPER_MB} MB)`;
+ b.disabled=PIPER.st==='laden';b.classList.toggle('on',on&&PIPER.st==='bereit');
+ i.textContent=PIPER.st==='fehler'?PIPER.msg:PIPER.st==='laden'?'Einmalig laden, am besten im WLAN. Währenddessen spricht die Systemstimme.':PIPER.st==='bereit'?'Klingt natürlicher als die Systemstimmen und läuft ohne Netz. Tempo und „Probe“ gelten auch hier.':'Eine Stimme, die sich normaler anhört als die eingebauten iPhone-Stimmen. Wird einmal auf das Gerät geladen.'}
+function piperStart(){if(PIPER.w||!window.Worker||!window.WebAssembly||!window.caches){if(!PIPER.w){PIPER.st='fehler';PIPER.msg='Dieses Gerät kann die natürliche Stimme nicht abspielen.';piperUi()}return}
+ PIPER.st='laden';PIPER.pct=0;piperUi();let w;try{w=PIPER.w=new Worker('stimme/worker.js')}catch(e){PIPER.w=null;PIPER.st='fehler';PIPER.msg='Die Stimme konnte nicht gestartet werden.';piperUi();return}
+ const fail=m=>{try{w.terminate()}catch(e){}PIPER.w=null;PIPER.st='fehler';PIPER.msg=m;PIPER.pend.clear();PIPER.want=null;tripEv('stimme','fehler',m);piperUi()};
+ w.onmessage=e=>{const m=e.data;
+  if(m.type==='progress'){PIPER.pct=m.pct;piperUi()}
+  else if(m.type==='ready'){PIPER.st='bereit';PIPER.pct=100;tripEv('stimme','bereit');piperUi()}
+  else if(m.type==='audio'){const t=PIPER.pend.get(m.id);PIPER.pend.delete(m.id);if(!t)return;const buf=piperBuf(m.samples,m.sampleRate);PIPER.cache.set(t.text,buf);if(PIPER.cache.size>80)PIPER.cache.delete(PIPER.cache.keys().next().value);
+   if(t.play&&PIPER.want===t.text&&Date.now()-t.t<8000)piperPlay(buf);tripEv('stimme','erzeugt',Math.round(Date.now()-t.t),t.text.length)}
+  else if(m.type==='error'){if(m.id){const t=PIPER.pend.get(m.id);PIPER.pend.delete(m.id);if(t&&t.play&&PIPER.want===t.text){PIPER.want=null;sayFallback(t.text)}tripEv('stimme','Fehler',m.msg)}else fail(m.msg)}};
+ w.onerror=e=>fail('Die Stimme konnte nicht geladen werden (Netz?).');w.postMessage({cmd:'init',base:PIPER_BASE})}
+// Leise Sätze anheben (Modell liefert ~0,25), nie übersteuern
+function piperBuf(samples,sr){let pk=0;for(let i=0;i<samples.length;i++){const a=Math.abs(samples[i]);if(a>pk)pk=a}const g=pk>0?Math.min(4,0.85/pk):1;if(g!==1)for(let i=0;i<samples.length;i++)samples[i]*=g;
+ audioInit();if(!actx)return null;const b=actx.createBuffer(1,samples.length,sr);b.copyToChannel(samples,0);return b}
+function piperPlay(buf){if(!buf||!actx)return;try{if(PIPER.src){PIPER.src.onended=null;PIPER.src.stop()}}catch(e){}try{if('audioSession' in navigator)navigator.audioSession.type='playback'}catch(e){}
+ if(actx.state!=='running'){try{actx.resume()}catch(e){}}const s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);s.start();PIPER.src=s}
+const sayFallback=text=>{const keep=set.piper;set.piper=0;try{say(text)}finally{set.piper=keep}};
+// true = Piper übernimmt (spricht jetzt oder gleich); false = Systemstimme
+function piperSay(text){if(PIPER.st==='aus'||PIPER.st==='fehler'){if(PIPER.st==='aus')piperStart();return false}if(PIPER.st!=='bereit')return false;
+ PIPER.want=text;const hit=PIPER.cache.get(text);if(hit){piperPlay(hit);return true}
+ try{speechSynthesis.cancel()}catch(e){}
+ for(const t of PIPER.pend.values())if(t.text===text){t.play=true;t.t=Date.now();return true}
+ piperAsk(text,true);return true}
+function piperAsk(text,play){if(PIPER.st!=='bereit'||!PIPER.w)return;const id=++PIPER.id;PIPER.pend.set(id,{text,play,t:Date.now()});PIPER.w.postMessage({cmd:'say',id,text,speed:+set.vrate||1})}
+// Satz vorab erzeugen (z. B. das „Jetzt links“ der nächsten Abbiegung), wenn nichts anderes wartet
+function piperWarm(text){if(!set.piper||set.audio!=='sprache'||PIPER.st!=='bereit'||PIPER.cache.has(text)||PIPER.pend.size>1)return;for(const t of PIPER.pend.values())if(t.text===text)return;piperAsk(text,false)}
+$('piperBtn').onclick=()=>{unlockSpeech();if(PIPER.st==='bereit'){set.piper=set.piper?0:1;saveSet();piperUi();if(set.piper){PIPER.cache.clear();say('In 300 Metern rechts abbiegen.')}return}
+ if(PIPER.st==='laden')return;PIPER.w=null;set.piper=1;saveSet();piperStart()};
+// Wurde die Stimme schon einmal geladen, im Hintergrund starten (nur aus dem Zwischenspeicher, kein Download)
+if(set.piper&&set.audio==='sprache')setTimeout(()=>{try{caches.has('gw-stimme-v2').then(h=>{if(h)piperStart();else piperUi()})}catch(e){}},3000);
+else piperUi();
 // iOS hält den Audiokanal an, sobald die App kurz im Hintergrund war (anderer App-Wechsel, Bildschirm aus, Anruf).
 // Beim Zurückkommen und bei jeder Berührung wieder aufwecken; Sprache braucht dafür eine Berührung.
 function audioWake(){try{if(actx&&actx.state!=='running')actx.resume()}catch(e){}try{if('speechSynthesis' in window&&speechSynthesis.paused)speechSynthesis.resume()}catch(e){}}
@@ -3080,7 +3123,7 @@ function updateNav(p){const R=NAV;if(!R)return;
  // Ansagen
  const nx=R.steps.findIndex((x,k)=>k>0&&x.s>R.s+3);R.next=nx;
  if(nx>0){const st=R.steps[nx],d=st.s-R.s,far=Math.max(180,v*14),near=Math.max(35,v*4);
-  if(d<=far&&d>near+40&&!st.said.far&&(nx==1||st.s-R.steps[nx-1].s>far*0.8)){st.said.far=1;announce('far',`${inDist(d)} ${farText(st)}`,panOf(st))}
+  if(d<=far&&d>near+40&&!st.said.far&&(nx==1||st.s-R.steps[nx-1].s>far*0.8)){st.said.far=1;announce('far',`${inDist(d)} ${farText(st)}`,panOf(st));if(st.st.maneuver.type!=='arrive')piperWarm('Jetzt '+lf(st.text))}
   if(d<=near&&!st.said.near){st.said.near=1;st.said.far=1;if(st.st.maneuver.type!=='arrive')announce('near','Jetzt '+lf(st.text),panOf(st))}}
  renderNav()}
 // ---------- Spurassistent ----------
