@@ -9,3 +9,4 @@ ok('Überlappung, Platz darüber: Leiste rückt nach oben',/translateY\(-\d+px\)
 const m=+st.transform.match(/-(\d+)/)[1];ok('…bis knapp über das Tachofeld',409-m+37<=437-5,(409-m+37)+' ≤ 432');
 st=run(mk([100,409,390,446]),mk([257,420,375,500]),mk([0,0,393,405]));ok('kein Platz unter der Navi-Karte: Leiste kommt vor das Tachofeld',!st.transform&&st.zIndex==='700');
 st=run(mk([100,300,390,337]),mk([257,437,375,500]),mk([0,0,393,250]));ok('keine Überlappung: nichts verändert',!st.transform&&!st.zIndex);
+ok('Leiste in der Navigation unten links (frei von Fahrzeug und Ampel in Kartenmitte)',/\.nav-on #simBar\{top:auto;right:auto;left:10px;bottom:calc\(var\(--panh,0px\) \+ 10px\)\}/.test(s));

@@ -238,3 +238,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Gefunden und behoben: `t_ankunft.cjs` und `t_fahrtprotokoll.cjs` meldeten Fehler nur als Text, nicht als Fehlschlag.
 - Gegenprobe: vier absichtlich eingebaute Fehler wurden alle erkannt.
 - App selbst unverändert, im Auto nichts zu prüfen.
+
+## 24.12.2026 · Navigation: Spuranzeige ohne OSM-Kennzeichnung, Simulationsleiste frei
+- Prager Straße: PR #147 griff nicht (keine Spur-Tags in OSM). Neu `rightStraight`: im Automodus fällt die äußerste reine Geradeaus-Spur weg, wenn links daneben eine Spur mit Rechtspfeil liegt (min. 3 Spuren, Lage der Radspur laut Luftbild). Empfehlung/„Danach n Spuren“ nutzen die verbleibenden Spuren. Radmodus unverändert. Test `t_radspur.cjs`.
+- Simulationsleiste in der Navigation unten links über dem Panel statt oben rechts, damit Fahrzeug und Ampel auf der Karte frei bleiben. Test `t_simleiste.cjs`.
