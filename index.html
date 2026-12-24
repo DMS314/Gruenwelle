@@ -121,6 +121,12 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 .sdt summary{cursor:pointer;font-size:15px;font-weight:500;padding:11px 0;list-style:none;display:flex;align-items:center;justify-content:space-between}
 .sdt summary::-webkit-details-marker{display:none}.sdt summary::after{content:'›';font-size:22px;line-height:1;color:var(--mute);transition:transform .15s}.sdt[open] summary::after{transform:rotate(90deg)}
 .sdt[open]{padding-bottom:10px}.sdt>div,.sdt>p{margin:0 0 8px}
+/* Tippfläche mindestens 44 px, ohne dass die Knöpfe größer aussehen (24.12.2026) */
+#setSheet .seg .chip,.stabs button,#setSheet .shd .ibtn,#setSheet .shd .btn,.sr>.btn,.start .veh .chip,.rcrit .chip,.top>.ibtn,.lnk{position:relative}
+#setSheet .seg .chip::after,.stabs button::after,#setSheet .shd .btn::after,.sr>.btn::after{content:'';position:absolute;inset:-5px 0}
+#setSheet .shd .ibtn::after,.rcrit .chip::after{content:'';position:absolute;inset:-4px}.start .veh .chip::after,.top>.ibtn::after{content:'';position:absolute;inset:-2px}
+.lnk::after{content:'';position:absolute;inset:-12px 0}#drawerTab::after{content:'';position:absolute;inset:0 -15px 0 0}
+.stabs button{overflow:visible}.sr.col>.seg{row-gap:10px}.sbtns .btn{min-height:44px}#wx::after{content:'';position:absolute;inset:-1px}
 #fsInfo{margin:-4px 2px 0}
 :root[data-look=comic] .stabs button[aria-selected=true],:root[data-look=comic] .seg .chip[aria-pressed=true]{box-shadow:0 2px 0 var(--k);outline:2px solid var(--k);outline-offset:-2px}
 .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
@@ -153,16 +159,12 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 #nav .then{font-size:12px;font-weight:600;background:color-mix(in srgb,var(--blue) 22%,transparent);color:var(--ink);border-radius:10px;padding:3px 8px;white-space:nowrap;display:none;align-items:center;gap:4px;flex:none}
 #nav .then svg{width:16px;height:16px}#nav .then.on{display:inline-flex}
 #nav .chev{width:20px;height:20px;flex:none;color:var(--mute);transition:transform .25s}#nav.open .chev{transform:rotate(180deg)}
-/* Annäherung: füllt sich in Abbiegerichtung (rechts abbiegen: von links nach rechts, links: von rechts nach links), vorne ein leuchtender Pfeil */
-#nav .main::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--np,0%);z-index:-1;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 4%,transparent),color-mix(in srgb,var(--blue) 30%,transparent));transition:width 1s linear}
-#nav[data-dir=l] .main::before{left:auto;right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--blue) 4%,transparent),color-mix(in srgb,var(--blue) 30%,transparent))}
-#nav.near .main::before{background:linear-gradient(90deg,color-mix(in srgb,var(--blue) 12%,transparent),color-mix(in srgb,var(--blue) 46%,transparent))}#nav.near[data-dir=l] .main::before{background:linear-gradient(270deg,color-mix(in srgb,var(--blue) 12%,transparent),color-mix(in srgb,var(--blue) 46%,transparent))}
-#nav .main::after{content:'';position:absolute;top:50%;width:16px;height:20px;margin-top:-10px;left:calc(var(--np,0%) - 13px);z-index:-1;pointer-events:none;
- background:var(--blue);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M8%208l12%2012-12%2012%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M8%208l12%2012-12%2012%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--blue) 70%,transparent));transition:left 1s linear,right 1s linear,opacity .3s}
-#nav[data-dir=l] .main::after{left:auto;right:calc(var(--np,0%) - 13px);-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M24%208L12%2020l12%2012%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2240%22%20viewBox%3D%220%200%2032%2040%22%3E%3Cpath%20d%3D%22M24%208L12%2020l12%2012%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
-#nav[data-np="0"] .main::after{opacity:0}#nav.npj .main::before,#nav.npj .main::after{transition:none}
-#nav.near .main::after{animation:npEdge .7s ease-in-out infinite alternate}@keyframes npEdge{to{filter:drop-shadow(0 0 9px var(--blue))}}
-@media (prefers-reduced-motion:reduce){#nav.near .main::after{animation:none}}
+/* Annäherung (24.12.2026): Balken am unteren Rand statt Fläche hinter dem Text. Wächst in Abbiegerichtung
+   (rechts abbiegen: von links nach rechts, links: von rechts nach links), kurz vor der Abbiegung dicker */
+#nav .main{padding-bottom:7px}
+#nav .main::before{content:'';position:absolute;left:0;bottom:0;height:7px;width:var(--np,0%);z-index:0;pointer-events:none;background:var(--blue);transition:width 1s linear,height .3s}
+#nav[data-dir=l] .main::before{left:auto;right:0}#nav.near .main::before{height:11px}#nav.near .main{padding-bottom:11px}
+#nav.npj .main::before{transition:none}
 #arr{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;z-index:570;display:none;border-radius:22px;padding:12px 12px 12px;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);box-shadow:0 10px 28px -12px #000a;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
 #arr.on{display:block;animation:arrIn .45s cubic-bezier(.2,.8,.2,1)}@keyframes arrIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
 #arr .hd{display:flex;align-items:center;gap:12px}#arr .fl{width:68px;height:68px;flex:none;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,#1fbf5f 20%,transparent)}
@@ -273,7 +275,8 @@ input[type=search]{width:100%;font:inherit;font-size:17px;border:1px solid var(-
 .rcard .r1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rcard .r1 b{font-size:20px}.rcard .r1 span{color:var(--mute);font-size:15px}
 .rcard .bd{display:inline-block;font-style:normal;font-size:12px;border-radius:9px;padding:1px 7px;background:var(--ink);color:var(--bg);margin-left:auto}
 .rcard .bd+.bd{margin-left:0}
-.rcard .r2{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.35}.rcard .r2 .w{color:#e8590c;display:block}
+.rcard .r2{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.35}.rcard .r2 .w{color:var(--rw);display:block;font-size:15px;font-weight:600;margin-top:2px}.rcard .r2 .w.g{color:var(--rg)}.rcard .r2 .w.r{color:var(--rr)}
+.rcard{--rg:light-dark(#2b7a3d,#69db7c);--rr:light-dark(#c92a2a,#ff8787);--rw:light-dark(#b04a00,#ffa94d)}
 .rlist{max-height:40vh;overflow-y:auto}
 #prevSheet .rcard{padding:8px 12px}#prevSheet .rcard[aria-pressed=true]{padding:7px 11px}#prevSheet .rcard .r1 b{font-size:18px}
 textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)}
@@ -357,6 +360,10 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 #blitz span{font-size:16px}
 .toast{font-size:16px}
 .small{font-size:14px}
+.shx{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;margin:-18px -18px 6px;padding:14px 18px 8px;background:var(--card)}.shx h2{flex:1;min-width:0;margin:0}.shx .ibtn{flex:none;width:44px;height:44px;background:var(--line);box-shadow:none}
+.sheet:has(.shx){padding-top:0}.sheet .shx{margin-top:0}
+.aqg{border-top:1px solid var(--line);padding:9px 0}.aqg b{display:block;font-size:16px}.aqg span{display:block;color:var(--mute)}
+.leg[hidden]{display:none}
 .leg .lr{display:flex;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
 .leg .lr:last-child{border-bottom:0}
 .leg .lx{flex:none;width:64px;display:flex;justify-content:center;align-items:center;gap:4px}
@@ -470,28 +477,25 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  </div>
 </div>
 
-<div class="sheet" id="legSheet"><h2>Was die Ampel-Anzeige bedeutet</h2>
- <h3>Ampel im unteren Feld</h3>
- <div class="leg">
+<div class="sheet" id="legSheet"><div class="shx"><h2>Was die Anzeige bedeutet</h2><button class="ibtn" data-close aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+ <div class="stabs" id="legTabs" role="tablist" aria-label="Bereiche der Legende"><button role="tab" data-ltab="ampel" aria-selected="true">Ampel</button><button role="tab" data-ltab="tempo" aria-selected="false">Tempo</button><button role="tab" data-ltab="bahn" aria-selected="false">Bahn &amp; Bus</button><button role="tab" data-ltab="karte" aria-selected="false">Karte</button></div>
+ <div class="leg" data-leg="ampel" role="tabpanel">
   <div class="lr"><div class="lx"><span class="sig est"><i class="r"></i><i class="y"></i><i class="g on"></i></span></div><div><b>Lampe leuchtet, Rahmen gestrichelt</b><span class="t">Prognose der Stadt Leipzig, verlässlich: Sekunden bis zum Wechsel („ca. Grün in 12 s“) und eine Tempo-Empfehlung. Die Lampe zeigt die aktuelle Phase.</span></div></div>
-  <div class="lr"><div class="lx"><span class="sig est"><i class="r"></i><i class="y"></i><i class="g"></i></span></div><div><b>Rahmen gestrichelt, keine Lampe an</b><span class="t">Ungefähr, ohne Tempo-Empfehlung: Zeit als Spanne, Sekunden aus deinen Fahrten („aus Fahrten gelernt“) oder die Chance, ohne Halt durchzukommen („Meist Grün · 85 %“).</span></div></div>
+  <div class="lr"><div class="lx"><span class="sig est"><i class="r"></i><i class="y"></i><i class="g"></i></span></div><div><b>Rahmen gestrichelt, keine Lampe an</b><span class="t">Ungefähr, ohne Tempo-Empfehlung: Zeit als Spanne, Tendenz aus deinen Fahrten („aus Fahrten gelernt“, nie als Sekunden) oder die Chance, ohne Halt durchzukommen („Meist Grün · 85 %“).</span></div></div>
   <div class="lr"><div class="lx"><span class="sig"><i class="r on"></i><i class="y"></i><i class="g"></i></span></div><div><b>Rot ohne Rahmen</b><span class="t">Du stehst an Rot. Die App merkt sich, wann es grün wird.</span></div></div>
   <div class="lr"><div class="lx"><span class="sig unk"><i class="r"></i><i class="y"></i><i class="g"></i><b>?</b></span></div><div><b>Fragezeichen</b><span class="t">Kein Takt bekannt. Die Prozentzahl sagt, wie oft man hier ohne Halt durchkommt („Eher Grün · 75 %“), nicht, was die Ampel gerade zeigt. Auch bei: nachts aus, schaltet nach Bedarf. Vorausschauend fahren.</span></div></div>
   <div class="lr"><div class="lx"><span class="sig est q"><i class="r"></i><i class="y"></i><i class="g"></i></span></div><div><b>Blass</b><span class="t">Rückstau vor der Ampel. Angezeigt wird, wann du voraussichtlich durchkommst.</span></div></div>
  </div>
- <h3>Tempo</h3>
- <div class="leg">
+ <div class="leg" data-leg="tempo" role="tabpanel" hidden>
   <div class="lr"><div class="lx"><span class="lband"><i></i><u></u></span></div><div><b>Grün gestreifte Leiste</b><span class="t">Mit diesem Tempo erreichst du die Ampel bei Grün. Der Strich ist dein aktuelles Tempo.</span></div></div>
   <div class="lr"><div class="lx"><span class="spdw"><span class="spdc"><span class="spd"><b>48</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Tempo und Tempolimit</b><span class="t">Im kleinen Fenster oben rechts am Ampelfeld: links das Schild mit dem erlaubten Tempo der Straße, rechts dein Tempo. Blasses Schild: nur vermutet. Gestreift: keine Begrenzung.</span></div></div>
   <div class="lr"><div class="lx"><span class="spdw over"><span class="spdc"><span class="spd"><b>57</b><small>km/h</small></span><span class="vlim on"><b>50</b></span></span></span></div><div><b>Rot</b><span class="t">Du fährst mehr als 3 km/h schneller als erlaubt.</span></div></div>
  </div>
- <h3>Bahn und Bus</h3>
- <div class="leg">
+ <div class="leg" data-leg="bahn" role="tabpanel" hidden>
   <div class="lr"><div class="lx" id="legLines"></div><div><b>Liniensymbol mit Zeit</b><span class="t">Eine Straßenbahn (eckig) oder ein Bus (rund) ist an der Ampel fällig. Die Ampel kann für sie umschalten, die Zeit oben ist dann unsicher.</span></div></div>
   <div class="lr"><div class="lx" style="flex-direction:column;gap:6px"><span class="rtd">+3</span><span class="rtd pl">Plan</span></div><div><b>Verspätung</b><span class="t">Rot +3: laut Echtzeit 3 Minuten verspätet, grün −1: eine Minute zu früh. Die Zeit davor ist schon angepasst. Ohne Zusatz: pünktlich. Grau „Plan“ mit Uhrzeit: noch keine Echtzeit, nur die Zeit im Fahrplan. Oft kommt sie 1–2 Minuten später, darum ohne Sekunden (in der Simulation immer).</span></div></div>
  </div>
- <h3>Ampeln auf der Karte</h3>
- <div class="leg">
+ <div class="leg" data-leg="karte" role="tabpanel" hidden>
   <div class="lr"><div class="lx" data-amp="l"></div><div><b>Gelb</b><span class="t">Schaltzeiten bekannt, aus deinen oder geteilten Fahrten gelernt.</span></div></div>
   <div class="lr"><div class="lx" data-amp="u"></div><div><b>Grau</b><span class="t">Noch keine gelernten Schaltzeiten. Die Prognose der Stadt kann trotzdem vorliegen.</span></div></div>
   <div class="lr"><div class="lx" data-amp="t"></div><div><b>Mit Ring</b><span class="t">Die nächste Ampel, auf die sich das untere Feld bezieht.</span></div></div>
@@ -518,7 +522,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <div class="row"><button class="btn pri big" id="pvGo" style="flex:1">Los</button><button class="btn big" id="pvSim" style="flex:none;width:auto;padding:0 16px">Simulieren</button></div>
  <button class="btn big" id="pvCancel" style="margin-top:8px">Abbrechen</button></div>
 
-<div class="sheet" id="workSheet"><h2 id="wkT">Baustelle</h2><p class="small" id="wkS"></p><div id="wkD" style="font-size:15px;line-height:1.45"></div><p class="small" id="wkSrc" style="margin-top:10px"></p><button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
+<div class="sheet" id="workSheet"><div class="shx"><h2 id="wkT">Baustelle</h2><button class="ibtn" data-close aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><p class="small" id="wkS"></p><div id="wkD" style="font-size:15px;line-height:1.45"></div><p class="small" id="wkSrc" style="margin-top:10px"></p><button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
 <div class="sheet" id="repInfo"><div style="display:flex;gap:12px;align-items:center"><img id="riIco" width="44" height="44" alt=""><div><h2 id="riT" style="margin:0">Meldung</h2><p class="small" id="riS" style="margin:2px 0 0"></p></div></div>
  <div class="row" style="margin-top:14px"><button class="btn pri" id="riYes" style="flex:1">Noch da</button><button class="btn" id="riDel" style="flex:1;background:#e5484d;color:#fff">Nicht mehr da</button></div>
@@ -1279,6 +1283,10 @@ const AQ_CLS={G:'geprüft',U:'unscharf',H:'nur Haltelinie'},AQ_FEST={F:'fester T
  AQ_COL={1:['match',['get','c'],'G','#2fb36b','U','#f0a92b','#7d8896'],2:['match',['get','f'],'F','#2fb36b','M','#3b82d6','V','#e0662b','#7d8896']},
  AQ_G={A:'Sekunden anzeigbar',B:'nur nächster Wechsel',S:'Spanne',X:'ungenau',N:'zu wenig Messungen',H:'nicht im Prognose-Feed'};
 function ampqParse(j){const A=[];if(!j||!Array.isArray(j.a))return null;for(const r of j.a){if(!Array.isArray(r)||r.length<7)continue;A.push({id:r[0],lat:r[1],lon:r[2],c:r[3],f:r[4],n:r[5],g:String(r[6]),t:String(r[7]||''),teil:String(r[8]||'')})}return{stand:j.stand||'',takt:j.takt||'',a:A}}
+// Signalgruppen mit gleichem Text zusammenfassen (24.12.2026): [[Nummer,Text]] → „002–011“ einmal statt zehn gleicher Zeilen
+function aqGruppen(L){const G=new Map();for(const[n,t]of L){if(!G.has(t))G.set(t,[]);G.get(t).push(n)}
+ return[...G].map(([t,N])=>{const B=[];for(const n of N){const l=B[B.length-1];if(l&&+n===+l[1]+1)l[1]=n;else B.push([n,n])}
+  return`<div class="aqg"><b>${N.length>1?N.length+' Signalgruppen: ':'Signalgruppe '}${B.map(([a,b])=>a===b?a:+b===+a+1?a+', '+b:a+'–'+b).join(', ')}</b><span>${t}</span></div>`}).join('')}
 function aqTakt(t){const M={};for(const x of t.split(' ')){const m=/^(\d{3})([a-dn])(\d*)(-?)(\*?)$/.exec(x);if(m)M[+m[1]]=(m[4]?`Raster ${m[3]} s, aber nicht in jedem Umlauf grün`:(AQ_T[m[2]]||'').replace('{}',m[3]))+(m[5]?' · 6–18 Uhr gleich':'')}return M}
 async function loadAmpq(){if(!set.ampq){drawAmpq();return}if(!AMPQ){try{const r=await tfetch('lsa_status.json',{cache:'no-cache'},30000);if(!r.ok)throw new Error(r.status);AMPQ=ampqParse(await r.json());ampqState=AMPQ?'':'Datei unlesbar'}catch(e){ampqState='Datei nicht verfügbar'}}drawAmpq()}
 function drawAmpq(){if(set.ampq&&map&&map.getLayer&&map.getLayer('lsaq'))try{map.setPaintProperty('lsaq','circle-color',AQ_COL[set.ampq]||AQ_COL[1])}catch(e){}
@@ -1286,7 +1294,7 @@ function drawAmpq(){if(set.ampq&&map&&map.getLayer&&map.getLayer('lsaq'))try{map
 function showAmpq(i){const a=AMPQ&&AMPQ.a[i];if(!a)return;closeSheets();
  $('wkT').textContent=a.n||('Anlage '+a.id);$('wkS').textContent=`Anlage ${a.id}${a.teil?' · Kreuzung '+a.teil.replace('/',' von '):''} · ${AQ_CLS[a.c]||''} · ${AQ_FEST[a.f]||''}`;
  let h;if(a.c==='H'){const[n,s]=a.g.split('/');h=`<div>${esc(n)} Haltelinien-Gruppen bekannt, aber die Stadt liefert für diese Anlage keine Prognose.${+s?` Eigenes Lernen: ${esc(s)} Gruppen sicher.`:' Das eigene Lernen ist noch nicht sicher.'}</div>`}
- else{const T=aqTakt(a.t);h=a.g.split(' ').map(s=>{const m=/^(\d+)([A-Z])(\d*)(\+?)$/.exec(s);return m?`<div><b>${m[1]}</b> · ${AQ_G[m[2]]||m[2]}${m[3]!==''?' · '+m[3]+' % auf 10 s':''}${m[4]?' · eigenes Lernen sicher':''}${T[+m[1]]?' · '+T[+m[1]]:''}</div>`:''}).join('')}
+ else{const T=aqTakt(a.t);h=aqGruppen(a.g.split(' ').map(s=>{const m=/^(\d+)([A-Z])(\d*)(\+?)$/.exec(s);return m?[m[1],`${AQ_G[m[2]]||m[2]}${m[3]!==''?' · '+m[3]+' % auf 10 s':''}${m[4]?' · eigenes Lernen sicher':''}${T[+m[1]]?' · '+T[+m[1]]:''}`]:null}).filter(Boolean))}
  $('wkD').innerHTML=h;$('wkSrc').textContent='Quelle: Stadt Leipzig, Open Data (Mobilithek), Auswertung Grünwelle · Stand '+(AMPQ.stand||'?')+'.'+(AMPQ.takt?' Takt gemessen '+AMPQ.takt+' aus den Grünbeginnen der Stadt-Prognose; „6–18 Uhr gleich“ = in allen drei Zeitfenstern dieses Montags. Nur ein Tag gemessen; abends, nachts und am Wochenende kann es anders sein.':'');$('workSheet').classList.add('on')}
 function showWork(i){const w=WORKS&&WORKS[i];if(!w)return;closeSheets();
  $('wkT').textContent=w.title||'Baustelle';$('wkS').textContent=[w.sub,w.blocked?'Sperrung':''].filter(Boolean).join(' · ');
@@ -2403,7 +2411,7 @@ sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList
  // 8–42 s daneben → nur Tendenz ohne Zahl („eher Grün“, „eher Rot“, „wechselt bald“), und nur wenn das Gelernte als zuverlässig gilt.
  // 22.12.2026 · 3: Stabil Gelerntes zeigt bei Rot wieder Sekunden (Rückprüfung 20 Halte: 15 höchstens 5 s daneben, seit 04.12. 14 von 16), ohne Lampe und Tempoband; bei Grün
  // ohne Zahl, weil das Grünende nicht geprüft ist. Eigene Fehlschläge (lernBad) sperren. Server-Takt weiter ohne Sekunden. Steht man bei Rot und der Takt sagt Grün, gilt er nicht.
- const lz=!m.city&&!m.srv&&ph.st!=='g',tend=!sek&&!m.city&&canAdvise(m)&&(m.srv||!lernBad(tgt.key))&&!(waiting&&ph.st=='g')?(lz?`ca. Grün in ${lf} s`:lf<=8?'Wechselt bald':ph.st=='g'?'Voraussichtlich Grün':'Voraussichtlich Rot'):'';   // unsicher (08.12.): keine Lampe leuchten lassen, nur der Text zeigt die Schätzung
+ const tend=!sek&&!m.city&&canAdvise(m)&&(m.srv||!lernBad(tgt.key))&&!(waiting&&ph.st=='g')?(lf<=8?'Wechselt bald':ph.st=='g'?'Voraussichtlich Grün':'Voraussichtlich Rot'):'';   // unsicher (08.12.): keine Lampe leuchten lassen, nur der Text zeigt die Schätzung
  // Unregelmäßige (verkehrsabhängige) Ampel: statt einer Sekunde das Zeitfenster zeigen, in dem es meist umschaltet
  const wide=!ca&&(m.whi||0)-(m.wlo||0)>=4,rg=()=>{const x=Math.max(1,Math.round(ph.left+m.wlo)),y=Math.max(x,Math.round(ph.left+m.whi));return y-x>=2?x+'–'+y:''+x},tx=wide?rg():lf;
  $('cd').textContent=sek?'ca. '+(ph.st=='g'?`Grün noch ${tx} s`:`Grün in ${tx} s`):tend||(waiting?rotTxt:chTxt(ch));if(!sek&&!tend&&!waiting)chZeig(ch,tgt.s.id);
@@ -2829,16 +2837,18 @@ function onSignalsChanged(){if(NAV)computeOnRoute(NAV);if(PREVIEW&&!NAV){PVR.for
 // Vorschau
 let PREVIEW=null;
 const fmtDur=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' Min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+// Etikett je Route: keins bei nur einer Route, sonst das gewählte Kriterium oder das erste, in dem sie vorn liegt (24.12.2026)
+const bdKrit=(best,n,wahl)=>n<2||!best.length?[]:[best.includes(wahl)?wahl:best[0]];
 function renderPreview(){const R=PREVIEW;if(!R)return;const L=incidents();const best=rankRoutes(PVR,L);
  $('pvCrit').innerHTML=critsNow().map(([k,n])=>`<button class="chip" data-pcrit="${k}" aria-pressed="${k===PVC}">${n}</button>`).join('');
  const loading=PVR.some(x=>!x.onRoute);
  $('pvRoutes').innerHTML=PVR.map((x,i)=>{const m=x.m,inc=m.inc.length;
   const r2=[m.sigKnown||x.onRoute?`${m.sig} Ampel${m.sig==1?'':'n'}${m.learned?` (${m.learned} gelernt)`:''}`:'Ampeln …',`${m.turns} Abbiegung${m.turns==1?'':'en'}${m.left?` (${m.left} links)`:''}`,
    m.hw>500?`${(m.hw/1000).toFixed(m.hw<10000?1:0).replace('.',',')} km Autobahn`:'',m.fuel!=null?`≈ ${m.fuel.toFixed(1).replace('.',',')} l`:''].filter(Boolean).join(' · ');
-  const tr=m.tf==null?'':m.fcl?`<span class="w" style="color:#e5484d;font-weight:600">Sperrung laut TomTom (+${10*m.fcl} Min geschätzt)${m.tfT>=60?` · Verkehr +${Math.round(m.tfT/60)} Min`:''}${x.stau?' · umfährt Stau':''}</span>`:m.tf>=60?`<span class="w" style="color:${m.jams?'#e5484d':'#ff9800'};font-weight:600">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w" style="color:#21b35b">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
-  const um=x.clUm&&!m.fcl?`<span class="w" style="color:#21b35b;font-weight:600">umfährt Sperrung</span>`:'';
-  return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span>${x.best.map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
-   <div class="r2">${esc(r2)}${tr}${um}${m.block.length?`<span class="w" style="color:#e5484d;font-weight:600">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
+  const tr=m.tf==null?'':m.fcl?`<span class="w r">Sperrung laut TomTom (+${10*m.fcl} Min geschätzt)${m.tfT>=60?` · Verkehr +${Math.round(m.tfT/60)} Min`:''}${x.stau?' · umfährt Stau':''}</span>`:m.tf>=60?`<span class="w${m.jams?' r':''}">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w g">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
+  const um=x.clUm&&!m.fcl?`<span class="w g">umfährt Sperrung</span>`:'';
+  return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span>${bdKrit(x.best,PVR.length,PVC).map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
+   <div class="r2">${esc(r2)}${tr}${um}${m.block.length?`<span class="w r">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
  const n=R.m?R.m.learned:0;
  $('pvLearn').textContent=loading?'Ampeln entlang der Routen werden geladen …':R.onRoute&&R.onRoute.length?`${n} von ${R.onRoute.length} Ampeln mit gelernten Schaltzeiten. Die übrigen lernt die App auf dieser Fahrt mit.`:'Keine Ampeln auf dieser Route gefunden.';
  drawAlts()}
@@ -3415,8 +3425,10 @@ $('searchSheet').addEventListener('click',e=>{if(e.target.matches('[data-close]'
 // Legende (14.12.2026): Tipp auf das Ampelsymbol, aber nicht während der Fahrt (ab ca. 11 km/h nur Hinweis), oder Einstellungen › Ampeln
 function openLeg(){const im=(lit,ring,o)=>`<img alt="" src="data:image/svg+xml;utf8,${encodeURIComponent(AMPEL(lit,ring))}"${o?` style="opacity:${o}"`:''}>`,A={l:[true,false],u:[false,false],t:[true,true],b:[false,false,.35]};
  document.querySelectorAll('#legSheet [data-amp]').forEach(e=>{const x=A[e.dataset.amp];e.innerHTML=im(...x)});
- $('legLines').innerHTML=lineIco(['9','','t'])+lineIco(['89','','b']);closeSheets();$('legSheet').classList.add('on')}
+ $('legLines').innerHTML=lineIco(['9','','t'])+lineIco(['89','','b']);closeSheets();legTab('ampel');$('legSheet').classList.add('on')}
 $('sig').onclick=()=>{if(cur&&v>3&&!SIM.on){toast('Legende im Stand ansehen oder unter Einstellungen › Ampeln');return}openLeg()};
+const legTab=k=>{document.querySelectorAll('#legTabs [data-ltab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ltab===k));document.querySelectorAll('#legSheet [data-leg]').forEach(e=>{e.hidden=e.dataset.leg!==k});$('legSheet').scrollTop=0};
+$('legTabs').onclick=e=>{const b=e.target.closest('[data-ltab]');if(b)legTab(b.dataset.ltab)};
 $('legBtn').onclick=openLeg;
 $('repBtn').onclick=()=>{if(!cur){toast('Erst Fahrt starten');return}$('repSheet').classList.add('on')};
 $('setBtn').onclick=()=>{renderLearn();renderDiag();renderMyReps();$('setSheet').classList.add('on')};
