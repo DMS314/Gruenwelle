@@ -12,4 +12,4 @@ for(const i of ids.concat(['unbekannt'])){let v='';try{v=carSvg(i,'#fc0','#111')
 ok(/data-carico/.test(s)&&/data-carsz/.test(s)&&/applyCar\(\)/.test(s),'Einstellung verdrahtet');
 process.exitCode=bad?1:0;
 // Comic-Stil: je Fahrzeug eigene Farbe, Farbwahl vorhanden
-{const d=eval(s.match(/const CAR_DEF=(\{[^}]*\})/)[1]);const vals=Object.values(d);ok(new Set(vals).size===vals.length&&vals.length===7,'jedes Symbol hat eigene Standardfarbe');ok(/data-carcol/.test(s)&&/carCol:''/.test(s),'Farbwahl vorhanden, Standard = je Fahrzeug')}
+{const d=eval('('+s.match(/const CAR_DEF=(\{[^}]*\})/)[1]+')');const vals=Object.values(d);ok(new Set(vals).size===vals.length&&vals.length===7,'jedes Symbol hat eigene Standardfarbe');ok(/data-carcol/.test(s)&&/carCol:''/.test(s),'Farbwahl vorhanden, Standard = je Fahrzeug')}
