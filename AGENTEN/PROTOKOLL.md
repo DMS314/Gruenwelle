@@ -3,7 +3,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 24.12.2026 · F5 „Gleich Grün · Motor an“ (Wunsch Marco, Agent Neue Funktionen)
 - Marco: Start-Stopp schaltet den Motor im Stand selbst aus → keine „Motor aus“-Empfehlung, nur der Hinweis vor Grün. Kein Mindestwert nötig.
-- Blaue Pille „Gleich Grün · Motor an“ (plus kurzer Ton) erscheint nur, wenn: du an der Haltelinie wartest (mind. 5 s Stand), die Ampel Rot ist, die Restzeit aus der Stadt-Prognose als Sekunden gezeigt wird (nicht Tendenz/gelernt/Spanne) und noch höchstens 5 s fehlen. Bei breiter Zeitspanne (unregelmäßige Ampel) nie, damit kein sicheres Grün vorgetäuscht wird. Verschwindet beim Losfahren. Schalter in den Einstellungen („Gleich Grün“ im Stand, Standard an). Fahrtprotokoll: Ereignis `motor`.
+- Blaue Pille „Gleich Grün · Motor an“ (plus kurzer Ton) erscheint nur, wenn: du an der Haltelinie wartest (mind. 5 s Stand), die Ampel Rot ist, die Restzeit aus der Stadt-Prognose als Sekunden gezeigt wird (nicht Tendenz/gelernt/Spanne) und noch höchstens 5 s fehlen. Bei breiter Zeitspanne (unregelmäßige Ampel) nie, damit kein sicheres Grün vorgetäuscht wird. Verschwindet beim Losfahren. Schalter in den Einstellungen („Gleich Grün“ im Stand, Standard aus, Marco: optional). Fahrtprotokoll: Ereignis `motor`.
 - Test `t_gleich_gruen.cjs`. Nur Testversion, Ampelanzeige selbst unverändert (nur eine Zeile merkt sich die Restzeit).
 - Im Auto prüfen: Kommt der Hinweis ca. 5 s vor Grün an Ampeln mit Stadt-Sekunden? Stadt-Grünbeginn kann bis ~13 s nach echtem Grün liegen (1328005), dort kommt er dann zu früh.
 
