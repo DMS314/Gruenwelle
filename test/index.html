@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 64';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 66';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -1340,7 +1340,8 @@ function aqGruppen(L){const G=new Map();for(const[n,t]of L){if(!G.has(t))G.set(t
   return`<div class="aqg"><b>${N.length>1?N.length+' Signalgruppen: ':'Signalgruppe '}${B.map(([a,b])=>a===b?a:+b===+a+1?a+', '+b:a+'–'+b).join(', ')}</b><span>${t}</span></div>`}).join('')}
 function aqTakt(t){const M={};for(const x of t.split(' ')){const m=/^(\d{3})([a-dn])(\d*)(-?)(\*?)$/.exec(x);if(m)M[+m[1]]=(m[4]?`Raster ${m[3]} s, aber nicht in jedem Umlauf grün`:(AQ_T[m[2]]||'').replace('{}',m[3]))+(m[5]?' · 6–18 Uhr gleich':'')}return M}
 async function loadAmpq(){if(!set.ampq){drawAmpq();return}if(!AMPQ){try{const r=await tfetch('lsa_status.json',{cache:'no-cache'},30000);if(!r.ok)throw new Error(r.status);AMPQ=ampqParse(await r.json());ampqState=AMPQ?'':'Datei unlesbar'}catch(e){ampqState='Datei nicht verfügbar'}}drawAmpq()}
-function drawAmpq(){if(set.ampq&&map&&map.getLayer&&map.getLayer('lsaq'))try{map.setPaintProperty('lsaq','circle-color',AQ_COL[set.ampq]||AQ_COL[1])}catch(e){}
+function drawAmpq(){if(map&&map.getLayer&&map.getLayer('lsaq'))try{map.setLayoutProperty('lsaq','visibility',NAV||SIM.on?'none':'visible')}catch(e){}
+ if(set.ampq&&map&&map.getLayer&&map.getLayer('lsaq'))try{map.setPaintProperty('lsaq','circle-color',AQ_COL[set.ampq]||AQ_COL[1])}catch(e){}
  src('lsaq',set.ampq&&AMPQ?{type:'FeatureCollection',features:AMPQ.a.map((a,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[a.lon,a.lat]},properties:{i,c:a.c,f:a.f}}))}:EMPTY)}
 function showAmpq(i){const a=AMPQ&&AMPQ.a[i];if(!a)return;closeSheets();
  $('wkT').textContent=a.n||('Anlage '+a.id);$('wkS').textContent=`Anlage ${a.id}${a.teil?' · Kreuzung '+a.teil.replace('/',' von '):''} · ${AQ_CLS[a.c]||''} · ${AQ_FEST[a.f]||''}`;
@@ -3033,7 +3034,7 @@ let navT0=0,navFrom=null,navKm0=0;
 // Routenstart (24.12.2026, Marco): Vor dem ersten Losfahren keine Ampel-, Bahn- und Bushinweise. navGo wird mit dem Losfahren wahr (zwei Fixe mit echter Fahrt,
 // GPS-Sprünge im Stand zählen nicht) und bleibt es für die Route, auch bei Halt an der Ampel oder im Stau. Fortgesetzte Navigation und Simulation: gleich wahr.
 let navGo=true,navGoN=0;
-function startNav(R,crit,resumed){navGo=!!resumed||SIM.on||v>=TRIP_MOVE;navGoN=0;hideArr();if(!resumed||!navT0){navT0=Date.now();navFrom=cur?{lat:cur.lat,lon:cur.lon}:null;navKm0=TRIP?TRIP.km:0}NAV=R;NAV.crit=crit;PREVIEW=null;PVR=[];src('alts',EMPTY);drawRoute(NAV);navMark(true);closeSheets();follow=true;setTimeout(()=>applyView(true),0);document.querySelector('.top').classList.remove('open');document.getElementById('app').classList.add('app-nav');document.body.classList.add('nav-on');
+function startNav(R,crit,resumed){navGo=!!resumed||SIM.on||v>=TRIP_MOVE;navGoN=0;setTimeout(()=>{try{drawAmpq()}catch(e){}},0);hideArr();if(!resumed||!navT0){navT0=Date.now();navFrom=cur?{lat:cur.lat,lon:cur.lon}:null;navKm0=TRIP?TRIP.km:0}NAV=R;NAV.crit=crit;PREVIEW=null;PVR=[];src('alts',EMPTY);drawRoute(NAV);navMark(true);closeSheets();follow=true;setTimeout(()=>applyView(true),0);document.querySelector('.top').classList.remove('open');document.getElementById('app').classList.add('app-nav');document.body.classList.add('nav-on');
  const rd=NAV.final||NAV.dest,rec=LS.get('gw_recent',[]).filter(x=>x.name!==rd.name);rec.unshift(rd);LS.set('gw_recent',rec.slice(0,6));
  appr=null;setTimeout(()=>syncShared(true),500);const first=NAV.steps[1];announce('start',(resumed?'Navigation fortgesetzt. ':'Route gestartet. ')+(first?`${inDist(first.s)} ${farText(first)}`:''),0);if(first&&first.s<Math.max(180,v*14))first.said.far=1;if(cur)updateNav(cur);renderNav()}
 // Navigation über einen Neustart retten: iOS lädt die Web-App im Hintergrund manchmal neu. Ziel und Routenwahl 15 Min merken.
@@ -3046,7 +3047,7 @@ async function tryResume(){if(resumeTried||!cur)return;resumeTried=true;const r=
   list.forEach(computeOnRoute);const best=rankRoutes(list,L),R=best[r.crit]||list[0];R.dest=r.dest;if(r.fin)R.final=r.fin;startNav(R,r.crit,true);loadRouteSignals(R);if(R.final)viaLeg2(R)}
  catch(e){toast('Navigation konnte nicht fortgesetzt werden');tripEv('app','Fortsetzen fehlgeschlagen',String(e.message||e))}}
 $('pvCancel').onclick=()=>{PREVIEW=null;PVR=[];clearRoute();closeSheets();follow=true;applyView(true)};
-function endNav(silent){stauClose();if(SIM.on&&NAV&&!SIM.ending&&!SIM.keep){SIM.ending=true;try{simEnd(true)}finally{SIM.ending=false}}if(!NAV&&!PREVIEW)return;if(NAV)navMark(false);$('nav').classList.remove('open');document.body.classList.remove('nav-open');NAV=null;PREVIEW=null;PVR=[];clearRoute();laneUp=false;$('lanes').classList.remove('on');$('nav').classList.remove('lanes-on');blitzHome(false);
+function endNav(silent){setTimeout(()=>{try{drawAmpq()}catch(e){}},0);stauClose();if(SIM.on&&NAV&&!SIM.ending&&!SIM.keep){SIM.ending=true;try{simEnd(true)}finally{SIM.ending=false}}if(!NAV&&!PREVIEW)return;if(NAV)navMark(false);$('nav').classList.remove('open');document.body.classList.remove('nav-open');NAV=null;PREVIEW=null;PVR=[];clearRoute();laneUp=false;$('lanes').classList.remove('on');$('nav').classList.remove('lanes-on');blitzHome(false);
  document.getElementById('app').classList.remove('app-nav');document.body.classList.remove('nav-on');$('nav').classList.remove('on');appr=null;if(!silent)toast('Navigation beendet')}
 $('arrNew').onclick=()=>{hideArr();$('searchBtn').click()};
 $('arrBack').onclick=()=>{const f=arrFrom;hideArr();if(f)preview({lat:f.lat,lon:f.lon,name:'Rückfahrt zum Start'})};
