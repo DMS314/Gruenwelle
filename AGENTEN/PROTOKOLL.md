@@ -1,6 +1,10 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Fehler: P+R- und Tankstellen-Symbole blieben beim Verschieben der Karte stehen (Marco)
+- Ursache: Mein Comic-Stil setzte `position:relative` auf die Symbole und überschrieb damit die Kartenposition (MapLibre braucht `position:absolute`). Behoben, Test `t_pr_tank.cjs` prüft das jetzt. Im Browser geprüft: Symbole liegen absolut mit je eigener Kartenposition.
+- Im Auto/iPhone prüfen: Karte verschieben und zoomen, die Symbole wandern mit.
+
 ## 24.12.2026 · F9/F10 Comic-Symbole für P+R und Tankstellen (Wunsch Marco)
 - P+R: blaues „P+R“-Schild mit dicker dunkler Kontur wie die übrigen Kartensymbole, darunter ein Zahlen-Schild in Ampelfarbe (grün/gelb/rot, grau „?“ bei veralteten Daten, wie vorher).
 - Tankstelle: Comic-Zapfsäule statt ⛽, daran ein kleines selbst gestaltetes Markenschild (Farbe + Kürzel, keine Original-Logos): Aral A, Shell S, Esso E, TotalEnergies T, Jet J, HEM, Star ★, Orlen OR, OMV, bft, Avia AV u. a.; Marke aus OSM-Feldern brand/operator/name. Ohne bekannte Marke nur die Zapfsäule.

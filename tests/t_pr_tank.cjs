@@ -18,4 +18,4 @@ ok(B({name:'Freie Tankstelle Meier'}).c==='F'&&B({operator:'Esso Deutschland'}).
 ok(B('Starbucks')===null&&B('Arald')===null&&B({})===null&&B('Meine Tankstelle')===null,'Keine falschen Treffer (Starbucks, Arald, ohne Marke)');
 ok(T[0].mk&&T[0].mk.c==='A'&&T[1].mk===null,'fuelParse hängt Marke an');
 ok(f.fuelCell(51.34,12.37)==='513_123','Kartenfeld 0,1°');
-ok(/data-pr="1"/.test(s)&&/data-fuel="1"/.test(s)&&/pr:1,fuel:1/.test(s)&&/prLoad\(true\);fuelUpdate\(\)/.test(s),'Schalter und Start verdrahtet');process.exitCode=bad?1:0;
+ok(/data-pr="1"/.test(s)&&/data-fuel="1"/.test(s)&&/pr:1,fuel:1/.test(s)&&/prLoad\(true\);fuelUpdate\(\)/.test(s),'Schalter und Start verdrahtet');ok(!/\.poi(\.pr|\.fuel)?\{[^}]*position:\s*(relative|static|fixed)/.test(s),'Marker-Wurzel behält die Kartenposition (kein position:relative/static/fixed, sonst bleibt das Symbol beim Scrollen stehen)');process.exitCode=bad?1:0;
