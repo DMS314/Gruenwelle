@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · F5 „Gleich Grün · Motor an“ (Wunsch Marco, Agent Neue Funktionen)
+- Marco: Start-Stopp schaltet den Motor im Stand selbst aus → keine „Motor aus“-Empfehlung, nur der Hinweis vor Grün. Kein Mindestwert nötig.
+- Blaue Pille „Gleich Grün · Motor an“ (plus kurzer Ton) erscheint nur, wenn: du an der Haltelinie wartest (mind. 5 s Stand), die Ampel Rot ist, die Restzeit aus der Stadt-Prognose als Sekunden gezeigt wird (nicht Tendenz/gelernt/Spanne) und noch höchstens 5 s fehlen. Bei breiter Zeitspanne (unregelmäßige Ampel) nie, damit kein sicheres Grün vorgetäuscht wird. Verschwindet beim Losfahren. Schalter in den Einstellungen („Gleich Grün“ im Stand, Standard an). Fahrtprotokoll: Ereignis `motor`.
+- Test `t_gleich_gruen.cjs`. Nur Testversion, Ampelanzeige selbst unverändert (nur eine Zeile merkt sich die Restzeit).
+- Im Auto prüfen: Kommt der Hinweis ca. 5 s vor Grün an Ampeln mit Stadt-Sekunden? Stadt-Grünbeginn kann bis ~13 s nach echtem Grün liegen (1328005), dort kommt er dann zu früh.
+
 ## 24.12.2026 · [AMP] Routenstart: keine Ampel-, Bahn-, Bushinweise vor dem Losfahren (Marco 10:59)
 - Neu `navGo`: Nach „Route starten“ ist die Annäherung (und damit Ampelfeld, Bahn- und Bushinweis, Lernen) aus, bis zwei Fixe nacheinander echte Fahrt (≥ 2,8 m/s, kein GPS-Sprung) melden. Danach bleibt alles an, auch bei Halt an der Ampel oder im Stau. Fortgesetzte Navigation, Simulation und Start während der Fahrt: sofort an.
 - Test `t_routenstart.cjs`; alle 26 Tests und 20 Browser-Tests grün.
