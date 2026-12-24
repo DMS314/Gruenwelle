@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 59';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 60';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -562,7 +562,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <div class="sr col"><div class="sl">Umfang der Ansagen</div><div class="seg"><button class="chip" data-vol2="alle">Alle</button><button class="chip" data-vol2="wichtig">Wenig sprechen</button></div><p class="small sx">„Wenig sprechen“ sagt nur Wichtiges an: „Jetzt abbiegen“, Neue Route, Blitzer, Wetter- und Verkehrswarnungen sowie den Tempo-Warnton. Die Vorankündigung („In 150 Metern …“), Spurhinweise und Start/Ziel-Ansagen entfallen. Das geht auch im Seitenmenü während der Fahrt.</p></div>
    <div class="sr col" id="voiceBox"><div class="sl">Stimme<button class="si" aria-label="Erklärung zur Stimme" aria-expanded="false">i</button></div><div class="voicerow"><select id="voiceSel" aria-label="Stimme für Sprachansagen"></select><button class="chip" id="voiceTry">Probe</button></div>
     <p class="small" id="voiceMute" style="flex:1 1 100%;margin:2px 0 0;font-weight:700;color:var(--ink);line-height:1.4">Nichts zu hören? Stummschalter (seitlich am iPhone) und Lautstärke prüfen. Die App kann den Stummschalter nicht abfragen.</p>
-    <div class="voicerow"><button class="chip" id="piperBtn" style="flex:1"></button></div><p class="small sx" id="piperInfo"></p>
+    <div class="voicerow" style="display:none"><button class="chip" id="piperBtn" style="flex:1"></button></div><p class="small sx" id="piperInfo"></p>
     <div class="voicerow"><button class="chip" id="voiceAll" style="flex:1">Alle Stimmen anhören</button><button class="chip" id="voiceTake" style="display:none;flex:1">Diese nehmen</button></div>
     <div class="voicerow"><span class="small" style="align-self:center">Tempo</span><select id="voiceRate" aria-label="Sprechtempo"><option value="0.9">Langsamer</option><option value="1">Normal</option><option value="1.1">Schneller</option></select></div><p class="small sx" id="voiceNow" aria-live="polite"></p><p class="small sx" id="voiceInfo"></p></div>
    <div class="sr"><div class="sl">Fahrzeug</div><div class="seg"><button class="chip" data-mode="auto">Auto</button><button class="chip" data-mode="rad">Rad</button></div></div>
@@ -2656,8 +2656,9 @@ const vLabel=v=>{const q=vQual(v),nm=v.name.replace(/\s*\((premium|enhanced|erwe
  return nm.replace(/\s*\(Deutsch[^)]*\)\)?/,'')+(q===3?' · Premium':q===2?' · Erweitert':q===0?' · Effektstimme':/compact|kompakt/i.test(v.voiceURI+v.name)?' · einfach':'')+(/^de[-_](at|ch)/i.test(v.lang)?(/at/i.test(v.lang)?' (AT)':' (CH)'):'')};
 const pickVoice=()=>{const vs=deVoices();if(!vs.length)return null;const own=set.voice&&vs.find(v=>v.voiceURI===set.voice);return own||vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0]};
 function renderVoices(){const box=$('voiceBox');if(!box)return;box.style.display=set.audio==='sprache'?'':'none';const vs=deVoices().sort((a,b)=>vScore(b)-vScore(a)),sel=$('voiceSel'),best=vs[0];
- sel.innerHTML=vs.length?`<option value="">Automatisch${best?' ('+esc(vLabel(best))+')':''}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(vLabel(v))}</option>`).join(''):'<option value="">Keine deutsche Stimme gefunden</option>';
- sel.value=set.voice&&vs.some(v=>v.voiceURI===set.voice)?set.voice:'';
+ const pi=typeof PIPER==='undefined'?null:PIPER,pl=!pi?'':pi.st==='laden'?`Natürliche Stimme (Ramona) lädt … ${pi.pct} %`:pi.st==='bereit'?'Natürliche Stimme (Ramona)':pi.st==='fehler'?'Natürliche Stimme (Ramona) · Fehler, nochmal':`Natürliche Stimme (Ramona) laden · ${PIPER_MB} MB`;
+ sel.innerHTML=(pl?`<option value="__piper">${esc(pl)}</option>`:'')+(vs.length?`<option value="">Automatisch${best?' ('+esc(vLabel(best))+')':''}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(vLabel(v))}</option>`).join(''):'<option value="">Keine deutsche Systemstimme gefunden</option>');
+ sel.value=pl&&set.piper?'__piper':set.voice&&vs.some(v=>v.voiceURI===set.voice)?set.voice:'';
  const top=best?vQual(best):0;
  $('voiceInfo').innerHTML='Auf dem iPhone bekommen Web-Apps nur die fest eingebauten Stimmen. In den iOS-Einstellungen nachgeladene Stimmen (z. B. Petra, Premium/Erweitert) und Siri-Stimmen gibt iOS nicht an Webseiten weiter. Die App nimmt automatisch die beste verfügbare.'}
 try{speechSynthesis.addEventListener('voiceschanged',()=>{voices=null;renderVoices()})}catch(e){}
@@ -2689,7 +2690,7 @@ const PIPER={w:null,st:'aus',pct:0,msg:'',cache:new Map(),pend:new Map(),id:0,wa
 function piperUi(){const b=$('piperBtn'),i=$('piperInfo');if(!b)return;
  const on=!!set.piper;b.textContent=PIPER.st==='laden'?`Natürliche Stimme lädt … ${PIPER.pct} %`:PIPER.st==='bereit'?(on?'Natürliche Stimme (Ramona): an':'Natürliche Stimme (Ramona): aus'):PIPER.st==='fehler'?'Natürliche Stimme: Fehler, nochmal versuchen':`Natürliche Stimme laden (${PIPER_MB} MB)`;
  b.disabled=PIPER.st==='laden';b.classList.toggle('on',on&&PIPER.st==='bereit');
- i.textContent=PIPER.st==='fehler'?PIPER.msg:PIPER.st==='laden'?'Einmalig laden, am besten im WLAN. Währenddessen spricht die Systemstimme.':PIPER.st==='bereit'?'Klingt natürlicher als die Systemstimmen und läuft ohne Netz. Tempo und „Probe“ gelten auch hier.':'Eine Stimme, die sich normaler anhört als die eingebauten iPhone-Stimmen. Wird einmal auf das Gerät geladen.'}
+ i.textContent=PIPER.st==='fehler'?PIPER.msg:PIPER.st==='laden'?'Einmalig laden, am besten im WLAN. Währenddessen spricht die Systemstimme.':PIPER.st==='bereit'?'Klingt natürlicher als die Systemstimmen und läuft ohne Netz. Tempo und „Probe“ gelten auch hier.':'Eine Stimme, die sich normaler anhört als die eingebauten iPhone-Stimmen. Wird einmal auf das Gerät geladen.';try{renderVoices()}catch(e){}}
 function piperStart(){if(PIPER.w||!window.Worker||!window.WebAssembly||!window.caches){if(!PIPER.w){PIPER.st='fehler';PIPER.msg='Dieses Gerät kann die natürliche Stimme nicht abspielen.';piperUi()}return}
  PIPER.st='laden';PIPER.pct=0;piperUi();let w;try{w=PIPER.w=new Worker('stimme/worker.js')}catch(e){PIPER.w=null;PIPER.st='fehler';PIPER.msg='Die Stimme konnte nicht gestartet werden.';piperUi();return}
  const fail=m=>{try{w.terminate()}catch(e){}PIPER.w=null;PIPER.st='fehler';PIPER.msg=m;PIPER.pend.clear();PIPER.want=null;tripEv('stimme','fehler',m);piperUi()};
@@ -3757,7 +3758,8 @@ document.addEventListener('click',e=>{const nqb=e.target.closest('[data-nq]');if
  const or=e.target.closest('[data-ori]');if(or){set.ori=or.dataset.ori;saveSet();renderSet();applyView(true)}
  const l=e.target.closest('[data-lim]');if(l){set.limit=+l.dataset.lim;saveSet();renderSet();render()}});
 renderSet();applyTheme();renderSunHint();renderVol();
-$('voiceSel').onchange=e=>{set.voice=e.target.value||'';voices=null;saveSet();unlockSpeech();say('Hallo, so klinge ich bei den Ansagen. In 300 Metern rechts abbiegen.')};
+$('voiceSel').onchange=e=>{if(e.target.value==='__piper'){if(!set.piper||PIPER.st!=='bereit')$('piperBtn').click();else{unlockSpeech();say('Hallo, so klinge ich bei den Ansagen. In 300 Metern rechts abbiegen.')}renderVoices();return}
+ set.piper=0;set.voice=e.target.value||'';voices=null;saveSet();piperUi();unlockSpeech();say('Hallo, so klinge ich bei den Ansagen. In 300 Metern rechts abbiegen.')};
 // Stimmen vergleichen (24.12.2026): alle deutschen Stimmen nacheinander mit demselben Satz vorspielen, „Diese nehmen“ übernimmt die laufende
 let vAll=null;
 function voiceAllStop(){if(vAll){vAll.stop=true;vAll=null}try{speechSynthesis.cancel()}catch(e){}$('voiceAll').textContent='Alle Stimmen anhören';$('voiceTake').style.display='none';$('voiceNow').textContent=''}
@@ -3768,7 +3770,7 @@ function voiceAllPlay(){if(vAll){voiceAllStop();return}const vs=deVoices().sort(
   const nm=v.name.replace(/\s*\(.*\)/,'').replace(/^(Microsoft|Google)\s+/,'');const u=new SpeechSynthesisUtterance(`${nm}. In 300 Metern rechts abbiegen.`);u.voice=v;u.lang=v.lang;u.rate=(vQual(v)>=2?1:0.97)*(+set.vrate||1);
   u.onend=()=>setTimeout(next,350);u.onerror=()=>setTimeout(next,350);try{speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),120)}catch(e){next()}};next()}
 $('voiceAll').onclick=voiceAllPlay;
-$('voiceTake').onclick=()=>{const c=vAll&&vAll.cur;if(!c)return;set.voice=c.voiceURI;voices=null;saveSet();voiceAllStop();renderVoices();$('voiceNow').textContent='Stimme übernommen: '+vLabel(c)};
+$('voiceTake').onclick=()=>{const c=vAll&&vAll.cur;if(!c)return;set.piper=0;set.voice=c.voiceURI;voices=null;saveSet();voiceAllStop();piperUi();renderVoices();$('voiceNow').textContent='Stimme übernommen: '+vLabel(c)};
 $('voiceRate').value=String(set.vrate||1);$('voiceRate').onchange=e=>{set.vrate=+e.target.value||1;saveSet();voices=null;unlockSpeech();say('In 300 Metern rechts abbiegen.')};
 $('voiceTry').onclick=()=>{voices=null;unlockSpeech();say('In 300 Metern rechts abbiegen in die Karl-Liebknecht-Straße. Danach links halten.')};
 {const top=document.querySelector('.top'),inNav=()=>document.getElementById('app').classList.contains('app-nav');
