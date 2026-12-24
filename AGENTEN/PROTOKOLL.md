@@ -2,7 +2,7 @@
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 24.12.2026 · Stummschalter-Hinweis bei der Stimmen-Probe auffälliger (Bereichs-Agent Debugging/Optimierung)
-- Prüfung: Der Hinweis aus PR #137 war in der ausgelieferten Testversion (Test 48) enthalten, stand aber nur als letzter Satz im langen Grautext unter der Stimmenauswahl. Jetzt eigene fette Zeile direkt unter „Probe“. Test `t_stumm_hinweis.cjs`.
+- Prüfung: Der Hinweis aus PR #137 war in der ausgelieferten Testversion (Test 48) enthalten, stand aber nur als letzter Satz im langen Grautext unter der Stimmenauswahl. Jetzt eigene fette Zeile direkt unter „Probe“. Marcos Bild (IMG_8556) zeigte: auch die erste Fassung wäre unsichtbar geblieben, denn Absätze der Klasse `sx` sind in den Einstellungen bis zum Tippen auf das „i“ ausgeblendet (`.sr .sx{display:none}`); der Hinweis steht deshalb ohne diese Klasse. Test `t_stumm_hinweis.cjs` prüft das, gemessen: Höhe 59–78 px, display:block.
 - Erkennen kann eine Web-App den Stummschalter nicht (keine Abfrage in Safari). Möglich wäre nur, `navigator.audioSession.type='playback'` zu setzen (Ton ignoriert dann den Stummschalter, unterbricht aber Musik anderer Apps). Nicht gebaut, Ausgabe unverändert, bei Marco nachfragen.
 
 ## 24.12.2026 · Blätter ragten oben unter die Safari-Adressleiste (Bereichs-Agent Debugging/Optimierung)
