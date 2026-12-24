@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 57';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 58';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -3039,7 +3039,7 @@ async function tryResume(){if(resumeTried||!cur)return;resumeTried=true;const r=
   list.forEach(computeOnRoute);const best=rankRoutes(list,L),R=best[r.crit]||list[0];R.dest=r.dest;if(r.fin)R.final=r.fin;startNav(R,r.crit,true);loadRouteSignals(R);if(R.final)viaLeg2(R)}
  catch(e){toast('Navigation konnte nicht fortgesetzt werden');tripEv('app','Fortsetzen fehlgeschlagen',String(e.message||e))}}
 $('pvCancel').onclick=()=>{PREVIEW=null;PVR=[];clearRoute();closeSheets();follow=true;applyView(true)};
-function endNav(silent){stauClose();if(SIM.on&&NAV&&!SIM.ending){SIM.ending=true;try{simEnd(true)}finally{SIM.ending=false}}if(!NAV&&!PREVIEW)return;if(NAV)navMark(false);$('nav').classList.remove('open');document.body.classList.remove('nav-open');NAV=null;PREVIEW=null;PVR=[];clearRoute();laneUp=false;$('lanes').classList.remove('on');$('nav').classList.remove('lanes-on');blitzHome(false);
+function endNav(silent){stauClose();if(SIM.on&&NAV&&!SIM.ending&&!SIM.keep){SIM.ending=true;try{simEnd(true)}finally{SIM.ending=false}}if(!NAV&&!PREVIEW)return;if(NAV)navMark(false);$('nav').classList.remove('open');document.body.classList.remove('nav-open');NAV=null;PREVIEW=null;PVR=[];clearRoute();laneUp=false;$('lanes').classList.remove('on');$('nav').classList.remove('lanes-on');blitzHome(false);
  document.getElementById('app').classList.remove('app-nav');document.body.classList.remove('nav-on');$('nav').classList.remove('on');appr=null;if(!silent)toast('Navigation beendet')}
 $('arrNew').onclick=()=>{hideArr();$('searchBtn').click()};
 $('arrBack').onclick=()=>{const f=arrFrom;hideArr();if(f)preview({lat:f.lat,lon:f.lon,name:'Rückfahrt zum Start'})};
@@ -3103,7 +3103,7 @@ let arrStill=0,arrT=0,arrFrom=null;
 // Ziel erreicht: Navigation und Fahrtprotokoll beenden, schwenkende Zielflagge zeigen, nach weiterer Route fragen
 function arrived(said,title){if(NAV&&NAV.final){viaSwitch(NAV,NAV.final,null,'Zwischenstopp erreicht. Weiter zum Ziel');return}const R=NAV,d=R&&R.dest||{},dur=navT0?Date.now()-navT0:0;let km=TRIP?TRIP.km-navKm0:0;if(!(km>0.05))km=R?R.total/1000:0;
  const from=navFrom,name=d.name||d.label||'';announce('arrive',said+'. Fahrt beendet. Möchtest du eine weitere Route starten?',0);
- tripEv('nav','ziel erreicht',name,Math.round(dur/1000),Math.round(km*10)/10);endNav(true);tripEnd();navT0=0;navFrom=null;
+ tripEv('nav','ziel erreicht',name,Math.round(dur/1000),Math.round(km*10)/10);SIM.keep=SIM.on;try{endNav(true)}finally{SIM.keep=false}tripEnd();navT0=0;navFrom=null;
  $('arrT').textContent=title;$('arrS').textContent=name;$('arrS').style.display=name?'':'none';
  $('arrF').textContent=[dur>30e3?fmtDur(dur/1000)+' unterwegs':'',km>0?fmt(km*1000)+' gefahren':''].filter(Boolean).join(' · ');
  arrFrom=from&&cur&&dist(from,cur)>400?from:null;$('arrBack').style.display=arrFrom?'':'none';
@@ -3905,7 +3905,7 @@ function simStart(R){simEnter();SIM.R=R;SIM.s=0;SIM.v=0;SIM.done=false;SIM.stop=
 function simRotDauer(){let wz=null;try{wz=tgt&&tgt.key?waitSpan(tgt.key,Date.now()/1000,0):null}catch(e){}
  const d=wz&&wz.hi>wz.lo?wz.lo+Math.random()*(wz.hi-wz.lo):12+Math.random()*28;return Math.max(8,Math.min(90,Math.round(d)))}
 function simTick(){if(!SIM.on)return;SIM.tm=setTimeout(simTick,1000/SIM.mul);const R=NAV||SIM.R;if(!R||SIM.paused){simUI();return}SIM.R=R;SIM.t=(SIM.t||0)+1;
- if(R!==SIM.lastR){SIM.lastR=R;SIM.s=R.s||0}
+ if(R!==SIM.lastR){SIM.lastR=R;SIM.s=R.s||0;if(SIM.done){SIM.done=false;SIM.paused=false;SIM.v=0;SIM.stop=null;SIM.lights=new Map()}}
  const dt=1;let tv=simTarget(R,SIM.s),stopAt=null,stopL=null;
  // Ampeln: Halt bei Rot (zufällig, ca. jede zweite)
  for(const o of(R.onRoute||[])){const dd=o.s-6-SIM.s;if(dd<-3||dd>250)continue;const k=o.sig.id;
