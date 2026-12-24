@@ -1,6 +1,13 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · F7 Zwischenstopp (Bereichs-Agent Navigation, Marco: „Zwischenstopp macht Sinn“)
+- Vor dem Start: in der Routenvorschau „+ Zwischenstopp“ → Ort suchen → Vorschau zeigt „Stopp: … · danach weiter zu …“; „Zwischenstopp entfernen“ nimmt ihn wieder heraus. Unterwegs: im Navi-Menü „+ Stopp“ / „Stopp entfernen“.
+- Ein Stopp ist eine Etappe (`NAV.dest` = Stopp, `NAV.final` = Ziel). Bei Ankunft am Stopp („Zwischenstopp erreicht. Weiter zum Ziel“) rechnet die App automatisch zum Ziel (mit Parkplatz-Zuordnung). Neuberechnung nach Abweichen, Stau-/Sperr-Umfahrung und Fortsetzen nach App-Neustart behalten den Stopp. Ohne Netz bleibt die alte Route, Wiederholung frühestens nach 8 s.
+- „Ankunft senden“ nennt das Ziel; Zeit = Ankunft am Stopp + 5 Min Pause (Annahme) + geschätzte zweite Etappe (ohne Verkehr). Oben im Navi zeigt die Ankunft den Stopp („Stopp · …“).
+- Grenzen: nur ein Stopp; Stopp wird in der Suche gewählt (nicht per Kartenpunkt); Etappe 2 wird erst am Stopp mit aktuellem Verkehr gerechnet.
+- Test `t_zwischenstopp.cjs`. Version unverändert.
+- Im Auto prüfen: Stopp in der Vorschau setzen, losfahren, am Stopp ankommen (Ansage + Weiterfahrt), „Ankunft senden“, Flugmodus beim Wechsel zur zweiten Etappe.
 ## 24.12.2026 · F8 „Wenig sprechen“ (Marco: „sollte eigentlich schon drin sein“)
 - Befund: Gab es schon. Live und Testversion haben im Seitenmenü während der Navigation die Wahl Lautlos / Wichtige / Alle (`set.vol`). Wichtig war: Jetzt abbiegen, Blitzer, Wetter, Verkehrswarnung, Test. Es fehlte in den Einstellungen und „Neue Route“ war nicht wichtig.
 - Neu: Einstellung „Umfang der Ansagen“ (Alle / Wenig sprechen), mit Erklärung; „Neue Route“ zählt jetzt als wichtig. Vorankündigung 150 m, Spurhinweise, Start/Ziel entfallen weiter.
