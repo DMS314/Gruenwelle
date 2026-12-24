@@ -257,3 +257,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 24.12.2026 · Navigation: Spuranzeige ohne OSM-Kennzeichnung, Simulationsleiste frei
 - Prager Straße: PR #147 griff nicht (keine Spur-Tags in OSM). Neu `rightStraight`: im Automodus fällt die äußerste reine Geradeaus-Spur weg, wenn links daneben eine Spur mit Rechtspfeil liegt (min. 3 Spuren, Lage der Radspur laut Luftbild). Empfehlung/„Danach n Spuren“ nutzen die verbleibenden Spuren. Radmodus unverändert. Test `t_radspur.cjs`.
 - Simulationsleiste in der Navigation unten links über dem Panel statt oben rechts, damit Fahrzeug und Ampel auf der Karte frei bleiben. Test `t_simleiste.cjs`.
+
+## 24.12.2026 · Navigation: Spurregel auch ohne passende OSM-Daten
+- Marco 24.12. 17:50 (Prager Straße, vier Router-Spuren): die Regel `rightStraight` griff nicht, weil sie nur mit einem OSM-Profil gleicher Spurzahl lief. Jetzt gilt sie immer im Automodus, auch bei abweichender Spurzahl oder fehlendem Profil; OSM-Tags (nc) haben weiter Vorrang. Test `t_radspur.cjs`.
