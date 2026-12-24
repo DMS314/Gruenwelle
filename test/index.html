@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 51';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 52';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -2439,6 +2439,15 @@ function motorUpdate(){const el=$('motor');if(!el)return;const now=Date.now()/10
  if(L&&(!MOTL||MOTL.k!==L.k)){tripEv('motor','an',L.lf,MOTR?MOTR.stand:null,L.k);announce('motor','Gleich Grün',0)}
  MOTL=L;el.textContent=L?'Gleich Grün · Motor an':'';el.classList.toggle('on',!!L)}
 function render(){MOTR=null;renderCore();motorUpdate();dispLog()}
+// Wann das Ampelfeld erscheint (24.12.2026, Marco: „erscheint viel zu früh“, Simulation Breslauer Str.: 440 m voraus, nach einem Rechtsabbiegen, nur Spanne):
+// Ohne Tempo-Empfehlung (Spanne, gelernt, unbekannt) erst ab max(150 m, 15 s Fahrt), mit verlässlicher Stadt-Prognose und Tempo-Empfehlung wie bisher bis 500 m.
+// Liegt noch ein Abbiegen vor der Ampel, erscheint sie erst nach dem Abbiegen, außer sie folgt ≤ 100 m danach; mit Empfehlung dann ab max(200 m, 20 s).
+// Nur für die Anzeige: Annäherung, Lernen und Fahrtprotokoll laufen unverändert weiter. Km/h-Werte (30 / 50): ohne Empfehlung 150 / 208 m, mit Empfehlung nach Abbiegen 200 / 278 m.
+const AMP_SICHT={frei:150,sek:15,mitTurn:200,sekTurn:20,nahTurn:100};
+function ampelSichtbar(dRaw,vv,adv,turn){const w=Math.max(vv,8.3);   // turn: null = kein Abbiegen davor, sonst {noch:true/false (liegt vor uns), gap: Abstand Abbiegen → Ampel in m}
+ if(turn&&turn.noch&&turn.gap>AMP_SICHT.nahTurn)return false;
+ const lim=adv?(turn?Math.max(AMP_SICHT.mitTurn,w*AMP_SICHT.sekTurn):500):Math.max(AMP_SICHT.frei,w*AMP_SICHT.sek);return dRaw<=lim}
+function turnVorAmpel(rs){if(!NAV||!NAV.steps||rs==null)return null;const st=NAV.steps.find(x=>x.s>NAV.s+3&&x.s<rs-3&&x.st&&x.st.maneuver&&!/^(arrive|depart|continue|new name)$/.test(x.st.maneuver.type)&&x.st.maneuver.modifier!=='straight');return st?{noch:true,gap:rs-st.s}:null}
 function renderCore(){
  const now=Date.now()/1000,kmh=Math.round(v*3.6),max=Math.max(effLim()+10,30);
  $('spd').textContent=kmh;$('tMax').textContent=max+' km/h';$('ndl').style.left=Math.min(100,kmh/max*100)+'%';
@@ -2447,6 +2456,8 @@ function renderCore(){
  if(!tgt||!tgt.s){$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
  const dRaw=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s),dOff=lineOff(tgt.key),d=Math.max(0,dRaw-dOff),mL=fitTurn(tgt.key,now,tgt.sep),m0=(appr&&appr.id===tgt.s.id&&(cityModelH(appr,now)||ownModel(appr,now,mL)))||mL;lastTgt=tgt.s.id;if(tgtId!==tgt.s.id){tgtId=tgt.s.id;updateSigs()}
  const m=(m0.offN||m0.unkN)&&appr&&appr.id===tgt.s.id&&cityOn(appr,now)?{...m0,offN:false,unkN:false,irrN:true}:m0;
+ if(NAV&&!(appr&&appr.id===tgt.s.id&&(appr.stopT||dRaw<80))){let adv=false;try{adv=!!(m.ok&&m.city&&!m.cspan&&canAdvise(m))}catch(e){}
+  if(!ampelSichtbar(dRaw,v,adv,turnVorAmpel(tgt.rs))){$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Gute Fahrt';$('hint').textContent='Die nächste Ampel erscheint rechtzeitig';$('src').textContent='';$('band').style.width='0';return}}
  const waiting=appr&&appr.id===tgt.s.id&&appr.stopT&&!appr.departT&&dRaw<60&&!appr.past;
  // Wartezeit-Spanne (Weg A): beim Warten „meist noch x–y s“, sonst „falls Rot: meist x–y s warten“; nur wo keine Stadt-Sekunden angezeigt werden
  const wz=m.offN||(m.ok&&m.city&&!m.cspan)?null:waitSpan(tgt.key,now,waiting?Math.max(0,now-appr.stopT):0);
