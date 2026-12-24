@@ -55,8 +55,8 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 
 ## F. Neue Funktionen (Agent „Neue Funktionen“)
 - [x] F1 (24.12., Testversion) „Mein Auto“: Parkplatz nach der Fahrt merken.
-- [ ] F2 Ankunftszeit per Teilen-Menü senden („Ich bin um 17:42 da“), nur Text, ohne Standort.
-- [ ] F3 Pendler-Schnellziele: Zuhause/Arbeit oben auf der Startseite mit aktueller Fahrzeit.
+- [x] F2 (24.12., Testversion) Ankunftszeit per Teilen-Menü senden („Ich bin um 17:42 da“), nur Text, ohne Standort.
+- [x] F3 (24.12., Testversion) Pendler-Schnellziele: Zuhause/Arbeit oben auf der Startseite mit aktueller Fahrzeit.
 - [M] F4 Spritpreise (Tankerkönig, braucht Schlüssel/Supabase) – nur mit Marco.
 
 ## E. Später, nur mit Marco

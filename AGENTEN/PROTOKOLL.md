@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · F2 Ankunft senden + F3 Schnellziele Zuhause/Arbeit (Agent Neue Funktionen)
+- F2: Im Navi-Menü neuer Knopf „Ankunft senden“: Teilen-Menü mit „Ich bin voraussichtlich um 17:42 Uhr bei <Ziel>. (Grünwelle)“. Nur Text, nie Standort oder Route; ohne Teilen-Menü wird kopiert. Uhrzeit wie in der Anzeige (inkl. Stauzuschlag).
+- F3: Gespeicherte Orte, die „Zuhause“ oder „Arbeit“ (auch Büro, Home, zu Hause) heißen, erscheinen als Schnellziele auf der Startseite mit ungefährer Fahrzeit (OSRM, ohne Verkehrslage, ab letzter Position). Tipp startet die Fahrt und zeigt die Routen, sobald GPS da ist. Name ändern per ✎ in der Suche.
+- Tests `t_eta_teilen.cjs`, `t_schnellziele.cjs`. Nur Testversion, Version unverändert, keine Supabase-Änderung.
+- Im Auto prüfen: „Ankunft senden“ in WhatsApp/Nachrichten; Startseite mit umbenanntem Ort: Fahrzeit plausibel, Tipp startet Fahrt + Routenwahl.
 ## 24.12.2026 · [AMP] Auswertung Spannenbreite und „Eher Grün“ (A14/A15, ohne Codeänderung)
 - Grundlage: alle Fahrtprotokolle mit `wartezeit`/`chance` (18.12.–24.12., 5 Fahrten). Echte Halte mit Spanne: 9, davon 8 getroffen (Rückfall „Erfahrung aus allen Ampeln“ 5/6, eigene Halte ≥ 6: 3/3). Echte Wartezeiten (13 Halte): Median 25 s, 80 %-Quantil rund 45–58 s. Der Rückfall 5–60 s liegt damit richtig; breiter (5–90/125 s) wird es nur bei Gruppen mit stark schwankenden Halten.
 - „Eher Grün“ (55–75 %): 4 von 9 ohne Halt (44 %), „Meist Grün“ 85–90 %: 13 von 14. Bei n = 9 nicht signifikant (erwartet etwa 6 von 9), also kein belegter Eingriff. Beobachten, ab etwa 20 Fällen neu rechnen.
