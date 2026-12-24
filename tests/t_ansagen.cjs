@@ -8,8 +8,8 @@ let v=0,said=[];
 const announce=(k,t)=>said.push([k,t,cur]),panOf=()=>0,lf=t=>t,inDist=d=>'In '+Math.round(d)+' m',farText=st=>st.text;let cur=0;
 const mkStep=(s0,text,type='turn')=>({s:s0,text,st:{maneuver:{type,modifier:'right'}},said:{}});
 const drive=(steps,kmh,total)=>{said=[];const R={s:0,steps:[{s:0,text:'Start',st:{maneuver:{type:'depart'}},said:{}},...steps,mkStep(total,'Ziel','arrive')]};v=kmh/3.6;
- const f=new Function('R','v','announce','panOf','lf','inDist','farText','renderNav',block+';return R');
- for(let t=0;t<total/v+5;t++){R.s=Math.min(total,t*v);cur=R.s;f(R,v,announce,panOf,lf,inDist,farText,()=>{})}return said};
+ const f=new Function('R','v','announce','panOf','lf','inDist','farText','renderNav','piperWarm',block+';return R');
+ for(let t=0;t<total/v+5;t++){R.s=Math.min(total,t*v);cur=R.s;f(R,v,announce,panOf,lf,inDist,farText,()=>{},()=>{})}return said};
 for(const kmh of [10,30,50,90,130]){
  const S=[mkStep(1000,'rechts'),mkStep(2500,'links')],r=drive(S,kmh,3500);
  const near=r.filter(x=>x[0]==='near'),far=r.filter(x=>x[0]==='far');

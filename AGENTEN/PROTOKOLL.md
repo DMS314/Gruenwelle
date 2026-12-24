@@ -1,6 +1,13 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Natürliche Stimme „Ramona“ (Piper) auf dem Gerät (Bereichs-Agent Navigation, Marco: „Starte Weg 2“, Hörprobe → Ramona)
+- Einstellungen › Stimme: „Natürliche Stimme laden (92 MB)“ → lädt einmal (am besten WLAN), danach an/aus. Sie läuft ohne Netz, kostenlos, ohne Server und Konto. Bis sie bereit ist oder bei einem Fehler spricht weiter die Systemstimme. „Probe“, Tempo und alle Ansagen nutzen sie.
+- Technik: Web Worker `stimme/worker.js` (Piper-Phonemisierer mit eSpeak NG + ONNX Runtime Web, WebAssembly). Dateien (Modell 61 MB, Phonemisierer 18 MB, ONNX-Wasm 10 MB) liegen im Zweig `agent/stimme-daten` (gebaut mit `tools/stimme_bauen.py`) und im Zwischenspeicher `gw-stimme-v2`. Gesprochene Sätze werden gemerkt, das „Jetzt …“ der nächsten Abbiegung wird bei der Vorankündigung vorbereitet (Erzeugen dauert ~1 s).
+- Geprüft: echter Chromium-Worker erzeugt Sprache aus dem Modell (3,6 s Audio in ~1 s), App-Ablauf mit Attrappen-Worker (`tests/browser/t_piper.js`). Nicht geprüft: Klang und Geschwindigkeit auf dem iPhone, Stummschalter (Ton läuft über Web Audio, `audioSession=playback`), Speicherverbrauch.
+- OFFEN VOR LIVE (Marco): Lizenz. eSpeak NG ist GPL-3 (steckt im Phonemisierer, getrennt als Wasm im Worker geladen); Stimme „Ramona“ stammt aus dem M-AILABS-Datensatz (Lizenz siehe Quelle). Quellenvermerk steht in „Quellen und Lizenzen“, LIZENZ.txt im Datenzweig. Vor der Übernahme nach main bitte rechtlich einordnen (zusammen mit Impressum/Datenschutz).
+- Im Auto/iPhone prüfen: Laden im WLAN, dann Probe, Fahrt mit Ansagen, Flugmodus, Stummschalter, Hörbarkeit.
+
 ## 24.12.2026 · Positionssymbole im Comic-Stil mit Farben (Funktions-Agent, Marco: „folgen nicht dem Comic Style und alle sind gelb“)
 - Neu gezeichnet: dicke dunkle Kontur, flache Farben, weiße Glanzkante, weißer Aufkleber-Rand (auch am Tag). Jedes Fahrzeug hat eine eigene Standardfarbe: Pfeil gelb, Auto rot, Sportwagen blau, Bus grün, Lastwagen orange, Motorrad violett, Fahrrad türkis.
 - Einstellungen › Verkehr: Farbwahl (Regenbogen = je Fahrzeug eigene Farbe, sonst Gelb/Rot/Blau/Grün/Orange/Violett/Pink), `set.carCol`.
