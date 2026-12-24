@@ -1,6 +1,13 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · [AMP] Zebrastreifen-Halt wurde in Leipzig nie erkannt (Prager/Naunhofer, Fahrt 11:13)
+- Befund: Marco hielt dort 50 s an der Rechtsabbiegespur mit Zebrastreifen. Die App wertete das als Rechtsabbieger-Halt der Ampel (Ergebnis „grünpfeil“), nicht als „Zebra“. Gleiche Ecke wie am 05.12. (PR #46, E: Halte ≤ 30 m am Zebrastreifen nicht lernen; Marco bestätigte am 06.12., dass der Zebrastreifen in OSM steht).
+- Ursache: Die Zebrastreifen (CROSS) wurden nur für Routen außerhalb der Leipzig-Datei geladen, in Leipzig also nie. Regel E lief hier nie.
+- Fix: `loadRouteCrossings` lädt die Zebrastreifen (highway=crossing, nicht Ampelübergänge) im Umkreis von 30 m der Route immer. Test `tests/browser/t_zebra.js`; 28 Tests und 21 Browser-Tests grün.
+- Offen: Die Rechtsabbieger-Ampel 2756398146 wird dort weiter angezeigt (Stadt führt eine Rechtsabbieger-Gruppe 1557003 mit Haltelinie); ob die freie Abbiegespur signalgesteuert ist, steht nicht fest. Nicht geändert.
+- Im Auto prüfen: Halt am Zebrastreifen an Prager/Naunhofer: im Fahrtprotokoll erscheint „zebra“ statt „grünpfeil“, nichts wird gelernt.
+
 ## 24.12.2026 · F5 „Gleich Grün · Motor an“ (Wunsch Marco, Agent Neue Funktionen)
 - Marco: Start-Stopp schaltet den Motor im Stand selbst aus → keine „Motor aus“-Empfehlung, nur der Hinweis vor Grün. Kein Mindestwert nötig.
 - Blaue Pille „Gleich Grün · Motor an“ (plus kurzer Ton) erscheint nur, wenn: du an der Haltelinie wartest (mind. 5 s Stand), die Ampel Rot ist, die Restzeit aus der Stadt-Prognose als Sekunden gezeigt wird (nicht Tendenz/gelernt/Spanne) und noch höchstens 5 s fehlen. Bei breiter Zeitspanne (unregelmäßige Ampel) nie, damit kein sicheres Grün vorgetäuscht wird. Verschwindet beim Losfahren. Schalter in den Einstellungen („Gleich Grün“ im Stand, Standard aus, Marco: optional). Fahrtprotokoll: Ereignis `motor`.
