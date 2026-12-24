@@ -136,6 +136,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 .start .bar .btn.big{min-height:52px}.start #goSim{min-height:44px;font-size:16px}
 .start details{margin:0 0 6px}.start summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0;min-height:32px}
 .start details ul{margin-top:6px}
+.start .quick{display:flex;gap:8px;margin:0 0 8px}.start .quick:empty{display:none}.start .quick button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;line-height:1.2}.start .quick small{font-size:13px;color:var(--mute);font-weight:500}
 .start .safe{margin:10px 0 8px;padding:10px 12px;font-size:14px;line-height:1.35}
 .safe{background:color-mix(in srgb,var(--amber) 18%,transparent);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);background:#152027;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:1100;width:max-content;max-width:calc(100vw - 32px);text-align:center;box-sizing:border-box}
@@ -639,6 +640,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <details><summary>Mehr zur App</summary>
  <ul>
    <li><b>Ampelzeiten:</b> Die App lernt die Schaltzeiten aus Fahrten: wo angehalten wird, wann es weitergeht und wo man bei Grün durchkommt. Zusätzlich nutzt sie die Ampelprognose der Stadt Leipzig (Mobilithek), die jede Minute für viele Ampeln neu kommt. Die Trefferquote siehst du in den Einstellungen.</li>
+   <li><b>Zuhause und Arbeit:</b> Heißt ein gespeicherter Ort „Zuhause“ oder „Arbeit“ (Name ändern mit ✎ in der Suche), steht er hier oben als Schnellziel mit ungefährer Fahrzeit ohne aktuelle Verkehrslage.</li>
    <li><b>Alles sind Schätzungen.</b> Die echte Ampel hat immer Vorrang. Ampeln schalten je nach Tageszeit und Verkehr unterschiedlich, und nachts sind manche aus.</li>
    <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
    <li><b>Unterwegs:</b> Straßenbahnen nach Fahrplan, Wetterwarnungen, Verkehrsmeldungen und Meldungen anderer Nutzer. Blitzer sind standardmäßig aus.</li>
@@ -647,6 +649,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <li><b>Sicherheit:</b> Die Empfehlung ist nie ein Grund, schneller als erlaubt oder unaufmerksam zu fahren. Am besten testet ein Beifahrer.</li>
  </ul>
  </details>
+ <div class="quick" id="quick"></div>
  <div class="safe"><b>Sicherheit:</b> Handy in die Halterung, alles vor der Fahrt einstellen, beim Fahren nicht tippen. Nie schneller als erlaubt.</div>
  <p class="small" style="margin:0" id="startInfo"></p>
 </div></div>
@@ -3120,7 +3123,7 @@ $('searchBtn').onclick=()=>{$('q').value='';renderRecent();$('searchSheet').clas
 $('q').oninput=()=>{clearTimeout(qt);const q=$('q').value.trim();if(q.length<3){renderRecent();return}qt=setTimeout(()=>search(q),350)};
 $('q').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(qt);const q=$('q').value.trim();if(q.length>=2)search(q)}};
 // ---------- Gespeicherte Orte ----------
-let FAV=LS.get('gw_fav',[]);const saveFav=()=>{LS.set('gw_fav',FAV);drawFavs()};
+let FAV=LS.get('gw_fav',[]);const saveFav=()=>{LS.set('gw_fav',FAV);drawFavs();try{renderQuick()}catch(e){}};
 function drawFavs(){src('favs',{type:'FeatureCollection',features:FAV.map(f=>({type:'Feature',geometry:{type:'Point',coordinates:[f.lon,f.lat]},properties:{id:f.id}}))})}
 const nowTxt=()=>new Date(Date.now()).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 async function revGeo(lat,lon){try{const r=await tfetch(`https://photon.komoot.io/reverse?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&lang=de&limit=1`,{},8000);const j=await r.json();const p=(j.features&&j.features[0]||{}).properties||{};
@@ -3554,6 +3557,17 @@ async function goFS(){if(isStandalone())return;
 $('fsBtn').onclick=goFS;$('fsSet').onclick=goFS;document.addEventListener('fullscreenchange',fsState);
 async function keepAwake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&watch!=null)keepAwake()});
+// Schnellziele Zuhause/Arbeit (24.12.2026, neue Funktion): gespeicherte Orte mit passendem Namen stehen auf der Startseite, Tipp startet die Fahrt und zeigt die Routen.
+const QUICK_RE=[[/^\s*(zuhause|zu hause|daheim|home)\b/i,'Zuhause'],[/^\s*(arbeit|büro|work|job)\b/i,'Arbeit']];
+const quickPick=favs=>QUICK_RE.map(([re,l])=>{const f=(favs||[]).find(x=>!x.car&&re.test(x.name||''));return f?{l,f}:null}).filter(Boolean);
+const QT={};
+async function quickTime(f){const k=f.id;if(QT[k]&&Date.now()-QT[k].t<10*60e3)return QT[k].s;const o=cur||LS.get('gw_lastpos',null);if(!o)return null;
+ try{const r=await tfetch(`https://routing.openstreetmap.de/routed-car/route/v1/driving/${o.lon},${o.lat};${f.lon},${f.lat}?overview=false`,{},8000),j=await r.json();const s=j&&j.routes&&j.routes[0]&&j.routes[0].duration;if(s>0){QT[k]={t:Date.now(),s};return s}}catch(e){}return null}
+function renderQuick(){const el=$('quick');if(!el)return;const L=quickPick(FAV);el.innerHTML=L.map(q=>`<button class="btn" data-q="${q.f.id}"><b>${q.l}</b><small id="qt${q.f.id}">${esc(q.f.name===q.l?'':q.f.name)}</small></button>`).join('');
+ L.forEach(q=>quickTime(q.f).then(s=>{const e=$('qt'+q.f.id);if(e&&s)e.textContent='ca. '+fmtDur(s)+' ohne Stau'}))}
+function quickGo(id){const f=FAV.find(x=>x.id==id);if(!f)return;if(watch==null&&!SIM.on)$('go').onclick();let n=0;const iv=setInterval(()=>{if(cur){clearInterval(iv);preview({name:f.name,sub:f.sub,lat:f.lat,lon:f.lon})}else if(++n>90)clearInterval(iv)},1000)}
+$('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)quickGo(b.dataset.q)};
+renderQuick();
 $('go').onclick=()=>{if(!('geolocation' in navigator)){$('startInfo').textContent='Dieses Gerät bietet kein GPS im Browser.';return}
  if(location.protocol!=='https:'&&location.hostname!=='localhost'){$('startInfo').textContent='GPS braucht eine https-Adresse. Bitte die App über https öffnen.'}
 cur=null;prev=null;lastMove=null;v=0;fixSeek=Date.now();fixLock=false;accShow();SM.on=false;SM.s=null;try{me.remove()}catch(e){}meOn=false;
