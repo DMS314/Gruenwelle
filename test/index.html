@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 61';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 62';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -282,7 +282,7 @@ input[type=search]{width:100%;font:inherit;font-size:17px;border:1px solid var(-
 .rcard .r2{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.35}.rcard .r2 .w{color:var(--rw);display:block;font-size:15px;font-weight:600;margin-top:2px}.rcard .r2 .w.g{color:var(--rg)}.rcard .r2 .w.r{color:var(--rr)}
 .rcard{--rg:light-dark(#2b7a3d,#69db7c);--rr:light-dark(#c92a2a,#ff8787);--rw:light-dark(#b04a00,#ffa94d)}
 .rlist{max-height:40vh;max-height:40dvh;overflow-y:auto}
-#prevSheet .rcard{padding:8px 12px}#prevSheet .rcard[aria-pressed=true]{padding:7px 11px}#prevSheet .rcard .r1 b{font-size:18px}
+#prevSheet{padding-top:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}#prevSheet h2{font-size:20px;margin:0 0 2px}#prevSheet .btn.big{min-height:46px;font-size:17px}#prevSheet .rlist{max-height:30vh;max-height:30dvh;margin:4px 0 6px}#prevSheet .rcard .via{display:block;font-size:13px;color:var(--ink);font-weight:600;margin-top:2px}#prevSheet .rcard{padding:8px 12px}#prevSheet .rcard[aria-pressed=true]{padding:7px 11px}#prevSheet .rcard .r1 b{font-size:18px}
 textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)}
 
 /* Fahrpanel neu (14.12.2026, Wunsch Nutzer): größere Schrift, Tempolimit als eigenes Schild über dem Panel (getrennt von der
@@ -525,8 +525,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <div class="rlist" id="pvRoutes"></div>
  <p class="small" id="pvLearn"></p>
  <div class="row"><button class="btn pri big" id="pvGo" style="flex:1">Los</button><button class="btn big" id="pvSim" style="flex:none;width:auto;padding:0 16px">Simulieren</button></div>
- <button class="btn big" id="pvVia" style="margin-top:8px">+ Zwischenstopp</button>
- <button class="btn big" id="pvCancel" style="margin-top:8px">Abbrechen</button></div>
+ <div class="row" style="margin-top:8px"><button class="btn big" id="pvVia" style="flex:1">+ Zwischenstopp</button><button class="btn big" id="pvCancel" style="flex:none;width:auto;padding:0 18px">Abbrechen</button></div></div>
 
 <div class="sheet" id="workSheet"><div class="shx"><h2 id="wkT">Baustelle</h2><button class="ibtn" data-close aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><p class="small" id="wkS"></p><div id="wkD" style="font-size:15px;line-height:1.45"></div><p class="small" id="wkSrc" style="margin-top:10px"></p><button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
@@ -2984,11 +2983,15 @@ function renderPreview(){const R=PREVIEW;if(!R)return;const L=incidents();const 
   const tr=m.tf==null?'':m.fcl?`<span class="w r">Sperrung laut TomTom${m.fclN&&m.fclN.length?' bei '+esc(m.fclN.join(', ')):''} (+${10*m.fcl} Min geschätzt)${m.tfT>=60?` · Verkehr +${Math.round(m.tfT/60)} Min`:''}${x.stau?' · umfährt Stau':''}</span>`:m.tf>=60?`<span class="w${m.jams?' r':''}">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w g">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
   const um=x.clUm&&!m.fcl?`<span class="w g">umfährt Sperrung</span>`:'';
   return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span>${bdKrit(x.best,PVR.length,PVC).map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
-   <div class="r2">${esc(r2)}${tr}${um}${m.block.length?`<span class="w r">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
+   <div class="r2">${viaTxt(x)?`<span class="via">${esc(viaTxt(x))}</span>`:''}${esc(r2)}${tr}${um}${m.block.length?`<span class="w r">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
  const n=R.m?R.m.learned:0;
  $('pvLearn').textContent=loading?'Ampeln entlang der Routen werden geladen …':R.onRoute&&R.onRoute.length?`${n} von ${R.onRoute.length} Ampeln mit gelernten Schaltzeiten. Die übrigen lernt die App auf dieser Fahrt mit.`:'Keine Ampeln auf dieser Route gefunden.';
  drawAlts()}
-function drawAlts(){src('alts',{type:'FeatureCollection',features:PVR.map((x,i)=>x===PREVIEW?null:{type:'Feature',geometry:{type:'LineString',coordinates:x.ll.map(c=>[c[1],c[0]])},properties:{i}}).filter(Boolean)});if(PREVIEW)drawRoute(PREVIEW)}
+// „über Torgauer Straße, Rostocker Straße“: die zwei Straßen mit der längsten Strecke auf der Route, in Fahrtreihenfolge
+function viaTxt(R){const st=R.steps||[],A=new Map();st.forEach((x,i)=>{const n=x.st&&x.st.name,d=x.st&&x.st.distance;if(n&&d)A.set(n,{d:(A.get(n)?A.get(n).d:0)+d,i:A.get(n)?A.get(n).i:i})});
+ const top=[...A.entries()].sort((a,b)=>b[1].d-a[1].d).slice(0,2).filter(e=>e[1].d>=800).sort((a,b)=>a[1].i-b[1].i).map(e=>e[0]);return top.length?'über '+top.join(', '):''}
+let PVN=0;
+function drawAlts(){if(PVR.length!==PVN&&$('prevSheet').classList.contains('on')){PVN=PVR.length;setTimeout(fitPreview,350)}src('alts',{type:'FeatureCollection',features:PVR.map((x,i)=>x===PREVIEW?null:{type:'Feature',geometry:{type:'LineString',coordinates:x.ll.map(c=>[c[1],c[0]])},properties:{i}}).filter(Boolean)});if(PREVIEW)drawRoute(PREVIEW)}
 function pickRoute(i,byCrit){const R=PVR[i];if(!R)return;PREVIEW=R;if(!byCrit)PVman=true;if(!byCrit){const k=R.best[0];PVC=R.best.includes(PVC)?PVC:(k||'')}renderPreview()}
 function pickCrit(k){PVC=k;const best=rankRoutes(PVR,incidents());if(best[k])pickRoute(PVR.indexOf(best[k]),true);else renderPreview()}
 $('pvCrit').onclick=e=>{const b=e.target.closest('[data-pcrit]');if(b)pickCrit(b.dataset.pcrit)};
@@ -3020,7 +3023,7 @@ async function flowPreview(a,b,hd){if(!flowOn()||!PVR.length)return;const my=PVR
  const best=rankRoutes(PVR,incidents());if(!PVman&&best[PVC])PREVIEW=best[PVC];
  tripEv('routesVerkehr',PVR.map(R=>[R.src,Math.round(R.duration),R.ft?Math.round(R.ft.extra):null,R.ft?R.ft.jams.length:null,R.stau?1:R.clUm?2:0,R.best.join('+'),R.ft?R.ft.cl:null,R.tCity]));renderPreview()}
 // alle Vorschläge oberhalb des Auswahlfensters zeigen
-function fitPreview(){if(!PVR.length)return;const la=PVR.flatMap(R=>R.ll.map(c=>c[0])),lo=PVR.flatMap(R=>R.ll.map(c=>c[1])),H=$('map').clientHeight,sh=Math.min(H*.7,$('prevSheet').offsetHeight||0);
+function fitPreview(){if(!PVR.length)return;const la=PVR.flatMap(R=>R.ll.map(c=>c[0])),lo=PVR.flatMap(R=>R.ll.map(c=>c[1])),H=$('map').clientHeight,sh=Math.min(H*.5,$('prevSheet').offsetHeight||0);
  map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:{top:Math.min(90,H*.1),bottom:Math.max(60,sh+20),left:30,right:30},bearing:0,pitch:0,duration:700})}
 $('pvGo').onclick=()=>{if(!PREVIEW)return;PREVIEW.final=PVD&&PVD.via?PVD.dest:null;PREVIEW.fin2=null;startNav(PREVIEW,PREVIEW.best.includes(PVC)?PVC:(PREVIEW.best[0]||rcrit()));if(NAV&&NAV.final)viaLeg2(NAV)};
 let navT0=0,navFrom=null,navKm0=0;
