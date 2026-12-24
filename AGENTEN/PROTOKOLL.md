@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · B4 Sprachansagen-Zeitpunkte (Bereichs-Agent Navigation)
+- Neuer Test `t_ansagen.cjs` auf erfundener Strecke (keine echten Orte) bei 10, 30, 50, 90, 130 km/h: je Abbiegung genau eine „Jetzt“-Ansage ≥ 3 s vor der Abbiegung (33 m bei 10–30 km/h, 56 m bei 50, 100 m bei 90, ~125 m bei 130), Vorankündigung höchstens einmal, zwei Abbiegungen 120 m hintereinander bekommen beide „Jetzt“, Ziel ohne „Jetzt“. Kein Fehler gefunden, App-Code unverändert.
+## 24.12.2026 · A14 Gelerntes nie als Sekunden ([AMP], Marco: „Lass die Regel wieder gelten“)
+- Gelernte Phasen ohne Stadt- oder Servertakt zeigten „ca. Grün in x s“. Jetzt nur noch Tendenz („Wechselt bald“, „Voraussichtlich Grün/Rot“) wie in Anzeigeregel A vom 10.12. Legendentext angepasst. Test `t_gelernt_ohne_sek.cjs`.
+- Im Auto prüfen: an Ampeln mit nur eigenem Lernen steht keine Sekundenzahl mehr im Ampelfeld.
 ## 24.12.2026 · A14 abgeschlossen: gelernte Sekunden bleiben sichtbar ([AMP], Marco 08:55)
 - Marco: Gelernte Zeiten wie „ca. Grün in x s · aus Fahrten gelernt“ dürfen sichtbar bleiben. Die kurz zuvor gebaute Einschränkung (PR #114) ist zurückgenommen, Anzeige wie vorher. Gilt als Ausnahme von Anzeigeregel A (nur für gelernte Sekunden ohne Stadt-/Servertakt).
 - Messen: in künftigen Fahrtprotokollen zählen, wie oft diese Sekundenwerte stimmen (Abweichung beim Grünbeginn); bisher 3 von 3 (23.12.).
