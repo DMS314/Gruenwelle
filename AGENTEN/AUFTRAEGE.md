@@ -34,7 +34,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 
 ## C. Design
 - [x] C1 (24.12., App unverändert) Bestandsaufnahme: Screens (Start, Karte, Navi, Einstellungen, Rückfragen, Ampelkarte) auf iPhone SE/15/Max, Tag und Nacht, Liste der Schwächen (Abschneiden, Kontrast, Touch-Ziele < 44 px, Schriftgrößen).
-- [x] C1a (24.12., nur Testversion) Klare Fehler aus C1 ohne neuen Look:
+- [x] C1a (24.12., live · 3) Klare Fehler aus C1 ohne neuen Look:
   - Stau-Karte und Meldungsfrage (`.alert`): Text in schmaler Spalte (SE 54 px, neun Zeilen, unter dem Knopf) → Knöpfe unter den Text.
   - iPhone SE: Menü und Menü-Griff bei Navigation mit Spurempfehlung hinter dem Ampelfeld, Lautstärke nicht erreichbar.
   - Bahnzeile (`#trH .th`): Ziel abgeschnitten, sobald „Ampel in … m“ dabeisteht.
