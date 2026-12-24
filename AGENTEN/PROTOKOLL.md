@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · C1b Nachtrag: Annäherung wieder über die ganze Navi-Karte [DES]
+- Marco: Anzeige soll die ganze Karte füllen. Jetzt gleichmäßige Füllung (24 %, letzte 60 m 38 %) statt Verlauf mit Pfeil, dazu der kräftige Balken unten; Nebentext dunkler (nachts heller).
+- Test `t_design2412b.cjs` rechnet den Kontrast nach (mindestens 4,5:1, Tag und Nacht).
+- Im Auto prüfen: ist die Füllung beim kurzen Hinsehen erkennbar?
+
 ## 24.12.2026 · B4 Sprachansagen-Zeitpunkte (Bereichs-Agent Navigation)
 - Neuer Test `t_ansagen.cjs` auf erfundener Strecke (keine echten Orte) bei 10, 30, 50, 90, 130 km/h: je Abbiegung genau eine „Jetzt“-Ansage ≥ 3 s vor der Abbiegung (33 m bei 10–30 km/h, 56 m bei 50, 100 m bei 90, ~125 m bei 130), Vorankündigung höchstens einmal, zwei Abbiegungen 120 m hintereinander bekommen beide „Jetzt“, Ziel ohne „Jetzt“. Kein Fehler gefunden, App-Code unverändert.
 ## 24.12.2026 · A14 Gelerntes nie als Sekunden ([AMP], Marco: „Lass die Regel wieder gelten“)
