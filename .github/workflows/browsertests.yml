@@ -1,0 +1,25 @@
+name: Browser-Tests
+# Echte Browser (Chromium) für die älteren Ablauf-Tests in tests/browser/. Läuft bei jedem PR; die schnellen Tests im Workflow „Tests“ bleiben davon unberührt.
+on:
+  pull_request:
+    branches: [main, entwicklung]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsertests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser/alle.mjs

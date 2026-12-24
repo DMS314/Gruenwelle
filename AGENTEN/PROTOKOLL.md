@@ -5,6 +5,11 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Marco: Anzeige soll die ganze Karte füllen. Jetzt gleichmäßige Füllung (24 %, letzte 60 m 38 %) statt Verlauf mit Pfeil, dazu der kräftige Balken unten; Nebentext dunkler (nachts heller).
 - Test `t_design2412b.cjs` rechnet den Kontrast nach (mindestens 4,5:1, Tag und Nacht).
 - Im Auto prüfen: ist die Füllung beim kurzen Hinsehen erkennbar?
+## 24.12.2026 · B1 Startzeit, A2 alte Browser-Tests (Bereichs-Agent Debugging/Optimierung)
+- B1 gemessen (390×844, lokal): Seite lädt in ~0,4 s, JS-Heap 10 MB. Übertragen werden gezippt ca. 170 kB (index.html) + ca. 300 kB (Karte); daten: signals 37, roadworks 13, closures 9 kB gezippt. Also kein Engpass. Kleine Verbesserung: die zwei Hauptschriften werden vorab geladen (spart eine Wartezeit beim ersten Text). `arr.png`, `arr_full.png`, `nav.png` (250 kB) liegen im Repo, werden aber nirgends geladen (nur Altlast, nichts gelöscht).
+- A2: 45 alte Browser-Tests gegen den heutigen Stand gelaufen: 13 grün (jetzt `tests/browser/`, eigener Workflow), 12 mit Fehlschlägen, 20 brechen vor dem Test ab. Einordnung in der Auftragsliste (A2).
+- Im Auto prüfen: nichts Neues; Schrift erscheint beim Start einen Tick früher.
+
 
 ## 24.12.2026 · B4 Sprachansagen-Zeitpunkte (Bereichs-Agent Navigation)
 - Neuer Test `t_ansagen.cjs` auf erfundener Strecke (keine echten Orte) bei 10, 30, 50, 90, 130 km/h: je Abbiegung genau eine „Jetzt“-Ansage ≥ 3 s vor der Abbiegung (33 m bei 10–30 km/h, 56 m bei 50, 100 m bei 90, ~125 m bei 130), Vorankündigung höchstens einmal, zwei Abbiegungen 120 m hintereinander bekommen beide „Jetzt“, Ziel ohne „Jetzt“. Kein Fehler gefunden, App-Code unverändert.

@@ -6,7 +6,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 
 ## A. Fehler und Stabilität (zuerst)
 - [x] A1 (24.12.) Tests als Prüfung: Workflow, der bei jedem PR alle `tests/t_*.cjs`/`.mjs` ausführt und rot meldet. (Voraussetzung für alles Weitere.)
-- [ ] A2 [OPT] Bestandsprüfung: Die 12 Tests im Repo laufen (24.12.). Rund 40 ältere Browser-Tests liegen nur im Projektordner `tests/`: prüfen, welche noch passen, und diese ins Repo holen.
+- [~] A2 [OPT] (24.12.) 13 von 45 alten Browser-Tests laufen grün und liegen jetzt in `tests/browser/` (Workflow „Browser-Tests“). Rest: 12 mit Fehlschlägen (t_anzeigeregel, t_bahn, t_bahnvoraus, t_bus, t_eigen, t_mehrampeln, t_nachtunbekannt, t_rueckfall, t_rueckstau, t_spanne, t_umbruch, t_wende: je prüfen, ob Test veraltet oder echter Fehler), 20 brechen vor dem Test ab (fehlende Hilfsdateien/Module oder Stand, z. B. t_stau, t_sperrung, t_schilder, t_flow*, t_steig, t_rt, t_fein, t_gruen). Echte Fehler in A eintragen, veraltete Tests anpassen oder streichen.
 - [ ] A3 [AMP] Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
 - [x] A4 [OPT] (24.12.) Service Worker geprüft, kein Fehler gefunden. Test `t_sw.cjs` sichert: Offline-Start, Update-Vorrang, 404 ersetzt nichts, Trennung Live/Test. Echtes Gerät (Flugmodus, Homebildschirm-App) bleibt Marcos Prüfung.
 - [x] A5 [OPT] (24.12.) Ladestellen durchgesehen: fast alle hatten Zeitgrenze und Anzeige. Lücke geschlossen: fällt nur Baustellen- oder Sperrdatei aus, bleibt der letzte Stand der anderen erhalten (vorher gingen deren Sperrungen verloren) + Hinweis in den Einstellungen; „Keine Route gefunden: kein Netz“.
