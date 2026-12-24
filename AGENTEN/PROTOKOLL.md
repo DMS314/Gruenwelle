@@ -1,6 +1,9 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Ebene Ampel-Qualität während Navigation/Simulation ausgeblendet (Bereich Ampelprognose, Marco: „Ampelpunkte sind hier versetzt“)
+- Die Punkte sind die Qualitätsebene (Mitte der Stadt-Haltelinien je Anlage), nicht die Ampeln. Sie sind jetzt nur in der Kartenansicht sichtbar, nicht während Navigation oder Simulation; Einstellung bleibt unverändert.
+
 ## 24.12.2026 · Fix: „Rückfahrt zum Start“ in der Simulation (Marco, Bild: Route nur 10 m)
 - Ursache: Am Ziel beendete `arrived()` über `endNav` auch die Simulation. Die App schaltete zurück auf das echte GPS (steht am Start), die Rückfahrt wurde von dort aus berechnet: 10 m.
 - Jetzt bleibt die Simulation am simulierten Ziel stehen; „Rückfahrt zum Start“ rechnet von dort, „Los“/„Simulieren“ startet die Fahrt wieder. Test `t_sim_rueckfahrt.cjs`. Nur Testversion, in der Simulation auf dem iPhone prüfen.
