@@ -19,7 +19,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [x] A11 (24.12., live · 2) Fahrt 23.12. (Version · 1): Signalgruppe 1208007 flackert an der Haltelinie alle 5 s zwischen „Grün in 1–43 s“ und „Grün noch 5 s“.
 - [x] A12 (24.12., live · 2) Fahrt 23.12.: „Rot · noch 5–80 s“ fiel nach 27 s auf „du wartest“ zurück, obwohl noch 29 s Rot.
 - [x] A13 (24.12., live · 2) Fahrt 23.12.: `lsa_hist` lief beim Start zweimal in Zeitüberschreitung; Wiederholung wie bei `lsa_near` einbauen.
-- [x] A14 [AMP] (24.12., Marco: Regel gilt, Testversion) Drei Anzeigen „ca. Grün in x s“ stammten aus Gelerntem, das widerspricht Anzeigeregel A vom 10.12. (Gelerntes nie als Sekunden). Prüfen, ob Fehler; Prognoselogik nur mit Marco.
+- [x] A14 [AMP] (24.12., Marco: gelernte Sekunden dürfen sichtbar bleiben; bei jedem Protokoll Trefferquote mitzählen) Drei Anzeigen „ca. Grün in x s“ stammten aus Gelerntem, das widerspricht Anzeigeregel A vom 10.12. (Gelerntes nie als Sekunden). Prüfen, ob Fehler; Prognoselogik nur mit Marco.
 - [M] A15 [AMP] Stufe „Eher Grün 60–75 %“ stimmte nur 2 von 6 Mal (kleine Stichprobe), weiter beobachten. (24.12. [AMP]: mit allen Protokollen 4 von 9 = 44 %, nicht signifikant, neu rechnen ab ~20 Fällen.)
 - [M] A16 [AMP] Dasselbe Pendeln um 50 % ist auch bei Gruppen möglich, für die nur der nächste Wechsel gezeigt wird (`cEvt`, „nur nächster Wechsel“). Bisher in keinem Protokoll gesehen, deshalb nicht geändert.
 - [x] A17 [AMP] (24.12., Testversion) Fahrtprotokoll: beim Ereignis `bahn` mitschreiben, ob die Bahnzeile sichtbar war (bisher nur, welche Bahn geprüft wurde).
