@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 55';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 56';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -215,7 +215,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 #nav #blitz.fast{background:#e53935;color:#fff;border-top-color:transparent}#nav #blitz.fast span{color:#fff}
 #simBar{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 66px);z-index:556;display:none;align-items:center;gap:4px;background:#7048e8;color:#fff;border-radius:20px;padding:3px 4px 3px 12px;box-shadow:0 4px 14px -6px #0007;font-size:13px;font-weight:700}
 #simBar.on{display:flex}#simBar button{font:inherit;font-size:13px;font-weight:800;border:0;background:#ffffff26;color:#fff;border-radius:16px;min-width:36px;height:32px;padding:0 9px;cursor:pointer}
-#simBar #simX{background:#fff;color:#7048e8}.nav-on #simBar{top:calc(env(safe-area-inset-top) + var(--navh,64px) + 66px)}.nav-on.nav-open #simBar{display:none}
+#simBar #simX{background:#fff;color:#7048e8}.nav-on #simBar{top:auto;right:auto;left:10px;bottom:calc(var(--panh,0px) + 10px)}.nav-on.nav-open #simBar{display:none}
 body.sim #wx{max-width:calc(100% - 230px)}
 #wx{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 66px);z-index:554;display:none;place-items:center;width:42px;height:42px;border:0;border-radius:50%;padding:0;background:var(--card);color:var(--ink);box-shadow:0 4px 14px -6px #0007;cursor:pointer}
 #wx.on{display:grid}#wx .wi{width:25px;height:25px}#wx .wb{position:absolute;right:-4px;bottom:-3px;width:21px;height:21px;filter:drop-shadow(0 1px 1px #0005)}
@@ -407,7 +407,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  #blitz{left:calc(env(safe-area-inset-left) + 10px);right:auto;width:var(--col);top:calc(env(safe-area-inset-top) + 10px)}
  .nav-on #blitz{top:calc(env(safe-area-inset-top) + var(--navh,64px) + 18px)}
  .alert{left:auto;right:calc(env(safe-area-inset-right) + 10px);width:min(360px,44vw);bottom:calc(env(safe-area-inset-bottom) + 10px)}
- #simBar,.nav-on #simBar{top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);right:calc(env(safe-area-inset-right) + 10px)}
+ #simBar,.nav-on #simBar{top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);left:auto;right:calc(env(safe-area-inset-right) + 10px)}
  #wx,.nav-on #wx{left:auto;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 10px);max-width:min(300px,38vw)}
  .attr{left:auto;right:calc(env(safe-area-inset-right) + 4px)}
 }
@@ -3165,10 +3165,15 @@ function recLanes(L,side){const n=L.lanes.length,v=L.lanes.map((l,i)=>laneSideOk
  if(!pick.length)pick=idx.filter(i=>L.lanes[i].ok);return pick}
 // Im Automodus Spuren ohne Autofreigabe aus der Spuranzeige nehmen (Marco 06.12.: Radspuren nur im Radmodus). Die Spuren kommen vom Router, die Freigaben
 // aus den OSM-Tags der Straße vor der Kreuzung (R.lp, nc je Spur, gleiche Spurzahl nötig).
+// Ohne OSM-Kennzeichnung: liegt rechts neben einer Spur mit Rechtspfeil noch eine reine Geradeaus-Spur, ist das fast immer ein Radstreifen/Busspur
+// (bei Autos käme der Rechtsabbieger ganz rechts). Nur mit mindestens zwei weiteren Spuren und nur die äußerste Spur.
+function rightStraight(L,nc){const n=L.lanes.length;if(n<3||nc[n-1])return;const last=L.lanes[n-1],prev=L.lanes[n-2];
+ const ind=l=>(l.ind||[]).map(String);const only=a=>a.length&&a.every(x=>x==='straight');
+ if(only(ind(last))&&ind(prev).some(x=>/right/.test(x))&&!nc[n-2])nc[n-1]=true}
 function laneFilter(R){if(set.mode==='rad'||!R.lanes||!R.lp||R.lfDone===R.lp)return;R.lfDone=R.lp;
  for(const L of R.lanes){if(L.cf)continue;let b=null;for(const x of R.lp)if(x.n&&x.nc&&x.s<=L.s+10&&L.s-x.s<=80&&(!b||x.s>b.s))b=x;
-  if(!b||b.nc.length!==L.lanes.length)continue;const keep=L.lanes.filter((l,i)=>!b.nc[i]);if(!keep.length||keep.length===L.lanes.length)continue;
-  L.hid=b.nc.map(c=>c?'x':'-').join('');L.cf=1;L.lanes=keep}}
+  if(!b||b.nc.length!==L.lanes.length)continue;const nc=b.nc.slice();rightStraight(L,nc);const keep=L.lanes.filter((l,i)=>!nc[i]);if(!keep.length||keep.length===L.lanes.length)continue;
+  L.hid=nc.map(c=>c?'x':'-').join('');L.cf=1;L.lanes=keep}}
 function laneAdvice(R){laneFilter(R);if(!R.lanes||!R.lanes.length)return null;
  const nx=R.steps.findIndex((x,k)=>k>0&&x.s>R.s+3);if(nx<1)return null;const M=R.steps[nx];if(M.st.maneuver.type==='arrive')return null;
  const ahead=R.lanes.filter(L=>L.s>R.s+3&&L.s<=M.s+30&&L.s-R.s<1500);if(!ahead.length)return null;
