@@ -47,7 +47,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 #map{position:absolute;inset:0;background:var(--line)}
 .attr{position:absolute;left:4px;bottom:2px;z-index:400;font-size:11px;background:#ffffffcc;color:#333;padding:0 4px;border-radius:4px}
 .attr a{color:inherit}
-.car{width:44px;height:44px;position:relative}.car.weak svg{display:none}.car.weak::after{content:'';position:absolute;left:15px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;box-shadow:0 1px 3px #0006}.car svg{width:44px;height:44px;display:block;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 3px #0006);transform:scale(var(--cs,1));transform-origin:50% 50%}
+.car{width:44px;height:44px;position:relative}.car.weak svg{display:none}.car.weak::after{content:'';position:absolute;left:15px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;box-shadow:0 1px 3px #0006}.car svg{width:44px;height:44px;display:block;filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 2px 3px #0006)}.car .cw{position:absolute;left:0;top:0;width:44px;height:44px;transform:scale(var(--cs,1));transform-origin:50% 50%}.car .hl,.car .bl{position:absolute;display:none;pointer-events:none}.car .hl{left:5px;top:-30px;width:34px;height:36px;background:linear-gradient(to top,rgba(255,244,170,.75),rgba(255,244,170,0));clip-path:polygon(32% 100%,68% 100%,100% 0,0 0)}.car.night .hl{display:block}.car .bl{bottom:5px;width:9px;height:6px;border-radius:50%;background:#ff2d2d;box-shadow:0 0 7px 3px rgba(255,45,45,.85)}.car .bl.l{left:11px}.car .bl.r{right:11px}.car.brake .bl{display:block}.car.weak .cw>i{display:none}
 .carcols{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.carcols button{width:40px;height:40px;border-radius:50%;border:2.5px solid var(--ink);box-shadow:0 2px 0 var(--ink);padding:0;font-size:9px;font-weight:800;color:var(--ink)}.carcols button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}.carsel{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}.carsel button{width:64px;height:64px;padding:2px 2px 0;border-radius:14px;border:2.5px solid var(--line);background:var(--card);color:var(--ink);font-size:10.5px;font-weight:700;line-height:1.1;display:flex;flex-direction:column;align-items:center}.carsel button[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--card))}.carsel svg{width:40px;height:40px;display:block}
 .top{justify-content:center;align-items:center;position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:10px;right:10px;display:flex;gap:8px;z-index:500;pointer-events:none}
 .pill{pointer-events:auto;background:var(--card);color:var(--ink);border-radius:20px;height:40px;padding:0 12px 0 9px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;box-shadow:0 4px 14px -6px #0007;white-space:nowrap}
@@ -1193,7 +1193,12 @@ function carSvg(id,c=carCol(id),k='#1d1d1f'){const W='#fff',G='#bfe3ff',st=`stro
   default:return`<svg viewBox="0 0 38 38"><path d="M19 4.5l10.6 25L19 23.4 8.4 29.5z" fill="${c}" stroke="${k}" stroke-width="3" stroke-linejoin="round"/><path d="M19 9.2L12.6 25" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.8" stroke-linecap="round"/></svg>`}
  return`<svg viewBox="0 0 38 38">${b}</svg>`}
 const carSz=()=>{const v=+set.carSz;return CAR_SZ.some(x=>x[0]===v)?v:1};
-function applyCar(){carEl.innerHTML=carSvg(CAR_ICOS.some(x=>x[0]===set.carIco)?set.carIco:'pfeil');carEl.style.setProperty('--cs',carSz())}
+function applyCar(){carEl.innerHTML='<div class="cw"><i class="hl"></i>'+carSvg(CAR_ICOS.some(x=>x[0]===set.carIco)?set.carIco:'pfeil')+'<i class="bl l"></i><i class="bl r"></i></div>';carEl.style.setProperty('--cs',carSz())}
+// Bremslichter beim Abbremsen / Stehen (24.12.2026) und Scheinwerfer bei Nacht am eigenen Symbol
+const BR={v:0,t:0,until:0};
+function brakeEval(v,now,B){const dt=now-B.t;if(dt>=.3&&dt<5){const a=(B.v-v)/dt;if(a>1.2&&B.v>2)B.until=now+1.5;if(v<.8&&B.v>=.8)B.until=now+20}if(dt>=.3){B.v=v;B.t=now}return now<B.until}
+function carLights(){carEl.classList.toggle('brake',brakeEval(v,Date.now()/1000,BR)&&!!cur);carEl.classList.toggle('night',isNight())}
+setInterval(carLights,500);
 applyCar();
 const me=new maplibregl.Marker({element:carEl,rotationAlignment:'map',pitchAlignment:'viewport',subpixelPositioning:true}).setLngLat([12.3731,51.3397]);
 let meOn=false;
@@ -2353,7 +2358,7 @@ function onFix(pos){
  const hv=c.heading!=null&&!isNaN(c.heading)&&c.heading>=0&&v>2;if(hv)heading=c.heading;
  if(!lastMove)lastMove=p;else if(dist(lastMove,p)>8){if(!hv&&v>1.5&&dist(lastMove,p)>Math.max(8,(c.accuracy||10)*0.8))heading=bearing(lastMove,p);lastMove=p}
  if(NAV&&!navGo){if(v>=TRIP_MOVE&&!jump){if(++navGoN>=2)navGo=true}else if(v<1)navGoN=0}
- prev=p;cur=p;accShow();clPass(p);SM.fixT=performance.now();if(SM.on&&v<1.2&&dist(SM,p)>Math.max(20,(p.acc||0)*1.5))SM.snap=true;DIAG.fixes++;DIAG.acc=c.accuracy;
+ prev=p;cur=p;accShow();carLights();clPass(p);SM.fixT=performance.now();if(SM.on&&v<1.2&&dist(SM,p)>Math.max(20,(p.acc||0)*1.5))SM.snap=true;DIAG.fixes++;DIAG.acc=c.accuracy;
  DIAG.gpsTxt='±'+Math.round(c.accuracy)+' m';$('gps').classList.toggle('warn',c.accuracy>30);if(!STR.name||c.accuracy>30)$('gps').textContent=DIAG.gpsTxt;
  applyView();
  if(Date.now()-sigDrawT>3000&&(!sigDrawAt||dist(p,sigDrawAt)>80||(heading!=null&&sigDrawH!=null&&Math.abs(adiff(heading,sigDrawH))>30)))updateSigs();

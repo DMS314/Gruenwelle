@@ -1,6 +1,9 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Bremslichter und Scheinwerfer am Positionssymbol (Funktions-Agent, Marco: „wenn die Geschwindigkeit verringert wird, Bremslichter … nachts Scheinwerfer“)
+- Bremslichter (zwei rote Leuchten hinten) gehen an bei Verlangsamen über 1,2 m/s² (1,5 s Nachleuchten) und nach dem Anhalten für 20 s (Ampel); Scheinwerfer-Lichtkegel nach vorn, sobald die App nachts ist (Tag/Nacht wie die Karte). Bei ungenauem GPS (Kreis mit Punkt) beides aus.
+- Test `t_bremslicht.cjs`, Bild design/fahrzeug-2412/licht_bremse.png. Nur Testversion, im Auto ungetestet.
 ## 24.12.2026 · Mehr Autotypen und schrullige Symbole (Funktions-Agent, Marco: „unterschiedliche Autos wie SUV, Kombi … Blumen oder Zombie-Rettungswagen“)
 - Positionssymbole jetzt 14: Pfeil, Kleinwagen, Limousine, Kombi, SUV, Pickup, Rennwagen, Bus, Lastwagen, Motorrad, Fahrrad sowie Blumenauto, Zombie-Rettung, Marienkäfer. Alle im Comic-Stil, eigene Standardfarbe, Farbwahl wirkt auf die Karosserie.
 - Alte Auswahl „Auto“ heißt jetzt Kleinwagen (gleiche Kennung), „Sportwagen“ → „Rennwagen“. Bild: design/fahrzeug-2412/vergleich_comic_v3.png. Nur Testversion.
