@@ -1586,8 +1586,8 @@ function tramAhead(){if(!NAV||!NAV.onRoute||!cur||NAV.s==null)return null;let n=
 const tramW=b=>!b.live?'planmäßig '+b.plan+' Uhr':b.dt<=10?(b.her?"kommt":"fährt ab"):`in ca. ${b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min'}`;
 function tramHint(){vSlowTick();const el=$('trH'),eta=TRAM_ETA(),b=tgt&&tgt.s?tramNear(tgt.s,150+eta):null,due=TRAM_DUE(b,eta),
  dS=tgt&&tgt.s&&cur?((tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s)):null,show=TRAM_SHOW(b,eta,dS,b&&trOn===trKey(tgt.s.id,b)?TRAM_HALT:0);trOn=show?trKey(tgt.s.id,b):'';
- const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0):'';
- if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter,b.raw,b.rtT);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
+ const sg=b?tgt.s.id+'|'+b.L[0]+'|'+b.h+'|'+(b.live?1:0)+'|'+Math.round((b.d||0)/30)+'|'+(b.bus?1:0)+'|'+(show?1:0):'';
+ if(sg!==tramSig&&cur&&!SIM.on){tramSig=sg;if(b)tripEv('bahn',tgt.s.id,b.L[0],b.h,Math.round(b.dt),b.live,b.d!=null?Math.round(b.d):null,b.stop,!!b.bus,b.plan,b.rtAlter,b.raw,b.rtT,show?1:0,due?1:0);else if(tgt&&tgt.s)tripEv('bahn',tgt.s.id,null)}
  if(due&&tgt&&tgt.s&&appr&&appr.id===tgt.s.id&&!appr.tram)appr.tram={L:b.L[0],dt:Math.round(b.dt),live:b.live};
  if(tgt&&tgt.s)bahnPruef(b,show,dS,tgt.s.id);
  if(show&&tgt&&tgt.s){
