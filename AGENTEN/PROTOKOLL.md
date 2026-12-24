@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · C1b Nachtrag 2: Annäherungsanzeige beginnt später [DES]
+- Fahrt 24.12. 10:46 (Test 27): Füllung begann immer 500 m vor der Abbiegung bzw. gleich nach der letzten. Marco: viel zu früh.
+- Jetzt rund 10 s vorher: 80 m (bis 29 km/h), 111 m bei 40, 139 m bei 50, 278 m bei 100, höchstens 400 m. Beginn bleibt je Abbiegung stehen, damit beim Bremsen nichts zurückspringt.
+- Im Auto prüfen: Beginn passend, vor allem in Tempo 30 und auf der Bundesstraße?
+
 ## 24.12.2026 · A2 [AMP] Sechs alte Browser-Tests an den heutigen Stand angepasst
 - `t_mehrampeln`: „kurze Sicht schlecht: gesperrt“ war KEIN App-Fehler. Seit Weg D (18.12., Marco: A+D) zeigt eine Gruppe mit 70 % auf 10 s nur die Spanne ±20 s statt gesperrt zu sein. Test erwartet jetzt die Spanne.
 - `t_anzeigeregel`, `t_nachtunbekannt`, `t_rueckfall`, `t_rueckstau`, `t_spanne`: Erwartungen waren überholt durch gewollte Änderungen: Texte „Voraussichtlich Grün/Rot“, „Wechselt bald“ (groß), „nachts oft aus“, „Immer eine Prognose“ (22.12., Chance statt leerer Zeile), Rückfall „Erfahrung aus allen Ampeln“ unter 6 Halten, und gelernte Sekunden bleiben sichtbar (Marco 24.12.).

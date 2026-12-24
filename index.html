@@ -161,7 +161,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 #nav .chev{width:20px;height:20px;flex:none;color:var(--mute);transition:transform .25s}#nav.open .chev{transform:rotate(180deg)}
 /* Annäherung (24.12.2026, Marco): Füllung über die ganze Karte, gleichmäßig hell statt Verlauf, damit der Text überall gleich
    gut lesbar bleibt; unten ein kräftiger Balken. Wächst in Abbiegerichtung (rechts: von links nach rechts, links: umgekehrt),
-   in den letzten 60 m kräftiger */
+   ab den letzten 60 m (langsam: 40 % der Strecke) kräftiger. Beginn: siehe apStart */
 #nav .main{--npf:24%;--nph:7px;padding-bottom:7px}#nav.near .main{--npf:38%;--nph:11px;padding-bottom:11px}
 #nav .main::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--np,0%);z-index:-1;pointer-events:none;background:linear-gradient(var(--blue),var(--blue)) bottom/100% var(--nph) no-repeat,color-mix(in srgb,var(--blue) var(--npf),transparent);transition:width 1s linear}
 #nav[data-dir=l] .main::before{left:auto;right:0}
@@ -3116,11 +3116,15 @@ function updateLanes(R){const el=$('lanes'),a=midNarrow(R)||laneAdvice(R);
 // Blitzerwarnung während der Navigation in die Navi-Karte holen, danach zurück an ihren Platz
 function blitzHome(inNav){const b=$('blitz'),main=document.querySelector('#nav .main');if(inNav){if(b.parentNode!==main)main.appendChild(b)}else if(b.parentNode===main)$('simBar').before(b);requestAnimationFrame(setNavh)}
 new MutationObserver(()=>{if(NAV)requestAnimationFrame(setNavh)}).observe($('blitz'),{attributes:true,attributeFilter:['class']});
+// Annäherungsanzeige: beginnt rund 10 s vor der Abbiegung (Marco 24.12.2026: vorher ab 500 m, viel zu früh), mindestens 80 m,
+// höchstens 400 m. Der Beginn wird je Abbiegung festgehalten, damit die Füllung beim Bremsen nicht zurückspringt.
+const apStart=v=>Math.max(80,Math.min(400,(v||0)*10));
+function apSpan(R,nx,d,v){if(R.ap&&R.ap.i===nx)return R.ap.d;const a=apStart(v);if(d>a)return 0;R.ap={i:nx,d:Math.max(1,Math.min(a,R.steps[nx].s-(nx>0?R.steps[nx-1].s:0)))};return R.ap.d}
 function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);el.classList.add('on');el.classList.toggle('off',R.offN>0);requestAnimationFrame(()=>document.documentElement.style.setProperty('--navh',el.offsetHeight+'px'));
  updateLanes(R);
  const nx=R.next>0?R.next:R.steps.length-1,st=R.steps[nx];
  if(st){const d=Math.max(0,st.s-R.s);$('navIco').innerHTML=navIcon(st.st);$('navD').textContent=fmt(d);$('navT').textContent=R.offN>0?(rerouting?'Route wird neu berechnet …':R.rrFail?'Keine neue Route gefunden · neuer Versuch':'Abseits der Route'):st.text;
-  const span=Math.min(500,st.s-(nx>0?R.steps[nx-1].s:0));{const pr=Math.max(0,Math.min(100,(1-d/Math.max(span,1))*100)),nv=$('nav'),dir=navDir(st.st);if(pr<(nv._np||0)-20||dir!==nv.dataset.dir){nv.classList.add('npj');nv.dataset.dir=dir;void nv.offsetWidth}nv.style.setProperty('--np',pr.toFixed(1)+'%');nv._np=pr;if(nv.classList.contains('npj'))requestAnimationFrame(()=>requestAnimationFrame(()=>nv.classList.remove('npj')));nv.dataset.np=pr<0.5?'0':'1';nv.classList.toggle('near',d<60)}
+  const span=apSpan(R,nx,d,v),pr0=span?(1-d/span)*100:0;{const pr=Math.max(0,Math.min(100,pr0)),nv=$('nav'),dir=navDir(st.st);if(pr<(nv._np||0)-20||dir!==nv.dataset.dir){nv.classList.add('npj');nv.dataset.dir=dir;void nv.offsetWidth}nv.style.setProperty('--np',pr.toFixed(1)+'%');nv._np=pr;if(nv.classList.contains('npj'))requestAnimationFrame(()=>requestAnimationFrame(()=>nv.classList.remove('npj')));nv.dataset.np=pr<0.5?'0':'1';nv.classList.toggle('near',span>0&&d<Math.min(60,span*.4))}
   const n2=R.steps[nx+1],th=$('navThen');
   if(n2&&n2.st.maneuver.type!=='arrive'&&n2.s-st.s<150){th.innerHTML='dann <svg viewBox="0 0 48 48">'+navIcon(n2.st)+'</svg>';th.classList.add('on')}else th.classList.remove('on');
   if(el.classList.contains('open')){$('navSteps').innerHTML=R.steps.slice(nx,nx+5).map(x=>`<div class="stp"><svg viewBox="0 0 48 48">${navIcon(x.st)}</svg><div>${esc(x.text)}</div><em>${fmt(Math.max(0,x.s-R.s))}</em></div>`).join('')}}
