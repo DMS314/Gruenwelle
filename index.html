@@ -77,7 +77,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 .stats b{color:var(--ink);font-size:15px}
 .rep{width:44px;height:44px;border-radius:50%;background:var(--amber);border:0;cursor:pointer;font-size:26px;line-height:1;font-weight:700;color:#152027;flex:none}
 .alert{position:absolute;left:10px;right:10px;bottom:calc(var(--panh,0px) + 10px);z-index:550;background:var(--card);border-radius:18px;padding:12px;display:none;gap:10px;align-items:center;box-shadow:0 10px 24px -10px #0008}
-.alert.on{display:flex}.alert.info .btn{display:none}.alert .tx{flex:1;font-size:14px;line-height:1.3}.alert b{display:block;font-size:16px}
+.alert.on{display:flex;flex-wrap:wrap}.alert .btn{flex:1 1 0}.alert.info .btn{display:none}.alert .tx{flex:1 1 calc(100% - 60px);font-size:14px;line-height:1.3}.alert b{display:block;font-size:16px}
 .dot{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800}
 .btn{font:inherit;font-weight:500;border:0;border-radius:14px;min-height:46px;padding:0 16px;cursor:pointer;background:var(--line);color:var(--ink)}
 .btn.pri{background:var(--blue);color:var(--onblue);font-weight:700}.btn.big{width:100%;font-size:18px;min-height:56px}
@@ -232,8 +232,11 @@ body.sim #wx{max-width:calc(100% - 230px)}
 .vol button[data-vol=aus][aria-checked=true]{color:var(--red)}.vol button[data-vol=wichtig][aria-checked=true]{color:#f59f00}
 #drawerTab .ti{display:none;width:17px;height:17px;margin-top:5px}
 .top[data-mute=aus] #drawerTab .ti-aus{display:block;color:var(--red)}.top[data-mute=wichtig] #drawerTab .ti-wichtig{display:block;color:#f59f00}
-.app-nav .top{left:0;right:auto;top:calc(env(safe-area-inset-top) + var(--navh,64px) + 128px);flex-direction:column;align-items:stretch;gap:8px;padding:10px 10px 10px max(10px,env(safe-area-inset-left));background:var(--card);border-radius:0 18px 18px 0;box-shadow:0 8px 24px -10px #000a;pointer-events:auto;z-index:560;transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-.app-nav .top.open{transform:none}
+/* Griff nie hinter dem Ampelfeld (24.12.2026, iPhone SE): 112 px = Griff + Quellenzeile; offen liegt das Menü über dem Ampelfeld und bleibt ganz im Bild */
+.app-nav .top{left:0;right:auto;top:min(calc(env(safe-area-inset-top) + var(--navh,64px) + 128px),calc(100% - var(--panh,0px) - 112px));flex-direction:column;align-items:stretch;gap:8px;padding:10px 10px 10px max(10px,env(safe-area-inset-left));background:var(--card);border-radius:0 18px 18px 0;box-shadow:0 8px 24px -10px #000a;pointer-events:auto;z-index:560;transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.app-nav .top.open{transform:none;z-index:650}
+/* Stau-Karte und Meldungsfrage liegen über dem eingeklappten Griff, sonst verdeckt er ihren Knopf */
+#app:has(.alert.on) .top:not(.open){z-index:540}
 .app-nav .top .ibtn{width:auto;height:44px;border-radius:14px;padding:0 16px 0 9px;display:flex;align-items:center;gap:10px;box-shadow:none;background:transparent;font-size:15px;font-weight:700;justify-content:flex-start}
 .app-nav .top .ibtn:active{background:var(--line)}
 .app-nav .top .ibtn.navbtn span,.app-nav .top .dl{display:inline}
@@ -311,23 +314,24 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 #spdW.over .spd b,.leg .spdw.over .spd b{color:var(--red)}
 .alert{bottom:calc(var(--panh,0px) + var(--spdh) + 8px)}
 .trh{display:none;align-items:center;gap:9px;margin:8px 0 0;padding:6px 10px 6px 6px;border-radius:12px;background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:17px;font-weight:600;line-height:1.2;min-width:0}
-.trh.on{display:flex}
+.trh.on{display:flex;flex-wrap:wrap;row-gap:2px}
 .nq{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.nq .nqn{flex:1;min-width:0}.nq b{display:block;font-size:16px;line-height:1.25}.nq span{font-size:13px;color:var(--mute)}
 .nq button{min-width:56px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700}.nq button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--onblue)}#nqAll:disabled{opacity:.45}#nqOk{margin-top:14px}
 .bq{display:none;align-items:center;gap:8px;margin:8px 0 0;padding:6px 6px 6px 10px;border-radius:12px;background:color-mix(in srgb,var(--amber) 16%,transparent);font-size:17px;font-weight:700;line-height:1.2}
-.bq.on{display:flex}
-.bq .bqt{flex:1;min-width:0}
+.bq.on{display:flex;flex-wrap:wrap}
+/* passt die Frage nicht neben die Knöpfe, rutschen diese in voller Breite darunter */
+.bq .bqt{flex:999 1 auto;min-width:0}#bQb{display:flex;gap:8px;flex:1 1 auto}#bQb button{flex:1 1 auto;justify-content:center;white-space:nowrap}
 .bq button{min-height:46px;padding:0 14px;border-radius:10px;border:0;font:inherit;font-weight:800;color:var(--onblue);background:var(--green)}
-.bq button.nein{background:var(--red);color:#fff}
+.bq button.nein{background:var(--red)}
 /* 22.12.2026 (Marco: „zwei Buttons in Grün, man muss erst lesen“): immer links Ja = grün mit ✓, rechts Nein = rot mit ✕, Ändern neutral */
 .bq button{display:inline-flex;align-items:center;gap:6px}.bq button svg{width:20px;height:20px;flex:none}
-.bq button.neutral{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.bq button.neutral{background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 60%,transparent)}
 .lb.lv{display:inline-flex;align-items:center;gap:4px;height:30px;min-width:0;padding:0 9px 0 6px;font-size:17px;border-radius:7px;box-shadow:inset 0 0 0 1.5px #0002}
 .lb.lv.bus{border-radius:15px}
 .lb.lv svg{width:17px;height:17px;flex:none}
-.trh .th{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trh .th{flex:1 1 0;min-width:0;overflow-wrap:break-word}
 .trh .tt{white-space:nowrap;color:var(--blue);font-weight:800}
-.trh .tx2{white-space:nowrap;color:var(--mute);font-weight:500;font-size:15px}
+.trh .tx2{flex:1 1 100%;padding-left:4px;color:var(--mute);font-weight:500;font-size:15px}
 /* Echtzeit in der Bahn/Bus-Zeile: rot +Minuten Verspätung, grün -Minuten zu früh, grau „Plan“ ohne Echtzeit */
 .rtd{white-space:nowrap;font-size:.9em;font-weight:800;color:var(--red);background:color-mix(in srgb,currentColor 16%,transparent);padding:1px 6px;border-radius:7px;line-height:1.25}
 .trh .rtd{margin-left:-4px}
@@ -396,7 +400,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 }
 /* Lange Texte umbrechen statt abschneiden (02.12.2026) */
 #nav .then{position:absolute;right:40px;top:12px}
-@media (max-width:389px){.pilot{gap:8px}.spdw{gap:4px}.vlim{width:38px;height:38px;border-width:4px;font-size:15px}.vlim.w3{font-size:13px}.spd{width:46px;height:46px;border-width:2.5px}.spd b{font-size:18px}.spd small{font-size:10px}.cd{font-size:19px}}
+@media (max-width:389px){.nav-on #wx{left:44px}.pilot{gap:8px}.spdw{gap:4px}.vlim{width:38px;height:38px;border-width:4px;font-size:15px}.vlim.w3{font-size:13px}.spd{width:46px;height:46px;border-width:2.5px}.spd b{font-size:18px}.spd small{font-size:10px}.cd{font-size:19px}}
 
 /* Fahrpanel neu (14.12.2026): schmale Handys und Querformat */
 @media (max-width:389px){
@@ -421,6 +425,8 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .spd{width:58px;height:58px}
 .spd b{font-size:25px}
 .trh{font-size:15px;margin-top:6px}
+/* Querformat hat keine Höhe für eine zweite Zeile */
+.trh.on{flex-wrap:nowrap}.trh.on .th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trh.on .tx2{flex:none;padding:0}
 /* Navi-Karte und unteres Feld teilen sich die Höhe: Tempo-Anzeige kleiner, Quelle weg, solange die Spurempfehlung steht;
    reicht es trotzdem nicht, wird das untere Feld unten abgeschnitten statt die Navi-Karte zu überdecken */
 #nav .head{padding-top:5px;padding-bottom:5px}
@@ -452,7 +458,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <div><div class="cd" id="cd">Bereit</div><div class="hint" id="hint">Fahrt starten, um GPS zu nutzen</div><div class="src" id="src"></div></div>
   </div>
   <div class="trh" id="trH" role="button" tabindex="0"></div>
-  <div class="bq" id="bQ" role="alertdialog" aria-live="assertive"><span class="bqt" id="bQt"></span><span id="bQb" style="display:flex;gap:8px"></span></div>
+  <div class="bq" id="bQ" role="alertdialog" aria-live="assertive"><span class="bqt" id="bQt"></span><span id="bQb"></span></div>
   <div class="tape"><div class="band" id="band"></div><div class="ndl" id="ndl"></div></div>
   <div class="tl"><span>0</span><span id="tMax">60 km/h</span></div>
   <div class="foot">
@@ -1605,7 +1611,7 @@ const trDl=b=>{const m=trDm(b),q=b.weit?'?':'';return!b.live?'<span class="rtd p
 const trDlT=b=>{const m=trDm(b);return!b.live?', Zeit nach Fahrplan':b.weit?(m?`, Verspätung ${m>0?m:-m} Minuten ${m>0?'':'zu früh '}nur vom Start der Fahrt bekannt`:', Echtzeit nur vom Start der Fahrt, Zeit eher nach Fahrplan'):m>0?`, laut Echtzeit ${m} Minuten verspätet`:m<0?`, laut Echtzeit ${-m} Minuten zu früh`:', laut Echtzeit pünktlich'};
 const trWhen=b=>!b.live?b.plan:b.dt<=10?(b.her?'kommt':'fährt ab'):'in '+(b.dt<60?Math.max(10,Math.round(b.dt/10)*10)+' s':Math.round(b.dt/60)+' min');
 function tramRow(el,b,ex){const L=b.bus?[b.L[0],b.L[1],'b']:b.L,k=[L[0],L[1],L[2],b.h,trWhen(b),trDl(b),ex].join('|');el.classList.add('on');if(el._k===k)return;el._k=k;
- el.innerHTML=`${lineIco(L)}<span class="th">${esc(b.h)}</span><b class="tt">${trWhen(b)}</b>${trDl(b)}${ex?`<span class="tx2">· ${esc(ex)}</span>`:''}`;
+ el.innerHTML=`${lineIco(L)}<span class="th">${esc(b.h)}</span><b class="tt">${trWhen(b)}</b>${trDl(b)}${ex?`<span class="tx2">${esc(ex)}</span>`:''}`;
  el.setAttribute('aria-label',`${b.bus?'Bus':'Straßenbahn'} ${b.L[0]} Richtung ${b.h} ${tramW(b)}${trDlT(b)}, ${ex?ex+' ':''}Ampel kann umschalten`)}
 // ---------- Wetterwarnungen (DWD über Bright Sky) ----------
 const WX={list:[],at:0,pos:null,state:'aus',seen:new Set(LS.get('gw_wxseen',[])),loc:''};
@@ -3136,8 +3142,14 @@ $('ptDel').onclick=()=>{if(PT&&PT.fav){delFav(PT.fav.id);closeSheets()}};
 carEl.addEventListener('click',e=>{e.stopPropagation();if(cur)showPoint(cur.lat,cur.lon,true)});
 new MutationObserver(()=>{if(!$('ptSheet').classList.contains('on'))pin.remove()}).observe($('ptSheet'),{attributes:true,attributeFilter:['class']});
 // Art eines Treffers in der Liste (05.12.: „Globus“ als Tankstelle statt Supermarkt war nur am Namen nicht zu erkennen)
-const KIND_TXT={'amenity=fuel':'Tankstelle','shop=supermarket':'Supermarkt','amenity=pharmacy':'Apotheke','shop=bakery':'Bäckerei','shop=mall':'Einkaufszentrum','shop=department_store':'Kaufhaus','shop=doityourself':'Baumarkt','amenity=restaurant':'Restaurant','amenity=parking':'Parkplatz'};
-const kindTxt=k=>KIND_TXT[k]||(k&&k.includes('=')?k.split('=')[1].replace(/_/g,' '):'');
+const KIND_TXT={'amenity=fuel':'Tankstelle','shop=supermarket':'Supermarkt','amenity=pharmacy':'Apotheke','shop=bakery':'Bäckerei','shop=mall':'Einkaufszentrum','shop=department_store':'Kaufhaus','shop=doityourself':'Baumarkt','amenity=restaurant':'Restaurant','amenity=parking':'Parkplatz',
+ 'tourism=attraction':'Sehenswürdigkeit','tourism=museum':'Museum','tourism=hotel':'Hotel','tourism=zoo':'Zoo','tourism=information':'Information','tourism=artwork':'Kunstwerk','historic=monument':'Denkmal','historic=memorial':'Denkmal',
+ 'amenity=cafe':'Café','amenity=fast_food':'Imbiss','amenity=bar':'Bar','amenity=pub':'Kneipe','amenity=hospital':'Krankenhaus','amenity=doctors':'Arztpraxis','amenity=dentist':'Zahnarzt','amenity=clinic':'Klinik','amenity=school':'Schule','amenity=kindergarten':'Kita','amenity=university':'Universität','amenity=college':'Hochschule','amenity=library':'Bibliothek','amenity=theatre':'Theater','amenity=cinema':'Kino','amenity=bank':'Bank','amenity=post_office':'Post','amenity=police':'Polizei','amenity=townhall':'Rathaus','amenity=place_of_worship':'Kirche','amenity=charging_station':'Ladestation','amenity=recycling':'Wertstoffhof','amenity=car_wash':'Waschanlage','amenity=events_venue':'Veranstaltungsort','amenity=conference_centre':'Kongresszentrum','amenity=exhibition_centre':'Messe',
+ 'leisure=park':'Park','leisure=stadium':'Stadion','leisure=sports_centre':'Sportzentrum','leisure=fitness_centre':'Fitnessstudio','leisure=swimming_pool':'Schwimmbad','leisure=water_park':'Schwimmbad','leisure=playground':'Spielplatz','leisure=garden':'Garten','leisure=nature_reserve':'Naturschutzgebiet',
+ 'railway=station':'Bahnhof','railway=halt':'Haltepunkt','railway=tram_stop':'Haltestelle','highway=bus_stop':'Haltestelle','aeroway=aerodrome':'Flughafen','natural=water':'Gewässer',
+ 'place=city':'Stadt','place=town':'Stadt','place=village':'Ort','place=suburb':'Stadtteil','place=quarter':'Stadtteil','place=neighbourhood':'Viertel'};
+// Unbekannte Arten lieber weglassen als das englische OSM-Wort zeigen (24.12.2026)
+const kindTxt=k=>KIND_TXT[k]||(/^shop=/.test(k||'')?'Geschäft':/^office=/.test(k||'')?'Büro':'');
 // Suche: Treffer in der Nähe zuerst
 async function search(q){const my=++qn;$('resInfo').textContent='Suche …';const c=cur||(map&&map.getCenter?{lat:map.getCenter().lat,lon:map.getCenter().lng}:{lat:51.3397,lon:12.3731});
  const base=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&lang=de&location_bias_scale=0.1&zoom=12`,
@@ -3372,7 +3384,10 @@ function renderMyReps(){const now=Date.now(),L=REPS.filter(r=>now-r.t<TYPES[r.ty
  $('myReps').innerHTML=L.length?L.map(r=>`<div class="dep"><img width="28" height="28" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ICONS['ico-'+r.type])}"><span class="h">${TYPES[r.type].n} <small>${repAge(r)}${cur?' · '+fmt(dist(cur,r)):''}</small></span><button class="btn" data-delrep="${r.id}" style="min-height:36px">Löschen</button></div>`).join(''):'<p class="small">Keine aktiven eigenen Meldungen.</p>';
  $('delAllReps').style.display=L.length>1?'':'none'}
 $('myReps').onclick=e=>{const b=e.target.closest('[data-delrep]');if(!b)return;const r=REPS.find(x=>String(x.id)===b.dataset.delrep);removeRep(r);renderMyReps();renderLearn()};
-$('delAllReps').onclick=()=>{[...REPS].forEach(r=>removeRep(r));renderMyReps();renderLearn();toast('Alle eigenen Meldungen gelöscht')};
+// Zweimal tippen wie bei „Alle Daten löschen“ (24.12.2026)
+let delAllT=0;const delAllAus=()=>{clearTimeout(delAllT);delete $('delAllReps').dataset.sure;$('delAllReps').textContent='Alle eigenen löschen'};
+$('delAllReps').onclick=()=>{const b=$('delAllReps');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';delAllT=setTimeout(delAllAus,4000);return}
+ delAllAus();[...REPS].forEach(r=>removeRep(r));renderMyReps();renderLearn();toast('Alle eigenen Meldungen gelöscht')};
 $('aYes').onclick=()=>{if(!curAlert)return;answered.add(curAlert.id);curAlert.t=Date.now();if(curAlert.sid&&set.share)rpc('vote_report',{p_id:curAlert.sid,p_still:true}).catch(()=>{});saveReps();toast('Bestätigt');$('alert').classList.remove('on');mobAsk=null};
 $('aNo').onclick=()=>{if(curAlert)removeRep(curAlert);mobAsk=null};
 $('types').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;const tk=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)),r={id:Date.now(),type:b.dataset.t,lat:cur.lat,lon:cur.lon,t:Date.now(),tok:tk};REPS.push(r);answered.add(r.id);saveReps();drawReps();closeSheets();toast(TYPES[r.type].n+(set.share?' gemeldet, sichtbar für alle':' gespeichert'));
