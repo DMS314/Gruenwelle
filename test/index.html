@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 66';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 67';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -3131,7 +3131,7 @@ function wendeCheck(R,p,rb){if(!R||rb==null||heading==null||v<2.5||R.wendeDone)r
  tripEv('wendeSperre',recent?'neue Route':'stockend',Math.round(avg),pts.length*30,[m[1],m[0]]);toast('Gewendet: Die Strecke voraus wird 15 Minuten gemieden');return x}
 function updateNav(p){const R=NAV;if(!R)return;
  SPD.push([p.t,v]);while(SPD.length&&p.t-SPD[0][0]>120)SPD.shift();
- let q=snap(R,p.lat,p.lon,Math.max(0,R.i-5),R.i+80);if(q.d>40){const g=snap(R,p.lat,p.lon);if(g.d<q.d)q=g}
+ let q=snap(R,p.lat,p.lon,Math.max(0,R.i-5),R.i+80);if(q.d>40){const g=snap(R,p.lat,p.lon);if(g.d<q.d&&(g.s-R.s<250||q.d>80))q=g}   // kein Sprung > 250 m voraus, solange man nur etwas neben der Route ist (Auffahrt A 14, Protokoll 24.12.2026: 540 m Sprung)
  if(!R.lpBusy&&(R.lpEnd==null||(R.s>R.lpEnd-3000&&R.lpEnd<R.total))&&Date.now()-(R.lpTry||0)>60000)fetchLaneProfile(R);
  // abseits: >45 m, oder schon >22 m, wenn man in eine andere Richtung fährt als die Route (abgebogen)
  const rb=(()=>{const a=R.ll[q.i],b=R.ll[Math.min(q.i+1,R.ll.length-1)];return a&&b&&a!==b?bearing({lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}):null})();
@@ -3492,8 +3492,11 @@ function tripLoad(){if(TRIPS)return;TRIPS=[];const old=LS.get('gw_trips',null);
 function tripNew(){tripLoad();const now=Date.now(),last=TRIPS[TRIPS.length-1];
  tripHold=false;if(!TRIP&&last&&last.end&&!last.done&&now-last.end<5*60000){TRIP=last;tripEv('app','neu gestartet',APP_VERSION);return}   // iOS lädt die Web-App neu: gleiche Fahrt fortsetzen
  TRIP={v:1,app:APP_VERSION,ua:navigator.userAgent,start:now,end:now,km:0,set:JSON.parse(JSON.stringify(set)),fx:[],ev:[]};TRIPS.push(TRIP);tripUI={};tripNav=undefined;
- tripEv('app','start',APP_VERSION)}
-function tripEv(...a){try{if(!TRIP){if(!NAV&&(tripHold||!(v>=TRIP_MOVE)))return;tripNew()}if(TRIP.ev.length>20000)return;TRIP.ev.push([Date.now()-TRIP.start,...a]);TRIP.end=Date.now()}catch(e){}}
+ tripEv('app','start',APP_VERSION);for(const q of TRIP_PRE.splice(0))if(now-q[0]<30*60000)TRIP.ev.push([q[0]-TRIP.start,...q.slice(1)])}
+// Ereignisse der Routenplanung (vor „Los“) gehen sonst verloren, weil die Fahrt erst beim Losfahren beginnt (Protokoll 24.12.2026 ohne „sperrung“):
+// kurz vormerken und beim Fahrtbeginn mit negativer Zeit nachtragen.
+var TRIP_PRE=[],PRE_ART=/^(routes|routesVerkehr|sperrung|routeZeit|routeSpaet)$/;
+function tripEv(...a){try{if(!TRIP){if(!NAV&&(tripHold||!(v>=TRIP_MOVE))){if(PRE_ART.test(a[0])){TRIP_PRE.push([Date.now(),...a]);if(TRIP_PRE.length>40)TRIP_PRE.shift()}return}tripNew()}if(TRIP.ev.length>20000)return;TRIP.ev.push([Date.now()-TRIP.start,...a]);TRIP.end=Date.now()}catch(e){}}
 var tripNav;
 function tripRec(p,c){try{const now=Date.now();
  if(tripHold&&!TRIP&&!NAV){if(v<1)tripStill=tripStill||now;else if(v>=TRIP_MOVE){if(tripStill&&now-tripStill>=TRIP_REST)tripHold=false;tripStill=0}}
