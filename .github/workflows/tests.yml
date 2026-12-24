@@ -1,0 +1,24 @@
+name: Tests
+# Läuft bei jedem Änderungsvorschlag (Pull Request) und meldet rot, sobald ein Test scheitert. Lokal: node tests/alle.mjs
+on:
+  pull_request:
+    branches: [main, entwicklung]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Alle Tests ausführen
+        run: node tests/alle.mjs
