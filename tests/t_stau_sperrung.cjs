@@ -31,3 +31,4 @@ ok('Titel Stau, danach Sperrung',/^Stau in .* · \+1 Min · danach Sperrung$/.te
 // Sperrung mit Ortsangabe auf der Routenkarte (24.12.2026)
 {const s2=require('fs').readFileSync('index.html','utf8');const okk=(n,c)=>{console.log((c?'OK  ':'FAIL')+' '+n);if(!c)process.exitCode=1};
 okk('Sperrstelle (Straße) wird je Route erfasst und angezeigt',/clAt\.push\(s\)/.test(s2)&&/fclN:/.test(s2)&&/Sperrung laut TomTom\$\{m\.fclN/.test(s2))}
+{const s3=require('fs').readFileSync('index.html','utf8');console.log((/tripEv\('sperrung',i,R\.ft\.cl/.test(s3)?'OK  ':'FAIL')+' Lage der TomTom-Sperrung je Route im Fahrtprotokoll (Ereignis „sperrung“)');if(!/tripEv\('sperrung',i,R\.ft\.cl/.test(s3))process.exitCode=1}

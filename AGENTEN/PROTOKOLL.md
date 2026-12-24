@@ -275,3 +275,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - „0 von 22 Ampeln gelernt“ nach 22 Uhr: Nachtzeiten werden getrennt gelernt (`band` 0 ab 22 Uhr). Der Text sagt jetzt, dass Nachtzeiten noch fehlen und die Tageszeiten bleiben.
 - Sperrung „bei BMW-Allee“: Lage und Richtung nicht belegbar (kein TomTom-Zugriff von hier); Zuordnung unverändert. Ortsangabe in der Routenkarte bleibt als Prüfhilfe.
 - Test `t_nacht0312.js` war abends (Berlin ab 22 Uhr) rot, unabhängig von dieser Änderung: er prüft den Tagbetrieb und läuft jetzt nachts mit auf Mittag verschobener Uhr.
+
+## 24.12.2026 · Navigation: Sperrung BMW-Allee prüfen
+- Geprüft: `closures.json` (52 Einträge) und `roadworks.json` (204) in `main` haben im Raum BMW-Werk/AS Leipzig-Mitte keinen Eintrag (nur A-14-Baustellen Messegelände–Nordost und Ost–Nordost sowie Molitorstraße/Sandgrubenweg weiter südlich bzw. östlich). TomTom (Supabase `flow`) und der Router sind von der Umgebung aus gesperrt, Geometrie von Route 1 nicht prüfbar. Neu: Ereignis `sperrung` im Fahrtprotokoll (Route, Anzahl, Koordinaten und Richtung der gemeldeten Sperrpunkte), damit sich Lage und Richtung am Protokoll prüfen lassen. Zuordnung unverändert.
