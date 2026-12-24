@@ -1,6 +1,10 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Positionssymbole im Comic-Stil mit Farben (Funktions-Agent, Marco: „folgen nicht dem Comic Style und alle sind gelb“)
+- Neu gezeichnet: dicke dunkle Kontur, flache Farben, weiße Glanzkante, weißer Aufkleber-Rand (auch am Tag). Jedes Fahrzeug hat eine eigene Standardfarbe: Pfeil gelb, Auto rot, Sportwagen blau, Bus grün, Lastwagen orange, Motorrad violett, Fahrrad türkis.
+- Einstellungen › Verkehr: Farbwahl (Regenbogen = je Fahrzeug eigene Farbe, sonst Gelb/Rot/Blau/Grün/Orange/Violett/Pink), `set.carCol`.
+- Vergleich mit Kartensymbolen: design/fahrzeug-2412/vergleich_comic.png. Nur Testversion.
 ## 24.12.2026 · Stummschalter-Hinweis bei der Stimmen-Probe auffälliger (Bereichs-Agent Debugging/Optimierung)
 - Prüfung: Der Hinweis aus PR #137 war in der ausgelieferten Testversion (Test 48) enthalten, stand aber nur als letzter Satz im langen Grautext unter der Stimmenauswahl. Jetzt eigene fette Zeile direkt unter „Probe“. Marcos Bild (IMG_8556) zeigte: auch die erste Fassung wäre unsichtbar geblieben, denn Absätze der Klasse `sx` sind in den Einstellungen bis zum Tippen auf das „i“ ausgeblendet (`.sr .sx{display:none}`); der Hinweis steht deshalb ohne diese Klasse. Test `t_stumm_hinweis.cjs` prüft das, gemessen: Höhe 59–78 px, display:block.
 - Erkennen kann eine Web-App den Stummschalter nicht (keine Abfrage in Safari). Möglich wäre nur, `navigator.audioSession.type='playback'` zu setzen (Ton ignoriert dann den Stummschalter, unterbricht aber Musik anderer Apps). Nicht gebaut, Ausgabe unverändert, bei Marco nachfragen.
