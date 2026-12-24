@@ -5,6 +5,11 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Das Ereignis `bahn` trägt jetzt zwei Felder am Ende: `show` (Bahnzeile war sichtbar, 1/0) und `due` („Bahn kommt“ galt, 1/0). Ein Wechsel der Sichtbarkeit schreibt einen neuen Eintrag, damit man sieht, wann die Zeile erschien oder verschwand.
 - Dient der Messung B6 (Trefferquote Bahn/Bus-Hinweis). Anzeige und Prognose unverändert. Test `t_bahn_sichtbar.cjs`.
 - Im Auto nichts zu prüfen; im nächsten Fahrtprotokoll nachsehen.
+## 24.12.2026 · B4 Navigation: Neuberechnung ohne Netz (Bereichs-Agent Navigation)
+- Vorher: Schlug die Neuberechnung nach Abweichen fehl (kein Netz/Zeitüberschreitung), wiederholte die App alle ~12 s mit neuer Sprachansage, die Anzeige blieb bei „Abseits der Route“.
+- Jetzt: Anzeige „Route wird neu berechnet …“, bei Fehlschlag „Keine neue Route gefunden · neuer Versuch“; Wartezeit wächst (12/20/28/36 s…, max. 60 s), Ansage nur einmal; Fehlschläge im Fahrtprotokoll (`reroute`/`fehlgeschlagen`).
+- Test `t_reroute.cjs`. Version unverändert.
+- Im Auto prüfen: Flugmodus an, absichtlich abbiegen: Anzeige und Ansage wie beschrieben, nach Netz zurück kommt die neue Route.
 
 ## 24.12.2026 · C1a Klare Fehler aus der Bestandsaufnahme (einzeln von Marco freigegeben)
 - Stau-Karte und „Noch da?“: Knöpfe unter dem Text, Karte liegt über dem Menü-Griff.
