@@ -1,6 +1,15 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · C1a Klare Fehler aus der Bestandsaufnahme (einzeln von Marco freigegeben)
+- Stau-Karte und „Noch da?“: Knöpfe unter dem Text, Karte liegt über dem Menü-Griff.
+- Menü bei Navigation: Griff bleibt immer über dem Ampelfeld, das offene Menü liegt darüber. Auf schmalen iPhones rückt der Wetterknopf dafür nach rechts.
+- Bahnzeile: Ziel wird umbrochen statt abgeschnitten, „Ampel in … m“ steht darunter (Feld bis zu zwei Zeilen höher).
+- Rückfragen: Knöpfe rutschen unter die Frage, wenn es eng wird; dunkle Schrift auf Rot; sichtbarer Rand an neutralen Knöpfen.
+- Suche: deutsche Ortsarten, unbekannte werden weggelassen. „Alle eigenen löschen“ fragt nach.
+- Test `t_design2412.cjs`; Bilder vorher/nachher auf SE, 15, Pro Max, Tag und Nacht (nachgestellter Browser).
+- Im Auto prüfen: Bahnzeile und Rückfrage gleichzeitig (Feld wird hoch, bleibt genug Karte sichtbar?), Stau-Karte.
+
 ## 24.12.2026 · C1 Design-Bestandsaufnahme (einzeln von Marco freigegeben)
 - 26 Ansichten auf iPhone SE, 15 und 15 Pro Max, Tag und Nacht (156 Aufnahmen, Version 24.12.2026 · 2). Gemessen: Abschneiden, Kontrast, Tippflächen, Schriftgrößen.
 - Zehn Schwächen gefunden, eingetragen als C1a (Fehler) und C1b (Aussehen).
