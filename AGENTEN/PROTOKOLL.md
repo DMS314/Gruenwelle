@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · F9 Park+Ride-Plätze + F10 Tankstellen (Wunsch Marco: „Freie Plätze klingt gut sowie Tankstellenanzeige“)
+- F9: Auf der Karte erscheinen die 7 Leipziger Park+Ride-Anlagen als Pille „P+R 207“ (grün ab 20 % frei, gelb ab 5 %, rot darunter oder 0, grau „?“ ohne aktuelle Daten). Tipp öffnet Details (freie von gesamt, Stand, Adresse, Kosten, E-Laden) mit „Navigieren“. Quelle: Stadt Leipzig Open Data (WFS/GeoJSON, ODbL, alle 5 Min), direkt aus dem Browser; die Antwort erlaubt CORS für dms314.github.io (in dieser Umgebung geprüft, Format an echter Antwort vom 24.12. 13:30 gebaut, liegt als Testdatei bei). Daten gelten nur bis 60 Min Alter: am 24.12. meldeten 2 Anlagen (Knauthain, Völkerschlachtdenkmal) seit 09.03.2026 nichts, Krakauer Straße seit 05:14 → grau. Fehlt die Verbindung, steht „Park+Ride: keine Daten erreichbar“ und in den Einstellungen der Zustand. Schalter „Park+Ride: freie Plätze“ (Standard an).
+- F10: Tankstellen (OSM amenity=fuel) als ⛽ ab Kartenzoom 12, per Overpass je 0,1°-Feld einmal, höchstens ein Abruf alle 15 s. Tipp = Name, Adresse, Öffnungszeiten, „Navigieren“. Keine Preise. Schalter „Tankstellen auf der Karte“ (Standard an). Ladesäulen nicht gebaut (nicht genannt).
+- Test `t_pr_tank.cjs` (mit echter Antwort in `tests/daten/`); Browser-Probelauf: 7 Pillen, keine Fehler. Bild: design/pr-tank-2412/symbole.png.
+- Im Auto/auf dem iPhone prüfen: Erscheinen die P+R-Pillen auf der Karte mit Zahlen? Wenn nicht: Einstellungen > „Park+Ride: freie Plätze“ zeigt den Grund. Tankstellen: Karte auf Leipzig zoomen, kommen ⛽ nach ein paar Sekunden?
 ## 24.12.2026 · [AMP] A19 Freie Rechtsabbiegespur Prager → Naunhofer ohne Ampel
 - Marco: Auf der Spur gibt es nur eine Fußgängerampel und einen Zebrastreifen. Neu: Liste `FREIE_SPUR` (Ampel 2756398146, Anfahrt 325° ±45°, Route biegt rechts ab). Dort wird die Ampel nicht angezeigt (findTarget überspringt sie) und deshalb auch nichts gelernt. Geradeaus auf der Prager, Linksabbiegen, andere Zufahrten und andere Ampeln bleiben unberührt. Keine allgemeine Regel: die Daten tragen sie nicht, die Liste wächst mit Marcos Hinweisen.
 - Test `t_freie_spur.cjs`; 32 Tests und 22 Browser-Tests grün.
