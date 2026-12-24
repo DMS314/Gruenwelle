@@ -1,6 +1,10 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Stummschalter-Hinweis bei der Stimmen-Probe auffälliger (Bereichs-Agent Debugging/Optimierung)
+- Prüfung: Der Hinweis aus PR #137 war in der ausgelieferten Testversion (Test 48) enthalten, stand aber nur als letzter Satz im langen Grautext unter der Stimmenauswahl. Jetzt eigene fette Zeile direkt unter „Probe“. Test `t_stumm_hinweis.cjs`.
+- Erkennen kann eine Web-App den Stummschalter nicht (keine Abfrage in Safari). Möglich wäre nur, `navigator.audioSession.type='playback'` zu setzen (Ton ignoriert dann den Stummschalter, unterbricht aber Musik anderer Apps). Nicht gebaut, Ausgabe unverändert, bei Marco nachfragen.
+
 ## 24.12.2026 · Blätter ragten oben unter die Safari-Adressleiste (Bereichs-Agent Debugging/Optimierung)
 - Marcos Bild (Legende, Testversion, iPhone-Safari): Reiter oben abgeschnitten, „Schließen“ mit Leerraum darunter. Ursache: `.sheet` war `max-height:88vh`; `vh` ist auf dem iPhone die Höhe ohne eingefahrene Leisten, das Blatt war also höher als der sichtbare Teil und ragte oben unter die Adressleiste (Titel, X und Reiter lagen außerhalb). Betrifft alle Blätter und auch die Live-Version (dort noch `88vh`). Die Einstellungen hatten schon `dvh`.
 - Behoben: `dvh` hinter jedem `vh` (Blatt, Querformat, Routenliste, Navi-Menü). Test `t_blatt_dvh.cjs` (jede vh-Höhe braucht dvh dahinter). Echtes Safari lässt sich hier nicht nachstellen.
