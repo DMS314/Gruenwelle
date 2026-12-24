@@ -198,7 +198,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 #nav .lanes .l svg{width:25px;height:25px}#nav .lanes .l.ok{color:var(--ink)}#nav .lanes .l.rec{background:var(--blue);color:var(--onblue);box-shadow:0 2px 8px -3px color-mix(in srgb,var(--blue) 80%,transparent)}
 #nav .lanes .lt{flex:1;font-size:13px;line-height:1.2;color:var(--mute);min-width:0}#nav .lanes .lt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:15px;font-weight:800;line-height:1.15;color:var(--ink);overflow:hidden;text-wrap:balance}
 #nav .lanes .lt span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#nav .lanes .lt span:empty{display:none}
-#nav .acts{display:flex;gap:8px;margin-top:10px}#nav .acts button{flex:1;min-height:44px}
+#nav .acts{display:flex;gap:8px;margin-top:10px}#nav .acts button{flex:1;min-height:44px;padding:6px 8px;line-height:1.15}
 #nav.on{display:flex}
 
 #blitz{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 64px);z-index:555;pointer-events:none;background:#fff;color:#1d2329;border-radius:16px;padding:8px 12px;display:none;gap:10px;align-items:center;box-shadow:0 8px 20px -8px #0007;border:3px solid #e53935}
@@ -455,7 +455,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="cur" id="navCur" aria-live="off"><svg viewBox="0 0 24 24"><path d="M7 21L10 3M17 21L14 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 6v2.2M12 11v2.2M12 16v2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="navCurT"></span><span class="then" id="navThen"></span></div>
   <div class="lanes" id="lanes"><div class="ln" id="laneBox"></div><div class="lt"><b id="laneT"></b><span id="laneS"></span></div></div></div>
-  <div class="more"><div id="navSteps"></div><div class="acts"><button class="btn" id="navOv">Übersicht</button><button class="btn" id="navShare">Ankunft senden</button><button class="btn" id="navX">Beenden</button></div></div></div>
+  <div class="more"><div id="navSteps"></div><div class="acts"><button class="btn" id="navOv">Übersicht</button><button class="btn" id="navVia">+ Stopp</button><button class="btn" id="navShare">Ankunft senden</button><button class="btn" id="navX">Beenden</button></div></div></div>
  <div id="arr" role="dialog" aria-labelledby="arrT" aria-describedby="arrF"><div class="hd"><div class="fl"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><pattern id="arrChk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#1f1f1f"/><rect x="5" y="5" width="5" height="5" fill="#1f1f1f"/></pattern></defs><ellipse cx="15" cy="60" rx="8" ry="2.2" fill="#0004"/><g class="sw"><path d="M15 59V6" stroke="#1f1f1f" stroke-width="4.5" stroke-linecap="round"/><path d="M15 59V6" stroke="#c9ced3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="5" r="3.4" fill="#ffc72c" stroke="#1f1f1f" stroke-width="1.6"/><path fill="url(#arrChk)" stroke="#1f1f1f" stroke-width="2.2" stroke-linejoin="round" d="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"><animate attributeName="d" dur=".9s" repeatCount="indefinite" values="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z;M16 8C27 14 37 2 58 10L58 36C37 29 27 41 16 34Z;M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"/></path><path d="M20 9.5C26 6.5 31 9 35 10.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></g></svg></div><div style="min-width:0;flex:1"><b id="arrT">Ziel erreicht</b><span class="s" id="arrS"></span><span class="s" id="arrF"></span></div></div><div class="q">Fahrt beendet. Weitere Route starten?</div><div class="acts"><button class="btn pri" id="arrNew">Neues Ziel</button><button class="btn" id="arrBack">Rückfahrt</button><button class="btn" id="arrNo">Nein</button></div></div>
  <div id="blitz"><div class="lim" id="bLim">–</div><div><b id="bT">Blitzer</b><span id="bD"></span></div></div>
  <div id="simBar"><span id="simT">Simulation</span><button id="simP" aria-label="Pause">❚❚</button><button id="simF">1×</button><button id="simX">Ende</button></div>
@@ -524,6 +524,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <div class="rlist" id="pvRoutes"></div>
  <p class="small" id="pvLearn"></p>
  <div class="row"><button class="btn pri big" id="pvGo" style="flex:1">Los</button><button class="btn big" id="pvSim" style="flex:none;width:auto;padding:0 16px">Simulieren</button></div>
+ <button class="btn big" id="pvVia" style="margin-top:8px">+ Zwischenstopp</button>
  <button class="btn big" id="pvCancel" style="margin-top:8px">Abbrechen</button></div>
 
 <div class="sheet" id="workSheet"><div class="shx"><h2 id="wkT">Baustelle</h2><button class="ibtn" data-close aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><p class="small" id="wkS"></p><div id="wkD" style="font-size:15px;line-height:1.45"></div><p class="small" id="wkSrc" style="margin-top:10px"></p><button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
@@ -931,8 +932,8 @@ function stauOffer(R,alt,save,dTo,min,sp){const m=Math.max(2,Math.round(save/60)
  announce('vwd',cl?(sp.first?'Sperrung voraus. Es gibt eine andere Route.':'Stau und Sperrung voraus. Es gibt eine andere Route.'):`Stau voraus. Eine schnellere Route spart etwa ${m} Minuten.`,0);
  clearInterval(STAU.tm);STAU.tm=setInterval(()=>{if(NAV!==R)stauClose()},1000)}
 function stauClose(){clearInterval(STAU.tm);STAU.offer=null;$('stauBox').classList.remove('on')}
-function stauTake(){const o=STAU.offer;stauClose();if(!o||NAV!==o.R)return;const r=o.alt,d=o.R.dest;r.crit=o.R.crit||'fast';tripEv('stauRoute',Math.round(r.total),Math.round(tT(r)));
- NAV=r;NAV.dest=d;NAV.last=Date.now()/1000;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);announce('reroute','Neue Route übernommen',0);toast(o.cl?'Neue Route wegen Sperrung':'Neue Route um den Stau');if(cur)updateNav(cur)}
+function stauTake(){const o=STAU.offer;stauClose();if(!o||NAV!==o.R)return;const r=o.alt,d=o.R.dest,fin=o.R.final,f2=o.R.fin2;r.crit=o.R.crit||'fast';tripEv('stauRoute',Math.round(r.total),Math.round(tT(r)));
+ NAV=r;NAV.dest=d;NAV.final=fin;NAV.fin2=f2;NAV.last=Date.now()/1000;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);announce('reroute','Neue Route übernommen',0);toast(o.cl?'Neue Route wegen Sperrung':'Neue Route um den Stau');if(cur)updateNav(cur)}
 $('sbYes').onclick=stauTake;$('sbNo').onclick=()=>{tripEv('stauBleiben');stauClose()};
 setInterval(stauCheck,10000);
 const src=(id,data)=>whenMap(()=>{const so=map.getSource(id);if(so)so.setData(data)});
@@ -2889,8 +2890,8 @@ function pickRoute(i,byCrit){const R=PVR[i];if(!R)return;PREVIEW=R;if(!byCrit)PV
 function pickCrit(k){PVC=k;const best=rankRoutes(PVR,incidents());if(best[k])pickRoute(PVR.indexOf(best[k]),true);else renderPreview()}
 $('pvCrit').onclick=e=>{const b=e.target.closest('[data-pcrit]');if(b)pickCrit(b.dataset.pcrit)};
 $('pvRoutes').onclick=e=>{const b=e.target.closest('[data-ri]');if(b)pickRoute(+b.dataset.ri)};
-async function preview(dest){if(!cur){toast('Erst Fahrt starten');return}closeSheets();toast('Routen werden berechnet …');const t0=Date.now(),seq=++PVseq;await loadWorks();
- const tW=Date.now();dest=await parkingDest(dest);const tP=Date.now(),hd0=v>3?heading:null,late=[];let shown=false;
+async function preview(dest,via){if(!cur){toast('Erst Fahrt starten');return}closeSheets();toast('Routen werden berechnet …');const t0=Date.now(),seq=++PVseq;await loadWorks();
+ const tW=Date.now(),dest0=dest;dest=via?via:await parkingDest(dest);PVD={dest:dest0,via:via||null};const tP=Date.now(),hd0=v>3?heading:null,late=[];let shown=false;
  const rc=await routeCands(cur,dest,{heading:hd0,soft:2500,late:(Rs,k)=>{tripEv('routeSpaet',k,Date.now()-t0);if(shown)previewAdd(seq,Rs);else late.push(...Rs)}}),{list}=rc;
  tripEv('routeZeit',tW-t0,tP-tW,Date.now()-tP,rc.rounds,rc.jt);
  if(seq!==PVseq)return;list.push(...late.splice(0));if(!list.length){toast(navigator.onLine===false?'Keine Route gefunden: kein Netz':'Keine Route gefunden');return}
@@ -2899,7 +2900,7 @@ async function preview(dest){if(!cur){toast('Erst Fahrt starten');return}closeSh
  let best=rankRoutes(PVR,incidents());PVR=PVR.filter((R,i)=>R.best.length||(i<3&&!R.m.block.length));best=rankRoutes(PVR,incidents());
  PVC=rcrit();PREVIEW=best[PVC]||PVR[0];tripEv('routes',PVR.map(R=>[R.src,Math.round(R.total),Math.round(R.duration),R.best.join('+')]));
  drawAlts();follow=false;
- $('toast').classList.remove('on');$('pvName').textContent=dest.name;$('pvAddr').innerHTML=dest.park?`Ziel: ${esc(dest.park.name)} · <button class="lnk" id="pvBldg">lieber direkt zum Gebäude</button>`:esc([kindTxt(dest.kind),dest.sub].filter(Boolean).join(' · '));if(dest.park)$('pvBldg').onclick=()=>preview({...dest.park.orig,name:dest.name,sub:dest.sub,noPark:true});renderPreview();$('pvGo').style.display=SIM.on?'none':'';$('pvSim').classList.toggle('pri',SIM.on);$('pvSim').style.flex=SIM.on?'1':'none';$('prevSheet').classList.add('on');requestAnimationFrame(fitPreview);loadRouteSignals(PVR);shown=true;flowPreview(cur,dest,v>3?heading:null)}
+ $('toast').classList.remove('on');$('pvName').textContent=dest.name;$('pvAddr').innerHTML=dest.park?`Ziel: ${esc(dest.park.name)} · <button class="lnk" id="pvBldg">lieber direkt zum Gebäude</button>`:esc([kindTxt(dest.kind),dest.sub].filter(Boolean).join(' · '));if(dest.park)$('pvBldg').onclick=()=>preview({...dest.park.orig,name:dest.name,sub:dest.sub,noPark:true});renderPreview();$('pvGo').style.display=SIM.on?'none':'';$('pvSim').classList.toggle('pri',SIM.on);$('pvSim').style.flex=SIM.on?'1':'none';$('prevSheet').classList.add('on');requestAnimationFrame(fitPreview);loadRouteSignals(PVR);viaUi();shown=true;flowPreview(cur,dest,v>3?heading:null)}
 // Später eintreffende Routen (langsamer Server) in die offene Vorschau übernehmen
 let PVseq=0;
 async function previewAdd(seq,Rs){if(seq!==PVseq||!PREVIEW||NAV)return;const add=Rs.filter(X=>!PVR.some(Y=>sameRoute(Y,X)));if(!add.length)return;
@@ -2918,22 +2919,22 @@ async function flowPreview(a,b,hd){if(!flowOn()||!PVR.length)return;const my=PVR
 // alle Vorschläge oberhalb des Auswahlfensters zeigen
 function fitPreview(){if(!PVR.length)return;const la=PVR.flatMap(R=>R.ll.map(c=>c[0])),lo=PVR.flatMap(R=>R.ll.map(c=>c[1])),H=$('map').clientHeight,sh=Math.min(H*.7,$('prevSheet').offsetHeight||0);
  map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:{top:Math.min(90,H*.1),bottom:Math.max(60,sh+20),left:30,right:30},bearing:0,pitch:0,duration:700})}
-$('pvGo').onclick=()=>{if(!PREVIEW)return;startNav(PREVIEW,PREVIEW.best.includes(PVC)?PVC:(PREVIEW.best[0]||rcrit()))};
+$('pvGo').onclick=()=>{if(!PREVIEW)return;PREVIEW.final=PVD&&PVD.via?PVD.dest:null;PREVIEW.fin2=null;startNav(PREVIEW,PREVIEW.best.includes(PVC)?PVC:(PREVIEW.best[0]||rcrit()));if(NAV&&NAV.final)viaLeg2(NAV)};
 let navT0=0,navFrom=null,navKm0=0;
 // Routenstart (24.12.2026, Marco): Vor dem ersten Losfahren keine Ampel-, Bahn- und Bushinweise. navGo wird mit dem Losfahren wahr (zwei Fixe mit echter Fahrt,
 // GPS-Sprünge im Stand zählen nicht) und bleibt es für die Route, auch bei Halt an der Ampel oder im Stau. Fortgesetzte Navigation und Simulation: gleich wahr.
 let navGo=true,navGoN=0;
 function startNav(R,crit,resumed){navGo=!!resumed||SIM.on||v>=TRIP_MOVE;navGoN=0;hideArr();if(!resumed||!navT0){navT0=Date.now();navFrom=cur?{lat:cur.lat,lon:cur.lon}:null;navKm0=TRIP?TRIP.km:0}NAV=R;NAV.crit=crit;PREVIEW=null;PVR=[];src('alts',EMPTY);drawRoute(NAV);navMark(true);closeSheets();follow=true;setTimeout(()=>applyView(true),0);document.querySelector('.top').classList.remove('open');document.getElementById('app').classList.add('app-nav');document.body.classList.add('nav-on');
- const rec=LS.get('gw_recent',[]).filter(x=>x.name!==NAV.dest.name);rec.unshift(NAV.dest);LS.set('gw_recent',rec.slice(0,6));
+ const rd=NAV.final||NAV.dest,rec=LS.get('gw_recent',[]).filter(x=>x.name!==rd.name);rec.unshift(rd);LS.set('gw_recent',rec.slice(0,6));
  appr=null;setTimeout(()=>syncShared(true),500);const first=NAV.steps[1];announce('start',(resumed?'Navigation fortgesetzt. ':'Route gestartet. ')+(first?`${inDist(first.s)} ${farText(first)}`:''),0);if(first&&first.s<Math.max(180,v*14))first.said.far=1;if(cur)updateNav(cur);renderNav()}
 // Navigation über einen Neustart retten: iOS lädt die Web-App im Hintergrund manchmal neu. Ziel und Routenwahl 15 Min merken.
 let navMarkT=0,resumeTried=false;
-function navMark(on){if(!on){LS.set('gw_navres',0);return}if(SIM.on||!NAV||!NAV.dest)return;navMarkT=Date.now();LS.set('gw_navres',{dest:NAV.dest,crit:NAV.crit||'fast',t:navMarkT,t0:navT0,from:navFrom})}
+function navMark(on){if(!on){LS.set('gw_navres',0);return}if(SIM.on||!NAV||!NAV.dest)return;navMarkT=Date.now();LS.set('gw_navres',{dest:NAV.dest,fin:NAV.final||null,crit:NAV.crit||'fast',t:navMarkT,t0:navT0,from:navFrom})}
 async function tryResume(){if(resumeTried||!cur)return;resumeTried=true;const r=LS.get('gw_navres',0);if(r&&r.t0){navT0=r.t0;navFrom=r.from||null}
  if(!r||!r.dest||Date.now()-r.t>15*60e3||NAV||PREVIEW||SIM.on||dist(cur,r.dest)<150){if(r&&Date.now()-r.t>15*60e3)navMark(false);return}
  toast('Navigation wird fortgesetzt …');tripEv('app','Navigation fortsetzen',r.dest.name||'',r.crit);
  try{await loadWorks();const{list,L}=await routeCandsFlow(cur,r.dest,{crit:r.crit,heading:v>3?heading:null,ms:12000,fms:3000,detour:false});if(!list.length||NAV||PREVIEW)throw new Error('keine Route');
-  list.forEach(computeOnRoute);const best=rankRoutes(list,L),R=best[r.crit]||list[0];R.dest=r.dest;startNav(R,r.crit,true);loadRouteSignals(R)}
+  list.forEach(computeOnRoute);const best=rankRoutes(list,L),R=best[r.crit]||list[0];R.dest=r.dest;if(r.fin)R.final=r.fin;startNav(R,r.crit,true);loadRouteSignals(R);if(R.final)viaLeg2(R)}
  catch(e){toast('Navigation konnte nicht fortgesetzt werden');tripEv('app','Fortsetzen fehlgeschlagen',String(e.message||e))}}
 $('pvCancel').onclick=()=>{PREVIEW=null;PVR=[];clearRoute();closeSheets();follow=true;applyView(true)};
 function endNav(silent){stauClose();if(SIM.on&&NAV&&!SIM.ending){SIM.ending=true;try{simEnd(true)}finally{SIM.ending=false}}if(!NAV&&!PREVIEW)return;if(NAV)navMark(false);$('nav').classList.remove('open');document.body.classList.remove('nav-open');NAV=null;PREVIEW=null;PVR=[];clearRoute();laneUp=false;$('lanes').classList.remove('on');$('nav').classList.remove('lanes-on');blitzHome(false);
@@ -2941,8 +2942,40 @@ function endNav(silent){stauClose();if(SIM.on&&NAV&&!SIM.ending){SIM.ending=true
 $('arrNew').onclick=()=>{hideArr();$('searchBtn').click()};
 $('arrBack').onclick=()=>{const f=arrFrom;hideArr();if(f)preview({lat:f.lat,lon:f.lon,name:'Rückfahrt zum Start'})};
 $('arrNo').onclick=()=>{hideArr();follow=true;applyView(true)};
+// ---------- Zwischenstopp (F7, 24.12.2026) ----------
+// Ein Stopp ist eine Etappe: Die Navigation führt zum Stopp (NAV.dest), das eigentliche Ziel steht in NAV.final. Bei Ankunft am Stopp wird
+// automatisch von dort zum Ziel gerechnet. Neuberechnung, Stau-/Sperr-Umfahrung und Fortsetzen nach App-Neustart behalten NAV.final.
+// Wie lange der Halt dauert, ist unbekannt: für die Ankunftszeit am Ziel zählen pauschal 5 Minuten.
+var VIAPICK=null,PVD=null;const VIA_PAUSE=300;
+function viaPickMode(m){VIAPICK=m;const h=document.querySelector('#searchSheet h2');if(h)h.textContent='Zwischenstopp wählen'}
+function viaUi(){if(!PVD)return;const v=PVD.via;if(v){$('pvName').textContent='Stopp: '+v.name;$('pvAddr').textContent='danach weiter zu '+(PVD.dest.name||'Ziel')}
+ $('pvVia').textContent=v?'Zwischenstopp entfernen':'+ Zwischenstopp'}
+function viaPicked(d){const m=VIAPICK;VIAPICK=null;const h=document.querySelector('#searchSheet h2');if(h)h.textContent='Wohin?';
+ const via={lat:d.lat,lon:d.lon,name:d.name,sub:d.sub,kind:d.kind};closeSheets();
+ if(m==='pv'&&PVD){preview(PVD.dest,via);return}
+ if(m==='nav'&&NAV)viaSwitch(NAV,via,NAV.final||NAV.dest,'Zwischenstopp hinzugefügt')}
+const goDest=d=>VIAPICK?viaPicked(d):preview(d);
+// Von hier eine neue Route zu target rechnen und übernehmen. final = Ziel nach dem Stopp (oder null, dann ist target das Ziel).
+async function viaSwitch(R,target,final,say){if(!R||NAV!==R||R.viaBusy||Date.now()-(R.viaT||0)<8000)return;R.viaBusy=1;R.viaT=Date.now();
+ if(say){announce('arrive',say,0);toast(say)}tripEv('via',final?'neu':'weiter',target.name||'',final?final.name||'':'');
+ const crit=R.crit||'fast';let r=null,t=target;
+ try{t=final?target:await parkingDest(target);const{list,L}=await routeCandsFlow(cur,t,{crit,heading:v>3?heading:null,ms:9000,fms:2500,detour:false});
+  if(list.length&&NAV===R){list.forEach(computeOnRoute);const best=rankRoutes(list,L);r=best[crit]||list[0]}}catch(e){}
+ R.viaBusy=0;if(NAV!==R)return;if(!r){toast('Keine Route gefunden, neuer Versuch');return}
+ r.crit=crit;r.dest=t;r.final=final||null;r.fin2=null;NAV=r;computeOnRoute(NAV);drawRoute(NAV);appr=null;navMark(true);loadRouteSignals(NAV);
+ if(NAV.final)viaLeg2(NAV);if(cur)updateNav(cur)}
+// Dauer der zweiten Etappe (Stopp → Ziel) für die Ankunftszeit am Ziel, ohne Verkehr
+async function viaLeg2(R){if(!R||!R.final)return;try{const rc=await routeCands(R.dest,R.final,{ms:8000,soft:2500,crit:R.crit||'fast'});if(NAV!==R||!rc.list.length)return;
+ const b=rc.list.reduce((x,y)=>y.duration<x.duration?y:x);R.fin2={duration:b.duration,total:b.total};renderNav()}catch(e){}}
+$('pvVia').onclick=()=>{if(!PVD)return;if(PVD.via){preview(PVD.dest);return}$('searchBtn').onclick();viaPickMode('pv')};
+$('navVia').onclick=()=>{if(!NAV)return;$('nav').classList.remove('open');document.body.classList.remove('nav-open');
+ if(NAV.final){viaSwitch(NAV,NAV.final,null,'Zwischenstopp entfernt');return}
+ $('searchBtn').onclick();viaPickMode('nav')};
 // Ankunftszeit teilen (24.12.2026, neue Funktion): nur Text mit Uhrzeit und Zielname, nie Standort oder Route.
-function etaText(R,now){if(!R)return'';const rem=Math.max(0,R.total-R.s),secs=R.duration*rem/Math.max(1,R.total)+(R.fx&&R.s-R.fx.s<3000?R.fx.extra:0),t=new Date((now||Date.now())+secs*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),d=R.dest||{},name=d.name||d.label||'';
+function etaText(R,now){if(!R)return'';const rem=Math.max(0,R.total-R.s);let secs=R.duration*rem/Math.max(1,R.total)+(R.fx&&R.s-R.fx.s<3000?R.fx.extra:0),d=R.dest||{};
+ // Mit Zwischenstopp: Ankunft am Ziel = Stopp + Pause (5 Min) + zweite Etappe; ohne Schätzung der zweiten Etappe nur die Ankunft am Stopp
+ if(R.final&&R.fin2){secs+=VIA_PAUSE+R.fin2.duration;d=R.final}
+ const t=new Date((now||Date.now())+secs*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),name=d.name||d.label||'';
  return`Ich bin voraussichtlich um ${t} Uhr ${name?'bei '+name:'am Ziel'}. (Grünwelle)`}
 async function shareEta(){const txt=etaText(NAV);if(!txt){toast('Keine Route aktiv');return}
  try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -2960,13 +2993,13 @@ async function reroute(p){if(rerouting||!NAV)return;rerouting=true;NAV.last=p.t;
  const crit=NAV.crit||'fast';let r=null;
  const hd=v>3?heading:null;
  try{const{list,L}=await routeCandsFlow(p,NAV.dest,{crit,heading:hd,ms:9000,fms:2500,detour:false});if(list.length&&NAV){const Rs=list;Rs.forEach(computeOnRoute);const best=rankRoutes(Rs,L);r=best[crit]||Rs[0]}}catch(e){}
- rerouting=false;if(!NAV)return;if(!r){NAV.rrFail=(NAV.rrFail||0)+1;NAV.last=p.t+Math.min(48,8*(NAV.rrFail-1));tripEv('reroute','fehlgeschlagen',NAV.rrFail);renderNav();return}const d=NAV.dest;tripEv('reroute',crit,r.src,Math.round(r.total),Math.round(r.duration),hd==null?null:Math.round(hd),startBrg(r)==null?null:Math.round(startBrg(r)));r.crit=crit;NAV=r;NAV.dest=d;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);updateNav(p)}
+ rerouting=false;if(!NAV)return;if(!r){NAV.rrFail=(NAV.rrFail||0)+1;NAV.last=p.t+Math.min(48,8*(NAV.rrFail-1));tripEv('reroute','fehlgeschlagen',NAV.rrFail);renderNav();return}const d=NAV.dest,fin=NAV.final,f2=NAV.fin2;tripEv('reroute',crit,r.src,Math.round(r.total),Math.round(r.duration),hd==null?null:Math.round(hd),startBrg(r)==null?null:Math.round(startBrg(r)));r.crit=crit;NAV=r;NAV.dest=d;NAV.final=fin;NAV.fin2=f2;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);updateNav(p)}
 const lf=t=>t?t[0].toLowerCase()+t.slice(1):'';
 const inDist=d=>'In '+(d>=1000?(Math.round(d/100)/10).toString().replace('.',',')+' Kilometern':(d>=100?Math.round(d/50)*50:Math.max(10,Math.round(d/10)*10))+' Metern');
 const farText=st=>st.st.maneuver.type=='arrive'?'erreichst du dein Ziel':lf(st.text);
 let arrStill=0,arrT=0,arrFrom=null;
 // Ziel erreicht: Navigation und Fahrtprotokoll beenden, schwenkende Zielflagge zeigen, nach weiterer Route fragen
-function arrived(said,title){const R=NAV,d=R&&R.dest||{},dur=navT0?Date.now()-navT0:0;let km=TRIP?TRIP.km-navKm0:0;if(!(km>0.05))km=R?R.total/1000:0;
+function arrived(said,title){if(NAV&&NAV.final){viaSwitch(NAV,NAV.final,null,'Zwischenstopp erreicht. Weiter zum Ziel');return}const R=NAV,d=R&&R.dest||{},dur=navT0?Date.now()-navT0:0;let km=TRIP?TRIP.km-navKm0:0;if(!(km>0.05))km=R?R.total/1000:0;
  const from=navFrom,name=d.name||d.label||'';announce('arrive',said+'. Fahrt beendet. Möchtest du eine weitere Route starten?',0);
  tripEv('nav','ziel erreicht',name,Math.round(dur/1000),Math.round(km*10)/10);endNav(true);tripEnd();navT0=0;navFrom=null;
  $('arrT').textContent=title;$('arrS').textContent=name;$('arrS').style.display=name?'':'none';
@@ -3163,7 +3196,7 @@ function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);
   if(el.classList.contains('open')){$('navSteps').innerHTML=R.steps.slice(nx,nx+5).map(x=>`<div class="stp"><svg viewBox="0 0 48 48">${navIcon(x.st)}</svg><div>${esc(x.text)}</div><em>${fmt(Math.max(0,x.s-R.s))}</em></div>`).join('')}}
  const rem=Math.max(0,R.total-R.s),secs=R.duration*rem/Math.max(1,R.total)+(R.fx&&R.s-R.fx.s<3000?R.fx.extra:0),eta=new Date(Date.now()+secs*1000);
  const ahead=(R.onRoute||[]).filter(o=>o.s>R.s).length;
- $('etaT').textContent=eta.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('etaS').textContent=`${fmtDur(secs)} · ${fmt(rem)} · ${ahead} Ampel${ahead==1?'':'n'}`}
+ $('navVia').textContent=R.final?'Stopp entfernen':'+ Stopp';$('etaT').textContent=eta.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});$('etaS').textContent=`${R.final?'Stopp · ':''}${fmtDur(secs)} · ${fmt(rem)} · ${ahead} Ampel${ahead==1?'':'n'}`}
 // Suche
 let qt,qn=0;
 function renderRecent(){const rec=LS.get('gw_recent',[]);$('res').innerHTML=(FAV.length?'<div class="rh">Gespeicherte Orte</div>'+favRows(FAV):'')+(rec.length?'<div class="rh">Zuletzt gesucht</div>':'')+rec.map((r,k)=>`<button data-r="${k}">${esc(r.name)}<small>${esc(r.sub||'Zuletzt')}</small></button>`).join('');$('resInfo').textContent=rec.length||FAV.length?'':'Tippe eine Adresse ein, z. B. „Augustusplatz“.';RES=rec;$('saveHere').style.display=cur?'':'none'}
@@ -3229,8 +3262,8 @@ async function search(q){const my=++qn;$('resInfo').textContent='Suche …';cons
  $('resInfo').textContent=RES.length||fm.length?'':'Nichts gefunden.'}
 $('res').onclick=e=>{const fr=e.target.closest('[data-fren]');if(fr){renameFav(fr.dataset.fren);$('q').value.trim().length<3?renderRecent():search($('q').value.trim());return}
  const fd=e.target.closest('[data-fdel]');if(fd){delFav(fd.dataset.fdel);$('q').value.trim().length<3?renderRecent():search($('q').value.trim());return}
- const fb=e.target.closest('[data-f]');if(fb){const f=FAV.find(x=>x.id==fb.dataset.f);if(f)preview({name:f.name,sub:f.sub,lat:f.lat,lon:f.lon});return}
- const b=e.target.closest('[data-r]');if(!b)return;const d=RES[+b.dataset.r];if(d)preview(d)};
+ const fb=e.target.closest('[data-f]');if(fb){const f=FAV.find(x=>x.id==fb.dataset.f);if(f)goDest({name:f.name,sub:f.sub,lat:f.lat,lon:f.lon});return}
+ const b=e.target.closest('[data-r]');if(!b)return;const d=RES[+b.dataset.r];if(d)goDest(d)};
 // ---------- Diagnose ----------
 function renderDiag(){const now=Date.now()/1000,R=NAV;
  const rows=[['App-Version',APP_VERSION+(SIM.on?' · SIMULATION aktiv':'')],['GPS',DIAG.acc==null?'noch kein Signal':`±${Math.round(DIAG.acc)} m, ${DIAG.fixes} Positionen in dieser Sitzung`],
@@ -3458,7 +3491,7 @@ $('types').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;con
  if(set.share)rpc('add_report',{p_type:r.type,p_lat:r.lat,p_lon:r.lon,p_token:r.tok}).then(id=>{r.sid=id;answered.add('s'+id);saveReps()}).catch(()=>{})};
 // ---------- Bedienung ----------
 let tt;const toast=(m,ms)=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2200)};
-const closeSheets=()=>{document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));if(typeof healSoon==='function')healSoon()};
+const closeSheets=()=>{VIAPICK=null;{const h=document.querySelector('#searchSheet h2');if(h&&h.textContent!=='Wohin?')h.textContent='Wohin?'}document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));if(typeof healSoon==='function')healSoon()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('searchSheet').addEventListener('click',e=>{if(e.target.matches('[data-close]')){clearTimeout(qt);qn++}});
 // Legende (14.12.2026): Tipp auf das Ampelsymbol, aber nicht während der Fahrt (ab ca. 11 km/h nur Hinweis), oder Einstellungen › Ampeln

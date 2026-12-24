@@ -66,7 +66,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 ## F. Neue Funktionen (Agent „Neue Funktionen“)
 Fertig (Testversion): F1 Mein Auto, F2 Ankunft senden, F3 Schnellziele Zuhause/Arbeit, F5 Gleich Grün · Motor an (optional), F6 Tempo-Warnton (optional, 24.12.).
 Vorschlagsliste 24.12. (Marco wählt; „M“ = braucht Marco):
-- [ ] F7 Zwischenstopp (Via-Punkt) in der Route: Waze/Google haben ihn, Nutzen hoch, Aufwand mittel (Routing/Nachrechnen). Bereich Navigation, mit dem Navi-Thread abstimmen.
+- [x] F7 (24.12., Testversion) Zwischenstopp (Via-Punkt) in der Route: Waze/Google haben ihn, Nutzen hoch, Aufwand mittel (Routing/Nachrechnen). Bereich Navigation, mit dem Navi-Thread abstimmen.
 - [ ] F8 „Wenig sprechen“-Modus (kürzere, seltenere Ansagen, wie Waze Juli 2026): Nutzen mittel, Aufwand klein.
 - [ ] F9 Park+Ride-Belegung Leipzig (offene Daten, ODbL, WFS geodienste.leipzig.de): Nutzen mittel für Pendler, Aufwand mittel; Erreichbarkeit/CORS aus dem Browser erst auf Marcos Gerät prüfbar (diese Umgebung darf den Host nicht erreichen).
 - [ ] F10 Ladesäulen/Tankstellen als Karteninfo aus OSM (ohne Preise): Nutzen gering ohne Preise, Aufwand klein.
