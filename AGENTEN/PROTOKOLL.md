@@ -1,6 +1,15 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · C1b Aussehen: Navi-Karte, Routenkarte, Ampelkarte, Legende, Tippflächen [DES]
+- Je zwei Varianten gebaut, nach Marcos Dauerregel die empfohlene umgesetzt (Bilder: Projektordner `design/varianten-2412/`).
+- Annäherung an die Abbiegung: blauer Balken am unteren Rand statt Fläche hinter dem Text (Alternative: Pfeil-Kachel füllt sich, zu klein).
+- Routenkarte: höchstens ein Etikett, keins bei nur einer Route; größere, kontrastreiche Hinweise (Alternative: farbige Schilder, höher).
+- Ampelkarte: gleiche Signalgruppen zusammengefasst, Schließen-Kreuz oben. Legende: vier Reiter statt drei Bildschirmlängen (Alternative Ampelkarte: Kennzahlen, passt nur bei gleichen Gruppen).
+- Tippflächen in Einstellungen, Karte und Start mindestens 44 px, Knöpfe sehen gleich aus (Alternative: größere Knöpfe, auf SE muss man dann scrollen).
+- Test `t_design2412b.cjs`; Aufnahmen auf SE, 15, Pro Max im nachgestellten Browser.
+- Im Auto prüfen: ist der Balken vor der Abbiegung gut zu sehen?
+
 ## 24.12.2026 · C1a Klare Fehler aus der Bestandsaufnahme (einzeln von Marco freigegeben)
 - Stau-Karte und „Noch da?“: Knöpfe unter dem Text, Karte liegt über dem Menü-Griff.
 - Menü bei Navigation: Griff bleibt immer über dem Ampelfeld, das offene Menü liegt darüber. Auf schmalen iPhones rückt der Wetterknopf dafür nach rechts.
