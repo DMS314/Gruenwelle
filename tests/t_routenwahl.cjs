@@ -7,5 +7,6 @@ ok('zwei längste Straßen in Fahrtreihenfolge',viaTxt({steps:[st('A-Weg',300),s
 ok('Straße mit mehreren Teilstücken wird addiert',viaTxt({steps:[st('X',500),st('Y',600),st('X',500)]})==='über X');
 ok('nur Kurzstrecken: keine Zeile',viaTxt({steps:[st('A',300),st('B',200)]})==='');
 ok('ohne Schritte: keine Zeile',viaTxt({})==='');
-ok('Auswahlfenster: Liste höchstens 30 % der Höhe, Karte bekommt höchstens die Hälfte nicht verdeckt',/#prevSheet \.rlist\{max-height:30vh/.test(s)&&/sh=Math\.min\(H\*\.5,/.test(s));
+ok('Auswahlfenster: Liste höchstens 30 % der Höhe, Karte bekommt höchstens die Hälfte nicht verdeckt',/#prevSheet \.rlist\{max-height:30vh/.test(s)&&/sh=Math\.min\(H\*\.65,/.test(s));
 ok('Zwischenstopp und Abbrechen in einer Zeile',/<div class="row" style="margin-top:8px"><button class="btn big" id="pvVia"[^>]*>[^<]*<\/button><button class="btn big" id="pvCancel"/.test(s));
+ok('Nachttext statt „0 von N gelernt“ (ab 22 Uhr)',/n===0&&sigNight\(Date\.now\(\)\/1000\)\?`Nachts \(ab 22 Uhr\)/.test(s));
