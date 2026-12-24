@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 40';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 41';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -269,8 +269,13 @@ input[type=search]{width:100%;font:inherit;font-size:17px;border:1px solid var(-
 .res .rh{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:12px 4px 2px}
 .res button .dk{float:right;color:var(--mute);font-size:13px;margin-left:8px}
 .savebtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;font-size:15px}
-.poi{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;border:2.5px solid #1f1f1f;background:#fff;color:#1f1f1f;font-weight:800;font-size:14px;line-height:1;white-space:nowrap;box-shadow:0 3px 8px -2px #0007;cursor:pointer}
-.poi.g{background:#33c36b}.poi.y{background:#ffc72c}.poi.r{background:#ff5a52;color:#fff}.poi.x{background:#cfd5db}.poi.fuel{padding:3px 7px;font-size:13px;background:#fff;border-color:#e5484d;color:#c0262c}
+.poi{cursor:pointer}.poi.pr{position:relative;width:42px;height:46px}.poi.pr>svg{width:42px;height:42px;display:block;filter:drop-shadow(0 2px 2px #0005)}
+.poi.pr .pn{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);min-width:30px;height:20px;padding:0 6px;box-sizing:border-box;border:2.5px solid #1f1f1f;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;line-height:1;white-space:nowrap;background:#cfd5db;color:#1f1f1f}
+.poi.pr[data-lv=g] .pn{background:#33c36b}.poi.pr[data-lv=y] .pn{background:#ffc72c}.poi.pr[data-lv=r] .pn{background:#ff5a52;color:#fff}
+:root[data-ui=night] .poi.pr>svg{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}:root[data-ui=night] .poi.pr .pn{border-color:#fff}
+.poi.fuel{position:relative;display:block;width:40px;height:40px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.poi.fuel>svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 2px #0005)}
+.poi.fuel .fb{position:absolute;right:-7px;bottom:-3px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border:2px solid #1f1f1f;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;line-height:1;letter-spacing:-.2px}
+:root[data-ui=night] .poi.fuel>svg{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}:root[data-ui=night] .poi.fuel .fb{border-color:#fff}
 .pin{width:30px;height:40px;pointer-events:none}.pin svg{width:30px;height:40px;filter:drop-shadow(0 2px 3px #0006)}
 .lnk{font:inherit;font-size:inherit;color:var(--blue);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .rcrit{display:flex;gap:6px;overflow-x:auto;margin:10px -4px 8px;padding:0 4px 4px;scrollbar-width:none}.rcrit::-webkit-scrollbar{display:none}.rcrit .chip{flex:none;min-height:36px;padding:0 12px;font-size:14px}
@@ -3238,9 +3243,11 @@ function prParse(j,now){const L=[];for(const f of(j&&j.features)||[]){const p=f.
  const t=prDate(p.phenomenontime),cap=+p.totalparkingcapacityoverride||+p.totalparkingcapacity||0,free=p.totalnumvacantparkingspaces==null?null:+p.totalnumvacantparkingspaces;
  L.push({id:p.id||p.OBJECTID,name:p.parkingfacilityname,lat:g[1],lon:g[0],free,cap,t,fresh:t>0&&now-t<=PR_ALT&&free!=null&&cap>0,addr:p.parkingfacilityaddress||'',cost:p.parkingfacilitycost||'',open:p.parkingfacilityopeninfo||'',ec:p.parkingfacilityecharging==='ja'})}return L}
 const prLevel=p=>!p.fresh?'x':p.free<=0?'r':p.free/p.cap>=.2?'g':p.free/p.cap>=.05?'y':'r';
+// Comic-Schild „P+R“ (blaues Quadrat, dicke dunkle Kontur) mit Zahl-Schild darunter in Ampelfarbe; nachts weißer Rand per CSS.
+const PR_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="32" cy="58" rx="22" ry="3" fill="#000" opacity=".22" stroke="none"/><rect x="6" y="5" width="52" height="44" rx="9" fill="#2f8cf0"/><path d="M12 12q2-3 6-3" stroke="#fff" stroke-width="2.4" opacity=".7" fill="none"/><text x="32" y="36" text-anchor="middle" font-family="Rubik,Baloo 2,sans-serif" font-size="25" font-weight="900" fill="#fff" stroke="none">P+R</text></svg>';
 let PR={list:[],mk:[],t:0,state:'noch nicht geladen',err:0};
 function prDraw(){for(const m of PR.mk)m.remove();PR.mk=[];if(!set.pr||!mapReady)return;
- for(const p of PR.list){const el=document.createElement('div');el.className='poi '+prLevel(p);el.textContent='P+R '+(p.fresh?p.free:'?');el.setAttribute('role','button');el.setAttribute('aria-label',`Park+Ride ${p.name}, ${p.fresh?p.free+' Plätze frei':'keine aktuellen Daten'}`);
+ for(const p of PR.list){const el=document.createElement('div');el.className='poi pr';el.dataset.lv=prLevel(p);el.innerHTML=PR_SVG+`<span class="pn">${p.fresh?p.free:'?'}</span>`;el.setAttribute('role','button');el.setAttribute('aria-label',`Park+Ride ${p.name}, ${p.fresh?p.free+' Plätze frei':'keine aktuellen Daten'}`);
   el.addEventListener('click',e=>{e.stopPropagation();showPr(p)});PR.mk.push(new maplibregl.Marker({element:el}).setLngLat([p.lon,p.lat]).addTo(map))}}
 function showPr(p){closeSheets();pin.remove();PT={lat:p.lat,lon:p.lon,fav:null,name:'P+R '+p.name,sub:p.addr};
  $('ptN').textContent='P+R '+p.name;const st=p.t?new Date(p.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'unbekannt';
@@ -3254,13 +3261,20 @@ setInterval(()=>{if(mapReady&&!document.hidden&&set.pr)prLoad()},60e3);
 // Tankstellen: OSM (amenity=fuel) über Overpass, je 0,1°-Feld einmal, erst ab Zoom 12, höchstens ein Abruf alle 15 s, nie während eines laufenden Abrufs.
 const FUEL={cells:new Map(),mk:[],busy:false,last:0};
 const fuelCell=(la,lo)=>Math.floor(la*10)+'_'+Math.floor(lo*10);
+// Comic-Zapfsäule wie die übrigen Kartensymbole (dicke dunkle Kontur, flache Farben); nachts weißer Rand per CSS. Die Marke steht als kleines selbst gestaltetes Schild
+// (Farbe + Kürzel), keine Original-Logos. Ohne bekannte Marke nur die Zapfsäule.
+const FUEL_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="29" cy="59" rx="21" ry="3" fill="#000" opacity=".22" stroke="none"/><rect x="9" y="6" width="31" height="50" rx="5" fill="#ff5a52"/><rect x="14" y="12" width="21" height="14" rx="3" fill="#fff"/><path d="M18 19h13" stroke-width="2.4"/><path d="M13 31h23" stroke-width="2" opacity=".5"/><rect x="5" y="52" width="39" height="7" rx="2.5" fill="#ced4da"/><path d="M40 20h5a4 4 0 0 1 4 4v19a4 4 0 0 0 8 0V29l-4-6" fill="none"/><path d="M53 23l3-3 3 3" fill="#ffd43b" stroke-width="2.4"/><path d="M12 9.5q1.5-1.5 4-1.5" stroke="#fff" stroke-width="2" opacity=".8"/></svg>';
+const FUEL_BRANDS=[['aral','A','#1f78d1','#fff'],['shell','S','#ffd43b','#1f1f1f'],['esso','E','#2f5fd0','#fff'],['totalenergies','T','#e8312b','#fff'],['total','T','#e8312b','#fff'],['jet','J','#ffd43b','#d6281f'],['agip','AG','#ffd43b','#1f1f1f'],['eni','ENI','#ffd43b','#1f1f1f'],['hem','HEM','#39b54a','#fff'],['star','★','#ff9f1c','#1f1f1f'],['orlen','OR','#e8312b','#fff'],['omv','OMV','#1f78d1','#fff'],['bft','bft','#39b54a','#fff'],['avia','AV','#e8312b','#fff'],['sprint','SP','#e8312b','#fff'],['tamoil','TA','#e8312b','#fff'],['raiffeisen','R','#ffd43b','#1f1f1f'],['globus','G','#ff9f1c','#1f1f1f'],['allguth','AL','#39b54a','#fff'],['hoyer','HO','#1f78d1','#fff'],['classic','CL','#ff9f1c','#1f1f1f'],['pinoil','PI','#39b54a','#fff'],['q1','Q1','#e8312b','#fff'],['nordoel','N','#1f78d1','#fff'],['sb','SB','#ff9f1c','#1f1f1f'],['freie','F','#adb5bd','#1f1f1f'],['oil!','O!','#e8312b','#fff'],['mr. wash','MW','#1f78d1','#fff']];
+function fuelBrand(t){const raw=[t&&t.brand,t&&t.operator,t&&t.name].filter(Boolean).join(' ').toLowerCase();if(!raw)return null;
+ for(const[k,c,bg,fg]of FUEL_BRANDS)if(new RegExp('(^|[^a-zäöüß0-9])'+k.replace(/[.*+?^${}()|[\]\\!]/g,'\\$&')+'([^a-zäöüß0-9]|$)').test(raw))return{k,c,bg,fg};return null}
+function fuelEl(f){const el=document.createElement('div');el.className='poi fuel';el.innerHTML=FUEL_SVG+(f.mk?`<span class="fb" style="background:${f.mk.bg};color:${f.mk.fg}">${f.mk.c}</span>`:'');return el}
 function fuelParse(j){const L=[];for(const e of(j&&j.elements)||[]){const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon,t=e.tags||{};if(la==null||lo==null)continue;
- const adr=[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ');L.push({id:e.type+e.id,lat:la,lon:lo,name:t.brand||t.name||'Tankstelle',sub:[t.name&&t.brand&&t.name!==t.brand?t.name:'',adr].filter(Boolean).join(' · '),open:t.opening_hours||'',lpg:t['fuel:lpg']==='yes',ec:t['fuel:electricity']==='yes'||t.amenity==='charging_station'})}return L}
+ const adr=[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ');L.push({id:e.type+e.id,lat:la,lon:lo,name:t.brand||t.name||'Tankstelle',mk:fuelBrand(t),sub:[t.name&&t.brand&&t.name!==t.brand?t.name:'',adr].filter(Boolean).join(' · '),open:t.opening_hours||'',lpg:t['fuel:lpg']==='yes',ec:t['fuel:electricity']==='yes'||t.amenity==='charging_station'})}return L}
 function showFuel(f){closeSheets();pin.remove();PT={lat:f.lat,lon:f.lon,fav:null,name:f.name,sub:f.sub};$('ptN').textContent='⛽ '+f.name;
  $('ptS').textContent=[f.sub,f.open?'Öffnungszeiten: '+f.open:'',f.lpg?'Autogas':'',cur?fmt(dist(cur,f))+' entfernt':'','Preise: noch nicht in der App'].filter(Boolean).join(' · ');
  $('ptGo').style.display='';$('ptSave').style.display='none';$('ptFavRow').style.display='none';$('ptSheet').classList.add('on')}
 function fuelDraw(){for(const m of FUEL.mk)m.remove();FUEL.mk=[];if(!set.fuel||!mapReady||map.getZoom()<12)return;const b=map.getBounds();let n=0;
- for(const c of FUEL.cells.values())for(const f of c){if(n>=80||!b.contains([f.lon,f.lat]))continue;n++;const el=document.createElement('div');el.className='poi fuel';el.textContent='⛽';el.setAttribute('role','button');el.setAttribute('aria-label','Tankstelle '+f.name);
+ for(const c of FUEL.cells.values())for(const f of c){if(n>=80||!b.contains([f.lon,f.lat]))continue;n++;const el=fuelEl(f);el.setAttribute('role','button');el.setAttribute('aria-label','Tankstelle '+f.name);
   el.addEventListener('click',e=>{e.stopPropagation();showFuel(f)});FUEL.mk.push(new maplibregl.Marker({element:el}).setLngLat([f.lon,f.lat]).addTo(map))}}
 async function fuelUpdate(){if(!mapReady)return;if(!set.fuel||map.getZoom()<12){fuelDraw();return}fuelDraw();if(FUEL.busy||Date.now()-FUEL.last<15e3)return;
  const b=map.getBounds(),c=map.getCenter(),want=[[c.lat,c.lng],[b.getSouth(),b.getWest()],[b.getNorth(),b.getEast()],[b.getSouth(),b.getEast()],[b.getNorth(),b.getWest()]].map(([a,o])=>fuelCell(a,o)).filter((k,i,A)=>A.indexOf(k)===i&&!FUEL.cells.has(k)).slice(0,1);
