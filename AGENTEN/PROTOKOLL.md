@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · F9/F10 Comic-Symbole für P+R und Tankstellen (Wunsch Marco)
+- P+R: blaues „P+R“-Schild mit dicker dunkler Kontur wie die übrigen Kartensymbole, darunter ein Zahlen-Schild in Ampelfarbe (grün/gelb/rot, grau „?“ bei veralteten Daten, wie vorher).
+- Tankstelle: Comic-Zapfsäule statt ⛽, daran ein kleines selbst gestaltetes Markenschild (Farbe + Kürzel, keine Original-Logos): Aral A, Shell S, Esso E, TotalEnergies T, Jet J, HEM, Star ★, Orlen OR, OMV, bft, Avia AV u. a.; Marke aus OSM-Feldern brand/operator/name. Ohne bekannte Marke nur die Zapfsäule.
+- Nachts weißer Rand wie bei den anderen Symbolen. Test `t_pr_tank.cjs` um Marken erweitert. Bilder: design/pr-tank-2412/comic_tag.png, comic_nacht.png. Nur Testversion.
+
 ## 24.12.2026 · F9 Park+Ride-Plätze + F10 Tankstellen (Wunsch Marco: „Freie Plätze klingt gut sowie Tankstellenanzeige“)
 - F9: Auf der Karte erscheinen die 7 Leipziger Park+Ride-Anlagen als Pille „P+R 207“ (grün ab 20 % frei, gelb ab 5 %, rot darunter oder 0, grau „?“ ohne aktuelle Daten). Tipp öffnet Details (freie von gesamt, Stand, Adresse, Kosten, E-Laden) mit „Navigieren“. Quelle: Stadt Leipzig Open Data (WFS/GeoJSON, ODbL, alle 5 Min), direkt aus dem Browser; die Antwort erlaubt CORS für dms314.github.io (in dieser Umgebung geprüft, Format an echter Antwort vom 24.12. 13:30 gebaut, liegt als Testdatei bei). Daten gelten nur bis 60 Min Alter: am 24.12. meldeten 2 Anlagen (Knauthain, Völkerschlachtdenkmal) seit 09.03.2026 nichts, Krakauer Straße seit 05:14 → grau. Fehlt die Verbindung, steht „Park+Ride: keine Daten erreichbar“ und in den Einstellungen der Zustand. Schalter „Park+Ride: freie Plätze“ (Standard an).
 - F10: Tankstellen (OSM amenity=fuel) als ⛽ ab Kartenzoom 12, per Overpass je 0,1°-Feld einmal, höchstens ein Abruf alle 15 s. Tipp = Name, Adresse, Öffnungszeiten, „Navigieren“. Keine Preise. Schalter „Tankstellen auf der Karte“ (Standard an). Ladesäulen nicht gebaut (nicht genannt).
