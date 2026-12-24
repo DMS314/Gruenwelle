@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · [AMP] Routenstart: keine Ampel-, Bahn-, Bushinweise vor dem Losfahren (Marco 10:59)
+- Neu `navGo`: Nach „Route starten“ ist die Annäherung (und damit Ampelfeld, Bahn- und Bushinweis, Lernen) aus, bis zwei Fixe nacheinander echte Fahrt (≥ 2,8 m/s, kein GPS-Sprung) melden. Danach bleibt alles an, auch bei Halt an der Ampel oder im Stau. Fortgesetzte Navigation, Simulation und Start während der Fahrt: sofort an.
+- Test `t_routenstart.cjs`; alle 26 Tests und 20 Browser-Tests grün.
+- Im Auto prüfen: Route im Stand starten, nichts Ampel-/Bahnartiges bis zum Anfahren; dann normal.
+
 ## 24.12.2026 · C1b Nachtrag 2: Annäherungsanzeige beginnt später [DES]
 - Fahrt 24.12. 10:46 (Test 27): Füllung begann immer 500 m vor der Abbiegung bzw. gleich nach der letzten. Marco: viel zu früh.
 - Jetzt rund 10 s vorher: 80 m (bis 29 km/h), 111 m bei 40, 139 m bei 50, 278 m bei 100, höchstens 400 m. Beginn bleibt je Abbiegung stehen, damit beim Bremsen nichts zurückspringt.
