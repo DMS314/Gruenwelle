@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · F8 „Wenig sprechen“ (Marco: „sollte eigentlich schon drin sein“)
+- Befund: Gab es schon. Live und Testversion haben im Seitenmenü während der Navigation die Wahl Lautlos / Wichtige / Alle (`set.vol`). Wichtig war: Jetzt abbiegen, Blitzer, Wetter, Verkehrswarnung, Test. Es fehlte in den Einstellungen und „Neue Route“ war nicht wichtig.
+- Neu: Einstellung „Umfang der Ansagen“ (Alle / Wenig sprechen), mit Erklärung; „Neue Route“ zählt jetzt als wichtig. Vorankündigung 150 m, Spurhinweise, Start/Ziel entfallen weiter.
+- Test `t_wenig_sprechen.cjs`. Nur Testversion.
+
 ## 24.12.2026 · F6b Tempo-Warnton einstellbar in 5er-Schritten (Marco)
 - Marco: „Tempo Warnton sollte einstellbar sein mit 5er Schritten, 55 km/h, 60 km/h“. Gelesen als Schwelle über dem Limit: Aus, +5, +10, +15, +20 (bei Tempo 50: ab 55, 60, 65, 70). Die Einstellung zeigt das Beispiel für Tempo 50. Der alte Schalter „An“ zählt als +5.
 - Test `t_tempo_warnton.cjs` erweitert. Nur Testversion.

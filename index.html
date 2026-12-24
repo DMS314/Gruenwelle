@@ -557,6 +557,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <section class="spane" data-pane="fahrt" role="tabpanel">
   <div class="sg">
    <div class="sr col"><div class="sl">Ansagen<button class="si" aria-label="Erklärung zu Ansagen" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-audio="ton">Signaltöne</button><button class="chip" data-audio="sprache">Sprache</button><button class="chip" data-audio="aus">Aus</button></div><p class="small sx" id="audioInfo"></p></div>
+   <div class="sr col"><div class="sl">Umfang der Ansagen</div><div class="seg"><button class="chip" data-vol2="alle">Alle</button><button class="chip" data-vol2="wichtig">Wenig sprechen</button></div><p class="small sx">„Wenig sprechen“ sagt nur Wichtiges an: „Jetzt abbiegen“, Neue Route, Blitzer, Wetter- und Verkehrswarnungen sowie den Tempo-Warnton. Die Vorankündigung („In 150 Metern …“), Spurhinweise und Start/Ziel-Ansagen entfallen. Das geht auch im Seitenmenü während der Fahrt.</p></div>
    <div class="sr col" id="voiceBox"><div class="sl">Stimme<button class="si" aria-label="Erklärung zur Stimme" aria-expanded="false">i</button></div><div class="voicerow"><select id="voiceSel" aria-label="Stimme für Sprachansagen"></select><button class="chip" id="voiceTry">Probe</button></div><p class="small sx" id="voiceInfo"></p></div>
    <div class="sr"><div class="sl">Fahrzeug</div><div class="seg"><button class="chip" data-mode="auto">Auto</button><button class="chip" data-mode="rad">Rad</button></div></div>
   </div>
@@ -2611,7 +2612,7 @@ function beep(seq,pan){if(!actx)audioInit();if(!actx)return;if(actx.state!=='run
   o.connect(g);last.connect(actx.destination);o.start(t0+st);o.stop(t0+st+du+0.05)})}
 const TONES={wx:[[740,0,.2],[740,.3,.2],[740,.6,.2]],lane:[[660,0,.12],[660,.16,.12]],blitz:[[1480,0,.12],[1050,.16,.12],[1480,.32,.12],[1050,.48,.16]],far:[[880,0,.18]],vwd:[[587,0,.18],[587,.26,.22]],near:[[880,0,.14],[1175,.18,.22]],arrive:[[784,0,.16],[988,.18,.16],[1319,.36,.3]],reroute:[[523,0,.18],[392,.22,.28]],start:[[659,0,.14],[880,.16,.2]],test:[[880,0,.14],[1175,.18,.22]],speed:[[523,0,.12],[523,.18,.12],[523,.36,.12]]};
 // Stummschaltung (Seitenmenü): lautlos / nur wichtige / alle. Wichtig: jetzt abbiegen, Blitzer, Wetterwarnung, Stau voraus, Test
-const WICHTIG=new Set(['near','blitz','wx','vwd','test','speed']);
+const WICHTIG=new Set(['near','blitz','wx','vwd','test','speed','reroute']);
 const volNow=()=>set.audio==='aus'?'aus':set.vol||'alle';
 function announce(kind,text,pan){tripEv('say',kind,text,set.audio==='aus'||set.vol==='aus'||(set.vol==='wichtig'&&!WICHTIG.has(kind))?'stumm':set.audio);if(set.audio==='aus'||set.vol==='aus')return;if(set.vol==='wichtig'&&!WICHTIG.has(kind))return;if(set.audio==='ton'){beep(TONES[kind]||TONES.far,pan);return}say(text)}
 const panOf=st=>{const m=(st&&st.st.maneuver.modifier)||'';return /left/.test(m)?-0.8:/right/.test(m)?0.8:0};
@@ -3481,6 +3482,7 @@ $('stabs').onkeydown=e=>{const i=STABS.indexOf(LS.get('gw_stab','fahrt')),d=e.ke
 $('setSheet').addEventListener('click',e=>{const i=e.target.closest('.si');if(!i)return;const r=i.closest('.sr');r.classList.toggle('open');i.setAttribute('aria-expanded',r.classList.contains('open'))});
 setTab(LS.get('gw_stab','fahrt'));
 const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==set.mode));
+ document.querySelectorAll('[data-vol2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vol2===(set.vol==='wichtig'?'wichtig':'alle')));
  document.querySelectorAll('[data-audio]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.audio==set.audio));
  document.querySelectorAll('[data-ori]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ori==set.ori));
  document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme==set.theme));
@@ -3507,6 +3509,7 @@ document.addEventListener('click',e=>{const nqb=e.target.closest('[data-nq]');if
  const trh=e.target.closest('#trH');if(trh&&trh._b&&v<2.8){bahnFrage(trh._b,trh._sig,'tipp');return}
  const rc=e.target.closest('[data-rcrit]');if(rc){set.rcrit=rc.dataset.rcrit;saveSet();renderCritSet()}
  const m=e.target.closest('[data-mode]');if(m){set.mode=m.dataset.mode;set.limit=MODES[set.mode].def;saveSet();renderSet();render()}
+ const v2=e.target.closest('[data-vol2]');if(v2){set.vol=v2.dataset.vol2;saveSet();renderSet();renderVol();unlockSpeech();if(set.audio!=='aus')announce('test',set.vol==='alle'?'Alle Ansagen':'Nur wichtige Meldungen',0)}
  const au=e.target.closest('[data-audio]');if(au){set.audio=au.dataset.audio;if(set.audio!=='aus')set.audioLast=set.audio;renderVol();saveSet();renderSet();unlockSpeech();announce('test','Sprachansagen an',0)}
  const sh=e.target.closest('[data-share]');if(sh){set.share=+sh.dataset.share;saveSet();renderSet();drawReps();if(set.share){syncShared(true);fetchReports(true)}}
  const aq=e.target.closest('[data-ampq]');if(aq){set.ampq=+aq.dataset.ampq;saveSet();renderSet();loadAmpq()}
