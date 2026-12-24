@@ -269,13 +269,6 @@ input[type=search]{width:100%;font:inherit;font-size:17px;border:1px solid var(-
 .res .rh{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:12px 4px 2px}
 .res button .dk{float:right;color:var(--mute);font-size:13px;margin-left:8px}
 .savebtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;font-size:15px}
-.poi{cursor:pointer}.poi.pr{width:42px;height:46px}.poi.pr>svg{width:42px;height:42px;display:block;filter:drop-shadow(0 2px 2px #0005)}
-.poi.pr .pn{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);min-width:30px;height:20px;padding:0 6px;box-sizing:border-box;border:2.5px solid #1f1f1f;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;line-height:1;white-space:nowrap;background:#cfd5db;color:#1f1f1f}
-.poi.pr[data-lv=g] .pn{background:#33c36b}.poi.pr[data-lv=y] .pn{background:#ffc72c}.poi.pr[data-lv=r] .pn{background:#ff5a52;color:#fff}
-:root[data-ui=night] .poi.pr>svg{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}:root[data-ui=night] .poi.pr .pn{border-color:#fff}
-.poi.fuel{display:block;width:40px;height:40px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}.poi.fuel>svg{width:40px;height:40px;display:block;filter:drop-shadow(0 2px 2px #0005)}
-.poi.fuel .fb{position:absolute;right:-7px;bottom:-3px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border:2px solid #1f1f1f;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;line-height:1;letter-spacing:-.2px}
-:root[data-ui=night] .poi.fuel>svg{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)}:root[data-ui=night] .poi.fuel .fb{border-color:#fff}
 .pin{width:30px;height:40px;pointer-events:none}.pin svg{width:30px;height:40px;filter:drop-shadow(0 2px 3px #0006)}
 .lnk{font:inherit;font-size:inherit;color:var(--blue);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .rcrit{display:flex;gap:6px;overflow-x:auto;margin:10px -4px 8px;padding:0 4px 4px;scrollbar-width:none}.rcrit::-webkit-scrollbar{display:none}.rcrit .chip{flex:none;min-height:36px;padding:0 12px;font-size:14px}
@@ -991,10 +984,13 @@ map.on('load',()=>{
  map.addSource('trams',{type:'geojson',data:EMPTY});
  map.addLayer({id:'trams',type:'symbol',source:'trams',minzoom:14,layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],14,0.45,16,0.7,18,0.9],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport',
   'text-field':['step',['zoom'],'',16,['case',['==',['get','m'],1],['get','n'],'']],'text-size':11,'text-offset':[0,1.5],'text-anchor':'top','text-optional':true,'text-font':['Noto Sans Regular']},paint:{'text-color':'#0b5fa0','text-halo-color':'#ffffff','text-halo-width':1.5}});
- map.addSource('favs',{type:'geojson',data:EMPTY});
+ map.addSource('favs',{type:'geojson',data:EMPTY});map.addSource('fuelPt',{type:'geojson',data:EMPTY});map.addSource('prPt',{type:'geojson',data:EMPTY});
+ map.addLayer({id:'fuel',type:'symbol',source:'fuelPt',minzoom:12,layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],12,0.4,15,0.55,17,0.75],'icon-anchor':'bottom','icon-allow-overlap':false,'icon-padding':3,'symbol-sort-key':['get','pri'],'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}},'works');
+ map.addLayer({id:'pr',type:'symbol',source:'prPt',layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],8,0.34,12,0.5,16,0.75],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}},'works');
+ map.on('click','pr',e=>{const f=e.features&&e.features[0],p=f&&PR.list.find(x=>String(x.id)===f.properties.id);if(p)showPr(p)});map.on('click','fuel',e=>{const f=e.features&&e.features[0],x=f&&FUEL.by.get(f.properties.id);if(x)showFuel(x)});
  map.addLayer({id:'favs',type:'symbol',source:'favs',layout:{'icon-image':'ico-fav','icon-size':['interpolate',['linear'],['zoom'],11,0.4,16,0.62],'icon-allow-overlap':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
  map.on('click','favs',e=>{const f=e.features&&e.features[0];if(f)showFav(f.properties.id)});
- map.on('click',e=>{const hit=map.queryRenderedFeatures([[e.point.x-10,e.point.y-10],[e.point.x+10,e.point.y+10]],{layers:['alt-line','favs','reps','vwd','vwd-line','trams','works','works-line','cams','lsaq','sigs'].filter(id=>map.getLayer(id))});if(!hit.length)showPoint(e.lngLat.lat,e.lngLat.lng)});
+ map.on('click',e=>{const hit=map.queryRenderedFeatures([[e.point.x-10,e.point.y-10],[e.point.x+10,e.point.y+10]],{layers:['alt-line','favs','pr','fuel','reps','vwd','vwd-line','trams','works','works-line','cams','lsaq','sigs'].filter(id=>map.getLayer(id))});if(!hit.length)showPoint(e.lngLat.lat,e.lngLat.lng)});
  map.on('click','reps',e=>{const f=e.features&&e.features[0];if(f)showRep(f.properties.rid)});
  map.on('click','trams',e=>{const f=e.features&&e.features[0];if(f)showTram(f.properties.i)});
  for(const id of['works','trams','reps','favs'])map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');
@@ -1163,9 +1159,12 @@ const ICONS={
 // Nachts bekommen die Kartensymbole einen weißen Aufkleber-Rand (Kontur der Form, per SVG-Filter), damit sie auf der dunklen Karte gut sichtbar sind
 const RIM=svg=>svg.replace(/(<svg[^>]*>)/,'$1<defs><filter id="rim" x="-5%" y="-5%" width="110%" height="110%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#rim)">').replace(/<\/svg>\s*$/,'</g></svg>');
 let iconsNight=null;
-function loadIcons(force){const n=isNight();if(force&&iconsNight===n)return;iconsNight=n;
+function loadIcons(force){const n=isNight();if(force&&iconsNight===n)return;iconsNight=n;if(force)for(const[name,svg]of Object.entries(DYN))addIconImg(name,svg);
  for(const[name,svg]of Object.entries(ICONS)){if(!force&&map.hasImage(name))continue;const img=new Image();
  img.onload=()=>{try{if(map.hasImage(name))map.updateImage(name,img);else map.addImage(name,img,{pixelRatio:2})}catch(e){}};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(n?RIM(svg):svg)}}
+// Nachträglich erzeugte Symbole (P+R-Zahlen, Tankstellen-Marken): werden bei Tag/Nacht-Wechsel mit neu gebaut
+const DYN={};function addIconImg(name,svg){const img=new Image();img.onload=()=>{try{if(map.hasImage(name))map.updateImage(name,img);else map.addImage(name,img,{pixelRatio:2})}catch(e){}};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(isNight()?RIM(svg):svg)}
+function ensureIcon(name,svg){if(DYN[name]&&map.hasImage(name))return;DYN[name]=svg;addIconImg(name,svg)}
 const carEl=document.createElement('div');carEl.className='car';
 carEl.innerHTML=`<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="17" fill="${LOOK.car}" opacity=".25"/><path d="M19 5l10 24-10-6-10 6z" fill="${LOOK.car}" stroke="${LOOK.carK}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 const me=new maplibregl.Marker({element:carEl,rotationAlignment:'map',pitchAlignment:'viewport',subpixelPositioning:true}).setLngLat([12.3731,51.3397]);
@@ -3244,13 +3243,15 @@ const prDate=s=>{const m=/^(\d\d)\.(\d\d)\.(\d{4}) (\d\d):(\d\d)(?::(\d\d))?$/.e
 function prParse(j,now){const L=[];for(const f of(j&&j.features)||[]){const p=f.properties||{},g=f.geometry&&f.geometry.coordinates;if(!g||!p.parkingfacilityname)continue;
  const t=prDate(p.phenomenontime),cap=+p.totalparkingcapacityoverride||+p.totalparkingcapacity||0,free=p.totalnumvacantparkingspaces==null?null:+p.totalnumvacantparkingspaces;
  L.push({id:p.id||p.OBJECTID,name:p.parkingfacilityname,lat:g[1],lon:g[0],free,cap,t,fresh:t>0&&now-t<=PR_ALT&&free!=null&&cap>0,addr:p.parkingfacilityaddress||'',cost:p.parkingfacilitycost||'',open:p.parkingfacilityopeninfo||'',ec:p.parkingfacilityecharging==='ja'})}return L}
+// Karten-Symbole (24.12.2026, Marco: „beim Herauszoomen sind die Symbole größer als der Rest“): P+R und Tankstellen sind echte Kartenebenen wie Ampeln und Blitzer
+// (gleiche Skalierung mit dem Zoom, liegen unter Ampeln/Blitzern/Baustellen, Tankstellen blenden sich bei Gedränge selbst aus), Bilder im Comic-Stil mit Nachtrand.
+const SVGH='<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 64 64" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">',SANS='font-family="Arial Black,Helvetica Neue,Arial,sans-serif" font-weight="900" stroke="none" text-anchor="middle"';
+const PR_COL={g:['#33c36b','#1f1f1f'],y:['#ffc72c','#1f1f1f'],r:['#ff5a52','#ffffff'],x:['#cfd5db','#1f1f1f']};
+const prIconSvg=(lv,txt)=>{const[bg,fg]=PR_COL[lv]||PR_COL.x;return SVGH+`<ellipse cx="32" cy="60" rx="22" ry="2.6" fill="#000" opacity=".22" stroke="none"/><rect x="5" y="3" width="54" height="35" rx="8" fill="#2f8cf0"/><path d="M11 9q2-3 6-3" stroke="#fff" stroke-width="2.4" opacity=".7" fill="none"/><text x="32" y="28.5" font-size="22" ${SANS} fill="#fff">P+R</text><rect x="11" y="38" width="42" height="20" rx="10" fill="${bg}"/><text x="32" y="53.2" font-size="${String(txt).length>3?12:15}" ${SANS} fill="${fg}">${txt}</text></svg>`};
 const prLevel=p=>!p.fresh?'x':p.free<=0?'r':p.free/p.cap>=.2?'g':p.free/p.cap>=.05?'y':'r';
-// Comic-Schild „P+R“ (blaues Quadrat, dicke dunkle Kontur) mit Zahl-Schild darunter in Ampelfarbe; nachts weißer Rand per CSS.
-const PR_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="32" cy="58" rx="22" ry="3" fill="#000" opacity=".22" stroke="none"/><rect x="6" y="5" width="52" height="44" rx="9" fill="#2f8cf0"/><path d="M12 12q2-3 6-3" stroke="#fff" stroke-width="2.4" opacity=".7" fill="none"/><text x="32" y="36" text-anchor="middle" font-family="Rubik,Baloo 2,sans-serif" font-size="25" font-weight="900" fill="#fff" stroke="none">P+R</text></svg>';
-let PR={list:[],mk:[],t:0,state:'noch nicht geladen',err:0};
-function prDraw(){for(const m of PR.mk)m.remove();PR.mk=[];if(!set.pr||!mapReady)return;
- for(const p of PR.list){const el=document.createElement('div');el.className='poi pr';el.dataset.lv=prLevel(p);el.innerHTML=PR_SVG+`<span class="pn">${p.fresh?p.free:'?'}</span>`;el.setAttribute('role','button');el.setAttribute('aria-label',`Park+Ride ${p.name}, ${p.fresh?p.free+' Plätze frei':'keine aktuellen Daten'}`);
-  el.addEventListener('click',e=>{e.stopPropagation();showPr(p)});PR.mk.push(new maplibregl.Marker({element:el}).setLngLat([p.lon,p.lat]).addTo(map))}}
+let PR={list:[],t:0,state:'noch nicht geladen',err:0};
+function prDraw(){if(!mapReady)return;const F=[];if(set.pr)for(const p of PR.list){const lv=prLevel(p),txt=p.fresh?String(p.free):'?',ico=`ico-pr-${lv}-${txt}`;ensureIcon(ico,prIconSvg(lv,txt));F.push({type:'Feature',geometry:{type:'Point',coordinates:[p.lon,p.lat]},properties:{id:String(p.id),ico}})}
+ src('prPt',{type:'FeatureCollection',features:F})}
 function showPr(p){closeSheets();pin.remove();PT={lat:p.lat,lon:p.lon,fav:null,name:'P+R '+p.name,sub:p.addr};
  $('ptN').textContent='P+R '+p.name;const st=p.t?new Date(p.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'unbekannt';
  $('ptS').textContent=[p.fresh?`${p.free} von ${p.cap} Plätzen frei (Stand ${st})`:`Keine aktuellen Daten (letzte Meldung ${st})`,p.addr,p.cost,p.open,p.ec?'E-Laden möglich':''].filter(Boolean).join(' · ');
@@ -3261,24 +3262,24 @@ async function prLoad(force){if(!set.pr){prDraw();return}if(!force&&Date.now()-P
  const el=$('prInfo');if(el)el.dataset.state=PR.state;if(typeof renderSet==='function')try{renderSet()}catch(e){}}
 setInterval(()=>{if(mapReady&&!document.hidden&&set.pr)prLoad()},60e3);
 // Tankstellen: OSM (amenity=fuel) über Overpass, je 0,1°-Feld einmal, erst ab Zoom 12, höchstens ein Abruf alle 15 s, nie während eines laufenden Abrufs.
-const FUEL={cells:new Map(),mk:[],busy:false,last:0};
+const FUEL={cells:new Map(),by:new Map(),busy:false,last:0};
 const fuelCell=(la,lo)=>Math.floor(la*10)+'_'+Math.floor(lo*10);
 // Comic-Zapfsäule wie die übrigen Kartensymbole (dicke dunkle Kontur, flache Farben); nachts weißer Rand per CSS. Die Marke steht als kleines selbst gestaltetes Schild
 // (Farbe + Kürzel), keine Original-Logos. Ohne bekannte Marke nur die Zapfsäule.
-const FUEL_SVG='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke="#1f1f1f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="29" cy="59" rx="21" ry="3" fill="#000" opacity=".22" stroke="none"/><rect x="9" y="6" width="31" height="50" rx="5" fill="#ff5a52"/><rect x="14" y="12" width="21" height="14" rx="3" fill="#fff"/><path d="M18 19h13" stroke-width="2.4"/><path d="M13 31h23" stroke-width="2" opacity=".5"/><rect x="5" y="52" width="39" height="7" rx="2.5" fill="#ced4da"/><path d="M40 20h5a4 4 0 0 1 4 4v19a4 4 0 0 0 8 0V29l-4-6" fill="none"/><path d="M53 23l3-3 3 3" fill="#ffd43b" stroke-width="2.4"/><path d="M12 9.5q1.5-1.5 4-1.5" stroke="#fff" stroke-width="2" opacity=".8"/></svg>';
+const FUEL_SVG='<ellipse cx="29" cy="60" rx="21" ry="2.6" fill="#000" opacity=".22" stroke="none"/><rect x="7" y="6" width="31" height="50" rx="5" fill="#ff5a52"/><rect x="12" y="12" width="21" height="14" rx="3" fill="#fff"/><path d="M16 19h13" stroke-width="2.4"/><path d="M11 31h23" stroke-width="2" opacity=".5"/><rect x="3" y="52" width="39" height="7" rx="2.5" fill="#ced4da"/><path d="M38 20h5a4 4 0 0 1 4 4v19a4 4 0 0 0 8 0V29l-4-6" fill="none"/><path d="M51 23l3-3 3 3" fill="#ffd43b" stroke-width="2.4"/><path d="M10 9.5q1.5-1.5 4-1.5" stroke="#fff" stroke-width="2" opacity=".8"/>';
+const fuelIconSvg=mk=>SVGH+FUEL_SVG+(mk?`<circle cx="49" cy="46" r="${mk.c.length>2?12.5:10.5}" fill="${mk.bg}"/><text x="49" y="${mk.c.length>2?49.4:50}" font-size="${mk.c.length>2?10.5:mk.c.length>1?11.5:13}" ${SANS} fill="${mk.fg}">${mk.c}</text>`:'')+'</svg>';
 const FUEL_BRANDS=[['aral','A','#1f78d1','#fff'],['shell','S','#ffd43b','#1f1f1f'],['esso','E','#2f5fd0','#fff'],['totalenergies','T','#e8312b','#fff'],['total','T','#e8312b','#fff'],['jet','J','#ffd43b','#d6281f'],['agip','AG','#ffd43b','#1f1f1f'],['eni','ENI','#ffd43b','#1f1f1f'],['hem','HEM','#39b54a','#fff'],['star','★','#ff9f1c','#1f1f1f'],['orlen','OR','#e8312b','#fff'],['omv','OMV','#1f78d1','#fff'],['bft','bft','#39b54a','#fff'],['avia','AV','#e8312b','#fff'],['sprint','SP','#e8312b','#fff'],['tamoil','TA','#e8312b','#fff'],['raiffeisen','R','#ffd43b','#1f1f1f'],['globus','G','#ff9f1c','#1f1f1f'],['allguth','AL','#39b54a','#fff'],['hoyer','HO','#1f78d1','#fff'],['classic','CL','#ff9f1c','#1f1f1f'],['pinoil','PI','#39b54a','#fff'],['q1','Q1','#e8312b','#fff'],['nordoel','N','#1f78d1','#fff'],['sb','SB','#ff9f1c','#1f1f1f'],['freie','F','#adb5bd','#1f1f1f'],['oil!','O!','#e8312b','#fff'],['mr. wash','MW','#1f78d1','#fff']];
 function fuelBrand(t){const raw=[t&&t.brand,t&&t.operator,t&&t.name].filter(Boolean).join(' ').toLowerCase();if(!raw)return null;
  for(const[k,c,bg,fg]of FUEL_BRANDS)if(new RegExp('(^|[^a-zäöüß0-9])'+k.replace(/[.*+?^${}()|[\]\\!]/g,'\\$&')+'([^a-zäöüß0-9]|$)').test(raw))return{k,c,bg,fg};return null}
-function fuelEl(f){const el=document.createElement('div');el.className='poi fuel';el.innerHTML=FUEL_SVG+(f.mk?`<span class="fb" style="background:${f.mk.bg};color:${f.mk.fg}">${f.mk.c}</span>`:'');return el}
 function fuelParse(j){const L=[];for(const e of(j&&j.elements)||[]){const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon,t=e.tags||{};if(la==null||lo==null)continue;
  const adr=[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ');L.push({id:e.type+e.id,lat:la,lon:lo,name:t.brand||t.name||'Tankstelle',mk:fuelBrand(t),sub:[t.name&&t.brand&&t.name!==t.brand?t.name:'',adr].filter(Boolean).join(' · '),open:t.opening_hours||'',lpg:t['fuel:lpg']==='yes',ec:t['fuel:electricity']==='yes'||t.amenity==='charging_station'})}return L}
 function showFuel(f){closeSheets();pin.remove();PT={lat:f.lat,lon:f.lon,fav:null,name:f.name,sub:f.sub};$('ptN').textContent='⛽ '+f.name;
  $('ptS').textContent=[f.sub,f.open?'Öffnungszeiten: '+f.open:'',f.lpg?'Autogas':'',cur?fmt(dist(cur,f))+' entfernt':'','Preise: noch nicht in der App'].filter(Boolean).join(' · ');
  $('ptGo').style.display='';$('ptSave').style.display='none';$('ptFavRow').style.display='none';$('ptSheet').classList.add('on')}
-function fuelDraw(){for(const m of FUEL.mk)m.remove();FUEL.mk=[];if(!set.fuel||!mapReady||map.getZoom()<12)return;const b=map.getBounds();let n=0;
- for(const c of FUEL.cells.values())for(const f of c){if(n>=80||!b.contains([f.lon,f.lat]))continue;n++;const el=fuelEl(f);el.setAttribute('role','button');el.setAttribute('aria-label','Tankstelle '+f.name);
-  el.addEventListener('click',e=>{e.stopPropagation();showFuel(f)});FUEL.mk.push(new maplibregl.Marker({element:el}).setLngLat([f.lon,f.lat]).addTo(map))}}
-async function fuelUpdate(){if(!mapReady)return;if(!set.fuel||map.getZoom()<12){fuelDraw();return}fuelDraw();if(FUEL.busy||Date.now()-FUEL.last<15e3)return;
+function fuelDraw(){if(!mapReady)return;const F=[];FUEL.by=new Map();
+ if(set.fuel)for(const c of FUEL.cells.values())for(const f of c){const k=f.mk?f.mk.k:'x',ico='ico-fuel-'+k.replace(/[^a-z0-9]/g,'_');ensureIcon(ico,fuelIconSvg(f.mk));FUEL.by.set(String(f.id),f);F.push({type:'Feature',geometry:{type:'Point',coordinates:[f.lon,f.lat]},properties:{id:String(f.id),ico,pri:f.mk?0:1}})}
+ src('fuelPt',{type:'FeatureCollection',features:F})}
+async function fuelUpdate(){if(!mapReady)return;if(!set.fuel){fuelDraw();return}if(map.getZoom()<12)return;if(FUEL.busy||Date.now()-FUEL.last<15e3)return;
  const b=map.getBounds(),c=map.getCenter(),want=[[c.lat,c.lng],[b.getSouth(),b.getWest()],[b.getNorth(),b.getEast()],[b.getSouth(),b.getEast()],[b.getNorth(),b.getWest()]].map(([a,o])=>fuelCell(a,o)).filter((k,i,A)=>A.indexOf(k)===i&&!FUEL.cells.has(k)).slice(0,1);
  if(!want.length)return;const[k]=want,[ia,io]=k.split('_').map(Number),bb=`${ia/10},${io/10},${(ia+1)/10},${(io+1)/10}`;FUEL.busy=true;FUEL.last=Date.now();
  try{const j=await overpass(`[out:json][timeout:20];nwr["amenity"="fuel"](${bb});out center tags;`,15000);FUEL.cells.set(k,fuelParse(j));fuelDraw()}catch(e){tripEv('tankFehler',String(e&&e.message||e).slice(0,60))}finally{FUEL.busy=false}}
