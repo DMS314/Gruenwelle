@@ -28,3 +28,6 @@ ok('Titel Stau',T.stauTitle(800,5,{cl:false})==='Stau in 800 m · +5 Min');
 ok('Titel Sperrung ohne Stauzeit',/^Sperrung in [^·]*$/.test(T.stauTitle(800,10,{cl:true,first:true,minT:0})));
 ok('Titel Sperrung mit Stauzeit',/Sperrung in .* · Stau \+3 Min/.test(T.stauTitle(800,10,{cl:true,first:true,minT:3})));
 ok('Titel Stau, danach Sperrung',/^Stau in .* · \+1 Min · danach Sperrung$/.test(T.stauTitle(800,10,{cl:true,first:false,minT:0})));
+// Sperrung mit Ortsangabe auf der Routenkarte (24.12.2026)
+{const s2=require('fs').readFileSync('index.html','utf8');const okk=(n,c)=>{console.log((c?'OK  ':'FAIL')+' '+n);if(!c)process.exitCode=1};
+okk('Sperrstelle (Straße) wird je Route erfasst und angezeigt',/clAt\.push\(s\)/.test(s2)&&/fclN:/.test(s2)&&/Sperrung laut TomTom\$\{m\.fclN/.test(s2))}
