@@ -3,7 +3,7 @@ const fs=require('fs'),s=fs.readFileSync('index.html','utf8').replace(/\r\n/g,'\
 const a=s.indexOf('const ETA_VMIN='),b=s.indexOf('const TRAM_ETA=');
 let v=0,clock=1e12;Date.now=()=>clock;
 eval(s.slice(a,b)+';globalThis.E={tick:vSlowTick,at:ETA_AT,get vs(){return vSlow}}');
-const ok=(n,c,x)=>console.log((c?'OK  ':'FAIL')+' '+n+' ('+x+')');
+const ok=(n,c,x)=>{console.log((c?'OK  ':'FAIL')+' '+n+' ('+x+')');if(!c)process.exitCode=1};
 const run=(sp,sec)=>{for(let i=0;i<sec*2;i++){clock+=500;v=sp;E.tick()}};
 v=13.9;E.tick();run(13.9,30);let e=E.at(300);ok('zügig 50 km/h, 300 m: wie bisher ca. 22 s',Math.abs(e-300/13.9)<0.5,e.toFixed(1));
 run(0,5);e=E.at(200);ok('5 s Stand, 200 m: später als früher (24 s)',e>24&&e<40,e.toFixed(1));

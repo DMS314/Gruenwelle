@@ -4,8 +4,8 @@ Reihenfolge = Priorität. Marco ändert/streicht/ergänzt; neue Wünsche am Ende
 Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 
 ## A. Fehler und Stabilität (zuerst)
-- [ ] A1 Tests als Prüfung: Workflow, der bei jedem PR alle `tests/t_*.cjs`/`.mjs` ausführt und rot meldet. (Voraussetzung für alles Weitere.)
-- [ ] A2 Bestandsprüfung: alle Tests lokal laufen lassen, kaputte reparieren, fehlende Werkzeuge notieren.
+- [x] A1 (24.12.) Tests als Prüfung: Workflow, der bei jedem PR alle `tests/t_*.cjs`/`.mjs` ausführt und rot meldet. (Voraussetzung für alles Weitere.)
+- [ ] A2 Bestandsprüfung: Die 12 Tests im Repo laufen (24.12.). Rund 40 ältere Browser-Tests liegen nur im Projektordner `tests/`: prüfen, welche noch passen, und diese ins Repo holen.
 - [ ] A3 Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
 - [ ] A4 Offline/Service Worker: Start ohne Netz, Update-Prüfung, Cache-Aufräumen mit Testversion zusammen prüfen.
 - [ ] A5 Jede Ladestelle auf Zeitüberschreitung/Fehlerzustand prüfen (Supabase, TomTom, Fahrplan, Overpass): Anzeige statt stilles Scheitern.
