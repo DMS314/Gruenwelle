@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 54';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 55';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -3868,7 +3868,7 @@ function simEnd(keepNav){if(!SIM.on)return;clearTimeout(SIM.tm);SIM.on=false;SIM
  if(SIM.hadWatch)startWatch();else if(SIM.fromStart){cur=null;SM.on=false;try{me.remove()}catch(e){}meOn=false;closeSheets();$('start').style.display='';$('startInfo').textContent='Simulation beendet.'}
  toast('Simulation beendet')}
 function simUI(){$('simP').textContent=SIM.paused?'▶':'❚❚';$('simF').textContent=SIM.mul+'×';
- $('simT').textContent=SIM.done?'Ziel erreicht':SIM.stop&&SIM.stop.wait?'Rot · '+Math.max(0,Math.ceil(SIM.stop.until-SIM.t))+' s':`Simulation · ${Math.round(SIM.v*3.6)} km/h`}
+ $('simT').textContent=SIM.done?'Ziel erreicht':SIM.stop&&SIM.stop.wait?'Sim · Rot '+Math.max(0,Math.ceil(SIM.stop.until-SIM.t))+' s':`Simulation · ${Math.round(SIM.v*3.6)} km/h`}
 $('simP').onclick=()=>{SIM.paused=!SIM.paused;simUI()};
 $('simF').onclick=()=>{SIM.mul=SIM.mul===1?2:SIM.mul===2?4:1;simUI();if(SIM.on&&!SIM.paused){clearTimeout(SIM.tm);SIM.tm=setTimeout(simTick,1000/SIM.mul)}};
 $('simX').onclick=()=>simEnd(false);
@@ -3883,6 +3883,10 @@ function simTarget(R,s){let st=R.steps[0];for(const x of R.steps){if(x.s<=s+1)st
 function simStart(R){simEnter();SIM.R=R;SIM.s=0;SIM.v=0;SIM.done=false;SIM.stop=null;SIM.lights=new Map();SIM.paused=false;SIM.t=0;
  const a=routeAt(R,0),b=routeAt(R,15);simFix(a.lat,a.lon,0,bearing(a,b));simUI();clearTimeout(SIM.tm);SIM.tm=setTimeout(simTick,1000)}
 // Jede Runde = 1 s Simulationszeit (SIM.t); bei 2×/4× laufen die Runden schneller. Fahrt und Rotphasen nutzen dieselbe Uhr.
+// Simulierte Rotphase (24.12.2026, Marco: Leiste „Rot · 36 s“, unten „Rot · noch 1–60 s“): Die Dauer wird aus derselben Wartezeit-Spanne gezogen, die die App für diese Ampel
+// anzeigt (waitSpan), sonst 12–40 s. So widerspricht die Anzeige der Simulation nicht. Die Leiste nennt die Zeit „Sim“.
+function simRotDauer(){let wz=null;try{wz=tgt&&tgt.key?waitSpan(tgt.key,Date.now()/1000,0):null}catch(e){}
+ const d=wz&&wz.hi>wz.lo?wz.lo+Math.random()*(wz.hi-wz.lo):12+Math.random()*28;return Math.max(8,Math.min(90,Math.round(d)))}
 function simTick(){if(!SIM.on)return;SIM.tm=setTimeout(simTick,1000/SIM.mul);const R=NAV||SIM.R;if(!R||SIM.paused){simUI();return}SIM.R=R;SIM.t=(SIM.t||0)+1;
  if(R!==SIM.lastR){SIM.lastR=R;SIM.s=R.s||0}
  const dt=1;let tv=simTarget(R,SIM.s),stopAt=null,stopL=null;
@@ -3895,7 +3899,7 @@ function simTick(){if(!SIM.on)return;SIM.tm=setTimeout(simTick,1000/SIM.mul);con
   break}
  const acc=tv>SIM.v?2.2:-4.5;SIM.v=Math.max(0,tv>SIM.v?Math.min(tv,SIM.v+acc*dt):Math.max(tv,SIM.v+acc*dt));
  const step=SIM.v*dt;SIM.s=Math.min(R.total,SIM.s+step);
- if(stopAt!=null&&SIM.s>=stopAt-0.5){SIM.s=stopAt;SIM.v=0;stopL.wait=true;stopL.until=SIM.t+12+Math.random()*28;SIM.stop=stopL}
+ if(stopAt!=null&&SIM.s>=stopAt-0.5){SIM.s=stopAt;SIM.v=0;stopL.wait=true;stopL.until=SIM.t+simRotDauer();SIM.stop=stopL}
  const p=routeAt(R,SIM.s),a=routeAt(R,SIM.s-3),b=routeAt(R,Math.min(R.total,SIM.s+10));
  simFix(p.lat,p.lon,SIM.v*SIM.mul,bearing(a,b));
  if(SIM.s>=R.total-1&&SIM.v<0.5){SIM.done=true;SIM.paused=true}
