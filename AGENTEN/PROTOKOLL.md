@@ -12,6 +12,11 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Im Auto prüfen: Flugmodus, Ziel wählen: Meldung mit „kein Netz“.
 
 
+## 24.12.2026 · [AMP] Auswertung Spannenbreite und „Eher Grün“ (A14/A15, ohne Codeänderung)
+- Grundlage: alle Fahrtprotokolle mit `wartezeit`/`chance` (18.12.–24.12., 5 Fahrten). Echte Halte mit Spanne: 9, davon 8 getroffen (Rückfall „Erfahrung aus allen Ampeln“ 5/6, eigene Halte ≥ 6: 3/3). Echte Wartezeiten (13 Halte): Median 25 s, 80 %-Quantil rund 45–58 s. Der Rückfall 5–60 s liegt damit richtig; breiter (5–90/125 s) wird es nur bei Gruppen mit stark schwankenden Halten.
+- „Eher Grün“ (55–75 %): 4 von 9 ohne Halt (44 %), „Meist Grün“ 85–90 %: 13 von 14. Bei n = 9 nicht signifikant (erwartet etwa 6 von 9), also kein belegter Eingriff. Beobachten, ab etwa 20 Fällen neu rechnen.
+- Folgerung: Keine belegte Verbesserung; schmalere Spannen würden die Trefferquote unter die 80 % drücken. A14 bleibt bei Marco (die drei gelernten Sekundenwerte waren richtig, 3/3, widersprechen aber Anzeigeregel A).
+
 ## 24.12.2026 · F1 Neue Funktion: „Mein Auto“ (Parkplatz merken)
 - Nach jeder Fahrt über 300 m legt die App die letzte Position als gespeicherten Ort „Mein Auto“ ab (ein Eintrag, wird überschrieben, Straße per Ortssuche ergänzt). Er steht oben in der Suche, wird mit 🚗 markiert und auf der Karte angezeigt; Tippen = Route dorthin, ✕ löscht. Schalter „Parkplatz des Autos merken“ in den Einstellungen (Standard an). Bleibt auf dem Gerät, wird nie geteilt, keine Supabase-Änderung.
 - Test `t_auto_parken.cjs`; Testharness `t_nachtfragen.cjs` um einen Stub erweitert.
