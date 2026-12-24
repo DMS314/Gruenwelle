@@ -1,6 +1,10 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · C1b Nachtrag 2: Annäherungsanzeige beginnt später [DES]
+- Fahrt 24.12. 10:46 (Test 27): Füllung begann immer 500 m vor der Abbiegung bzw. gleich nach der letzten. Marco: viel zu früh.
+- Jetzt rund 10 s vorher: 80 m (bis 29 km/h), 111 m bei 40, 139 m bei 50, 278 m bei 100, höchstens 400 m. Beginn bleibt je Abbiegung stehen, damit beim Bremsen nichts zurückspringt.
+- Im Auto prüfen: Beginn passend, vor allem in Tempo 30 und auf der Bundesstraße?
 ## 24.12.2026 · [AMP] Bahnhinweis beim Routenstart (Fahrt 24.12. 10:46, Test 27)
 - Befund: 66 s Stand am Start, dann Anfahren auf 23 km/h. Bei 77 s zeigte die App „Linie 15 → Miltitz“ (nur Plan 10:48, keine Echtzeit) an der Ampel 500 m voraus. Ursache: Die Ankunftsschätzung nutzt das geglättete Tempo (noch ~0 nach dem Stand) mit Untergrenze 15 km/h: 119 s statt real ca. 75 s. Damit lag die Bahn scheinbar „kurz nach uns“ und wurde gezeigt, obwohl sie real erst deutlich später gekommen wäre.
 - Fix: Beschleunigt man > 2 m/s über dem geglätteten Tempo, zählt das aktuelle Tempo (ETA_AT). Kriechen und Stop-and-go bleiben bei der Untergrenze. Test in `t_ankunft.cjs` (+2).
