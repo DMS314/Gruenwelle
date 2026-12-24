@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Radstreifen aus der Spuranzeige im Automodus (Bereichs-Agent Navigation, Marco: Luftbild Prager Str./Russenstr. + Regel vom 06.12.)
+- Luftbild (Marco, Apple Karten): stadtauswärts zwei Autospuren (links geradeaus, rechts geradeaus + rechts) und ganz rechts ein Radstreifen mit vorgezogener Haltlinie. Das passt zur Anzeige „geradeaus | geradeaus + rechts | geradeaus“: die dritte „Spur“ war der Radstreifen. Dass der Radstreifen in OSM als Spur mitgezählt ist, ist nicht belegt (Daten aus der Sitzung nicht lesbar), aber die einzige Erklärung, die zu Bild und Anzeige passt.
+- Regel (allgemein, nur bei ausdrücklichen OSM-Tags je Spur): Spuren mit `vehicle`/`motor_vehicle`/`access:lanes` = no, oder `bicycle`/`bus`/`psv:lanes` = designated ohne Freigabe für Autos, zählen nicht als Autospur und fallen im Automodus aus der Spuranzeige und der Empfehlung. Voraussetzung: Spurzahl in OSM = Spurzahl des Routers, Tags der Straße vor der Kreuzung (≤ 80 m). Radmodus unverändert. Ohne solche Tags ändert sich nichts. Test `t_radspur.cjs`.
+- Offen: Ob diese Stelle in OSM wirklich so getaggt ist (z. B. nur `bicycle:lanes`), zeigt der nächste Simulationslauf im Fahrtprotokoll (Ereignis `spuren`, Feld „x“ = ausgeblendet). Fehlen die Tags, bleibt die dritte Spur; dann wäre die OSM-Angabe unvollständig, und Marco entscheidet, ob sie ergänzt werden soll (nicht vor seiner Zustimmung).
+
 ## 24.12.2026 · Spuranzeige Prager Str./Russenstr. und Simulationsleiste (Bereichs-Agent Navigation, Marco: „mittlere Spur zeigt geradeaus und rechts“)
 - Befund: Die App zeigt, was der Router liefert (3 Spuren: geradeaus | geradeaus+rechts | geradeaus, rechte zwei als Weiterfahrt-Spuren empfohlen wegen „danach 2 Spuren“). Ob das so in OpenStreetMap steht oder die dritte Spur eine Bus-/Radspur ist, ist NICHT belegt: Die Daten waren aus meiner Sitzung nicht lesbar (Overpass gesperrt, der Prüflauf in GitHub Actions wurde von der Sicherheitsprüfung blockiert). Darum bewusst keine Regel in die Spurlogik eingebaut.
 - Neu: Das Fahrtprotokoll schreibt jetzt zu jeder Spuranzeige die Router-Rohdaten (Ereignis `spuren`: Spuren mit Hinweisen, * = nutzbar, empfohlene Spuren, Straße). Damit ist der nächste Durchlauf der Simulation an dieser Stelle eine Datenprüfung.
