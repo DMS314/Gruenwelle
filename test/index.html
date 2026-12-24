@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 23';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 24';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -159,11 +159,13 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 #nav .then{font-size:12px;font-weight:600;background:color-mix(in srgb,var(--blue) 22%,transparent);color:var(--ink);border-radius:10px;padding:3px 8px;white-space:nowrap;display:none;align-items:center;gap:4px;flex:none}
 #nav .then svg{width:16px;height:16px}#nav .then.on{display:inline-flex}
 #nav .chev{width:20px;height:20px;flex:none;color:var(--mute);transition:transform .25s}#nav.open .chev{transform:rotate(180deg)}
-/* Annäherung (24.12.2026): Balken am unteren Rand statt Fläche hinter dem Text. Wächst in Abbiegerichtung
-   (rechts abbiegen: von links nach rechts, links: von rechts nach links), kurz vor der Abbiegung dicker */
-#nav .main{padding-bottom:7px}
-#nav .main::before{content:'';position:absolute;left:0;bottom:0;height:7px;width:var(--np,0%);z-index:0;pointer-events:none;background:var(--blue);transition:width 1s linear,height .3s}
-#nav[data-dir=l] .main::before{left:auto;right:0}#nav.near .main::before{height:11px}#nav.near .main{padding-bottom:11px}
+/* Annäherung (24.12.2026, Marco): Füllung über die ganze Karte, gleichmäßig hell statt Verlauf, damit der Text überall gleich
+   gut lesbar bleibt; unten ein kräftiger Balken. Wächst in Abbiegerichtung (rechts: von links nach rechts, links: umgekehrt),
+   in den letzten 60 m kräftiger */
+#nav .main{--npf:24%;--nph:7px;padding-bottom:7px}#nav.near .main{--npf:38%;--nph:11px;padding-bottom:11px}
+#nav .main::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--np,0%);z-index:-1;pointer-events:none;background:linear-gradient(var(--blue),var(--blue)) bottom/100% var(--nph) no-repeat,color-mix(in srgb,var(--blue) var(--npf),transparent);transition:width 1s linear}
+#nav[data-dir=l] .main::before{left:auto;right:0}
+#nav .main .tx span,#nav .main .chev{color:color-mix(in srgb,var(--ink) 82%,var(--card))}
 #nav.npj .main::before{transition:none}
 #arr{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;z-index:570;display:none;border-radius:22px;padding:12px 12px 12px;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);box-shadow:0 10px 28px -12px #000a;border:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
 #arr.on{display:block;animation:arrIn .45s cubic-bezier(.2,.8,.2,1)}@keyframes arrIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
