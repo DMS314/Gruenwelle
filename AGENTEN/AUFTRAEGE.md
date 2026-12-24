@@ -42,7 +42,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
   - Rückfragen (`.bq`): Text auf SE vierzeilig, Weiß auf Rot 3,2:1, neutrale Knöpfe nachts ohne sichtbaren Rand.
   - Suche: „attraction“ ohne deutschen Text (`KIND_TXT`).
   - „Alle eigenen löschen“ (`#delAllReps`) ohne Sicherheitsabfrage.
-- [M] C1b [DES] Befunde aus C1, die das Aussehen ändern (erst Varianten als Bild): blaue Annäherungsfüllung läuft durch Text; Routenkarte mit bis zu acht Etiketten und schwachem Kontrast („Verkehr frei“ 2,3:1); Ampelkarte/Legende sehr lang, Schließen nur ganz unten; Tippflächen unter 44 px (Schalter 34, Reiter 37, Kartenknöpfe 40, Menü-Griff 29 breit).
+- [x] C1b (24.12., nur Testversion) Befunde aus C1, die das Aussehen ändern: blaue Annäherungsfüllung läuft durch Text; Routenkarte mit bis zu acht Etiketten und schwachem Kontrast („Verkehr frei“ 2,3:1); Ampelkarte/Legende sehr lang, Schließen nur ganz unten; Tippflächen unter 44 px (Schalter 34, Reiter 37, Kartenknöpfe 40, Menü-Griff 29 breit).
 - [ ] C1c [DES] Querformat: mit Spurempfehlung wird das untere Feld abgeschnitten, Bahnzeile und Rückfrage sind dann nicht oder nur halb zu sehen (auch schon vor dem 24.12.).
 - [ ] C2 [DES] Lesbarkeit beim Fahren: Größe/Kontrast von Tempoband, Ampelzeile, Bahnzeile; Varianten A/B als Bild, Marco wählt.
 - [ ] C3 [DES] Konsistenz im Comic-Stil: Abstände, Ecken, Farben vereinheitlichen (kein neuer Stil).
