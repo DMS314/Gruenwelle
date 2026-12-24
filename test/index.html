@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 44';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 46';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -559,7 +559,9 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <div class="sg">
    <div class="sr col"><div class="sl">Ansagen<button class="si" aria-label="Erklärung zu Ansagen" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-audio="ton">Signaltöne</button><button class="chip" data-audio="sprache">Sprache</button><button class="chip" data-audio="aus">Aus</button></div><p class="small sx" id="audioInfo"></p></div>
    <div class="sr col"><div class="sl">Umfang der Ansagen</div><div class="seg"><button class="chip" data-vol2="alle">Alle</button><button class="chip" data-vol2="wichtig">Wenig sprechen</button></div><p class="small sx">„Wenig sprechen“ sagt nur Wichtiges an: „Jetzt abbiegen“, Neue Route, Blitzer, Wetter- und Verkehrswarnungen sowie den Tempo-Warnton. Die Vorankündigung („In 150 Metern …“), Spurhinweise und Start/Ziel-Ansagen entfallen. Das geht auch im Seitenmenü während der Fahrt.</p></div>
-   <div class="sr col" id="voiceBox"><div class="sl">Stimme<button class="si" aria-label="Erklärung zur Stimme" aria-expanded="false">i</button></div><div class="voicerow"><select id="voiceSel" aria-label="Stimme für Sprachansagen"></select><button class="chip" id="voiceTry">Probe</button></div><p class="small sx" id="voiceInfo"></p></div>
+   <div class="sr col" id="voiceBox"><div class="sl">Stimme<button class="si" aria-label="Erklärung zur Stimme" aria-expanded="false">i</button></div><div class="voicerow"><select id="voiceSel" aria-label="Stimme für Sprachansagen"></select><button class="chip" id="voiceTry">Probe</button></div>
+    <div class="voicerow"><button class="chip" id="voiceAll" style="flex:1">Alle Stimmen anhören</button><button class="chip" id="voiceTake" style="display:none;flex:1">Diese nehmen</button></div>
+    <div class="voicerow"><span class="small" style="align-self:center">Tempo</span><select id="voiceRate" aria-label="Sprechtempo"><option value="0.9">Langsamer</option><option value="1">Normal</option><option value="1.1">Schneller</option></select></div><p class="small sx" id="voiceNow" aria-live="polite"></p><p class="small sx" id="voiceInfo"></p></div>
    <div class="sr"><div class="sl">Fahrzeug</div><div class="seg"><button class="chip" data-mode="auto">Auto</button><button class="chip" data-mode="rad">Rad</button></div></div>
   </div>
   <div class="sg">
@@ -2630,7 +2632,7 @@ const WICHTIG=new Set(['near','blitz','wx','vwd','test','speed','reroute']);
 const volNow=()=>set.audio==='aus'?'aus':set.vol||'alle';
 function announce(kind,text,pan){tripEv('say',kind,text,set.audio==='aus'||set.vol==='aus'||(set.vol==='wichtig'&&!WICHTIG.has(kind))?'stumm':set.audio);if(set.audio==='aus'||set.vol==='aus')return;if(set.vol==='wichtig'&&!WICHTIG.has(kind))return;if(set.audio==='ton'){beep(TONES[kind]||TONES.far,pan);return}say(text)}
 const panOf=st=>{const m=(st&&st.st.maneuver.modifier)||'';return /left/.test(m)?-0.8:/right/.test(m)?0.8:0};
-function say(text){if(set.audio!=='sprache'||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';voices=voices||pickVoice();if(voices){u.voice=voices;u.lang=voices.lang};u.rate=set.voice||(voices&&vQual(voices)>=2)?1:0.97;u.pitch=1;if(speechSynthesis.paused)speechSynthesis.resume();
+function say(text){if(set.audio!=='sprache'||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';voices=voices||pickVoice();if(voices){u.voice=voices;u.lang=voices.lang};u.rate=(set.voice||(voices&&vQual(voices)>=2)?1:0.97)*(+set.vrate||1);u.pitch=1;if(speechSynthesis.paused)speechSynthesis.resume();
  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),120)}else speechSynthesis.speak(u)}catch(e){}}  // iOS verschluckt speak() direkt nach cancel()
 // iOS hält den Audiokanal an, sobald die App kurz im Hintergrund war (anderer App-Wechsel, Bildschirm aus, Anruf).
 // Beim Zurückkommen und bei jeder Berührung wieder aufwecken; Sprache braucht dafür eine Berührung.
@@ -3636,6 +3638,18 @@ document.addEventListener('click',e=>{const nqb=e.target.closest('[data-nq]');if
  const l=e.target.closest('[data-lim]');if(l){set.limit=+l.dataset.lim;saveSet();renderSet();render()}});
 renderSet();applyTheme();renderSunHint();renderVol();
 $('voiceSel').onchange=e=>{set.voice=e.target.value||'';voices=null;saveSet();unlockSpeech();say('Hallo, so klinge ich bei den Ansagen. In 300 Metern rechts abbiegen.')};
+// Stimmen vergleichen (24.12.2026): alle deutschen Stimmen nacheinander mit demselben Satz vorspielen, „Diese nehmen“ übernimmt die laufende
+let vAll=null;
+function voiceAllStop(){if(vAll){vAll.stop=true;vAll=null}try{speechSynthesis.cancel()}catch(e){}$('voiceAll').textContent='Alle Stimmen anhören';$('voiceTake').style.display='none';$('voiceNow').textContent=''}
+function voiceAllPlay(){if(vAll){voiceAllStop();return}const vs=deVoices().sort((a,b)=>vScore(b)-vScore(a));if(!vs.length){toast('Keine deutsche Stimme gefunden');return}
+ const st=vAll={stop:false,i:0,vs};unlockSpeech();$('voiceAll').textContent='Stopp';$('voiceTake').style.display='';
+ const next=()=>{if(st.stop)return;if(st.i>=vs.length){voiceAllStop();$('voiceNow').textContent='Das waren alle.';return}
+  const v=vs[st.i++];st.cur=v;$('voiceNow').textContent=`${st.i} von ${vs.length}: ${vLabel(v)}`;
+  const nm=v.name.replace(/\s*\(.*\)/,'').replace(/^(Microsoft|Google)\s+/,'');const u=new SpeechSynthesisUtterance(`${nm}. In 300 Metern rechts abbiegen.`);u.voice=v;u.lang=v.lang;u.rate=(vQual(v)>=2?1:0.97)*(+set.vrate||1);
+  u.onend=()=>setTimeout(next,350);u.onerror=()=>setTimeout(next,350);try{speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),120)}catch(e){next()}};next()}
+$('voiceAll').onclick=voiceAllPlay;
+$('voiceTake').onclick=()=>{const c=vAll&&vAll.cur;if(!c)return;set.voice=c.voiceURI;voices=null;saveSet();voiceAllStop();renderVoices();$('voiceNow').textContent='Stimme übernommen: '+vLabel(c)};
+$('voiceRate').value=String(set.vrate||1);$('voiceRate').onchange=e=>{set.vrate=+e.target.value||1;saveSet();voices=null;unlockSpeech();say('In 300 Metern rechts abbiegen.')};
 $('voiceTry').onclick=()=>{voices=null;unlockSpeech();say('In 300 Metern rechts abbiegen in die Karl-Liebknecht-Straße. Danach links halten.')};
 {const top=document.querySelector('.top'),inNav=()=>document.getElementById('app').classList.contains('app-nav');
  const drawer=o=>{top.classList.toggle('open',o);$('drawerTab').setAttribute('aria-expanded',o);$('drawerTab').setAttribute('aria-label',o?'Menü schließen':'Menü öffnen')};
