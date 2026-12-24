@@ -9,6 +9,17 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Tippflächen in Einstellungen, Karte und Start mindestens 44 px, Knöpfe sehen gleich aus (Alternative: größere Knöpfe, auf SE muss man dann scrollen).
 - Test `t_design2412b.cjs`; Aufnahmen auf SE, 15, Pro Max im nachgestellten Browser.
 - Im Auto prüfen: ist der Balken vor der Abbiegung gut zu sehen?
+## 24.12.2026 · A4 Service Worker / Offline (Bereichs-Agent Debugging/Optimierung)
+- `sw.js` durchgesehen und mit nachgestelltem Speicher getestet (`t_sw.cjs`, 7 Fälle): kein Fehler gefunden, App unverändert.
+- Im Auto/zu Hause prüfen: iPhone in den Flugmodus, App vom Homebildschirm starten (muss ohne Netz laden).
+
+## 24.12.2026 · A5 Ladefehler (Bereichs-Agent Debugging/Optimierung)
+- Alle 21 Abrufe durchgesehen: Zeitgrenzen und Fehleranzeige sind fast überall da. Echte Lücke: `loadWorks` ersetzte beide Teile, auch wenn nur einer ankam. Fiel `closures.json` (Stadtsperrungen) aus, fehlten Sperrungen für Routen, ohne Hinweis. Jetzt bleibt der letzte gute Stand je Datei, Einstellungen sagen „Abruf fehlgeschlagen, letzter Stand“.
+- Ohne Netz sagt die Routensuche „Keine Route gefunden: kein Netz“.
+- Test `t_ladefehler.cjs`. Version unverändert.
+- Im Auto prüfen: Flugmodus, Ziel wählen: Meldung mit „kein Netz“.
+
+
 
 ## 24.12.2026 · F2 Ankunft senden + F3 Schnellziele Zuhause/Arbeit (Agent Neue Funktionen)
 - F2: Im Navi-Menü neuer Knopf „Ankunft senden“: Teilen-Menü mit „Ich bin voraussichtlich um 17:42 Uhr bei <Ziel>. (Grünwelle)“. Nur Text, nie Standort oder Route; ohne Teilen-Menü wird kopiert. Uhrzeit wie in der Anzeige (inkl. Stauzuschlag).
