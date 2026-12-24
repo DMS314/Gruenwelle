@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Blätter ragten oben unter die Safari-Adressleiste (Bereichs-Agent Debugging/Optimierung)
+- Marcos Bild (Legende, Testversion, iPhone-Safari): Reiter oben abgeschnitten, „Schließen“ mit Leerraum darunter. Ursache: `.sheet` war `max-height:88vh`; `vh` ist auf dem iPhone die Höhe ohne eingefahrene Leisten, das Blatt war also höher als der sichtbare Teil und ragte oben unter die Adressleiste (Titel, X und Reiter lagen außerhalb). Betrifft alle Blätter und auch die Live-Version (dort noch `88vh`). Die Einstellungen hatten schon `dvh`.
+- Behoben: `dvh` hinter jedem `vh` (Blatt, Querformat, Routenliste, Navi-Menü). Test `t_blatt_dvh.cjs` (jede vh-Höhe braucht dvh dahinter). Echtes Safari lässt sich hier nicht nachstellen.
+- Im Auto/auf dem iPhone prüfen: Legende öffnen in Safari und als Homebildschirm-App, Titel und Reiter oben sichtbar, in jedem Reiter bis „Schließen“ scrollbar; ebenso Suche, Routenvorschau.
+
 ## 24.12.2026 · Eigenes Positionssymbol wählbar (Funktions-Agent, Marco: „Fahricon gelber Pfeil soll änderbar sein … Größenänderung … kleine Fahrzeuge“)
 - Neu in der Testversion (Einstellungen › Verkehr › „Symbol für deine Position“): Pfeil (Standard, wie bisher) oder Comic-Fahrzeug von oben: Auto, Sportwagen, Bus, Lastwagen, Motorrad, Fahrrad; dazu Größe Klein/Mittel/Groß. Auswahl wird gespeichert (`set.carIco`, `set.carSz`).
 - Fahrtrichtung bleibt bei jedem Symbol klar (kleiner Pfeil vor der Front); der Kreis mit Punkt bei ungenauem GPS bleibt unverändert.
