@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 43';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 44';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -2613,7 +2613,7 @@ function renderVoices(){const box=$('voiceBox');if(!box)return;box.style.display
  sel.innerHTML=vs.length?`<option value="">Automatisch${best?' ('+esc(vLabel(best))+')':''}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(vLabel(v))}</option>`).join(''):'<option value="">Keine deutsche Stimme gefunden</option>';
  sel.value=set.voice&&vs.some(v=>v.voiceURI===set.voice)?set.voice:'';
  const top=best?vQual(best):0;
- $('voiceInfo').innerHTML='Auf dem iPhone bekommen Web-Apps nur die fest eingebauten Stimmen. In den iOS-Einstellungen nachgeladene Stimmen (z. B. Petra, Premium/Erweitert) und Siri-Stimmen gibt iOS nicht an Webseiten weiter. Die App nimmt automatisch die beste verfügbare.'}
+ $('voiceInfo').innerHTML='Auf dem iPhone bekommen Web-Apps nur die fest eingebauten Stimmen. In den iOS-Einstellungen nachgeladene Stimmen (z. B. Petra, Premium/Erweitert) und Siri-Stimmen gibt iOS nicht an Webseiten weiter. Die App nimmt automatisch die beste verfügbare. Nichts zu hören? Stummschalter und Lautstärke am iPhone prüfen.'}
 try{speechSynthesis.addEventListener('voiceschanged',()=>{voices=null;renderVoices()})}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){voices=null;renderVoices()}});
 let actx=null;
