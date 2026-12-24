@@ -1575,7 +1575,9 @@ let tramSig='';
 // mindestens 15 km/h; wer zügig fährt, bekommt denselben Wert wie bisher, wer steht oder kriecht, eine spätere Ankunft.
 const ETA_VMIN=4.2,ETA_TAU=20;let vSlow=0,vSlowT=0;
 function vSlowTick(){const now=Date.now();if(!vSlowT||now-vSlowT>30000)vSlow=v;else vSlow+=(v-vSlow)*(1-Math.exp(-(now-vSlowT)/1000/ETA_TAU));vSlowT=now}
-const ETA_AT=d=>d/Math.max(ETA_VMIN,Math.min(vSlow,Math.max(v,8.3)));   // nie früher als die alte Schätzung (Abstand / Tempo, mind. 30 km/h)
+// Anfahren (24.12.2026, Fahrt 10:46: 66 s Stand am Routenstart, dann 23 km/h): Das geglättete Tempo hinkt hinterher, die Ankunft wurde mit 15 km/h geschätzt
+// (119 s statt 70 s) und eine Plan-Bahn ohne Echtzeit erschien zu Unrecht. Beschleunigt man deutlich (> 2 m/s über dem geglätteten Tempo), zählt das aktuelle Tempo.
+const ETA_AT=d=>d/Math.max(ETA_VMIN,v-vSlow>2?v:0,Math.min(vSlow,Math.max(v,8.3)));   // nie früher als die alte Schätzung (Abstand / Tempo, mind. 30 km/h)
 const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);return ETA_AT(d)};
 const TRAM_AB=b=>b.live===false?-PLAN_WEG:-20;   // so lange nach der erwarteten Zeit zählt sie noch
 const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=TRAM_AB(b)&&b.dt-eta<=90;
