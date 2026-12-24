@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · [AMP] Bahn-/Bus-Rückfrage: dritte Antwort „Kam später“ (Marco 11:52)
+- Fahrt 24.12. 11:13, Linie 74: Plan 12:22, Echtzeit +136 s. Bei 647 s fragte die App „gekommen?“ (Planzeit −14 s), du hast nicht geantwortet (Fenster lief ab, bahnAntwort leer). Bei 701 s stand dieselbe Linie 74 mit +21 s an der nächsten Ampel (Schönbachstr.): Der Bus kam also später als angezeigt. Zwei Antworten reichten nicht.
+- Neu: Knöpfe „Kam“ · „Kam später“ (gelb) · „Kam nicht“. „Kam später“ sperrt die Fahrt nicht (anders als „Kam nicht“), steht als `bahnAntwort … spaeter` im Fahrtprotokoll und geht als antwort=spaeter an den Server, getrennt von „nicht“ zu zählen. Drei Knöpfe ohne Symbole, kleinere Schrift, auf dem iPhone SE (320 px) eine Zeile, 46 px hoch, 56–107 px breit.
+- Tests: `t_bahn_rueck.cjs` (+4), `tests/browser/t_bahnfrage3.js`. SQL für den Server: `supabase/bahn_rueck_spaeter.sql` (Marco führt es VOR dem Übernehmen im SQL-Editor aus, sonst lehnt der Server „spaeter“ ab, die App ignoriert den Fehler).
+- Trefferquote B6: kam / später / nicht getrennt zählen.
+
 ## 24.12.2026 · [AMP] Zebrastreifen-Halt wurde in Leipzig nie erkannt (Prager/Naunhofer, Fahrt 11:13)
 - Befund: Marco hielt dort 50 s an der Rechtsabbiegespur mit Zebrastreifen. Die App wertete das als Rechtsabbieger-Halt der Ampel (Ergebnis „grünpfeil“), nicht als „Zebra“. Gleiche Ecke wie am 05.12. (PR #46, E: Halte ≤ 30 m am Zebrastreifen nicht lernen; Marco bestätigte am 06.12., dass der Zebrastreifen in OSM steht).
 - Ursache: Die Zebrastreifen (CROSS) wurden nur für Routen außerhalb der Leipzig-Datei geladen, in Leipzig also nie. Regel E lief hier nie.

@@ -330,6 +330,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .bq .bqt{flex:999 1 auto;min-width:0}#bQb{display:flex;gap:8px;flex:1 1 auto}#bQb button{flex:1 1 auto;justify-content:center;white-space:nowrap}
 .bq button{min-height:46px;padding:0 14px;border-radius:10px;border:0;font:inherit;font-weight:800;color:var(--onblue);background:var(--green)}
 .bq button.nein{background:var(--red)}
+.bq button.spaeter{background:var(--amber);color:#1b1b1b}#bQb:has(.spaeter) button{padding:0 8px;font-size:16px;gap:0;min-width:0}#bQb:has(.spaeter) button svg{display:none}
 /* 22.12.2026 (Marco: „zwei Buttons in Grün, man muss erst lesen“): immer links Ja = grün mit ✓, rechts Nein = rot mit ✕, Ändern neutral */
 .bq button{display:inline-flex;align-items:center;gap:6px}.bq button svg{width:20px;height:20px;flex:none}
 .bq button.neutral{background:transparent;color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 60%,transparent)}
@@ -1543,14 +1544,15 @@ let bq=null,bqSeen=new Set(),bqAsked=new Set();
 const bahnKey=(t,x)=>x.tid?'f|'+x.tid+'|'+(x.day||''):'p|'+t.n+'|'+(t.p||'')+'|'+x.L[0]+'|'+x.t;
 function bahnNein(k){const t=BAHN_NEIN.get(k);return!!t&&Date.now()-t<BQ_SPERR}
 function bahnFrage(b,sigId,grund,nochmal){if(bq||!b||!b.k||(grund!=='tipp'&&!nochmal&&bqAsked.has(b.k)))return false;const neu=!bqAsked.has(b.k);bqAsked.add(b.k);if(bqAsked.size>200)bqAsked=new Set([b.k]);
- if(!frage(`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} gekommen?`,[['kam','Kam','ja'],['nicht','Kam nicht','nein']],bahnAntwort,grund==='tipp'?BQ_ZEIG_TIPP:BQ_ZEIG,nochmal?null:`${b.bus?'Bus':'Bahn'} ${b.L[0]} gekommen?`)){if(neu)bqAsked.delete(b.k);return false}
+ if(!frage(`${b.bus?'Bus':'Bahn'} ${b.L[0]} → ${b.h} gekommen?`,[['kam','Kam','ja'],['spaeter','Kam später','spaeter'],['nicht','Kam nicht','nein']],bahnAntwort,grund==='tipp'?BQ_ZEIG_TIPP:BQ_ZEIG,nochmal?null:`${b.bus?'Bus':'Bahn'} ${b.L[0]} gekommen?`)){if(neu)bqAsked.delete(b.k);return false}
  bq={b,sig:sigId,grund,t:Date.now()};tripEv('bahnFrage',sigId,b.L[0],b.h,grund,Math.round(b.dt),b.live,b.plan);return true}
 function bahnAntwort(a){const q=bq;bq=null;if(!q)return;const b=q.b;
  tripEv('bahnAntwort',q.sig,b.L[0],b.h,a);
  if(a==='nicht'){BAHN_NEIN.set(b.k,Date.now());LS.set('gw_bahn_nein',[...BAHN_NEIN].filter(e=>Date.now()-e[1]<BQ_SPERR).slice(-100));
   if(appr&&appr.tram&&appr.tram.L===b.L[0])appr.tram=null;$('trH')._k=null;try{tramHint()}catch(e){}}
- if(a)frage('Gespeichert: '+(a==='kam'?'Kam':'Kam nicht'),[['aendern','Ändern','neutral']],x=>{if(x==='aendern')bahnAendern(q,a)},BQ_OK);
+ if(a)frage('Gespeichert: '+(a==='kam'?'Kam':a==='spaeter'?'Kam später':'Kam nicht'),[['aendern','Ändern','neutral']],x=>{if(x==='aendern')bahnAendern(q,a)},BQ_OK);
  if(a&&set.share&&!SIM.on)rpc('add_bahn_rueck',{p:{sig:q.sig,linie:b.L[0],ziel:b.h,halt:b.stop,plan:b.plan,live:!!b.live,versp:b.d!=null?Math.round(b.d):null,dt:Math.round(b.dt),antwort:a,grund:q.grund,rt_alter:b.rtAlter,fahrt:b.tid}}).catch(()=>{})}
+// „Kam später“ (24.12.2026, Marco: Bus 74 war 136 s verspätet): dritte Antwort, blendet die Fahrt NICHT aus (sie kommt ja noch), wird getrennt von „Kam nicht“ gezählt.
 // Antwort ändern: „Kam nicht“ zurücknehmen (Fahrt wieder sichtbar) und dieselbe Frage neu stellen; die neue Antwort geht zusätzlich an den Server (zählt: letzte je Fahrt)
 function bahnAendern(q,a){const b=q.b;tripEv('bahnAendern',q.sig,b.L[0],b.h,a);
  if(a==='nicht'){BAHN_NEIN.delete(b.k);LS.set('gw_bahn_nein',[...BAHN_NEIN].filter(e=>Date.now()-e[1]<BQ_SPERR).slice(-100));$('trH')._k=null}
