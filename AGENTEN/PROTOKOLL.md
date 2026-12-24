@@ -6,6 +6,10 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - F10: Tankstellen (OSM amenity=fuel) als ⛽ ab Kartenzoom 12, per Overpass je 0,1°-Feld einmal, höchstens ein Abruf alle 15 s. Tipp = Name, Adresse, Öffnungszeiten, „Navigieren“. Keine Preise. Schalter „Tankstellen auf der Karte“ (Standard an). Ladesäulen nicht gebaut (nicht genannt).
 - Test `t_pr_tank.cjs` (mit echter Antwort in `tests/daten/`); Browser-Probelauf: 7 Pillen, keine Fehler. Bild: design/pr-tank-2412/symbole.png.
 - Im Auto/auf dem iPhone prüfen: Erscheinen die P+R-Pillen auf der Karte mit Zahlen? Wenn nicht: Einstellungen > „Park+Ride: freie Plätze“ zeigt den Grund. Tankstellen: Karte auf Leipzig zoomen, kommen ⛽ nach ein paar Sekunden?
+## 24.12.2026 · [AMP] A19 Freie Rechtsabbiegespur Prager → Naunhofer ohne Ampel
+- Marco: Auf der Spur gibt es nur eine Fußgängerampel und einen Zebrastreifen. Neu: Liste `FREIE_SPUR` (Ampel 2756398146, Anfahrt 325° ±45°, Route biegt rechts ab). Dort wird die Ampel nicht angezeigt (findTarget überspringt sie) und deshalb auch nichts gelernt. Geradeaus auf der Prager, Linksabbiegen, andere Zufahrten und andere Ampeln bleiben unberührt. Keine allgemeine Regel: die Daten tragen sie nicht, die Liste wächst mit Marcos Hinweisen.
+- Test `t_freie_spur.cjs`; 32 Tests und 22 Browser-Tests grün.
+- Im Auto prüfen: Prager Richtung Nordwest, rechts in die Naunhofer: kein Ampelfeld an der Spur. Geradeaus: Ampel wie bisher.
 
 ## 24.12.2026 · F7 Zwischenstopp (Bereichs-Agent Navigation, Marco: „Zwischenstopp macht Sinn“)
 - Vor dem Start: in der Routenvorschau „+ Zwischenstopp“ → Ort suchen → Vorschau zeigt „Stopp: … · danach weiter zu …“; „Zwischenstopp entfernen“ nimmt ihn wieder heraus. Unterwegs: im Navi-Menü „+ Stopp“ / „Stopp entfernen“.
