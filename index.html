@@ -3258,6 +3258,13 @@ function laneText(a,pl,far){if(!(a.narrow&&a.side==='middle'))return laneSay(a.s
 // Spurfenster: bei Empfehlung nach oben über die Abbiegeanzeige gleiten, danach wieder nach unten und ausblenden
 let laneUp=false;
 const setNavh=()=>document.documentElement.style.setProperty('--navh',$('nav').offsetHeight+'px');
+// Simulationsleiste nie unter dem Tachofeld verstecken (24.12.2026, iPhone: bei hoher Navi-Karte mit Spurfeld lag das Tachofeld über „Ende“):
+// überlappen sich beide, rückt die Leiste nach oben, soweit unter der Navi-Karte Platz ist, sonst kommt sie vor das Tachofeld.
+function simFit(){const b=$('simBar'),sp=$('spdC'),nv=$('nav');if(!b||!sp||!b.classList.contains('on'))return;b.style.transform='';b.style.zIndex='';
+ const a=b.getBoundingClientRect(),c=sp.getBoundingClientRect();if(!c.width||a.bottom<=c.top||a.top>=c.bottom||a.right<=c.left||a.left>=c.right)return;
+ const dy=a.bottom-c.top+6,nb=nv&&nv.classList.contains('on')?nv.getBoundingClientRect().bottom:0;
+ if(a.top-dy>=nb+4)b.style.transform=`translateY(${-Math.round(dy)}px)`;else b.style.zIndex='700'}
+setInterval(simFit,800);addEventListener('resize',()=>setTimeout(simFit,50));
 function laneMove(up){if(laneUp===up)return;laneUp=up;$('lanes').classList.toggle('on',up);$('nav').classList.toggle('lanes-on',up);requestAnimationFrame(setNavh);setTimeout(setNavh,400)}
 let laneSaid={t:'',at:0};
 function updateLanes(R){const el=$('lanes'),a=midNarrow(R)||laneAdvice(R);
@@ -3267,6 +3274,7 @@ function updateLanes(R){const el=$('lanes'),a=midNarrow(R)||laneAdvice(R);
  const n=a.D.lanes.length,several=a.lanes.length>1&&a.lanes.length<n;
  $('laneBox').innerHTML=a.D.lanes.map((l,i)=>`<div class="l ${a.lanes.includes(i)?'rec':l.ok?'ok':''}"><svg viewBox="0 0 48 48">${laneIcon(l.ind,laneUse(l,a.D,a.M))}</svg></div>`).join('');
  $('laneT').textContent=laneText(a,several,a.d>farD);
+ if(!a.D.logged){a.D.logged=1;tripEv('spuren',Math.round(a.D.s),a.D.lanes.map(l=>(l.ind||[]).join('+')+(l.ok?'*':'')).join(' | '),a.lanes.join(','),a.narrow||'',a.M.st.name||'')}   // Rohdaten des Routers für die Spuranzeige (Fahrtprotokoll), * = nutzbar
  {const nx=R.next>0?R.next:R.steps.length-1,cs=R.steps[nx],same=cs&&Math.abs(cs.s-a.M.s)<2;$('laneS').textContent=a.mid?(a.mid==1?'Danach einspurig':`Danach ${a.mid} Spuren`):same?'':`für ${lf(a.M.text)} in ${fmt(Math.max(0,a.M.s-R.s))}`}laneMove(true);
  const trig=town?290:Math.max(350,v*22);if(!a.D.said&&a.d<=trig){a.D.said=1;const lt=laneText(a,several,a.d>farD);if(lt===laneSaid.t&&Date.now()-laneSaid.at<20000)return;laneSaid={t:lt,at:Date.now()};announce('lane',lt,a.side==='left'?-0.8:a.side==='right'?0.8:0)}}
 // Blitzerwarnung während der Navigation in die Navi-Karte holen, danach zurück an ihren Platz
