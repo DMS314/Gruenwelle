@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Fix: P+R- und Tankstellen-Symbole beim Herauszoomen zu groß (Marco, Bild)
+- Ursache: Die Symbole waren feste Bildschirm-Elemente (HTML-Marker, 40 px) ohne Zoom-Anpassung und lagen über allen Kartenebenen.
+- Jetzt echte Kartenebenen wie Ampeln und Blitzer: Größe wächst mit dem Zoom (Tankstelle ab Zoom 12, P+R ab Zoom 8), liegen unter Baustellen, Ampeln, Favoriten, Blitzern (Ampeln und Zahlen werden nie verdeckt), Tankstellen blenden sich bei Gedränge selbst aus, markenlose zuletzt. Bilder entstehen im Comic-Stil mit Nachtrand wie die anderen. P+R-Zahl und Markenschild sind ins Bild eingebaut und können nichts mehr überdecken.
+- Test `t_pr_tank.cjs` erweitert; im Browser mit Kartenstil-Attrappe geprüft (Zoom 10 und 15, Bilder design/pr-tank-2412/karte_zoom*.png). Nur Testversion.
+- Auf dem iPhone prüfen: Herauszoomen (gekippt): Größe der Symbole etwa wie Ampeln/Baustellen?
+
 ## 24.12.2026 · Fehler: P+R- und Tankstellen-Symbole blieben beim Verschieben der Karte stehen (Marco)
 - Ursache: Mein Comic-Stil setzte `position:relative` auf die Symbole und überschrieb damit die Kartenposition (MapLibre braucht `position:absolute`). Behoben, Test `t_pr_tank.cjs` prüft das jetzt. Im Browser geprüft: Symbole liegen absolut mit je eigener Kartenposition.
 - Im Auto/iPhone prüfen: Karte verschieben und zoomen, die Symbole wandern mit.
