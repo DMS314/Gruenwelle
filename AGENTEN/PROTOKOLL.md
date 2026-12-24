@@ -1,6 +1,9 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Fix: „Rückfahrt zum Start“ in der Simulation (Marco, Bild: Route nur 10 m)
+- Ursache: Am Ziel beendete `arrived()` über `endNav` auch die Simulation. Die App schaltete zurück auf das echte GPS (steht am Start), die Rückfahrt wurde von dort aus berechnet: 10 m.
+- Jetzt bleibt die Simulation am simulierten Ziel stehen; „Rückfahrt zum Start“ rechnet von dort, „Los“/„Simulieren“ startet die Fahrt wieder. Test `t_sim_rueckfahrt.cjs`. Nur Testversion, in der Simulation auf dem iPhone prüfen.
 ## 24.12.2026 · Bremslichter und Scheinwerfer am Positionssymbol (Funktions-Agent, Marco: „wenn die Geschwindigkeit verringert wird, Bremslichter … nachts Scheinwerfer“)
 - Bremslichter (zwei rote Leuchten hinten) gehen an bei Verlangsamen über 1,2 m/s² (1,5 s Nachleuchten) und nach dem Anhalten für 20 s (Ampel); Scheinwerfer-Lichtkegel nach vorn, sobald die App nachts ist (Tag/Nacht wie die Karte). Bei ungenauem GPS (Kreis mit Punkt) beides aus.
 - Test `t_bremslicht.cjs`, Bild design/fahrzeug-2412/licht_bremse.png. Nur Testversion, im Auto ungetestet.
