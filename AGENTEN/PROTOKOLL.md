@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Natürlichere Stimmen: Hörproben zum Vergleichen (Bereichs-Agent Navigation, Marco: „etwas normalere Stimmen“)
+- Befund: Web-Apps bekommen auf dem iPhone nur die fest eingebauten Stimmen; in iOS nachgeladene Premium/Erweitert-Stimmen und Siri-Stimmen gibt Safari nicht an Webseiten weiter (WebKit-Fehler 290497; gleiche Aussage in [Issue #18](https://github.com/Petit-a-petit-francais/Petit-a-petit-francais.github.io/issues/18), [Issue #150](https://github.com/mbenfowler/bird-alert/issues/150)). Die App wählt schon die beste vorhandene Stimme.
+- Neu in der Testversion (Einstellungen › Stimme): „Alle Stimmen anhören“ spielt jede deutsche Stimme mit Namen und demselben Satz nacheinander vor, „Diese nehmen“ übernimmt die gerade laufende; dazu Tempo (Langsamer/Normal/Schneller). Test `t_stimmen.cjs`.
+- Wege zu wirklich natürlicheren Stimmen (Entscheidung Marco, braucht Dienst/Kosten): Sprachdienst im Netz (z. B. Azure/Google Neural über Supabase-Funktion, Cache je Satz), Neuronale Stimme im Browser (Piper, ~60 MB, offline, hier nicht testbar), vorab erzeugte Sätze (nur feste Teile, Straßennamen bleiben Systemstimme), native App (Capacitor) mit allen iOS-Stimmen.
+- Im Auto/iPhone prüfen: „Alle Stimmen anhören“, welche Stimmen erscheinen?
+
 ## 24.12.2026 · Fehler: P+R- und Tankstellen-Symbole blieben beim Verschieben der Karte stehen (Marco)
 - Ursache: Mein Comic-Stil setzte `position:relative` auf die Symbole und überschrieb damit die Kartenposition (MapLibre braucht `position:absolute`). Behoben, Test `t_pr_tank.cjs` prüft das jetzt. Im Browser geprüft: Symbole liegen absolut mit je eigener Kartenposition.
 - Im Auto/iPhone prüfen: Karte verschieben und zoomen, die Symbole wandern mit.
