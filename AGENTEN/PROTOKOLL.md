@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · B1 Startzeit, A2 alte Browser-Tests (Bereichs-Agent Debugging/Optimierung)
+- B1 gemessen (390×844, lokal): Seite lädt in ~0,4 s, JS-Heap 10 MB. Übertragen werden gezippt ca. 170 kB (index.html) + ca. 300 kB (Karte); daten: signals 37, roadworks 13, closures 9 kB gezippt. Also kein Engpass. Kleine Verbesserung: die zwei Hauptschriften werden vorab geladen (spart eine Wartezeit beim ersten Text). `arr.png`, `arr_full.png`, `nav.png` (250 kB) liegen im Repo, werden aber nirgends geladen (nur Altlast, nichts gelöscht).
+- A2: 45 alte Browser-Tests gegen den heutigen Stand gelaufen: 13 grün (jetzt `tests/browser/`, eigener Workflow), 12 mit Fehlschlägen, 20 brechen vor dem Test ab. Einordnung in der Auftragsliste (A2).
+- Im Auto prüfen: nichts Neues; Schrift erscheint beim Start einen Tick früher.
+
 ## 24.12.2026 · A4 Service Worker / Offline (Bereichs-Agent Debugging/Optimierung)
 - `sw.js` durchgesehen und mit nachgestelltem Speicher getestet (`t_sw.cjs`, 7 Fälle): kein Fehler gefunden, App unverändert.
 - Im Auto/zu Hause prüfen: iPhone in den Flugmodus, App vom Homebildschirm starten (muss ohne Netz laden).
