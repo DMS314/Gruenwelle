@@ -43,4 +43,12 @@ M.getFQ().t0-=1000;M.frageKlick('kam');ok('neue Antwort geht zusätzlich an den 
 M.frageAntwort(null);
 M.bahnFrage(B(20,'K5'),81,'tipp');M.frageAntwort(null);ok('Tipp-Frage ohne Antwort weg → erneutes Antippen öffnet sie wieder',M.bahnFrage(B(18,'K5'),81,'tipp')&&M.getBq());
 M.frageAntwort(null);ok('automatisch nicht doppelt fragen bleibt',!M.bahnFrage(B(-15,'K5'),81,'auto'));
+// Dritte Antwort „Kam später“ (24.12.2026): drei Knöpfe, blendet die Fahrt nicht aus, geht getrennt an den Server
+while(els.bQ&&els.bQ.classList.contains('on'))M.frageAntwort(null);
+ok('drei Knöpfe: Kam, Kam später, Kam nicht',M.bahnFrage(B(-12,'K6'),82,'auto')&&/data-bq="kam"/.test(els.bQb.innerHTML)&&/data-bq="spaeter"[^>]*>[^<]*(<svg[\s\S]*?<\/svg>)?Kam später/.test(els.bQb.innerHTML)&&/data-bq="nicht"/.test(els.bQb.innerHTML));
+const nS=calls.length;M.getFQ().t0-=1000;M.frageKlick('spaeter');
+ok('Kam später: Fahrt bleibt sichtbar (nicht gesperrt)',!M.bahnNein('K6'));
+ok('Kam später: Bestätigung „Gespeichert: Kam später“ mit Ändern',/Gespeichert: Kam später/.test(els.bQt.textContent)&&/data-bq="aendern"/.test(els.bQb.innerHTML));
+ok('Kam später: Server bekommt antwort=spaeter, Protokoll hält es fest',calls.length===nS+1&&calls[nS][1].p.antwort==='spaeter'&&evs.some(e=>e[0]==='bahnAntwort'&&e[4]==='spaeter'));
+M.frageAntwort(null);
 console.log(`${n} ok, ${f} Fehler`);if(f)process.exitCode=1;
