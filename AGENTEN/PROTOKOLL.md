@@ -269,3 +269,9 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 24.12.2026 · Navigation: Routenwahl lässt die Karte frei
 - Marco: In der Routenauswahl verdeckte das Fenster fast die ganze Karte. Ursache: Seit dem Zwischenstopp (F7) hat das Fenster zwei zusätzliche große Knöpfe; es füllte bis zu 70 % der Höhe. Jetzt: Zwischenstopp und Abbrechen in einer Zeile, kleinere Abstände, Routenliste höchstens 30 % der Höhe, Karte wird auf höchstens die obere Hälfte eingepasst und beim Nachladen weiterer Routen erneut. Je Route steht „über <Straße>, <Straße>“. Test `t_routenwahl.cjs`. Am Gerät (Safari mit beiden Leisten, kleines iPhone) ungeprüft.
+
+## 24.12.2026 · Navigation: Routen in der Vorschau wirklich einpassen
+- Marco: Die Karte blieb in der Routenwahl schräg und ohne Route. Ursache (nachgestellt mit echter MapLibre-Karte): Die Folgeansicht setzt einen Kartenrand (padding, bis 50 % der Höhe). Mit ihm plus dem Rand für das Auswahlfenster passte die Route nicht mehr in die Karte, `fitBounds` tat dann stillschweigend nichts. Jetzt wird der Rand vor dem Einpassen zurückgesetzt. Test `tests/browser/t_routenwahl_karte.js`.
+- „0 von 22 Ampeln gelernt“ nach 22 Uhr: Nachtzeiten werden getrennt gelernt (`band` 0 ab 22 Uhr). Der Text sagt jetzt, dass Nachtzeiten noch fehlen und die Tageszeiten bleiben.
+- Sperrung „bei BMW-Allee“: Lage und Richtung nicht belegbar (kein TomTom-Zugriff von hier); Zuordnung unverändert. Ortsangabe in der Routenkarte bleibt als Prüfhilfe.
+- Test `t_nacht0312.js` war abends (Berlin ab 22 Uhr) rot, unabhängig von dieser Änderung: er prüft den Tagbetrieb und läuft jetzt nachts mit auf Mittag verschobener Uhr.
