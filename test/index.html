@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 47';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 48';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -88,7 +88,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 .chip{font:inherit;font-size:15px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s;z-index:900}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;max-height:88dvh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s;z-index:900}
 .dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.dgk button{grid-column:span 2;min-height:64px;border-radius:14px;border:2px solid #1f1f1f;font:inherit;font-weight:700;font-size:17px;color:#111;-webkit-user-select:none;user-select:none;touch-action:manipulation}.dgk button.w{grid-column:span 3}.dgk button:active{transform:scale(.95)}.dg-g{background:#51cf66}.dg-y{background:#fcc419}.dg-r{background:#fa5252;color:#fff!important}.dg-t{background:#74c0fc}.dg-b{background:#b197fc}
 .dgpill{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:1050;background:#e03131;color:#fff;border:0;border-radius:20px;padding:8px 14px;font:inherit;font-weight:700;display:none;box-shadow:0 4px 12px #0006}
 .sheet.on{transform:none;box-shadow:0 -10px 30px -10px #0008}.sheet h2{margin:0 0 8px;font-size:20px}.sheet h3{font-size:14px;color:var(--mute);font-weight:500;margin:16px 0 6px}
@@ -281,7 +281,7 @@ input[type=search]{width:100%;font:inherit;font-size:17px;border:1px solid var(-
 .rcard .bd+.bd{margin-left:0}
 .rcard .r2{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.35}.rcard .r2 .w{color:var(--rw);display:block;font-size:15px;font-weight:600;margin-top:2px}.rcard .r2 .w.g{color:var(--rg)}.rcard .r2 .w.r{color:var(--rr)}
 .rcard{--rg:light-dark(#2b7a3d,#69db7c);--rr:light-dark(#c92a2a,#ff8787);--rw:light-dark(#b04a00,#ffa94d)}
-.rlist{max-height:40vh;overflow-y:auto}
+.rlist{max-height:40vh;max-height:40dvh;overflow-y:auto}
 #prevSheet .rcard{padding:8px 12px}#prevSheet .rcard[aria-pressed=true]{padding:7px 11px}#prevSheet .rcard .r1 b{font-size:18px}
 textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink)}
 
@@ -395,14 +395,14 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  .stats,.rep,.tl,.top .pill,#setBtn,.app-nav .top{display:none!important}
  .top{left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);justify-content:center}
  .top .ibtn{margin-left:0!important}
- .sheet{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);max-width:640px;margin:0 auto;max-height:92vh}
+ .sheet{left:calc(env(safe-area-inset-left) + 12px);right:calc(env(safe-area-inset-right) + 12px);max-width:640px;margin:0 auto;max-height:92vh;max-height:92dvh}
  .start .sc,.start .bar{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
  .toast{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px)}
  .panel{position:absolute;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:var(--col);border-radius:20px;padding:8px 12px;box-shadow:0 10px 28px -12px #000a}
  .foot{min-height:0;margin-top:6px}
  #app:not(.app-nav) .foot{display:none}
  #nav{left:calc(env(safe-area-inset-left) + 10px);right:auto;width:var(--col);top:calc(env(safe-area-inset-top) + 10px)}
- #nav.open .more{max-height:52vh;overflow:auto}
+ #nav.open .more{max-height:52vh;max-height:52dvh;overflow:auto}
  .nav-open .panel{display:none}
  #blitz{left:calc(env(safe-area-inset-left) + 10px);right:auto;width:var(--col);top:calc(env(safe-area-inset-top) + 10px)}
  .nav-on #blitz{top:calc(env(safe-area-inset-top) + var(--navh,64px) + 18px)}
