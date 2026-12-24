@@ -1,6 +1,9 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Mehr Autotypen und schrullige Symbole (Funktions-Agent, Marco: „unterschiedliche Autos wie SUV, Kombi … Blumen oder Zombie-Rettungswagen“)
+- Positionssymbole jetzt 14: Pfeil, Kleinwagen, Limousine, Kombi, SUV, Pickup, Rennwagen, Bus, Lastwagen, Motorrad, Fahrrad sowie Blumenauto, Zombie-Rettung, Marienkäfer. Alle im Comic-Stil, eigene Standardfarbe, Farbwahl wirkt auf die Karosserie.
+- Alte Auswahl „Auto“ heißt jetzt Kleinwagen (gleiche Kennung), „Sportwagen“ → „Rennwagen“. Bild: design/fahrzeug-2412/vergleich_comic_v3.png. Nur Testversion.
 ## 24.12.2026 · Simulation: Rotphase passt zur Anzeige (Bereich Ampelprognose, Marco: Leiste „Rot · 36 s“, unten „Rot · noch 1–60 s“)
 - Ursache: Die Simulation würfelte die Rotdauer (12–40 s) unabhängig von der Spanne, die die App unten zeigt (waitSpan, Rückfall 5–60 s).
 - Neu: `simRotDauer()` zieht die Dauer aus der angezeigten Spanne der Ziel-Ampel (sonst 12–40 s). Die Leiste heißt jetzt „Sim · Rot x s“, damit erkennbar ist, dass die Zeit simuliert ist. Position der Leiste und Spuranzeige unverändert.
