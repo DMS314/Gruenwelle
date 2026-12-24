@@ -10,10 +10,28 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Test `t_design2412b.cjs`; Aufnahmen auf SE, 15, Pro Max im nachgestellten Browser.
 - Im Auto prüfen: ist der Balken vor der Abbiegung gut zu sehen?
 
+## 24.12.2026 · F2 Ankunft senden + F3 Schnellziele Zuhause/Arbeit (Agent Neue Funktionen)
+- F2: Im Navi-Menü neuer Knopf „Ankunft senden“: Teilen-Menü mit „Ich bin voraussichtlich um 17:42 Uhr bei <Ziel>. (Grünwelle)“. Nur Text, nie Standort oder Route; ohne Teilen-Menü wird kopiert. Uhrzeit wie in der Anzeige (inkl. Stauzuschlag).
+- F3: Gespeicherte Orte, die „Zuhause“ oder „Arbeit“ (auch Büro, Home, zu Hause) heißen, erscheinen als Schnellziele auf der Startseite mit ungefährer Fahrzeit (OSRM, ohne Verkehrslage, ab letzter Position). Tipp startet die Fahrt und zeigt die Routen, sobald GPS da ist. Name ändern per ✎ in der Suche.
+- Tests `t_eta_teilen.cjs`, `t_schnellziele.cjs`. Nur Testversion, Version unverändert, keine Supabase-Änderung.
+- Im Auto prüfen: „Ankunft senden“ in WhatsApp/Nachrichten; Startseite mit umbenanntem Ort: Fahrzeit plausibel, Tipp startet Fahrt + Routenwahl.
+## 24.12.2026 · [AMP] Auswertung Spannenbreite und „Eher Grün“ (A14/A15, ohne Codeänderung)
+- Grundlage: alle Fahrtprotokolle mit `wartezeit`/`chance` (18.12.–24.12., 5 Fahrten). Echte Halte mit Spanne: 9, davon 8 getroffen (Rückfall „Erfahrung aus allen Ampeln“ 5/6, eigene Halte ≥ 6: 3/3). Echte Wartezeiten (13 Halte): Median 25 s, 80 %-Quantil rund 45–58 s. Der Rückfall 5–60 s liegt damit richtig; breiter (5–90/125 s) wird es nur bei Gruppen mit stark schwankenden Halten.
+- „Eher Grün“ (55–75 %): 4 von 9 ohne Halt (44 %), „Meist Grün“ 85–90 %: 13 von 14. Bei n = 9 nicht signifikant (erwartet etwa 6 von 9), also kein belegter Eingriff. Beobachten, ab etwa 20 Fällen neu rechnen.
+- Folgerung: Keine belegte Verbesserung; schmalere Spannen würden die Trefferquote unter die 80 % drücken. A14 bleibt bei Marco (die drei gelernten Sekundenwerte waren richtig, 3/3, widersprechen aber Anzeigeregel A).
+
+## 24.12.2026 · F1 Neue Funktion: „Mein Auto“ (Parkplatz merken)
+- Nach jeder Fahrt über 300 m legt die App die letzte Position als gespeicherten Ort „Mein Auto“ ab (ein Eintrag, wird überschrieben, Straße per Ortssuche ergänzt). Er steht oben in der Suche, wird mit 🚗 markiert und auf der Karte angezeigt; Tippen = Route dorthin, ✕ löscht. Schalter „Parkplatz des Autos merken“ in den Einstellungen (Standard an). Bleibt auf dem Gerät, wird nie geteilt, keine Supabase-Änderung.
+- Test `t_auto_parken.cjs`; Testharness `t_nachtfragen.cjs` um einen Stub erweitert.
+- Im Auto prüfen: Fahrt beenden, aussteigen, Suche öffnen: steht „Mein Auto“ am richtigen Ort? Nach Ankunft am Ziel (Zielflagge) ebenso.
 ## 24.12.2026 · B5 Sperrung/Stau-Fehlalarme per Test abgesichert (Bereichs-Agent Navigation)
 - Neuer Test `t_stau_sperrung.cjs` für den Fall Zuckelhäuser Str. (08.12.): Ausweichroute durch dieselbe Sperrung erbt Zeit und Abschnitt; Gegenrichtung, Parallelstraße (40 m) und schon bekannte Sperrung erben nicht; Titel „Stau“/„Sperrung“/„danach Sperrung“.
 - Gegenprobe: ein eingebauter Fehler (Abstandsprüfung entfernt) wird erkannt. App-Code unverändert, im Auto nichts zu prüfen.
 
+## 24.12.2026 · A17 Bahnzeile im Fahrtprotokoll (Bereich Ampelprognose und ÖPNV)
+- Das Ereignis `bahn` trägt jetzt zwei Felder am Ende: `show` (Bahnzeile war sichtbar, 1/0) und `due` („Bahn kommt“ galt, 1/0). Ein Wechsel der Sichtbarkeit schreibt einen neuen Eintrag, damit man sieht, wann die Zeile erschien oder verschwand.
+- Dient der Messung B6 (Trefferquote Bahn/Bus-Hinweis). Anzeige und Prognose unverändert. Test `t_bahn_sichtbar.cjs`.
+- Im Auto nichts zu prüfen; im nächsten Fahrtprotokoll nachsehen.
 ## 24.12.2026 · B4 Navigation: Neuberechnung ohne Netz (Bereichs-Agent Navigation)
 - Vorher: Schlug die Neuberechnung nach Abweichen fehl (kein Netz/Zeitüberschreitung), wiederholte die App alle ~12 s mit neuer Sprachansage, die Anzeige blieb bei „Abseits der Route“.
 - Jetzt: Anzeige „Route wird neu berechnet …“, bei Fehlschlag „Keine neue Route gefunden · neuer Versuch“; Wartezeit wächst (12/20/28/36 s…, max. 60 s), Ansage nur einmal; Fehlschläge im Fahrtprotokoll (`reroute`/`fehlgeschlagen`).
