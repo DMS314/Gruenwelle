@@ -10,3 +10,5 @@ ok('ohne Schritte: keine Zeile',viaTxt({})==='');
 ok('Auswahlfenster: Liste höchstens 30 % der Höhe, Karte bekommt höchstens die Hälfte nicht verdeckt',/#prevSheet \.rlist\{max-height:30vh/.test(s)&&/sh=Math\.min\(H\*\.65,/.test(s));
 ok('Zwischenstopp und Abbrechen in einer Zeile',/<div class="row" style="margin-top:8px"><button class="btn big" id="pvVia"[^>]*>[^<]*<\/button><button class="btn big" id="pvCancel"/.test(s));
 ok('Nachttext statt „0 von N gelernt“ (ab 22 Uhr)',/n===0&&sigNight\(Date\.now\(\)\/1000\)\?`Nachts \(ab 22 Uhr\)/.test(s));
+ok('Routenposition: kein Sprung über 250 m voraus bei nur knapper Abweichung',/g\.d<q\.d&&\(g\.s-R\.s<250\|\|q\.d>80\)/.test(s));
+ok('Planungsereignisse (Routen, Sperrung) werden bis zum Fahrtbeginn vorgemerkt',/PRE_ART=\/\^\(routes\|routesVerkehr\|sperrung/.test(s)&&/TRIP_PRE\.splice\(0\)/.test(s));

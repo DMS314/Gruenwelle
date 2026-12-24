@@ -281,3 +281,8 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 24.12.2026 · Navigation: Sperrung BMW-Allee prüfen
 - Geprüft: `closures.json` (52 Einträge) und `roadworks.json` (204) in `main` haben im Raum BMW-Werk/AS Leipzig-Mitte keinen Eintrag (nur A-14-Baustellen Messegelände–Nordost und Ost–Nordost sowie Molitorstraße/Sandgrubenweg weiter südlich bzw. östlich). TomTom (Supabase `flow`) und der Router sind von der Umgebung aus gesperrt, Geometrie von Route 1 nicht prüfbar. Neu: Ereignis `sperrung` im Fahrtprotokoll (Route, Anzahl, Koordinaten und Richtung der gemeldeten Sperrpunkte), damit sich Lage und Richtung am Protokoll prüfen lassen. Zuordnung unverändert.
+
+## 24.12.2026 · Navigation: Protokoll einer Simulation mit TomTom-Sperrung ausgewertet
+- Das Protokoll (Test 64) hatte kein Ereignis „sperrung“ und keine „routes“-Ereignisse: `tripEv` verwirft alles, solange keine Fahrt läuft, also auch die Planung vor „Los“. Jetzt werden Planungsereignisse (routes, routesVerkehr, sperrung, routeZeit, routeSpaet) bis zu 30 Min vorgemerkt und beim Fahrtbeginn mit negativer Zeit nachgetragen.
+- Sprung der Routenposition an einer Autobahnauffahrt (Routenmeter +540 m, „Abseits der Route“): Die globale Suche nahm einen weit voraus liegenden Routenpunkt, obwohl man nur knapp neben der Route war. Jetzt kein Sprung über 250 m voraus, solange die Abweichung unter 80 m bleibt.
+- „Auf mittlerer Spur einordnen“ bei vier Spuren mit „rechts*“ auf den beiden rechten: nicht eindeutig falsch (Spur 3 von 4 ist erlaubt), nur unglücklich formuliert; unverändert.
