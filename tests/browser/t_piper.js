@@ -35,6 +35,10 @@ const ok=(n,c,x='')=>{console.log((c?'OK  ':'FAIL')+' '+n+(x?' ('+x+')':''));if(
  await q(()=>document.getElementById('piperBtn').click());await p.waitForTimeout(100);await q(()=>{window.__fail=true});
  const n2=await q(()=>window.__sys.length);await q(()=>{document.getElementById('voiceSel').value='';document.getElementById('voiceTry').click()});await p.waitForTimeout(300);
  ok('Fehler beim Erzeugen: Rückfall auf die Systemstimme statt Stille',(await q(()=>window.__sys.length))>n2);
+ await q(()=>{const e=document.getElementById('voiceSel');e.value='';e.dispatchEvent(new Event('change'))});await p.waitForTimeout(100);
+ ok('Andere Stimme gewählt: Ramona aus, Feld zeigt die andere',await q(()=>JSON.parse(localStorage.getItem('gw_set')).piper===0&&document.getElementById('voiceSel').value===''));
+ await q(()=>{const e=document.getElementById('voiceSel');e.value='__piper';e.dispatchEvent(new Event('change'))});await p.waitForTimeout(100);
+ ok('Ramona im Feld wieder gewählt: an, Feld zeigt Ramona',await q(()=>{const e=document.getElementById('voiceSel');return JSON.parse(localStorage.getItem('gw_set')).piper===1&&e.value==='__piper'&&/Ramona/.test(e.selectedOptions[0].textContent)}));
  const set=await q(()=>JSON.parse(localStorage.getItem('gw_set')).piper);ok('Einstellung gespeichert',set===1);
  ok('keine Seitenfehler',errs.length===0,errs.join('; '));
  await b.close()})();
