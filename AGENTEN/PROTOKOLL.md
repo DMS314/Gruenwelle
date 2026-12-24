@@ -1,6 +1,10 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Positionssymbole im Comic-Stil mit Farben (Funktions-Agent, Marco: „folgen nicht dem Comic Style und alle sind gelb“)
+- Neu gezeichnet: dicke dunkle Kontur, flache Farben, weiße Glanzkante, weißer Aufkleber-Rand (auch am Tag). Jedes Fahrzeug hat eine eigene Standardfarbe: Pfeil gelb, Auto rot, Sportwagen blau, Bus grün, Lastwagen orange, Motorrad violett, Fahrrad türkis.
+- Einstellungen › Verkehr: Farbwahl (Regenbogen = je Fahrzeug eigene Farbe, sonst Gelb/Rot/Blau/Grün/Orange/Violett/Pink), `set.carCol`.
+- Vergleich mit Kartensymbolen: design/fahrzeug-2412/vergleich_comic.png. Nur Testversion.
 ## 24.12.2026 · Blätter ragten oben unter die Safari-Adressleiste (Bereichs-Agent Debugging/Optimierung)
 - Marcos Bild (Legende, Testversion, iPhone-Safari): Reiter oben abgeschnitten, „Schließen“ mit Leerraum darunter. Ursache: `.sheet` war `max-height:88vh`; `vh` ist auf dem iPhone die Höhe ohne eingefahrene Leisten, das Blatt war also höher als der sichtbare Teil und ragte oben unter die Adressleiste (Titel, X und Reiter lagen außerhalb). Betrifft alle Blätter und auch die Live-Version (dort noch `88vh`). Die Einstellungen hatten schon `dvh`.
 - Behoben: `dvh` hinter jedem `vh` (Blatt, Querformat, Routenliste, Navi-Menü). Test `t_blatt_dvh.cjs` (jede vh-Höhe braucht dvh dahinter). Echtes Safari lässt sich hier nicht nachstellen.
