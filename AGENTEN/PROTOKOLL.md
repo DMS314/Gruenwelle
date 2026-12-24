@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · F9 Park+Ride-Plätze + F10 Tankstellen (Wunsch Marco: „Freie Plätze klingt gut sowie Tankstellenanzeige“)
+- F9: Auf der Karte erscheinen die 7 Leipziger Park+Ride-Anlagen als Pille „P+R 207“ (grün ab 20 % frei, gelb ab 5 %, rot darunter oder 0, grau „?“ ohne aktuelle Daten). Tipp öffnet Details (freie von gesamt, Stand, Adresse, Kosten, E-Laden) mit „Navigieren“. Quelle: Stadt Leipzig Open Data (WFS/GeoJSON, ODbL, alle 5 Min), direkt aus dem Browser; die Antwort erlaubt CORS für dms314.github.io (in dieser Umgebung geprüft, Format an echter Antwort vom 24.12. 13:30 gebaut, liegt als Testdatei bei). Daten gelten nur bis 60 Min Alter: am 24.12. meldeten 2 Anlagen (Knauthain, Völkerschlachtdenkmal) seit 09.03.2026 nichts, Krakauer Straße seit 05:14 → grau. Fehlt die Verbindung, steht „Park+Ride: keine Daten erreichbar“ und in den Einstellungen der Zustand. Schalter „Park+Ride: freie Plätze“ (Standard an).
+- F10: Tankstellen (OSM amenity=fuel) als ⛽ ab Kartenzoom 12, per Overpass je 0,1°-Feld einmal, höchstens ein Abruf alle 15 s. Tipp = Name, Adresse, Öffnungszeiten, „Navigieren“. Keine Preise. Schalter „Tankstellen auf der Karte“ (Standard an). Ladesäulen nicht gebaut (nicht genannt).
+- Test `t_pr_tank.cjs` (mit echter Antwort in `tests/daten/`); Browser-Probelauf: 7 Pillen, keine Fehler. Bild: design/pr-tank-2412/symbole.png.
+- Im Auto/auf dem iPhone prüfen: Erscheinen die P+R-Pillen auf der Karte mit Zahlen? Wenn nicht: Einstellungen > „Park+Ride: freie Plätze“ zeigt den Grund. Tankstellen: Karte auf Leipzig zoomen, kommen ⛽ nach ein paar Sekunden?
+
 ## 24.12.2026 · F7 Zwischenstopp (Bereichs-Agent Navigation, Marco: „Zwischenstopp macht Sinn“)
 - Vor dem Start: in der Routenvorschau „+ Zwischenstopp“ → Ort suchen → Vorschau zeigt „Stopp: … · danach weiter zu …“; „Zwischenstopp entfernen“ nimmt ihn wieder heraus. Unterwegs: im Navi-Menü „+ Stopp“ / „Stopp entfernen“.
 - Ein Stopp ist eine Etappe (`NAV.dest` = Stopp, `NAV.final` = Ziel). Bei Ankunft am Stopp („Zwischenstopp erreicht. Weiter zum Ziel“) rechnet die App automatisch zum Ziel (mit Parkplatz-Zuordnung). Neuberechnung nach Abweichen, Stau-/Sperr-Umfahrung und Fortsetzen nach App-Neustart behalten den Stopp. Ohne Netz bleibt die alte Route, Wiederholung frühestens nach 8 s.
