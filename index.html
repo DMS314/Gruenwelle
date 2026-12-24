@@ -3021,7 +3021,7 @@ async function flowPreview(a,b,hd){if(!flowOn()||!PVR.length)return;const my=PVR
  const add=[...cx,...ex].filter((X,i,A)=>!PVR.some(Y=>sameRoute(Y,X))&&!A.slice(0,i).some(Y=>sameRoute(Y,X)));
  if(add.length){add.forEach(computeOnRoute);PVR.push(...add);loadRouteSignals(add)}
  const best=rankRoutes(PVR,incidents());if(!PVman&&best[PVC])PREVIEW=best[PVC];
- tripEv('routesVerkehr',PVR.map(R=>[R.src,Math.round(R.duration),R.ft?Math.round(R.ft.extra):null,R.ft?R.ft.jams.length:null,R.stau?1:R.clUm?2:0,R.best.join('+'),R.ft?R.ft.cl:null,R.tCity]));renderPreview()}
+ PVR.forEach((R,i)=>{if(R.ft&&R.ft.cls&&R.ft.cls.length)tripEv('sperrung',i,R.ft.cl,R.ft.cls.slice(0,4).map(c=>[+c[1].toFixed(5),+c[0].toFixed(5),c[2]]),R.m&&R.m.fclN)});tripEv('routesVerkehr',PVR.map(R=>[R.src,Math.round(R.duration),R.ft?Math.round(R.ft.extra):null,R.ft?R.ft.jams.length:null,R.stau?1:R.clUm?2:0,R.best.join('+'),R.ft?R.ft.cl:null,R.tCity]));renderPreview()}
 // alle Vorschläge oberhalb des Auswahlfensters zeigen
 function fitPreview(){if(!PVR.length)return;const la=PVR.flatMap(R=>R.ll.map(c=>c[0])),lo=PVR.flatMap(R=>R.ll.map(c=>c[1])),H=$('map').clientHeight,sh=Math.min(H*.65,$('prevSheet').offsetHeight||0);
  // Die Folgeansicht (3D/Fahrtrichtung) lässt einen Kartenrand stehen (padding); mit ihm passt die Route nicht mehr in den freien Bereich und fitBounds tut dann nichts
