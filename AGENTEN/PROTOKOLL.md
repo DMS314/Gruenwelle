@@ -5,6 +5,14 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Neuer Test `t_wende.cjs` für „Wenden als Hinweis auf ein Hindernis“: Hinweis nur bei Gegenrichtung und (neue Route <5 Min oder Ø <12 km/h); nicht im Stand, nicht kurz vor dem Ziel, nur einmal je Route; Sperrstrecke ≈300 m und endet 150 m vor dem Ziel. Alles besteht, App-Code unverändert.
 - Nicht geprüft: Sprachansagen-Zeitpunkte (Abstände je Tempo) an echten Routen; dafür fehlen nachgestellte Routen im Repo (`tools/zeitleiste/route*.json` liegen nur im Projektordner).
 
+## 24.12.2026 · C1b Aussehen: Navi-Karte, Routenkarte, Ampelkarte, Legende, Tippflächen [DES]
+- Je zwei Varianten gebaut, nach Marcos Dauerregel die empfohlene umgesetzt (Bilder: Projektordner `design/varianten-2412/`).
+- Annäherung an die Abbiegung: blauer Balken am unteren Rand statt Fläche hinter dem Text (Alternative: Pfeil-Kachel füllt sich, zu klein).
+- Routenkarte: höchstens ein Etikett, keins bei nur einer Route; größere, kontrastreiche Hinweise (Alternative: farbige Schilder, höher).
+- Ampelkarte: gleiche Signalgruppen zusammengefasst, Schließen-Kreuz oben. Legende: vier Reiter statt drei Bildschirmlängen (Alternative Ampelkarte: Kennzahlen, passt nur bei gleichen Gruppen).
+- Tippflächen in Einstellungen, Karte und Start mindestens 44 px, Knöpfe sehen gleich aus (Alternative: größere Knöpfe, auf SE muss man dann scrollen).
+- Test `t_design2412b.cjs`; Aufnahmen auf SE, 15, Pro Max im nachgestellten Browser.
+- Im Auto prüfen: ist der Balken vor der Abbiegung gut zu sehen?
 ## 24.12.2026 · A4 Service Worker / Offline (Bereichs-Agent Debugging/Optimierung)
 - `sw.js` durchgesehen und mit nachgestelltem Speicher getestet (`t_sw.cjs`, 7 Fälle): kein Fehler gefunden, App unverändert.
 - Im Auto/zu Hause prüfen: iPhone in den Flugmodus, App vom Homebildschirm starten (muss ohne Netz laden).
