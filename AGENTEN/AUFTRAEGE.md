@@ -30,6 +30,8 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [x] A14 [AMP] (24.12., Marco: gelernte Sekunden dürfen sichtbar bleiben; bei jedem Protokoll Trefferquote mitzählen) Drei Anzeigen „ca. Grün in x s“ stammten aus Gelerntem, das widerspricht Anzeigeregel A vom 10.12. (Gelerntes nie als Sekunden). Prüfen, ob Fehler; Prognoselogik nur mit Marco.
 - [M] A15 [AMP] Stufe „Eher Grün 60–75 %“ stimmte nur 2 von 6 Mal (kleine Stichprobe), weiter beobachten. (24.12. [AMP]: mit allen Protokollen 4 von 9 = 44 %, nicht signifikant, neu rechnen ab ~20 Fällen.)
 - [M] A16 [AMP] Dasselbe Pendeln um 50 % ist auch bei Gruppen möglich, für die nur der nächste Wechsel gezeigt wird (`cEvt`, „nur nächster Wechsel“). Bisher in keinem Protokoll gesehen, deshalb nicht geändert.
+- [M] A18 [AMP] (24.12., Prager/Naunhofer, Rechtsabbieger OSM 2756398146, Stadt-Gruppe 1557003) Marco stand 50 s im Rückstau bei Rot, die App wählte die Rechtsabbieger-Gruppe, die Grün meldete („Grün noch 23 s“), ohne Rückstau-Hinweis. Idee: Bei Halt > 20 s und Stadt-Grün der gewählten Rechtsabbieger-Gruppe auf die Geradeaus-Gruppe derselben Zufahrt wechseln. Erst bauen, wenn ein zweiter Fall im Protokoll steht oder Marco es will.
+- [M] A19 [AMP] Marcos Punkt Prager/Naunhofer: Ampel soll nicht erscheinen, wenn er vor ihr über die freie Spur rechts abbiegt. Wartet auf OSM-Daten (Prüflauf, Freigabe offen) und Marcos Antwort.
 - [x] A17 [AMP] (24.12., Testversion) Fahrtprotokoll: beim Ereignis `bahn` mitschreiben, ob die Bahnzeile sichtbar war (bisher nur, welche Bahn geprüft wurde).
 
 ## B. Funktionsoptimierung
