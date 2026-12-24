@@ -2393,7 +2393,7 @@ function chZeig(c,id){$('cd').textContent=chTxt(c);if(appr&&appr.id===id&&!appr.
 // nur wer an der Haltelinie steht (waiting, ≥ 5 s), bei Rot, mit Stadt-Sekunden ohne breite Zeitspanne (sonst wäre es ein vorgetäuschtes Grün).
 const MOT_AN=5,MOT_STAND=5;let MOTR=null,MOTL=null,MOTX=0;
 const motorOk=(waiting,sek,stRed,wide,standS)=>!!waiting&&!!sek&&!!stRed&&!wide&&standS>=MOT_STAND;
-function motorEval(r,now){if(!r||r.lf>MOT_AN||r.lf<0)return MOTL&&MOTL.k===r?.k&&now-MOTX<3e3?MOTL:null;MOTX=now;return MOTL&&MOTL.k===r.k?MOTL:{k:r.k,lf:r.lf,t:now}}
+function motorEval(r,now){if(!r)return MOTL&&now-MOTX<3e3?MOTL:null;if(r.lf>MOT_AN||r.lf<0)return MOTL&&MOTL.k===r.k&&now-MOTX<3e3?MOTL:null;MOTX=now;return MOTL&&MOTL.k===r.k?MOTL:{k:r.k,lf:r.lf,t:now}}
 function motorUpdate(){const el=$('motor');if(!el)return;const now=Date.now()/1000;let L=set.motor&&v<1.5?motorEval(MOTR,now):null;
  if(L&&(!MOTL||MOTL.k!==L.k)){tripEv('motor','an',L.lf,MOTR?MOTR.stand:null,L.k);announce('motor','Gleich Grün',0)}
  MOTL=L;el.textContent=L?'Gleich Grün · Motor an':'';el.classList.toggle('on',!!L)}
