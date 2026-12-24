@@ -10,7 +10,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [ ] A3 [AMP] Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
 - [ ] A4 [OPT] Offline/Service Worker: Start ohne Netz, Update-Prüfung, Cache-Aufräumen mit Testversion zusammen prüfen.
 - [ ] A5 [OPT] Jede Ladestelle auf Zeitüberschreitung/Fehlerzustand prüfen (Supabase, TomTom, Fahrplan, Overpass): Anzeige statt stilles Scheitern.
-- [ ] A6 [OPT] Datenjobs: Alter von signals/closures/roadworks/parking/Fahrplan prüfen, Warnung in `debug/` wenn zu alt.
+- [x] A6 [OPT] (24.12.) Datenjobs: `tools/datenalter.mjs` + Workflow „Datenalter“ (täglich, rot bei zu alten Dateien). Fahrplan (Zweig `fahrplan`) und mobile.json (abgeschaltet) nicht erfasst.
 - [ ] A7 [AMP] Fahrtprotokoll-Auswertung: neue Protokolle (Marco legt sie ab) nach festem Schema auswerten, Fehler in A-Liste eintragen.
 
 - [x] A8 (24.12., Nachtfahrt 00:36 ausgewertet, alles wie gewollt) Aus Marcos bisheriger Sitzung (Version 23.12. · 1, „Nachtfragen“, im Auto ungetestet): Auswertung des nächsten Nachtfahrt-Protokolls: standen alle unsicheren Ampeln in der Liste „Waren diese Ampeln aus?“, stimmt „Rot · noch x–y s“ beim Warten, Rückstau nachts aus/tagsüber ≤ 300 m, Bahnzeile ohne Flackern. Protokoll liefert Marco.

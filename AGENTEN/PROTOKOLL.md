@@ -11,6 +11,11 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Test `t_reroute.cjs`. Version unverändert.
 - Im Auto prüfen: Flugmodus an, absichtlich abbiegen: Anzeige und Ansage wie beschrieben, nach Netz zurück kommt die neue Route.
 
+## 24.12.2026 · A6 Alter der Datendateien (Bereich Debugging/Optimierung)
+- Neu: `tools/datenalter.mjs` prüft signals, cameras, parking, roadworks, closures, lsa_status gegen ihr erlaubtes Alter; Workflow „Datenalter“ läuft täglich 7:23 UTC auf `main` und wird rot, wenn ein Job still ausfällt (GitHub mailt das). Alle Dateien sind heute im Rahmen.
+- Test `t_datenalter.cjs`. App selbst unverändert, im Auto nichts zu prüfen.
+- Hinweis: Der Workflow läuft erst, wenn die Datei per Übernahme in `main` liegt.
+
 ## 24.12.2026 · C1a Klare Fehler aus der Bestandsaufnahme (einzeln von Marco freigegeben)
 - Stau-Karte und „Noch da?“: Knöpfe unter dem Text, Karte liegt über dem Menü-Griff.
 - Menü bei Navigation: Griff bleibt immer über dem Ampelfeld, das offene Menü liegt darüber. Auf schmalen iPhones rückt der Wetterknopf dafür nach rechts.
