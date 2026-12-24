@@ -263,3 +263,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 24.12.2026 · Navigation: eine Stimmenauswahl
 - Marco: Feld zeigte „Automatisch (Anna)“, obwohl Ramona an war. Jetzt steht Ramona als erster Eintrag im selben Feld (zeigt Laden/Fehler/„laden · 92 MB“); andere Stimme wählen schaltet sie ab, „Diese nehmen“ ebenso. Eigener Ein/Aus-Knopf versteckt (Code bleibt). Test `tests/browser/t_piper.js`.
+
+## 24.12.2026 · Navigation: Ort der TomTom-Sperrung auf der Routenkarte
+- Marco 24.12. abends: zwei der Routen zeigten „Sperrung laut TomTom (+10 Min)“. Der Zuschlag ist pauschal 600 s je Sperrabschnitt. Die Karte nennt jetzt die Straße der Sperrung („bei …“), damit man sie vor Ort prüfen kann. Rechenlogik unverändert.
