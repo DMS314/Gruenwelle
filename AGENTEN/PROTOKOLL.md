@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · B4 Navigation: Neuberechnung ohne Netz (Bereichs-Agent Navigation)
+- Vorher: Schlug die Neuberechnung nach Abweichen fehl (kein Netz/Zeitüberschreitung), wiederholte die App alle ~12 s mit neuer Sprachansage, die Anzeige blieb bei „Abseits der Route“.
+- Jetzt: Anzeige „Route wird neu berechnet …“, bei Fehlschlag „Keine neue Route gefunden · neuer Versuch“; Wartezeit wächst (12/20/28/36 s…, max. 60 s), Ansage nur einmal; Fehlschläge im Fahrtprotokoll (`reroute`/`fehlgeschlagen`).
+- Test `t_reroute.cjs`. Version unverändert.
+- Im Auto prüfen: Flugmodus an, absichtlich abbiegen: Anzeige und Ansage wie beschrieben, nach Netz zurück kommt die neue Route.
+
 ## 24.12.2026 · A6 Alter der Datendateien (Bereich Debugging/Optimierung)
 - Neu: `tools/datenalter.mjs` prüft signals, cameras, parking, roadworks, closures, lsa_status gegen ihr erlaubtes Alter; Workflow „Datenalter“ läuft täglich 7:23 UTC auf `main` und wird rot, wenn ein Job still ausfällt (GitHub mailt das). Alle Dateien sind heute im Rahmen.
 - Test `t_datenalter.cjs`. App selbst unverändert, im Auto nichts zu prüfen.
