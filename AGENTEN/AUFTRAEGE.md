@@ -1,36 +1,37 @@
-# Auftragsliste für Agentenläufe (Entwurf 23.12.2026)
+# Auftragsliste für Agentenläufe
 
 Reihenfolge = Priorität. Marco ändert/streicht/ergänzt; neue Wünsche am Ende anhängen. Quelle: PROJEKT.md, Projektspeicher (Stand 19.12.), Code `main` vom 23.12. (· 1).
+Kürzel nach der Nummer = zuständiger Bereich (siehe `REGELN.md`).
 Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 
 ## A. Fehler und Stabilität (zuerst)
 - [x] A1 (24.12.) Tests als Prüfung: Workflow, der bei jedem PR alle `tests/t_*.cjs`/`.mjs` ausführt und rot meldet. (Voraussetzung für alles Weitere.)
-- [ ] A2 Bestandsprüfung: Die 12 Tests im Repo laufen (24.12.). Rund 40 ältere Browser-Tests liegen nur im Projektordner `tests/`: prüfen, welche noch passen, und diese ins Repo holen.
-- [ ] A3 Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
-- [ ] A4 Offline/Service Worker: Start ohne Netz, Update-Prüfung, Cache-Aufräumen mit Testversion zusammen prüfen.
-- [ ] A5 Jede Ladestelle auf Zeitüberschreitung/Fehlerzustand prüfen (Supabase, TomTom, Fahrplan, Overpass): Anzeige statt stilles Scheitern.
-- [ ] A6 Datenjobs: Alter von signals/closures/roadworks/parking/Fahrplan prüfen, Warnung in `debug/` wenn zu alt.
-- [ ] A7 Fahrtprotokoll-Auswertung: neue Protokolle (Marco legt sie ab) nach festem Schema auswerten, Fehler in A-Liste eintragen.
+- [ ] A2 [OPT] Bestandsprüfung: Die 12 Tests im Repo laufen (24.12.). Rund 40 ältere Browser-Tests liegen nur im Projektordner `tests/`: prüfen, welche noch passen, und diese ins Repo holen.
+- [ ] A3 [AMP] Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
+- [ ] A4 [OPT] Offline/Service Worker: Start ohne Netz, Update-Prüfung, Cache-Aufräumen mit Testversion zusammen prüfen.
+- [ ] A5 [OPT] Jede Ladestelle auf Zeitüberschreitung/Fehlerzustand prüfen (Supabase, TomTom, Fahrplan, Overpass): Anzeige statt stilles Scheitern.
+- [ ] A6 [OPT] Datenjobs: Alter von signals/closures/roadworks/parking/Fahrplan prüfen, Warnung in `debug/` wenn zu alt.
+- [ ] A7 [AMP] Fahrtprotokoll-Auswertung: neue Protokolle (Marco legt sie ab) nach festem Schema auswerten, Fehler in A-Liste eintragen.
 
 - [x] A8 (24.12., Nachtfahrt 00:36 ausgewertet, alles wie gewollt) Aus Marcos bisheriger Sitzung (Version 23.12. · 1, „Nachtfragen“, im Auto ungetestet): Auswertung des nächsten Nachtfahrt-Protokolls: standen alle unsicheren Ampeln in der Liste „Waren diese Ampeln aus?“, stimmt „Rot · noch x–y s“ beim Warten, Rückstau nachts aus/tagsüber ≤ 300 m, Bahnzeile ohne Flackern. Protokoll liefert Marco.
 - [x] A9 (Marco 24.12.: so lassen) Regel „14 Tage keine Nachfrage nach ‚aus‘“ wurde in der alten Sitzung ohne ausdrückliche Absprache eingebaut: Marco bestätigt oder ändert. Fahrt 24.12.: 4 von 16 Ampeln deshalb nicht gefragt.
-- [ ] A10 Bahn/Bus ohne echte Echtzeitmeldung wird als „Plan“ geführt (22.12. · 4): an weiteren Protokollen gegenprüfen.
+- [ ] A10 [AMP] Bahn/Bus ohne echte Echtzeitmeldung wird als „Plan“ geführt (22.12. · 4): an weiteren Protokollen gegenprüfen.
 - [x] A11 (24.12., live · 2) Fahrt 23.12. (Version · 1): Signalgruppe 1208007 flackert an der Haltelinie alle 5 s zwischen „Grün in 1–43 s“ und „Grün noch 5 s“.
 - [x] A12 (24.12., live · 2) Fahrt 23.12.: „Rot · noch 5–80 s“ fiel nach 27 s auf „du wartest“ zurück, obwohl noch 29 s Rot.
 - [x] A13 (24.12., live · 2) Fahrt 23.12.: `lsa_hist` lief beim Start zweimal in Zeitüberschreitung; Wiederholung wie bei `lsa_near` einbauen.
-- [M] A14 Drei Anzeigen „ca. Grün in x s“ stammten aus Gelerntem, das widerspricht Anzeigeregel A vom 10.12. (Gelerntes nie als Sekunden). Prüfen, ob Fehler; Prognoselogik nur mit Marco.
-- [M] A15 Stufe „Eher Grün 60–75 %“ stimmte nur 2 von 6 Mal (kleine Stichprobe), weiter beobachten.
-- [M] A16 Dasselbe Pendeln um 50 % ist auch bei Gruppen möglich, für die nur der nächste Wechsel gezeigt wird (`cEvt`, „nur nächster Wechsel“). Bisher in keinem Protokoll gesehen, deshalb nicht geändert.
-- [ ] A17 Fahrtprotokoll: beim Ereignis `bahn` mitschreiben, ob die Bahnzeile sichtbar war (bisher nur, welche Bahn geprüft wurde).
+- [M] A14 [AMP] Drei Anzeigen „ca. Grün in x s“ stammten aus Gelerntem, das widerspricht Anzeigeregel A vom 10.12. (Gelerntes nie als Sekunden). Prüfen, ob Fehler; Prognoselogik nur mit Marco.
+- [M] A15 [AMP] Stufe „Eher Grün 60–75 %“ stimmte nur 2 von 6 Mal (kleine Stichprobe), weiter beobachten.
+- [M] A16 [AMP] Dasselbe Pendeln um 50 % ist auch bei Gruppen möglich, für die nur der nächste Wechsel gezeigt wird (`cEvt`, „nur nächster Wechsel“). Bisher in keinem Protokoll gesehen, deshalb nicht geändert.
+- [ ] A17 [AMP] Fahrtprotokoll: beim Ereignis `bahn` mitschreiben, ob die Bahnzeile sichtbar war (bisher nur, welche Bahn geprüft wurde).
 
 ## B. Funktionsoptimierung
-- [ ] B1 Start- und Ladezeit messen (Playwright, gedrosselt), größte Posten verkleinern (`index.html` ~460 kB, Fahrplan-Kacheln).
-- [ ] B2 Akku/CPU im Fahrbetrieb: Zeichnen, Timer, GPS-Takt; Messung vorher/nachher.
-- [ ] B3 Speicher: localStorage-Größe (Fahrten, Lernen), Aufräumen alter Daten.
-- [ ] B4 Navigation: Neuberechnung, Sprachansagen, Wende-Logik an nachgestellten Routen (tools/zeitleiste/route*.json) auf Plausibilität prüfen.
-- [ ] B5 Stau-/Fluss-Routing: Fehlalarme (vgl. Sperrung Zuckelhäuser Str.) per Test absichern.
-- [ ] B6 Bahn/Bus-Hinweis: Trefferquote aus Protokollen messen (Ankunftsschätzung, Platzhalter).
-- [M] B7 Ideen von Marco, noch nicht gebaut: dichter Verkehr/Abstandstipps, Ampeln ohne Daten per Nachbar-Versatz, mobile Kontrollen (keine Quelle), Park+Ride-Belegung. Agent liefert nur Entwurf mit Optionen.
+- [ ] B1 [OPT] Start- und Ladezeit messen (Playwright, gedrosselt), größte Posten verkleinern (`index.html` ~460 kB, Fahrplan-Kacheln).
+- [ ] B2 [OPT] Akku/CPU im Fahrbetrieb: Zeichnen, Timer, GPS-Takt; Messung vorher/nachher.
+- [ ] B3 [OPT] Speicher: localStorage-Größe (Fahrten, Lernen), Aufräumen alter Daten.
+- [ ] B4 [NAV] Navigation: Neuberechnung, Sprachansagen, Wende-Logik an nachgestellten Routen (tools/zeitleiste/route*.json) auf Plausibilität prüfen.
+- [ ] B5 [NAV] Stau-/Fluss-Routing: Fehlalarme (vgl. Sperrung Zuckelhäuser Str.) per Test absichern.
+- [ ] B6 [AMP] Bahn/Bus-Hinweis: Trefferquote aus Protokollen messen (Ankunftsschätzung, Platzhalter).
+- [M] B7 [NEU] Ideen von Marco, noch nicht gebaut: dichter Verkehr/Abstandstipps, Ampeln ohne Daten per Nachbar-Versatz, mobile Kontrollen (keine Quelle), Park+Ride-Belegung. Agent liefert nur Entwurf mit Optionen.
 
 ## C. Design
 - [x] C1 (24.12., App unverändert) Bestandsaufnahme: Screens (Start, Karte, Navi, Einstellungen, Rückfragen, Ampelkarte) auf iPhone SE/15/Max, Tag und Nacht, Liste der Schwächen (Abschneiden, Kontrast, Touch-Ziele < 44 px, Schriftgrößen).
@@ -41,16 +42,16 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
   - Rückfragen (`.bq`): Text auf SE vierzeilig, Weiß auf Rot 3,2:1, neutrale Knöpfe nachts ohne sichtbaren Rand.
   - Suche: „attraction“ ohne deutschen Text (`KIND_TXT`).
   - „Alle eigenen löschen“ (`#delAllReps`) ohne Sicherheitsabfrage.
-- [M] C1b Befunde aus C1, die das Aussehen ändern (erst Varianten als Bild): blaue Annäherungsfüllung läuft durch Text; Routenkarte mit bis zu acht Etiketten und schwachem Kontrast („Verkehr frei“ 2,3:1); Ampelkarte/Legende sehr lang, Schließen nur ganz unten; Tippflächen unter 44 px (Schalter 34, Reiter 37, Kartenknöpfe 40, Menü-Griff 29 breit).
-- [ ] C1c Querformat: mit Spurempfehlung wird das untere Feld abgeschnitten, Bahnzeile und Rückfrage sind dann nicht oder nur halb zu sehen (auch schon vor dem 24.12.).
-- [ ] C2 Lesbarkeit beim Fahren: Größe/Kontrast von Tempoband, Ampelzeile, Bahnzeile; Varianten A/B als Bild, Marco wählt.
-- [ ] C3 Konsistenz im Comic-Stil: Abstände, Ecken, Farben vereinheitlichen (kein neuer Stil).
-- [ ] C4 Rückfrage-Dialoge und Meldungen: weniger Text, klarere Knöpfe, auf SE ohne Umbruchfehler.
-- [M] C5 Neue Optik/Symbole/Logo: nur als Vorschlagsbilder.
+- [M] C1b [DES] Befunde aus C1, die das Aussehen ändern (erst Varianten als Bild): blaue Annäherungsfüllung läuft durch Text; Routenkarte mit bis zu acht Etiketten und schwachem Kontrast („Verkehr frei“ 2,3:1); Ampelkarte/Legende sehr lang, Schließen nur ganz unten; Tippflächen unter 44 px (Schalter 34, Reiter 37, Kartenknöpfe 40, Menü-Griff 29 breit).
+- [ ] C1c [DES] Querformat: mit Spurempfehlung wird das untere Feld abgeschnitten, Bahnzeile und Rückfrage sind dann nicht oder nur halb zu sehen (auch schon vor dem 24.12.).
+- [ ] C2 [DES] Lesbarkeit beim Fahren: Größe/Kontrast von Tempoband, Ampelzeile, Bahnzeile; Varianten A/B als Bild, Marco wählt.
+- [ ] C3 [DES] Konsistenz im Comic-Stil: Abstände, Ecken, Farben vereinheitlichen (kein neuer Stil).
+- [ ] C4 [DES] Rückfrage-Dialoge und Meldungen: weniger Text, klarere Knöpfe, auf SE ohne Umbruchfehler.
+- [M] C5 [DES] Neue Optik/Symbole/Logo: nur als Vorschlagsbilder.
 
-## D. Ampelprognose (PAUSE, nur Marco)
-- [M] D1 Wartet auf Antwort Hr. Schulz (Abdeckung ~270/460 Anlagen, Bahnanforderung, fehlende Gruppen). Agenten ändern hier nichts; erlaubt: Auswertungen aus vorhandenen Protokollen und Daten, ohne Codeänderung.
-- [M] D2 Danach neu entscheiden: weiter / kleineres Ziel Navi+Tendenz / Ende.
+## D. Ampelprognose (Abdeckung wartet auf die Stadt)
+- [M] D1 [AMP] Wartet auf Antwort Hr. Schulz (Abdeckung ~270/460 Anlagen, Bahnanforderung, fehlende Gruppen). Seit 24.12. gibt es dafür einen eigenen Agenten; was er selbst darf, steht in `REGELN.md`.
+- [M] D2 [AMP] Danach neu entscheiden: weiter / kleineres Ziel Navi+Tendenz / Ende.
 
 ## F. Neue Funktionen (Agent „Neue Funktionen“)
 - [x] F1 (24.12., Testversion) „Mein Auto“: Parkplatz nach der Fahrt merken.
@@ -59,6 +60,6 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [M] F4 Spritpreise (Tankerkönig, braucht Schlüssel/Supabase) – nur mit Marco.
 
 ## E. Später, nur mit Marco
-- [M] E1 Recht vor Veröffentlichung (Impressum, Datenschutz, AV-Vertrag, Haftungshinweis).
-- [M] E2 Native App (Capacitor, TestFlight).
-- [M] E3 `index.html` in Dateien aufteilen.
+- [M] E1 [DES] Recht vor Veröffentlichung (Impressum, Datenschutz, AV-Vertrag, Haftungshinweis).
+- [M] E2 [NEU] Native App (Capacitor, TestFlight).
+- [M] E3 [OPT] `index.html` in Dateien aufteilen.
