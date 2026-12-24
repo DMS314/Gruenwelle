@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Natürlichere Stimmen: Hörproben zum Vergleichen (Bereichs-Agent Navigation, Marco: „etwas normalere Stimmen“)
+- Befund: Web-Apps bekommen auf dem iPhone nur die fest eingebauten Stimmen; in iOS nachgeladene Premium/Erweitert-Stimmen und Siri-Stimmen gibt Safari nicht an Webseiten weiter (WebKit-Fehler 290497; gleiche Aussage in [Issue #18](https://github.com/Petit-a-petit-francais/Petit-a-petit-francais.github.io/issues/18), [Issue #150](https://github.com/mbenfowler/bird-alert/issues/150)). Die App wählt schon die beste vorhandene Stimme.
+- Neu in der Testversion (Einstellungen › Stimme): „Alle Stimmen anhören“ spielt jede deutsche Stimme mit Namen und demselben Satz nacheinander vor, „Diese nehmen“ übernimmt die gerade laufende; dazu Tempo (Langsamer/Normal/Schneller). Test `t_stimmen.cjs`.
+- Wege zu wirklich natürlicheren Stimmen (Entscheidung Marco, braucht Dienst/Kosten): Sprachdienst im Netz (z. B. Azure/Google Neural über Supabase-Funktion, Cache je Satz), Neuronale Stimme im Browser (Piper, ~60 MB, offline, hier nicht testbar), vorab erzeugte Sätze (nur feste Teile, Straßennamen bleiben Systemstimme), native App (Capacitor) mit allen iOS-Stimmen.
+- Im Auto/iPhone prüfen: „Alle Stimmen anhören“, welche Stimmen erscheinen?
 ## 24.12.2026 · Fix: P+R- und Tankstellen-Symbole beim Herauszoomen zu groß (Marco, Bild)
 - Ursache: Die Symbole waren feste Bildschirm-Elemente (HTML-Marker, 40 px) ohne Zoom-Anpassung und lagen über allen Kartenebenen.
 - Jetzt echte Kartenebenen wie Ampeln und Blitzer: Größe wächst mit dem Zoom (Tankstelle ab Zoom 12, P+R ab Zoom 8), liegen unter Baustellen, Ampeln, Favoriten, Blitzern (Ampeln und Zahlen werden nie verdeckt), Tankstellen blenden sich bei Gedränge selbst aus, markenlose zuletzt. Bilder entstehen im Comic-Stil mit Nachtrand wie die anderen. P+R-Zahl und Markenschild sind ins Bild eingebaut und können nichts mehr überdecken.
