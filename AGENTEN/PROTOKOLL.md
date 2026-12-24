@@ -8,6 +8,14 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Grenzen: nur ein Stopp; Stopp wird in der Suche gewählt (nicht per Kartenpunkt); Etappe 2 wird erst am Stopp mit aktuellem Verkehr gerechnet.
 - Test `t_zwischenstopp.cjs`. Version unverändert.
 - Im Auto prüfen: Stopp in der Vorschau setzen, losfahren, am Stopp ankommen (Ansage + Weiterfahrt), „Ankunft senden“, Flugmodus beim Wechsel zur zweiten Etappe.
+## 24.12.2026 · F8 „Wenig sprechen“ (Marco: „sollte eigentlich schon drin sein“)
+- Befund: Gab es schon. Live und Testversion haben im Seitenmenü während der Navigation die Wahl Lautlos / Wichtige / Alle (`set.vol`). Wichtig war: Jetzt abbiegen, Blitzer, Wetter, Verkehrswarnung, Test. Es fehlte in den Einstellungen und „Neue Route“ war nicht wichtig.
+- Neu: Einstellung „Umfang der Ansagen“ (Alle / Wenig sprechen), mit Erklärung; „Neue Route“ zählt jetzt als wichtig. Vorankündigung 150 m, Spurhinweise, Start/Ziel entfallen weiter.
+- Test `t_wenig_sprechen.cjs`. Nur Testversion.
+
+## 24.12.2026 · F6b Tempo-Warnton einstellbar in 5er-Schritten (Marco)
+- Marco: „Tempo Warnton sollte einstellbar sein mit 5er Schritten, 55 km/h, 60 km/h“. Gelesen als Schwelle über dem Limit: Aus, +5, +10, +15, +20 (bei Tempo 50: ab 55, 60, 65, 70). Die Einstellung zeigt das Beispiel für Tempo 50. Der alte Schalter „An“ zählt als +5.
+- Test `t_tempo_warnton.cjs` erweitert. Nur Testversion.
 
 ## 24.12.2026 · F6 Tempo-Warnton (optional, Agent Neue Funktionen)
 - Nach Marcos Auftrag „weitere Funktionsvorschläge“: Liste in AUFTRAEGE.md (F7–F12); oberste Empfehlung ohne Marcos Zutun: Tempo-Warnton.

@@ -558,6 +558,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <section class="spane" data-pane="fahrt" role="tabpanel">
   <div class="sg">
    <div class="sr col"><div class="sl">Ansagen<button class="si" aria-label="Erklärung zu Ansagen" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-audio="ton">Signaltöne</button><button class="chip" data-audio="sprache">Sprache</button><button class="chip" data-audio="aus">Aus</button></div><p class="small sx" id="audioInfo"></p></div>
+   <div class="sr col"><div class="sl">Umfang der Ansagen</div><div class="seg"><button class="chip" data-vol2="alle">Alle</button><button class="chip" data-vol2="wichtig">Wenig sprechen</button></div><p class="small sx">„Wenig sprechen“ sagt nur Wichtiges an: „Jetzt abbiegen“, Neue Route, Blitzer, Wetter- und Verkehrswarnungen sowie den Tempo-Warnton. Die Vorankündigung („In 150 Metern …“), Spurhinweise und Start/Ziel-Ansagen entfallen. Das geht auch im Seitenmenü während der Fahrt.</p></div>
    <div class="sr col" id="voiceBox"><div class="sl">Stimme<button class="si" aria-label="Erklärung zur Stimme" aria-expanded="false">i</button></div><div class="voicerow"><select id="voiceSel" aria-label="Stimme für Sprachansagen"></select><button class="chip" id="voiceTry">Probe</button></div><p class="small sx" id="voiceInfo"></p></div>
    <div class="sr"><div class="sl">Fahrzeug</div><div class="seg"><button class="chip" data-mode="auto">Auto</button><button class="chip" data-mode="rad">Rad</button></div></div>
   </div>
@@ -593,7 +594,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <div class="sg">
    <div class="sr"><div class="sl">Parkplatz des Autos merken</div><div class="seg"><button class="chip" data-carpos="1">An</button><button class="chip" data-carpos="0">Aus</button></div><p class="small sx">Nach jeder Fahrt (länger als 300 m) merkt sich die App, wo du ausgestiegen bist, und zeigt „Mein Auto“ oben in der Suche. Tippen führt dich dorthin zurück, ✕ löscht den Eintrag. Der Ort bleibt auf diesem Gerät und wird nie geteilt.</p></div>
    <div class="sr"><div class="sl">„Gleich Grün · Motor an“ (Standard aus)</div><div class="seg"><button class="chip" data-motor="1">An</button><button class="chip" data-motor="0">Aus</button></div><p class="small sx">Steht du an einer roten Ampel und die Stadt-Prognose sagt Grün in höchstens 5 Sekunden, erscheint „Gleich Grün · Motor an“ (für Autos, deren Start-Stopp den Motor im Stand ausschaltet). Nur bei einer sicheren Stadt-Prognose, nie bei breiter Zeitspanne oder gelernter Schätzung. Die echte Ampel hat Vorrang.</p></div>
-   <div class="sr"><div class="sl">Warnton bei zu schnell</div><div class="seg"><button class="chip" data-vwarn="1">An</button><button class="chip" data-vwarn="0">Aus</button></div><p class="small sx">Ein kurzer Dreifach-Ton und die Ansage „Tempolimit 30“, wenn du länger als 4 Sekunden mehr als 5 km/h zu schnell bist. Erst nach 45 Sekunden wieder, außer das Limit wechselt. Nur bei eingetragenen Limits, nicht bei vermuteten. Es gelten immer die Schilder. Standard aus.</p></div>
+   <div class="sr"><div class="sl">Warnton bei zu schnell</div><div class="seg"><button class="chip" data-vwarn="0">Aus</button><button class="chip" data-vwarn="5">+5</button><button class="chip" data-vwarn="10">+10</button><button class="chip" data-vwarn="15">+15</button><button class="chip" data-vwarn="20">+20</button></div><p class="small sx"><b id="vwarnEx"></b> Ein kurzer Dreifach-Ton und die Ansage „Tempolimit 30“, wenn du 4 Sekunden lang so viel km/h über dem Limit fährst, wie eingestellt ist. Erst nach 45 Sekunden wieder, außer das Limit wechselt. Nur bei eingetragenen Limits, nicht bei vermuteten. Es gelten immer die Schilder. Standard aus.</p></div>
    <div class="sr"><div class="sl">Tempolimit zeigen<button class="si" aria-label="Erklärung zum Tempolimit" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-vlim="1">An</button><button class="chip" data-vlim="0">Aus</button></div><p class="small sx">Zeigt das erlaubte Tempo der Straße aus OpenStreetMap neben deiner Geschwindigkeit, auch zeitlich begrenzte Limits (z. B. 30 vor Schulen). Fährst du mehr als 3 km/h schneller, wird deine Geschwindigkeit rot. Die Daten können fehlen oder veraltet sein, es gelten immer die Schilder.</p></div>
    <div class="sr"><div class="sl">Blitzer<button class="si" aria-label="Erklärung und rechtlicher Hinweis zu Blitzern" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-blitz="1">An</button><button class="chip" data-blitz="0">Aus</button></div><p class="small sx">Zeigt feste Blitzer aus OpenStreetMap und von Nutzern gemeldete mobile Blitzer (3 Stunden sichtbar, länger wenn bestätigt) und warnt beim Annähern: immer auf dem Bildschirm, mit Ton nur, wenn du schneller als erlaubt fährst. <b>In Deutschland ist die Nutzung während der Fahrt für Fahrer verboten (§ 23 Abs. 1c StVO, Bußgeld und Punkt), auch über das Handy des Beifahrers.</b> Einschalten auf eigene Verantwortung, z. B. zur Planung vor der Fahrt. Amtlich angekündigte mobile Kontrollen gibt es für Leipzig nicht als freie Daten, die App zeigt deshalb keine.</p></div>
   </div>
@@ -694,7 +695,7 @@ const adiff=(a,b)=>((a-b+540)%360)-180;
 const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
-const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1,ampq:0,carpos:1,motor:0,vwarn:0},LS.get('gw_set',{}));if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
+const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1,ampq:0,carpos:1,motor:0,vwarn:0},LS.get('gw_set',{}));if(set.vwarn===1)set.vwarn=5;if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
 let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
 // Taste „Grün!“ entfernt (14.12.2026): vorgemerkte Tastendrücke (o.k) und Tasten-Zähler (gw_grn) aufräumen
 for(const k in OBS)if(OBS[k]&&OBS[k].k)delete OBS[k].k;try{localStorage.removeItem('gw_grn')}catch(e){}
@@ -2576,11 +2577,11 @@ function renderVL(){const el=$('vlim'),x=set.vlim&&cur&&VL.cur?VL.cur.v:null,kmh
  if(typeof x==='number'){$('vlimN').textContent=x;el.classList.toggle('w3',x>=100);el.setAttribute('aria-label',`Tempolimit ${x} km/h${VL.cur.cond?' (zeitlich begrenzt)':''}${VL.cur.imp===2?' (vermutet, nicht eingetragen)':''}`)}
  else if(x==='none')el.setAttribute('aria-label','Kein Tempolimit');
  const ov=typeof x==='number'&&!(VL.cur&&VL.cur.imp===2)&&kmh>x+3;$('spdW').classList.toggle('over',ov);$('spdC').classList.toggle('over',ov);speedWarn(typeof x==='number'&&!(VL.cur&&VL.cur.imp===2)?x:null,kmh)}
-// Tempo-Warnton (24.12.2026, neue Funktion, Waze/Google haben ihn): dreimal kurzer Ton + „Tempolimit 30“, wenn man 4 s lang mehr als 5 km/h zu schnell ist; danach frühestens nach 45 s
+// Tempo-Warnton (24.12.2026, neue Funktion, Waze/Google haben ihn): dreimal kurzer Ton + „Tempolimit 30“, wenn man 4 s lang die eingestellte Schwelle (+5 … +20 km/h, in 5er-Schritten) über dem Limit liegt; danach frühestens nach 45 s
 // oder bei einem anderen Limit wieder. Nur mit Schalter (Standard aus), nur bei eingetragenem Limit (nicht bei vermutetem), nicht in der Simulation.
-const VW_UEBER=5,VW_DAUER=4e3,VW_PAUSE=45e3;let vwT=0,vwLast=0,vwLim=null;
-function vwDue(lim,kmh,now,st){if(lim==null||kmh<=lim+VW_UEBER){st.t=0;return false}if(!st.t)st.t=now;if(now-st.t<VW_DAUER)return false;if(st.lim===lim&&now-st.last<VW_PAUSE)return false;return true}
-function speedWarn(lim,kmh){if(!set.vwarn||SIM.on||watch==null)return;const st={t:vwT,last:vwLast,lim:vwLim},now=Date.now(),due=vwDue(lim,kmh,now,st);vwT=st.t;if(!due)return;vwLast=now;vwLim=lim;announce('speed','Tempolimit '+lim,0);tripEv('tempoWarnung',lim,kmh)}
+const VW_DAUER=4e3,VW_PAUSE=45e3;let vwT=0,vwLast=0,vwLim=null;
+function vwDue(lim,kmh,now,st,over){if(lim==null||!(over>0)||kmh<lim+over){st.t=0;return false}if(!st.t)st.t=now;if(now-st.t<VW_DAUER)return false;if(st.lim===lim&&now-st.last<VW_PAUSE)return false;return true}
+function speedWarn(lim,kmh){if(!(set.vwarn>0)||SIM.on||watch==null)return;const st={t:vwT,last:vwLast,lim:vwLim},now=Date.now(),due=vwDue(lim,kmh,now,st,set.vwarn);vwT=st.t;if(!due)return;vwLast=now;vwLim=lim;announce('speed','Tempolimit '+lim,0);tripEv('tempoWarnung',lim,kmh)}
 
 // ---------- Navigation ----------
 let NAV=null;
@@ -2612,7 +2613,7 @@ function beep(seq,pan){if(!actx)audioInit();if(!actx)return;if(actx.state!=='run
   o.connect(g);last.connect(actx.destination);o.start(t0+st);o.stop(t0+st+du+0.05)})}
 const TONES={wx:[[740,0,.2],[740,.3,.2],[740,.6,.2]],lane:[[660,0,.12],[660,.16,.12]],blitz:[[1480,0,.12],[1050,.16,.12],[1480,.32,.12],[1050,.48,.16]],far:[[880,0,.18]],vwd:[[587,0,.18],[587,.26,.22]],near:[[880,0,.14],[1175,.18,.22]],arrive:[[784,0,.16],[988,.18,.16],[1319,.36,.3]],reroute:[[523,0,.18],[392,.22,.28]],start:[[659,0,.14],[880,.16,.2]],test:[[880,0,.14],[1175,.18,.22]],speed:[[523,0,.12],[523,.18,.12],[523,.36,.12]]};
 // Stummschaltung (Seitenmenü): lautlos / nur wichtige / alle. Wichtig: jetzt abbiegen, Blitzer, Wetterwarnung, Stau voraus, Test
-const WICHTIG=new Set(['near','blitz','wx','vwd','test','speed']);
+const WICHTIG=new Set(['near','blitz','wx','vwd','test','speed','reroute']);
 const volNow=()=>set.audio==='aus'?'aus':set.vol||'alle';
 function announce(kind,text,pan){tripEv('say',kind,text,set.audio==='aus'||set.vol==='aus'||(set.vol==='wichtig'&&!WICHTIG.has(kind))?'stumm':set.audio);if(set.audio==='aus'||set.vol==='aus')return;if(set.vol==='wichtig'&&!WICHTIG.has(kind))return;if(set.audio==='ton'){beep(TONES[kind]||TONES.far,pan);return}say(text)}
 const panOf=st=>{const m=(st&&st.st.maneuver.modifier)||'';return /left/.test(m)?-0.8:/right/.test(m)?0.8:0};
@@ -3514,6 +3515,7 @@ $('stabs').onkeydown=e=>{const i=STABS.indexOf(LS.get('gw_stab','fahrt')),d=e.ke
 $('setSheet').addEventListener('click',e=>{const i=e.target.closest('.si');if(!i)return;const r=i.closest('.sr');r.classList.toggle('open');i.setAttribute('aria-expanded',r.classList.contains('open'))});
 setTab(LS.get('gw_stab','fahrt'));
 const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==set.mode));
+ document.querySelectorAll('[data-vol2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vol2===(set.vol==='wichtig'?'wichtig':'alle')));
  document.querySelectorAll('[data-audio]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.audio==set.audio));
  document.querySelectorAll('[data-ori]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ori==set.ori));
  document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme==set.theme));
@@ -3526,7 +3528,7 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  document.querySelectorAll('[data-vwd]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwd==set.vwd));
  document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.flow==set.flow));renderFlowInfo();
  document.querySelectorAll('[data-vlim]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vlim==set.vlim));
- document.querySelectorAll('[data-vwarn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwarn==set.vwarn));
+ document.querySelectorAll('[data-vwarn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwarn===(set.vwarn>0?set.vwarn:0)));{const e=$('vwarnEx');if(e)e.textContent=set.vwarn>0?`Beispiel: Bei Tempo 50 warnt es ab ${50+set.vwarn} km/h.`:'Aus: kein Ton.'}
  document.querySelectorAll('[data-motor]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.motor==set.motor));
  document.querySelectorAll('[data-carpos]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.carpos==set.carpos));
  hitInfo();
@@ -3540,6 +3542,7 @@ document.addEventListener('click',e=>{const nqb=e.target.closest('[data-nq]');if
  const trh=e.target.closest('#trH');if(trh&&trh._b&&v<2.8){bahnFrage(trh._b,trh._sig,'tipp');return}
  const rc=e.target.closest('[data-rcrit]');if(rc){set.rcrit=rc.dataset.rcrit;saveSet();renderCritSet()}
  const m=e.target.closest('[data-mode]');if(m){set.mode=m.dataset.mode;set.limit=MODES[set.mode].def;saveSet();renderSet();render()}
+ const v2=e.target.closest('[data-vol2]');if(v2){set.vol=v2.dataset.vol2;saveSet();renderSet();renderVol();unlockSpeech();if(set.audio!=='aus')announce('test',set.vol==='alle'?'Alle Ansagen':'Nur wichtige Meldungen',0)}
  const au=e.target.closest('[data-audio]');if(au){set.audio=au.dataset.audio;if(set.audio!=='aus')set.audioLast=set.audio;renderVol();saveSet();renderSet();unlockSpeech();announce('test','Sprachansagen an',0)}
  const sh=e.target.closest('[data-share]');if(sh){set.share=+sh.dataset.share;saveSet();renderSet();drawReps();if(set.share){syncShared(true);fetchReports(true)}}
  const aq=e.target.closest('[data-ampq]');if(aq){set.ampq=+aq.dataset.ampq;saveSet();renderSet();loadAmpq()}
