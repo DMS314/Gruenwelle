@@ -53,6 +53,12 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [M] D1 [AMP] Wartet auf Antwort Hr. Schulz (Abdeckung ~270/460 Anlagen, Bahnanforderung, fehlende Gruppen). Seit 24.12. gibt es dafür einen eigenen Agenten; was er selbst darf, steht in `REGELN.md`.
 - [M] D2 [AMP] Danach neu entscheiden: weiter / kleineres Ziel Navi+Tendenz / Ende.
 
+## F. Neue Funktionen (Agent „Neue Funktionen“)
+- [x] F1 (24.12., Testversion) „Mein Auto“: Parkplatz nach der Fahrt merken.
+- [ ] F2 Ankunftszeit per Teilen-Menü senden („Ich bin um 17:42 da“), nur Text, ohne Standort.
+- [ ] F3 Pendler-Schnellziele: Zuhause/Arbeit oben auf der Startseite mit aktueller Fahrzeit.
+- [M] F4 Spritpreise (Tankerkönig, braucht Schlüssel/Supabase) – nur mit Marco.
+
 ## E. Später, nur mit Marco
 - [M] E1 [DES] Recht vor Veröffentlichung (Impressum, Datenschutz, AV-Vertrag, Haftungshinweis).
 - [M] E2 [NEU] Native App (Capacitor, TestFlight).
