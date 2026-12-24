@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · F6 Tempo-Warnton (optional, Agent Neue Funktionen)
+- Nach Marcos Auftrag „weitere Funktionsvorschläge“: Liste in AUFTRAEGE.md (F7–F12); oberste Empfehlung ohne Marcos Zutun: Tempo-Warnton.
+- Neu: Schalter „Warnton bei zu schnell“ (Standard aus). Dreifach-Ton + „Tempolimit 30“, wenn 4 s lang mehr als 5 km/h über einem eingetragenen Limit; danach 45 s Pause oder anderes Limit. Nicht bei vermutetem Limit, nicht in der Simulation. Ereignis `tempoWarnung` im Fahrtprotokoll.
+- Test `t_tempo_warnton.cjs`. Nur Testversion.
+- Im Auto prüfen: Kommt der Ton nur bei echtem Zu-schnell, nicht an Limitwechseln (Limit-Wechsel kann kurz verzögert sein)?
+
 ## 24.12.2026 · [AMP] Bahn-/Bus-Rückfrage: dritte Antwort „Kam später“ (Marco 11:52)
 - Fahrt 24.12. 11:13, Linie 74: Plan 12:22, Echtzeit +136 s. Bei 647 s fragte die App „gekommen?“ (Planzeit −14 s), du hast nicht geantwortet (Fenster lief ab, bahnAntwort leer). Bei 701 s stand dieselbe Linie 74 mit +21 s an der nächsten Ampel (Schönbachstr.): Der Bus kam also später als angezeigt. Zwei Antworten reichten nicht.
 - Neu: Knöpfe „Kam“ · „Kam später“ (gelb) · „Kam nicht“. „Kam später“ sperrt die Fahrt nicht (anders als „Kam nicht“), steht als `bahnAntwort … spaeter` im Fahrtprotokoll und geht als antwort=spaeter an den Server, getrennt von „nicht“ zu zählen. Drei Knöpfe ohne Symbole, kleinere Schrift, auf dem iPhone SE (320 px) eine Zeile, 46 px hoch, 56–107 px breit.
