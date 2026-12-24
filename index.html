@@ -2901,11 +2901,11 @@ $('navOv').onclick=()=>{if(!NAV)return;$('nav').classList.remove('open');documen
  freeT=setTimeout(()=>{follow=true;applyView(true)},10000)};
 // laufende Navigation
 let rerouting=false;
-async function reroute(p){if(rerouting||!NAV)return;rerouting=true;NAV.last=p.t;announce('reroute','Route wird neu berechnet',0);$('navT').textContent='Route wird neu berechnet …';
+async function reroute(p){if(rerouting||!NAV)return;rerouting=true;NAV.last=p.t;if(!NAV.rrFail)announce('reroute','Route wird neu berechnet',0);$('navT').textContent='Route wird neu berechnet …';
  const crit=NAV.crit||'fast';let r=null;
  const hd=v>3?heading:null;
  try{const{list,L}=await routeCandsFlow(p,NAV.dest,{crit,heading:hd,ms:9000,fms:2500,detour:false});if(list.length&&NAV){const Rs=list;Rs.forEach(computeOnRoute);const best=rankRoutes(Rs,L);r=best[crit]||Rs[0]}}catch(e){}
- rerouting=false;if(!r||!NAV)return;const d=NAV.dest;tripEv('reroute',crit,r.src,Math.round(r.total),Math.round(r.duration),hd==null?null:Math.round(hd),startBrg(r)==null?null:Math.round(startBrg(r)));r.crit=crit;NAV=r;NAV.dest=d;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);updateNav(p)}
+ rerouting=false;if(!NAV)return;if(!r){NAV.rrFail=(NAV.rrFail||0)+1;NAV.last=p.t+Math.min(48,8*(NAV.rrFail-1));tripEv('reroute','fehlgeschlagen',NAV.rrFail);renderNav();return}const d=NAV.dest;tripEv('reroute',crit,r.src,Math.round(r.total),Math.round(r.duration),hd==null?null:Math.round(hd),startBrg(r)==null?null:Math.round(startBrg(r)));r.crit=crit;NAV=r;NAV.dest=d;computeOnRoute(NAV);drawRoute(NAV);appr=null;loadRouteSignals(NAV);updateNav(p)}
 const lf=t=>t?t[0].toLowerCase()+t.slice(1):'';
 const inDist=d=>'In '+(d>=1000?(Math.round(d/100)/10).toString().replace('.',',')+' Kilometern':(d>=100?Math.round(d/50)*50:Math.max(10,Math.round(d/10)*10))+' Metern');
 const farText=st=>st.st.maneuver.type=='arrive'?'erreichst du dein Ziel':lf(st.text);
@@ -3097,7 +3097,7 @@ new MutationObserver(()=>{if(NAV)requestAnimationFrame(setNavh)}).observe($('bli
 function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);el.classList.add('on');el.classList.toggle('off',R.offN>0);requestAnimationFrame(()=>document.documentElement.style.setProperty('--navh',el.offsetHeight+'px'));
  updateLanes(R);
  const nx=R.next>0?R.next:R.steps.length-1,st=R.steps[nx];
- if(st){const d=Math.max(0,st.s-R.s);$('navIco').innerHTML=navIcon(st.st);$('navD').textContent=fmt(d);$('navT').textContent=R.offN>0?'Abseits der Route':st.text;
+ if(st){const d=Math.max(0,st.s-R.s);$('navIco').innerHTML=navIcon(st.st);$('navD').textContent=fmt(d);$('navT').textContent=R.offN>0?(rerouting?'Route wird neu berechnet …':R.rrFail?'Keine neue Route gefunden · neuer Versuch':'Abseits der Route'):st.text;
   const span=Math.min(500,st.s-(nx>0?R.steps[nx-1].s:0));{const pr=Math.max(0,Math.min(100,(1-d/Math.max(span,1))*100)),nv=$('nav'),dir=navDir(st.st);if(pr<(nv._np||0)-20||dir!==nv.dataset.dir){nv.classList.add('npj');nv.dataset.dir=dir;void nv.offsetWidth}nv.style.setProperty('--np',pr.toFixed(1)+'%');nv._np=pr;if(nv.classList.contains('npj'))requestAnimationFrame(()=>requestAnimationFrame(()=>nv.classList.remove('npj')));nv.dataset.np=pr<0.5?'0':'1';nv.classList.toggle('near',d<60)}
   const n2=R.steps[nx+1],th=$('navThen');
   if(n2&&n2.st.maneuver.type!=='arrive'&&n2.s-st.s<150){th.innerHTML='dann <svg viewBox="0 0 48 48">'+navIcon(n2.st)+'</svg>';th.classList.add('on')}else th.classList.remove('on');
