@@ -1,0 +1,4 @@
+Dateien der Stimme „Ramona“ für die App Grünwelle (Testversion)
+- model.onnx: Piper-Stimme de_DE-ramona-low (Piper/rhasspy, MIT), trainiert auf dem M-AILABS Speech Dataset (https://www.caito.de/2019/01/03/the-m-ailabs-speech-dataset/).
+- piper_phonemize.wasm/.data: Piper-Phonemisierer mit eSpeak NG (GPL-3.0-or-later, https://github.com/espeak-ng/espeak-ng), WebAssembly-Bau von @diffusionstudio/piper-wasm / wide-video.
+- ort-wasm-simd.wasm: ONNX Runtime Web 1.17.3 (Microsoft, MIT).
