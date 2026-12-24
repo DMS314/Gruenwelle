@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · [AMP] Bahnhinweis beim Routenstart (Fahrt 24.12. 10:46, Test 27)
+- Befund: 66 s Stand am Start, dann Anfahren auf 23 km/h. Bei 77 s zeigte die App „Linie 15 → Miltitz“ (nur Plan 10:48, keine Echtzeit) an der Ampel 500 m voraus. Ursache: Die Ankunftsschätzung nutzt das geglättete Tempo (noch ~0 nach dem Stand) mit Untergrenze 15 km/h: 119 s statt real ca. 75 s. Damit lag die Bahn scheinbar „kurz nach uns“ und wurde gezeigt, obwohl sie real erst deutlich später gekommen wäre.
+- Fix: Beschleunigt man > 2 m/s über dem geglätteten Tempo, zählt das aktuelle Tempo (ETA_AT). Kriechen und Stop-and-go bleiben bei der Untergrenze. Test in `t_ankunft.cjs` (+2).
+- Auswertung derselben Fahrt: 5 Ampeln, alle ohne Halt; „Meist/Eher Grün“ (82 %, 71 %, 55 %) 3 von 3 durchgefahren; keine Spanne ohne Halt prüfbar; gelernte Sekunden („aus Fahrten gelernt“) kamen nicht vor, die Sekunden bei 2756385252 stammten von der Stadt. Zählstand gesamt: „Eher Grün“ 7 von 12.
+- Im Auto prüfen: Routenstart nach längerem Stand an einer Ampel mit Bahn in der Nähe: kein Bahnhinweis, wenn die Bahn real erst nach uns käme.
+
 ## 24.12.2026 · A2 [AMP] Sechs alte Browser-Tests an den heutigen Stand angepasst
 - `t_mehrampeln`: „kurze Sicht schlecht: gesperrt“ war KEIN App-Fehler. Seit Weg D (18.12., Marco: A+D) zeigt eine Gruppe mit 70 % auf 10 s nur die Spanne ±20 s statt gesperrt zu sein. Test erwartet jetzt die Spanne.
 - `t_anzeigeregel`, `t_nachtunbekannt`, `t_rueckfall`, `t_rueckstau`, `t_spanne`: Erwartungen waren überholt durch gewollte Änderungen: Texte „Voraussichtlich Grün/Rot“, „Wechselt bald“ (groß), „nachts oft aus“, „Immer eine Prognose“ (22.12., Chance statt leerer Zeile), Rückfall „Erfahrung aus allen Ampeln“ unter 6 Halten, und gelernte Sekunden bleiben sichtbar (Marco 24.12.).
