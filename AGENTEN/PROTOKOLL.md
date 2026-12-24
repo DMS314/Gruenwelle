@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · F1 Neue Funktion: „Mein Auto“ (Parkplatz merken)
+- Nach jeder Fahrt über 300 m legt die App die letzte Position als gespeicherten Ort „Mein Auto“ ab (ein Eintrag, wird überschrieben, Straße per Ortssuche ergänzt). Er steht oben in der Suche, wird mit 🚗 markiert und auf der Karte angezeigt; Tippen = Route dorthin, ✕ löscht. Schalter „Parkplatz des Autos merken“ in den Einstellungen (Standard an). Bleibt auf dem Gerät, wird nie geteilt, keine Supabase-Änderung.
+- Test `t_auto_parken.cjs`; Testharness `t_nachtfragen.cjs` um einen Stub erweitert.
+- Im Auto prüfen: Fahrt beenden, aussteigen, Suche öffnen: steht „Mein Auto“ am richtigen Ort? Nach Ankunft am Ziel (Zielflagge) ebenso.
+
 ## 24.12.2026 · C1a Klare Fehler aus der Bestandsaufnahme (einzeln von Marco freigegeben)
 - Stau-Karte und „Noch da?“: Knöpfe unter dem Text, Karte liegt über dem Menü-Griff.
 - Menü bei Navigation: Griff bleibt immer über dem Ampelfeld, das offene Menü liegt darüber. Auf schmalen iPhones rückt der Wetterknopf dafür nach rechts.

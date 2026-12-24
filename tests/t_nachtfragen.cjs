@@ -7,7 +7,7 @@ const mk=(store={})=>{const els={},calls=[],evs=[],toasts=[];
  const M=new Function('store','els','calls','evs','toasts',`
 const LS={get:(k,d)=>store[k]!==undefined?JSON.parse(JSON.stringify(store[k])):d,set:(k,x)=>{store[k]=JSON.parse(JSON.stringify(x))}};
 const $=id=>els[id]||(els[id]={textContent:'',innerHTML:'',classList:{s:new Set(),add(c){this.s.add(c)},remove(c){this.s.delete(c)},contains(c){return this.s.has(c)}}});
-const esc=x=>String(x??''),say=()=>{},toast=t=>toasts.push(t),tripSave=()=>{},tripKey=t=>'gw_trip_'+t.start,rpc=(fn,p)=>{calls.push([fn,p]);return Promise.resolve()};
+const carSave=()=>{},esc=x=>String(x??''),say=()=>{},toast=t=>toasts.push(t),tripSave=()=>{},tripKey=t=>'gw_trip_'+t.start,rpc=(fn,p)=>{calls.push([fn,p]);return Promise.resolve()};
 const set={share:1},SIM={on:false},drive={aus:9,green:0},HITS={n:0,ok:0,an:0,aok:0,d:[]},closeSheets=()=>{},setTimeout=()=>{},setInterval=()=>{},tfetch=()=>Promise.reject(new Error('aus'));
 let v=0,NAV=null,watch=1,PEND=[],OBS={},TRIP=null,TRIPS=[],tripHold=false,tripStill=0;const SIG=new Map();let AMPQ=null;
 const dist=(a,b)=>Math.hypot((a.lat-b.lat)*111320,(a.lon-b.lon)*69560);
