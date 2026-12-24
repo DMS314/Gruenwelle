@@ -8,7 +8,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [x] A1 (24.12.) Tests als Prüfung: Workflow, der bei jedem PR alle `tests/t_*.cjs`/`.mjs` ausführt und rot meldet. (Voraussetzung für alles Weitere.)
 - [ ] A2 [OPT] Bestandsprüfung: Die 12 Tests im Repo laufen (24.12.). Rund 40 ältere Browser-Tests liegen nur im Projektordner `tests/`: prüfen, welche noch passen, und diese ins Repo holen.
 - [ ] A3 [AMP] Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
-- [ ] A4 [OPT] Offline/Service Worker: Start ohne Netz, Update-Prüfung, Cache-Aufräumen mit Testversion zusammen prüfen.
+- [x] A4 [OPT] (24.12.) Service Worker geprüft, kein Fehler gefunden. Test `t_sw.cjs` sichert: Offline-Start, Update-Vorrang, 404 ersetzt nichts, Trennung Live/Test. Echtes Gerät (Flugmodus, Homebildschirm-App) bleibt Marcos Prüfung.
 - [x] A5 [OPT] (24.12.) Ladestellen durchgesehen: fast alle hatten Zeitgrenze und Anzeige. Lücke geschlossen: fällt nur Baustellen- oder Sperrdatei aus, bleibt der letzte Stand der anderen erhalten (vorher gingen deren Sperrungen verloren) + Hinweis in den Einstellungen; „Keine Route gefunden: kein Netz“.
 - [x] A6 [OPT] (24.12.) Datenjobs: `tools/datenalter.mjs` + Workflow „Datenalter“ (täglich, rot bei zu alten Dateien). Fahrplan (Zweig `fahrplan`) und mobile.json (abgeschaltet) nicht erfasst.
 - [ ] A7 [AMP] Fahrtprotokoll-Auswertung: neue Protokolle (Marco legt sie ab) nach festem Schema auswerten, Fehler in A-Liste eintragen.

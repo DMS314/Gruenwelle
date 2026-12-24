@@ -1,6 +1,10 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · A4 Service Worker / Offline (Bereichs-Agent Debugging/Optimierung)
+- `sw.js` durchgesehen und mit nachgestelltem Speicher getestet (`t_sw.cjs`, 7 Fälle): kein Fehler gefunden, App unverändert.
+- Im Auto/zu Hause prüfen: iPhone in den Flugmodus, App vom Homebildschirm starten (muss ohne Netz laden).
+
 ## 24.12.2026 · A5 Ladefehler (Bereichs-Agent Debugging/Optimierung)
 - Alle 21 Abrufe durchgesehen: Zeitgrenzen und Fehleranzeige sind fast überall da. Echte Lücke: `loadWorks` ersetzte beide Teile, auch wenn nur einer ankam. Fiel `closures.json` (Stadtsperrungen) aus, fehlten Sperrungen für Routen, ohne Hinweis. Jetzt bleibt der letzte gute Stand je Datei, Einstellungen sagen „Abruf fehlgeschlagen, letzter Stand“.
 - Ohne Netz sagt die Routensuche „Keine Route gefunden: kein Netz“.
