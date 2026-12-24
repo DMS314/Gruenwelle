@@ -1,4 +1,4 @@
-// Stimmen vergleichen (Alle anhören / Diese nehmen / Tempo) im echten Seitencode mit Attrappen-Sprachausgabe: node tests/t_stimmen.cjs
+// Stimmen vergleichen (Alle anhören / Diese nehmen / Tempo) mit Attrappen-Sprachausgabe. Aufruf: node t_stimmen.js <repo>
 const {chromium}=require('playwright');
 const ok=(n,c,x='')=>{console.log((c?'OK  ':'FAIL')+' '+n+(x?' ('+x+')':''));if(!c)process.exitCode=1};
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -6,7 +6,7 @@ const ok=(n,c,x='')=>{console.log((c?'OK  ':'FAIL')+' '+n+(x?' ('+x+')':''));if(
  await p.addInitScript(()=>{const V=[['Anna','de-DE','a'],['Petra (Erweitert)','de-DE','p'],['Eddy (Deutsch (Deutschland))','de-DE','e'],['Thomas','fr-FR','t']].map(([name,lang,voiceURI])=>({name,lang,voiceURI,localService:true,default:false}));
   window.__said=[];Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:function(t){this.text=t}});
   Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,pending:false,paused:false,getVoices:()=>V,addEventListener(){},cancel(){},resume(){},speak(u){window.__said.push([u.text,u.voice&&u.voice.name,u.rate]);setTimeout(()=>u.onend&&u.onend(),30)}}})});
- await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(1500);
+ await p.goto('file://'+(process.argv[2]||process.cwd())+'/index.html');await p.waitForTimeout(1500);
  const r=await p.evaluate(async()=>{const q=id=>document.getElementById(id);
   localStorage.setItem('gw_set',JSON.stringify({audio:'sprache'}));return !!(q('voiceAll')&&q('voiceTake')&&q('voiceRate'))});
  ok('Bedienelemente vorhanden',r);
