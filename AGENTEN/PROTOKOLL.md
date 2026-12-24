@@ -1,6 +1,13 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · [AMP] Ampelfeld erscheint nicht mehr zu früh (Marco 16:55, Simulation Breslauer Str.)
+- Vorher: Mit Route erschien jede Ampel der Route bis 500 m voraus, auch hinter einem noch ausstehenden Abbiegen und auch nur als Spanne („ca. Grün in 56–96 s · schaltet unregelmäßig“).
+- Neu (nur Anzeige, `ampelSichtbar` in renderCore): Ohne Tempo-Empfehlung (Spanne, gelernt, unbekannt) erst ab max(150 m, 15 s Fahrt): 30 km/h → 150 m, 50 km/h → 208 m. Mit verlässlicher Stadt-Prognose und Tempo-Empfehlung wie bisher bis 500 m. Liegt noch ein Abbiegen davor, erscheint die Ampel erst nach dem Abbiegen, außer sie folgt ≤ 100 m danach; mit Empfehlung dann ab max(200 m, 20 s): 30 km/h → 200 m, 50 km/h → 278 m. Währenddessen steht „Gute Fahrt · Die nächste Ampel erscheint rechtzeitig“.
+- Annäherung, Lernen und Fahrtprotokoll laufen unverändert (die Anzeige ist nur ausgeblendet; bei Halt oder < 80 m immer sichtbar). Ohne Navigation unverändert.
+- Test `t_ampel_sicht.cjs`; 37 Tests und 24 Browser-Tests grün.
+- Im Auto prüfen: Fahrt mit Route, Ampel hinter einem Abbiegen erscheint erst danach; auf freier Strecke Spannen-Ampeln erst ab ~150–200 m.
+
 ## 24.12.2026 · Natürliche Stimme „Ramona“ (Piper) auf dem Gerät (Bereichs-Agent Navigation, Marco: „Starte Weg 2“, Hörprobe → Ramona)
 - Einstellungen › Stimme: „Natürliche Stimme laden (92 MB)“ → lädt einmal (am besten WLAN), danach an/aus. Sie läuft ohne Netz, kostenlos, ohne Server und Konto. Bis sie bereit ist oder bei einem Fehler spricht weiter die Systemstimme. „Probe“, Tempo und alle Ansagen nutzen sie.
 - Technik: Web Worker `stimme/worker.js` (Piper-Phonemisierer mit eSpeak NG + ONNX Runtime Web, WebAssembly). Dateien (Modell 61 MB, Phonemisierer 18 MB, ONNX-Wasm 10 MB) liegen im Zweig `agent/stimme-daten` (gebaut mit `tools/stimme_bauen.py`) und im Zwischenspeicher `gw-stimme-v2`. Gesprochene Sätze werden gemerkt, das „Jetzt …“ der nächsten Abbiegung wird bei der Vorankündigung vorbereitet (Erzeugen dauert ~1 s).
