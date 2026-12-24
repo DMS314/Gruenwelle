@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · Spuranzeige Prager Str./Russenstr. und Simulationsleiste (Bereichs-Agent Navigation, Marco: „mittlere Spur zeigt geradeaus und rechts“)
+- Befund: Die App zeigt, was der Router liefert (3 Spuren: geradeaus | geradeaus+rechts | geradeaus, rechte zwei als Weiterfahrt-Spuren empfohlen wegen „danach 2 Spuren“). Ob das so in OpenStreetMap steht oder die dritte Spur eine Bus-/Radspur ist, ist NICHT belegt: Die Daten waren aus meiner Sitzung nicht lesbar (Overpass gesperrt, der Prüflauf in GitHub Actions wurde von der Sicherheitsprüfung blockiert). Darum bewusst keine Regel in die Spurlogik eingebaut.
+- Neu: Das Fahrtprotokoll schreibt jetzt zu jeder Spuranzeige die Router-Rohdaten (Ereignis `spuren`: Spuren mit Hinweisen, * = nutzbar, empfohlene Spuren, Straße). Damit ist der nächste Durchlauf der Simulation an dieser Stelle eine Datenprüfung.
+- Simulationsleiste: wird nicht mehr vom Tachofeld verdeckt (rückt nach oben, sonst vor das Tachofeld). Test `t_simleiste.cjs`.
+
 ## 24.12.2026 · [AMP] Ampelfeld erscheint nicht mehr zu früh (Marco 16:55, Simulation Breslauer Str.)
 - Vorher: Mit Route erschien jede Ampel der Route bis 500 m voraus, auch hinter einem noch ausstehenden Abbiegen und auch nur als Spanne („ca. Grün in 56–96 s · schaltet unregelmäßig“).
 - Neu (nur Anzeige, `ampelSichtbar` in renderCore): Ohne Tempo-Empfehlung (Spanne, gelernt, unbekannt) erst ab max(150 m, 15 s Fahrt): 30 km/h → 150 m, 50 km/h → 208 m. Mit verlässlicher Stadt-Prognose und Tempo-Empfehlung wie bisher bis 500 m. Liegt noch ein Abbiegen davor, erscheint die Ampel erst nach dem Abbiegen, außer sie folgt ≤ 100 m danach; mit Empfehlung dann ab max(200 m, 20 s): 30 km/h → 200 m, 50 km/h → 278 m. Währenddessen steht „Gute Fahrt · Die nächste Ampel erscheint rechtzeitig“.
