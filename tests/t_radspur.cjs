@@ -22,7 +22,7 @@ const prof=[{s:950,n:3,nc:[false,false,true]},{s:1020,n:2}];
 let R={lanes:[L3()],lp:prof};T.laneFilter(R);
 ok('Router-Spur 3 (Radstreifen) fällt weg, zwei Autospuren bleiben',R.lanes[0].lanes.length===2&&R.lanes[0].lanes[1].ind.join()==='straight,right'&&R.lanes[0].hid==='--x',R.lanes[0].hid);
 R={lanes:[{s:1000,lanes:L3().lanes.slice(0,2)}],lp:prof};T.laneFilter(R);ok('andere Spurzahl als in OSM: unverändert',R.lanes[0].lanes.length===2&&!R.lanes[0].hid);
-R={lanes:[L3()],lp:[{s:300,n:3,nc:[false,false,true]}]};T.laneFilter(R);ok('Tags zu weit weg (>80 m): unverändert',R.lanes[0].lanes.length===3);
+R={lanes:[{s:1000,lanes:[{ind:['straight'],ok:true},{ind:['straight'],ok:true},{ind:['straight','right'],ok:true}]}],lp:[{s:300,n:3,nc:[false,false,true]}]};T.laneFilter(R);ok('Tags zu weit weg (>80 m): unverändert',R.lanes[0].lanes.length===3);
 set.mode='rad';R={lanes:[L3()],lp:prof};T.laneFilter(R);ok('Radmodus: Radstreifen bleibt',R.lanes[0].lanes.length===3);
 set.mode='auto';R={lanes:[L3()],lp:prof};T.laneFilter(R);T.laneFilter(R);ok('zweimal aufgerufen: nicht doppelt gekürzt',R.lanes[0].lanes.length===2);
 // Ohne OSM-Kennzeichnung: äußerste reine Geradeaus-Spur rechts neben Spur mit Rechtspfeil fällt weg
@@ -33,3 +33,7 @@ ok('Rechtsabbiegerspur ganz rechts: unverändert',R.lanes[0].lanes.length===3);
 R={lanes:[{s:1000,lanes:L3().lanes.slice(1)}],lp:[{s:950,n:2,nc:[false,false]}]};T.laneFilter(R);
 ok('nur zwei Spuren: unverändert',R.lanes[0].lanes.length===2);
 set.mode='rad';R={lanes:[L3()],lp:[{s:950,n:3,nc:[false,false,false]}]};T.laneFilter(R);ok('Radmodus: unverändert',R.lanes[0].lanes.length===3);
+// Auch ohne passende OSM-Daten (keine Spurzahl-Übereinstimmung / Profil fehlt) greift die Regel auf den Router-Spuren
+const L4=()=>({s:1000,lanes:[{ind:['left','straight'],ok:true},{ind:['straight','right'],ok:true},{ind:['straight'],ok:true}]});
+set.mode='auto';R={lanes:[L4()],lp:[{s:950,n:2,nc:[false,false]}]};T.laneFilter(R);ok('OSM-Spurzahl passt nicht: Regel greift trotzdem',R.lanes[0].lanes.length===2&&R.lanes[0].hid==='--x',R.lanes[0].hid);
+R={lanes:[L4()]};T.laneFilter(R);ok('ohne Spurprofil: Regel greift trotzdem',R.lanes[0].lanes.length===2);

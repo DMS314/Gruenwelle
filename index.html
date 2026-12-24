@@ -3182,9 +3182,10 @@ function recLanes(L,side){const n=L.lanes.length,v=L.lanes.map((l,i)=>laneSideOk
 function rightStraight(L,nc){const n=L.lanes.length;if(n<3||nc[n-1])return;const last=L.lanes[n-1],prev=L.lanes[n-2];
  const ind=l=>(l.ind||[]).map(String);const only=a=>a.length&&a.every(x=>x==='straight');
  if(only(ind(last))&&ind(prev).some(x=>/right/.test(x))&&!nc[n-2])nc[n-1]=true}
-function laneFilter(R){if(set.mode==='rad'||!R.lanes||!R.lp||R.lfDone===R.lp)return;R.lfDone=R.lp;
- for(const L of R.lanes){if(L.cf)continue;let b=null;for(const x of R.lp)if(x.n&&x.nc&&x.s<=L.s+10&&L.s-x.s<=80&&(!b||x.s>b.s))b=x;
-  if(!b||b.nc.length!==L.lanes.length)continue;const nc=b.nc.slice();rightStraight(L,nc);const keep=L.lanes.filter((l,i)=>!nc[i]);if(!keep.length||keep.length===L.lanes.length)continue;
+function laneFilter(R){if(set.mode==='rad'||!R.lanes)return;const key=R.lp||1;if(R.lfDone===key)return;R.lfDone=key;
+ for(const L of R.lanes){if(L.cf)continue;let b=null;for(const x of R.lp||[])if(x.n&&x.nc&&x.s<=L.s+10&&L.s-x.s<=80&&(!b||x.s>b.s))b=x;
+  const nc=b&&b.nc.length===L.lanes.length?b.nc.slice():L.lanes.map(()=>false);rightStraight(L,nc);
+  const keep=L.lanes.filter((l,i)=>!nc[i]);if(!keep.length||keep.length===L.lanes.length)continue;
   L.hid=nc.map(c=>c?'x':'-').join('');L.cf=1;L.lanes=keep}}
 function laneAdvice(R){laneFilter(R);if(!R.lanes||!R.lanes.length)return null;
  const nx=R.steps.findIndex((x,k)=>k>0&&x.s>R.s+3);if(nx<1)return null;const M=R.steps[nx];if(M.st.maneuver.type==='arrive')return null;
