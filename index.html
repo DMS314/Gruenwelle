@@ -837,18 +837,24 @@ async function flowTileSegs(x,y){const id=FZ+'/'+x+'/'+y,c=FLOW.dec.get(id),now=
 // Verkehr auf einer Route zwischen s0 und s1: Zusatzzeit gegenüber freier Fahrt und Stauabschnitte (Klasse ≥ 2 = rot/dunkelrot)
 // Zusatzzeit je 25 m: Fahrzeit des Routenschritts × (0,75 / traffic_level − 1), erst ab „zäh“ (< 0,75), Sperrung 10 Min
 // cl = Anzahl gesperrter Abschnitte (TomTom road_closure), exT = Zusatzzeit nur aus Verkehr (ohne die festen 10 Min je Sperrung)
+// Sperrungen zählen nur, wenn die Stadt (bzw. Autobahn GmbH) sie kennt (Marco 24.12.2026: „über die Baustellendatenbank der Stadt, nicht TomTom“).
+// TomTom allein ergibt keinen 10-Min-Zuschlag und keine Umfahrung, nur einen Hinweis. Fehlt die Baustellendatei ganz, gilt weiter TomTom.
+// Bestätigt: eine Voll- oder einseitige Sperrung aus closures.json/roadworks.json (nicht OSM) liegt höchstens CITY_CL_M Meter vom TomTom-Sperrpunkt.
+const CITY_CL_M=80;
+function cityClosurePts(){if(!WORKS)return null;const out=[];for(const w of WORKS){if(w.src==='osm'||!(w.blocked||w.dirs))continue;for(const q of[...(w.line||[]),...(w.poly||[])])out.push(q);if(w.lat!=null)out.push([w.lon,w.lat])}return out}
+const cityConfirms=(P,p)=>!P||P.some(q=>dist(p,{lat:q[1],lon:q[0]})<=CITY_CL_M);
 async function flowRoute(R,s0=0,s1=Infinity,ms=5000){if(!flowOn()||FLOW.stop||!R||!R.cum)return null;
  const end=R.cum[R.cum.length-1];s1=Math.min(end,s1);if(s1-s0<50)return null;const T=new Map();
  for(let s=s0;;s+=150){const p=routeAt(R,Math.min(s,s1)),[x,y]=tileOf(p.lat,p.lon,FZ);T.set(x+'/'+y,[x,y]);if(s>=s1)break}
  if(T.size>40)return null;
  const all=await Promise.race([Promise.all([...T.values()].map(([x,y])=>flowTileSegs(x,y).catch(()=>[]))),new Promise(r=>setTimeout(()=>r(null),ms))]);if(!all)return null;
- const G=flowGrid(all.flat()),st=R.steps||[],D=25;let k=0,extra=0,exT=0,cl=0,hit=0,n=0,J=null,last=-1;const jams=[],cls=[],clAt=[];
+ const G=flowGrid(all.flat()),st=R.steps||[],D=25;let k=0,extra=0,exT=0,cl=0,hit=0,n=0,J=null,last=-1,unc=0,lastU=false;const jams=[],cls=[],clAt=[],uncAt=[],CP=cityClosurePts();
  const spm=s=>{while(k+1<st.length&&st[k+1].s<=s)k++;const x=st[k]&&st[k].st;return x&&x.distance>20&&x.duration>0?x.duration/x.distance:R.duration/Math.max(1,R.total)};
- for(let s=s0;s<s1;s+=D){const p=routeAt(R,s),q=routeAt(R,Math.min(s+D,end)),br=bearing(p,q),sg=flowAt(G,p,br,14);let c=sg?sg.c:-1;if(c===4){if(clOk(p.lat,p.lon,br))c=-1;else cls.push([p.lon,p.lat,Math.round(br)])}n++;let ex=0;
+ for(let s=s0;s<s1;s+=D){const p=routeAt(R,s),q=routeAt(R,Math.min(s+D,end)),br=bearing(p,q),sg=flowAt(G,p,br,14);let c=sg?sg.c:-1;if(c===4){if(clOk(p.lat,p.lon,br))c=-1;else if(!cityConfirms(CP,p)){if(!lastU){unc++;uncAt.push(s)}lastU=true;c=-1}else{lastU=false;cls.push([p.lon,p.lat,Math.round(br)])}}else lastU=false;n++;let ex=0;
   if(sg){hit++;if(c===-1){}else if(c===4){if(last!==4){ex=600;cl++;clAt.push(s)}}else if(sg.l<.75)ex=D*spm(s)*(.75/Math.max(sg.l,.1)-1)}
   extra+=ex;if(c!==4)exT+=ex;last=c;
   if(c>=2){if(!J||s-J.s1>60){J={s0:s,s1:s+D,c,pts:[],ex:0,cl:0,exT:0};jams.push(J)}J.s1=s+D;J.c=Math.max(J.c,c);J.ex+=ex;if(c===4){if(!J.cl)J.cs=s;J.cl=1}else J.exT+=ex;J.pts.push([p.lon,p.lat])}}
- clSeen(cls);return{extra,exT,cl,cls,clAt,jams:jams.filter(j=>j.s1-j.s0>=100||j.c>=3),hit,n,s0,s1,t:Date.now()}}
+ clSeen(cls);return{extra,exT,cl,cls,clAt,unc,uncAt,jams:jams.filter(j=>j.s1-j.s0>=100||j.c>=3),hit,n,s0,s1,t:Date.now()}}
 // Befahrene Sperrungen (Fahrt 14.12.2026, Zuckelhäuser Str.): TomTom meldete eine einseitige Sperrung in Fahrtrichtung (deckt sich mit der Stadt),
 // befahren ließ sie sich trotzdem; die App rechnete +10 Min und sagte „danach eine Sperrung“ an. Fährt man zügig (> 15 km/h) durch einen
 // gemeldeten Sperrabschnitt (einer der zuletzt berechneten Routen, auch abseits der eigenen), merkt sich die App die Stelle mit Fahrtrichtung 14 Tage
@@ -2881,7 +2887,7 @@ function routeMetrics(R,L){const now=Date.now()/1000,st=R.steps.map(x=>x.st);
   const d=x.distance||0,t=x.duration||0,kmh=t>0?d/t*3.6:40;fuel+=d/1000*(kmh<30?7.5:kmh<60?6:kmh<95?5.2:kmh<115?5.9:7)/100}
  const inc=incOn(R,L),block=inc.filter(x=>x.block),incW=inc.reduce((a,x)=>a+x.w,0),stops=(on.length-learned)*.45+learned*.25+left*.4+inc.filter(x=>x.k==='stau').length*3+(R.ft?R.ft.jams.length*2:0);
  fuel+=stops*.02;
- return R.m={block,t:tT(R),tf:R.ft?R.ft.extra:null,tfT:R.ft?R.ft.exT:null,fcl:R.ft?R.ft.cl||0:0,fclN:R.ft&&R.ft.clAt?[...new Set(R.ft.clAt.map(s=>{let k=0;const st=R.steps||[];while(k+1<st.length&&st[k+1].s<=s)k++;return st[k]&&st[k].st&&st[k].st.name||''}).filter(Boolean))].slice(0,2):[],jams:R.ft?R.ft.jams.length:0,km:R.total/1000,sig:on.length,learned,sigKnown:!!R.onRoute,turns,left,hw,inc,incW,fuel:set.mode==='rad'?null:fuel}}
+ return R.m={block,t:tT(R),tf:R.ft?R.ft.extra:null,tfT:R.ft?R.ft.exT:null,fcl:R.ft?R.ft.cl||0:0,uncN:R.ft&&R.ft.uncAt&&R.ft.unc?[...new Set(R.ft.uncAt.map(s=>{let k=0;const st=R.steps||[];while(k+1<st.length&&st[k+1].s<=s)k++;return st[k]&&st[k].st&&st[k].st.name||''}).filter(Boolean))].slice(0,2):[],unc:R.ft?R.ft.unc||0:0,fclN:R.ft&&R.ft.clAt?[...new Set(R.ft.clAt.map(s=>{let k=0;const st=R.steps||[];while(k+1<st.length&&st[k+1].s<=s)k++;return st[k]&&st[k].st&&st[k].st.name||''}).filter(Boolean))].slice(0,2):[],jams:R.ft?R.ft.jams.length:0,km:R.total/1000,sig:on.length,learned,sigKnown:!!R.onRoute,turns,left,hw,inc,incW,fuel:set.mode==='rad'?null:fuel}}
 function critScore(k,m){switch(k){case'short':return m.km;case'sig':return m.sig*600+m.t;case'green':return m.t+15*(m.sig-m.learned)+5*m.learned;
  case'calm':return m.t+20*m.turns+25*m.left;case'nohw':return m.hw*10+m.t;case'avoid':return m.incW*3+m.inc.length*120+m.t;case'eco':return(m.fuel||0)*3600+m.t*.2;default:return m.t}}
 function sameRoute(A,B){if(Math.abs(A.total-B.total)>Math.max(150,A.total*.04))return false;let n=0,h=0;for(let s=0;s<A.total;s+=120){n++;const p=routeAt(A,s);if(snap(B,p.lat,p.lon).d<25)h++}return n?h/n>.92:true}
@@ -2982,9 +2988,10 @@ function renderPreview(){const R=PREVIEW;if(!R)return;const L=incidents();const 
   const r2=[m.sigKnown||x.onRoute?`${m.sig} Ampel${m.sig==1?'':'n'}${m.learned?` (${m.learned} gelernt)`:''}`:'Ampeln …',`${m.turns} Abbiegung${m.turns==1?'':'en'}${m.left?` (${m.left} links)`:''}`,
    m.hw>500?`${(m.hw/1000).toFixed(m.hw<10000?1:0).replace('.',',')} km Autobahn`:'',m.fuel!=null?`≈ ${m.fuel.toFixed(1).replace('.',',')} l`:''].filter(Boolean).join(' · ');
   const tr=m.tf==null?'':m.fcl?`<span class="w r">Sperrung laut TomTom${m.fclN&&m.fclN.length?' bei '+esc(m.fclN.join(', ')):''} (+${10*m.fcl} Min geschätzt)${m.tfT>=60?` · Verkehr +${Math.round(m.tfT/60)} Min`:''}${x.stau?' · umfährt Stau':''}</span>`:m.tf>=60?`<span class="w${m.jams?' r':''}">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w g">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
+  const unb=m.unc&&!m.fcl?`<span class="w">TomTom meldet Sperrung${m.uncN&&m.uncN.length?' bei '+esc(m.uncN.join(', ')):''}, von der Stadt nicht bestätigt</span>`:'';
   const um=x.clUm&&!m.fcl?`<span class="w g">umfährt Sperrung</span>`:'';
   return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span>${bdKrit(x.best,PVR.length,PVC).map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
-   <div class="r2">${viaTxt(x)?`<span class="via">${esc(viaTxt(x))}</span>`:''}${esc(r2)}${tr}${um}${m.block.length?`<span class="w r">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
+   <div class="r2">${viaTxt(x)?`<span class="via">${esc(viaTxt(x))}</span>`:''}${esc(r2)}${tr}${unb}${um}${m.block.length?`<span class="w r">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
  const n=R.m?R.m.learned:0;
  $('pvLearn').textContent=loading?'Ampeln entlang der Routen werden geladen …':R.onRoute&&R.onRoute.length?(n===0&&sigNight(Date.now()/1000)?`Nachts (ab 22 Uhr) gelten eigene Schaltzeiten, die noch niemand gefahren ist. Deine Tageszeiten bleiben gespeichert. ${R.onRoute.length} Ampeln, die App lernt auf dieser Fahrt mit.`:`${n} von ${R.onRoute.length} Ampeln mit gelernten Schaltzeiten. Die übrigen lernt die App auf dieser Fahrt mit.`):'Keine Ampeln auf dieser Route gefunden.';
  drawAlts()}
@@ -3022,7 +3029,7 @@ async function flowPreview(a,b,hd){if(!flowOn()||!PVR.length)return;const my=PVR
  const add=[...cx,...ex].filter((X,i,A)=>!PVR.some(Y=>sameRoute(Y,X))&&!A.slice(0,i).some(Y=>sameRoute(Y,X)));
  if(add.length){add.forEach(computeOnRoute);PVR.push(...add);loadRouteSignals(add)}
  const best=rankRoutes(PVR,incidents());if(!PVman&&best[PVC])PREVIEW=best[PVC];
- PVR.forEach((R,i)=>{if(R.ft&&R.ft.cls&&R.ft.cls.length)tripEv('sperrung',i,R.ft.cl,R.ft.cls.slice(0,4).map(c=>[+c[1].toFixed(5),+c[0].toFixed(5),c[2]]),R.m&&R.m.fclN)});tripEv('routesVerkehr',PVR.map(R=>[R.src,Math.round(R.duration),R.ft?Math.round(R.ft.extra):null,R.ft?R.ft.jams.length:null,R.stau?1:R.clUm?2:0,R.best.join('+'),R.ft?R.ft.cl:null,R.tCity]));renderPreview()}
+ PVR.forEach((R,i)=>{if(R.ft&&((R.ft.cls&&R.ft.cls.length)||R.ft.unc))tripEv('sperrung',i,R.ft.cl,(R.ft.cls||[]).slice(0,4).map(c=>[+c[1].toFixed(5),+c[0].toFixed(5),c[2]]),R.m&&R.m.fclN,'unbestätigt',R.ft.unc||0,R.m&&R.m.uncN)});tripEv('routesVerkehr',PVR.map(R=>[R.src,Math.round(R.duration),R.ft?Math.round(R.ft.extra):null,R.ft?R.ft.jams.length:null,R.stau?1:R.clUm?2:0,R.best.join('+'),R.ft?R.ft.cl:null,R.tCity]));renderPreview()}
 // alle Vorschläge oberhalb des Auswahlfensters zeigen
 function fitPreview(){if(!PVR.length)return;const la=PVR.flatMap(R=>R.ll.map(c=>c[0])),lo=PVR.flatMap(R=>R.ll.map(c=>c[1])),H=$('map').clientHeight,sh=Math.min(H*.65,$('prevSheet').offsetHeight||0);
  // Die Folgeansicht (3D/Fahrtrichtung) lässt einen Kartenrand stehen (padding); mit ihm passt die Route nicht mehr in den freien Bereich und fitBounds tut dann nichts

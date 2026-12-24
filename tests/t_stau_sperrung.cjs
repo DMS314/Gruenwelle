@@ -32,3 +32,16 @@ ok('Titel Stau, danach Sperrung',/^Stau in .* · \+1 Min · danach Sperrung$/.te
 {const s2=require('fs').readFileSync('index.html','utf8');const okk=(n,c)=>{console.log((c?'OK  ':'FAIL')+' '+n);if(!c)process.exitCode=1};
 okk('Sperrstelle (Straße) wird je Route erfasst und angezeigt',/clAt\.push\(s\)/.test(s2)&&/fclN:/.test(s2)&&/Sperrung laut TomTom\$\{m\.fclN/.test(s2))}
 {const s3=require('fs').readFileSync('index.html','utf8');console.log((/tripEv\('sperrung',i,R\.ft\.cl/.test(s3)?'OK  ':'FAIL')+' Lage der TomTom-Sperrung je Route im Fahrtprotokoll (Ereignis „sperrung“)');if(!/tripEv\('sperrung',i,R\.ft\.cl/.test(s3))process.exitCode=1}
+// TomTom-Sperrung zählt nur mit Stadt-/Autobahn-Sperrung in der Nähe (24.12.2026)
+{const s4=require('fs').readFileSync('index.html','utf8'),i=s4.indexOf('const CITY_CL_M'),j=s4.indexOf('async function flowRoute');
+ const mkF=W=>new Function('dist','WORKS',s4.slice(i,j)+';return{cityClosurePts,cityConfirms}')(dist,W);
+ const okk=(n,c)=>{console.log((c?'OK  ':'FAIL')+' '+n);if(!c)process.exitCode=1};
+ // erfundene Koordinaten; Stadtsperrung einseitig (nur „dirs“) mit Linie und Fläche
+ const W=[{src:'leipzig',dirs:[1],lat:51.30,lon:12.40,line:[[12.4001,51.3001],[12.4002,51.3002]],poly:[[12.4003,51.3003]]},{src:'osm',blocked:true,lat:51.35,lon:12.45},{src:'leipzig',lat:51.36,lon:12.46}];
+ const F=mkF(W),P=F.cityClosurePts();
+ okk('TomTom-Punkt an einseitiger Stadtsperrung: bestätigt',F.cityConfirms(P,{lat:51.30015,lon:12.40015}));
+ okk('TomTom-Punkt weit weg von jeder Stadtsperrung: nicht bestätigt',!F.cityConfirms(P,{lat:51.32,lon:12.43}));
+ okk('nur OSM-Baustelle in der Nähe bestätigt nicht',!F.cityConfirms(P,{lat:51.35,lon:12.45}));
+ okk('Eintrag der Stadt ohne Sperre (nur Baustelle) bestätigt nicht',!F.cityConfirms(P,{lat:51.36,lon:12.46}));
+ okk('Baustellendatei fehlt: TomTom gilt weiter (nichts geht verloren)',mkF(null).cityConfirms(mkF(null).cityClosurePts(),{lat:51.32,lon:12.43})===true);
+ okk('Zuschlag und Umfahrung nur bei bestätigter Sperrung eingebaut',/else if\(!cityConfirms\(CP,p\)\)\{if\(!lastU\)\{unc\+\+;uncAt\.push\(s\)\}lastU=true;c=-1\}/.test(s4))}
