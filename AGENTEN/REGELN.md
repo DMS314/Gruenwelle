@@ -36,7 +36,7 @@
 
 ## Übernahme (wöchentlich, Marco sagt „Übernehmen“)
 1. Übersicht aus `PROTOKOLL.md`: was ist neu, was ist getestet, was im Auto prüfen.
-2. Nach Ja: PR `entwicklung` → `main` (Version erhöhen, Zeitleiste fortführen). Ein Mensch/Thread führt das aus, nie ein automatischer Lauf.
+2. Nach Ja: PR `entwicklung` → `main` (Version erhöhen). Die Zeitleiste ist seit 05.12.2026 von Marco gestoppt: keine Einträge machen oder anfordern, bis er etwas anderes sagt. Ein Mensch/Thread führt das aus, nie ein automatischer Lauf.
 3. Danach `main` in `entwicklung` zurückholen.
 
 ## Parallele Arbeit (Marcos bisherige Sitzung „Cloud-Umgebung und Hybrid-App Setup“)

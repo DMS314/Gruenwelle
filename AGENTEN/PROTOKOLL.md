@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · C1 Design-Bestandsaufnahme (einzeln von Marco freigegeben)
+- 26 Ansichten auf iPhone SE, 15 und 15 Pro Max, Tag und Nacht (156 Aufnahmen, Version 24.12.2026 · 2). Gemessen: Abschneiden, Kontrast, Tippflächen, Schriftgrößen.
+- Zehn Schwächen gefunden, eingetragen als C1a (Fehler) und C1b (Aussehen).
+- Grenzen: nachgestellter Browser statt echter Geräte, kein Straßenhintergrund, Querformat nicht geprüft.
+- App unverändert, im Auto nichts zu prüfen.
+
 ## 24.12.2026 · A11–A13 Fehler der Fahrt vom 23.12. (einzeln von Marco freigegeben)
 - A11 Flackern an 1208007: Die Grün-Wahrscheinlichkeit pendelte um 50 %. Solange sie seit Beginn des Anstiegs nie 80 % erreicht hat, bleibt „Grün in x–y s“ stehen. Nebenwirkung: „Grün noch“ erscheint dort erst, wenn die Stadt sich sicher ist.
 - A12 „Rot · noch x–y s“ bleibt stehen, auch wenn der Halt länger dauert als die meisten eigenen (dann mit Erfahrung aus allen Ampeln gemischt).
