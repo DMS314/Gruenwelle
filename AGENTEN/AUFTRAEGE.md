@@ -4,8 +4,8 @@ Reihenfolge = Priorität. Marco ändert/streicht/ergänzt; neue Wünsche am Ende
 Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 
 ## A. Fehler und Stabilität (zuerst)
-- [ ] A1 Tests als Prüfung: Workflow, der bei jedem PR alle `tests/t_*.cjs`/`.mjs` ausführt und rot meldet. (Voraussetzung für alles Weitere.)
-- [ ] A2 Bestandsprüfung: alle Tests lokal laufen lassen, kaputte reparieren, fehlende Werkzeuge notieren.
+- [x] A1 (24.12.) Tests als Prüfung: Workflow, der bei jedem PR alle `tests/t_*.cjs`/`.mjs` ausführt und rot meldet. (Voraussetzung für alles Weitere.)
+- [ ] A2 Bestandsprüfung: Die 12 Tests im Repo laufen (24.12.). Rund 40 ältere Browser-Tests liegen nur im Projektordner `tests/`: prüfen, welche noch passen, und diese ins Repo holen.
 - [ ] A3 Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
 - [ ] A4 Offline/Service Worker: Start ohne Netz, Update-Prüfung, Cache-Aufräumen mit Testversion zusammen prüfen.
 - [ ] A5 Jede Ladestelle auf Zeitüberschreitung/Fehlerzustand prüfen (Supabase, TomTom, Fahrplan, Overpass): Anzeige statt stilles Scheitern.
@@ -15,11 +15,12 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [M] A8 Aus Marcos bisheriger Sitzung (Version 23.12. · 1, „Nachtfragen“, im Auto ungetestet): Auswertung des nächsten Nachtfahrt-Protokolls: standen alle unsicheren Ampeln in der Liste „Waren diese Ampeln aus?“, stimmt „Rot · noch x–y s“ beim Warten, Rückstau nachts aus/tagsüber ≤ 300 m, Bahnzeile ohne Flackern. Protokoll liefert Marco.
 - [M] A9 Regel „14 Tage keine Nachfrage nach ‚aus‘“ wurde in der alten Sitzung ohne ausdrückliche Absprache eingebaut: Marco bestätigt oder ändert.
 - [ ] A10 Bahn/Bus ohne echte Echtzeitmeldung wird als „Plan“ geführt (22.12. · 4): an weiteren Protokollen gegenprüfen.
-- [ ] A11 Fahrt 23.12. (Version · 1): Signalgruppe 1208007 flackert an der Haltelinie alle 5 s zwischen „Grün in 1–43 s“ und „Grün noch 5 s“.
-- [ ] A12 Fahrt 23.12.: „Rot · noch 5–80 s“ fiel nach 27 s auf „du wartest“ zurück, obwohl noch 29 s Rot.
-- [ ] A13 Fahrt 23.12.: `lsa_hist` lief beim Start zweimal in Zeitüberschreitung; Wiederholung wie bei `lsa_near` einbauen.
+- [x] A11 (24.12., live · 2) Fahrt 23.12. (Version · 1): Signalgruppe 1208007 flackert an der Haltelinie alle 5 s zwischen „Grün in 1–43 s“ und „Grün noch 5 s“.
+- [x] A12 (24.12., live · 2) Fahrt 23.12.: „Rot · noch 5–80 s“ fiel nach 27 s auf „du wartest“ zurück, obwohl noch 29 s Rot.
+- [x] A13 (24.12., live · 2) Fahrt 23.12.: `lsa_hist` lief beim Start zweimal in Zeitüberschreitung; Wiederholung wie bei `lsa_near` einbauen.
 - [M] A14 Drei Anzeigen „ca. Grün in x s“ stammten aus Gelerntem, das widerspricht Anzeigeregel A vom 10.12. (Gelerntes nie als Sekunden). Prüfen, ob Fehler; Prognoselogik nur mit Marco.
 - [M] A15 Stufe „Eher Grün 60–75 %“ stimmte nur 2 von 6 Mal (kleine Stichprobe), weiter beobachten.
+- [M] A16 Dasselbe Pendeln um 50 % ist auch bei Gruppen möglich, für die nur der nächste Wechsel gezeigt wird (`cEvt`, „nur nächster Wechsel“). Bisher in keinem Protokoll gesehen, deshalb nicht geändert.
 
 ## B. Funktionsoptimierung
 - [ ] B1 Start- und Ladezeit messen (Playwright, gedrosselt), größte Posten verkleinern (`index.html` ~460 kB, Fahrplan-Kacheln).

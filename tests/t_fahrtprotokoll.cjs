@@ -7,7 +7,7 @@ let NAV=null,v=0,heading=0,set={},APP_VERSION='t',camState='',SIM={on:false},VL=
 const navigator={userAgent:'t'},dist=()=>5,camAhead=()=>null,$=()=>({classList:{contains:()=>false},textContent:''});
 const RealNow=Date.now;let clock=1e12;Date.now=()=>clock;
 eval("var NQ=[],NQOPEN=false,NQ_H=12;"+code+`;globalThis.T={get TRIP(){return TRIP},get TRIPS(){return TRIPS},set TRIPS(x){TRIPS=x},get hold(){return tripHold},tripLoad,tripNew,tripSave,tripEnd,tripRec,tripEv}`);
-const ok=(n,c)=>console.log((c?'OK  ':'FAIL')+' '+n);const p={lat:51,lon:12,acc:5};
+const ok=(n,c)=>{console.log((c?'OK  ':'FAIL')+' '+n);if(!c)process.exitCode=1};const p={lat:51,lon:12,acc:5};
 const fix=(sp,dt=1000)=>{clock+=dt;v=sp;T.tripRec(p,null)};
 // Übernahme alter Daten
 store.gw_trips=JSON.stringify([{start:1,end:2,km:0,fx:new Array(12).fill([0]),ev:[]},{start:5,end:6,km:0,fx:new Array(12).fill([0]),ev:[]},{bad:1}]);

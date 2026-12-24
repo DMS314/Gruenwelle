@@ -1,2 +1,16 @@
 # Protokoll der Agentenläufe
-(noch keine Läufe; Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen)
+Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
+
+## 24.12.2026 · A11–A13 Fehler der Fahrt vom 23.12. (einzeln von Marco freigegeben)
+- A11 Flackern an 1208007: Die Grün-Wahrscheinlichkeit pendelte um 50 %. Solange sie seit Beginn des Anstiegs nie 80 % erreicht hat, bleibt „Grün in x–y s“ stehen. Nebenwirkung: „Grün noch“ erscheint dort erst, wenn die Stadt sich sicher ist.
+- A12 „Rot · noch x–y s“ bleibt stehen, auch wenn der Halt länger dauert als die meisten eigenen (dann mit Erfahrung aus allen Ampeln gemischt).
+- A13 Routen-Verlauf (`lsa_hist`) wird bei Serverfehler einmal nach 1,5 s wiederholt; ein Fehler bricht den Rest der Route nicht mehr ab.
+- Test `t_fahrt2312.cjs`: am alten Stand 6 Fehler, am neuen keiner. Der Wahrscheinlichkeitsverlauf für A11 ist nachgestellt, das Fahrtprotokoll enthält ihn nicht.
+- Im Auto prüfen: Hohentichelnstraße → Torgauer rechts (kein Wechsel zwischen „Grün in“ und „Grün noch“ im Stand), ein langer Halt ab etwa 30 s.
+
+## 24.12.2026 · A1 Automatische Testprüfung (Probelauf)
+- Neu: `node tests/alle.mjs` führt alle Tests aus, Workflow „Tests“ macht das bei jedem PR. Eine Testversion wird nur gebaut, wenn alle Tests bestehen.
+- Neuer Test `t_testversion.cjs`: Trennung von Live-App und Testversion (Speicher, gesperrte Serverfunktionen, Zwischenspeicher).
+- Gefunden und behoben: `t_ankunft.cjs` und `t_fahrtprotokoll.cjs` meldeten Fehler nur als Text, nicht als Fehlschlag.
+- Gegenprobe: vier absichtlich eingebaute Fehler wurden alle erkannt.
+- App selbst unverändert, im Auto nichts zu prüfen.

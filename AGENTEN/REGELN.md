@@ -4,7 +4,7 @@
 1. Ein Lauf = ein Auftrag aus `AGENTEN/AUFTRAEGE.md` (oberster offener Punkt der erlaubten Bereiche), höchstens 2 Pull Requests.
 2. Vorher: `PROJEKT.md` lesen, `git fetch`, offene PRs ansehen. Gibt es einen offenen PR (auch von Marcos Sitzung) auf derselben Stelle in `index.html`, den Auftrag überspringen und den nächsten nehmen.
 3. Arbeitszweig `agent/<TT-MM>-<thema>` von `entwicklung`. PR geht gegen `entwicklung`, nie gegen `main`. Sofort als Entwurf (Draft) öffnen: das ist die Sperre für parallele Läufe.
-4. Jede Änderung mit Test (`tests/t_*.cjs`, im Repo), alle vorhandenen Tests laufen lassen, bei Fehlern nicht mergen. Bei Design: Vorher/Nachher-Bilder für iPhone SE, 15 und Max.
+4. Jede Änderung mit Test (`tests/t_*.cjs`, im Repo), alle Tests laufen lassen (`node tests/alle.mjs`; GitHub prüft jeden PR genauso, Workflow „Tests“), bei Rot nicht mergen. Bei Design: Vorher/Nachher-Bilder für iPhone SE, 15 und Max.
 5. `APP_VERSION` in PRs der Agenten NICHT ändern (vermeidet Konflikte). Die Version erhöht erst der Übernahme-PR.
 6. Eintrag in `AGENTEN/PROTOKOLL.md` (Datum, Auftrag, PR, Ergebnis, was Marco im Auto prüfen sollte).
 
