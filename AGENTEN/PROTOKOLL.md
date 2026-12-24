@@ -3,6 +3,9 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 24.12.2026 · B4 Sprachansagen-Zeitpunkte (Bereichs-Agent Navigation)
 - Neuer Test `t_ansagen.cjs` auf erfundener Strecke (keine echten Orte) bei 10, 30, 50, 90, 130 km/h: je Abbiegung genau eine „Jetzt“-Ansage ≥ 3 s vor der Abbiegung (33 m bei 10–30 km/h, 56 m bei 50, 100 m bei 90, ~125 m bei 130), Vorankündigung höchstens einmal, zwei Abbiegungen 120 m hintereinander bekommen beide „Jetzt“, Ziel ohne „Jetzt“. Kein Fehler gefunden, App-Code unverändert.
+## 24.12.2026 · A14 Gelerntes nie als Sekunden ([AMP], Marco: „Lass die Regel wieder gelten“)
+- Gelernte Phasen ohne Stadt- oder Servertakt zeigten „ca. Grün in x s“. Jetzt nur noch Tendenz („Wechselt bald“, „Voraussichtlich Grün/Rot“) wie in Anzeigeregel A vom 10.12. Legendentext angepasst. Test `t_gelernt_ohne_sek.cjs`.
+- Im Auto prüfen: an Ampeln mit nur eigenem Lernen steht keine Sekundenzahl mehr im Ampelfeld.
 
 ## 24.12.2026 · B4 Wende-Logik abgesichert (Bereichs-Agent Navigation)
 - Neuer Test `t_wende.cjs` für „Wenden als Hinweis auf ein Hindernis“: Hinweis nur bei Gegenrichtung und (neue Route <5 Min oder Ø <12 km/h); nicht im Stand, nicht kurz vor dem Ziel, nur einmal je Route; Sperrstrecke ≈300 m und endet 150 m vor dem Ziel. Alles besteht, App-Code unverändert.
