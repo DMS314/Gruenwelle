@@ -2614,7 +2614,7 @@ function renderVoices(){const box=$('voiceBox');if(!box)return;box.style.display
  sel.innerHTML=vs.length?`<option value="">Automatisch${best?' ('+esc(vLabel(best))+')':''}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(vLabel(v))}</option>`).join(''):'<option value="">Keine deutsche Stimme gefunden</option>';
  sel.value=set.voice&&vs.some(v=>v.voiceURI===set.voice)?set.voice:'';
  const top=best?vQual(best):0;
- $('voiceInfo').innerHTML='Auf dem iPhone bekommen Web-Apps nur die fest eingebauten Stimmen. In den iOS-Einstellungen nachgeladene Stimmen (z. B. Petra, Premium/Erweitert) und Siri-Stimmen gibt iOS nicht an Webseiten weiter. Die App nimmt automatisch die beste verfügbare.'}
+ $('voiceInfo').innerHTML='Auf dem iPhone bekommen Web-Apps nur die fest eingebauten Stimmen. In den iOS-Einstellungen nachgeladene Stimmen (z. B. Petra, Premium/Erweitert) und Siri-Stimmen gibt iOS nicht an Webseiten weiter. Die App nimmt automatisch die beste verfügbare. Nichts zu hören? Stummschalter und Lautstärke am iPhone prüfen.'}
 try{speechSynthesis.addEventListener('voiceschanged',()=>{voices=null;renderVoices()})}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){voices=null;renderVoices()}});
 let actx=null;
