@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · A2 [AMP] Sechs alte Browser-Tests an den heutigen Stand angepasst
+- `t_mehrampeln`: „kurze Sicht schlecht: gesperrt“ war KEIN App-Fehler. Seit Weg D (18.12., Marco: A+D) zeigt eine Gruppe mit 70 % auf 10 s nur die Spanne ±20 s statt gesperrt zu sein. Test erwartet jetzt die Spanne.
+- `t_anzeigeregel`, `t_nachtunbekannt`, `t_rueckfall`, `t_rueckstau`, `t_spanne`: Erwartungen waren überholt durch gewollte Änderungen: Texte „Voraussichtlich Grün/Rot“, „Wechselt bald“ (groß), „nachts oft aus“, „Immer eine Prognose“ (22.12., Chance statt leerer Zeile), Rückfall „Erfahrung aus allen Ampeln“ unter 6 Halten, und gelernte Sekunden bleiben sichtbar (Marco 24.12.).
+- Alle 19 Browser-Tests grün. Keine App-Änderung.
+
 ## 24.12.2026 · C1b Nachtrag: Annäherung wieder über die ganze Navi-Karte [DES]
 - Marco: Anzeige soll die ganze Karte füllen. Jetzt gleichmäßige Füllung (24 %, letzte 60 m 38 %) statt Verlauf mit Pfeil, dazu der kräftige Balken unten; Nebentext dunkler (nachts heller).
 - Test `t_design2412b.cjs` rechnet den Kontrast nach (mindestens 4,5:1, Tag und Nacht).
