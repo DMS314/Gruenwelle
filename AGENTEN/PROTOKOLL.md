@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · A5 Ladefehler (Bereichs-Agent Debugging/Optimierung)
+- Alle 21 Abrufe durchgesehen: Zeitgrenzen und Fehleranzeige sind fast überall da. Echte Lücke: `loadWorks` ersetzte beide Teile, auch wenn nur einer ankam. Fiel `closures.json` (Stadtsperrungen) aus, fehlten Sperrungen für Routen, ohne Hinweis. Jetzt bleibt der letzte gute Stand je Datei, Einstellungen sagen „Abruf fehlgeschlagen, letzter Stand“.
+- Ohne Netz sagt die Routensuche „Keine Route gefunden: kein Netz“.
+- Test `t_ladefehler.cjs`. Version unverändert.
+- Im Auto prüfen: Flugmodus, Ziel wählen: Meldung mit „kein Netz“.
+
 ## 24.12.2026 · B5 Sperrung/Stau-Fehlalarme per Test abgesichert (Bereichs-Agent Navigation)
 - Neuer Test `t_stau_sperrung.cjs` für den Fall Zuckelhäuser Str. (08.12.): Ausweichroute durch dieselbe Sperrung erbt Zeit und Abschnitt; Gegenrichtung, Parallelstraße (40 m) und schon bekannte Sperrung erben nicht; Titel „Stau“/„Sperrung“/„danach Sperrung“.
 - Gegenprobe: ein eingebauter Fehler (Abstandsprüfung entfernt) wird erkannt. App-Code unverändert, im Auto nichts zu prüfen.
