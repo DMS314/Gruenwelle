@@ -260,3 +260,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 24.12.2026 · Navigation: Spurregel auch ohne passende OSM-Daten
 - Marco 24.12. 17:50 (Prager Straße, vier Router-Spuren): die Regel `rightStraight` griff nicht, weil sie nur mit einem OSM-Profil gleicher Spurzahl lief. Jetzt gilt sie immer im Automodus, auch bei abweichender Spurzahl oder fehlendem Profil; OSM-Tags (nc) haben weiter Vorrang. Test `t_radspur.cjs`.
+
+## 24.12.2026 · Navigation: eine Stimmenauswahl
+- Marco: Feld zeigte „Automatisch (Anna)“, obwohl Ramona an war. Jetzt steht Ramona als erster Eintrag im selben Feld (zeigt Laden/Fehler/„laden · 92 MB“); andere Stimme wählen schaltet sie ab, „Diese nehmen“ ebenso. Eigener Ein/Aus-Knopf versteckt (Code bleibt). Test `tests/browser/t_piper.js`.
