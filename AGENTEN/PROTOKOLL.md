@@ -266,3 +266,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 24.12.2026 · Navigation: Ort der TomTom-Sperrung auf der Routenkarte
 - Marco 24.12. abends: zwei der Routen zeigten „Sperrung laut TomTom (+10 Min)“. Der Zuschlag ist pauschal 600 s je Sperrabschnitt. Die Karte nennt jetzt die Straße der Sperrung („bei …“), damit man sie vor Ort prüfen kann. Rechenlogik unverändert.
+
+## 24.12.2026 · Navigation: Routenwahl lässt die Karte frei
+- Marco: In der Routenauswahl verdeckte das Fenster fast die ganze Karte. Ursache: Seit dem Zwischenstopp (F7) hat das Fenster zwei zusätzliche große Knöpfe; es füllte bis zu 70 % der Höhe. Jetzt: Zwischenstopp und Abbrechen in einer Zeile, kleinere Abstände, Routenliste höchstens 30 % der Höhe, Karte wird auf höchstens die obere Hälfte eingepasst und beim Nachladen weiterer Routen erneut. Je Route steht „über <Straße>, <Straße>“. Test `t_routenwahl.cjs`. Am Gerät (Safari mit beiden Leisten, kleines iPhone) ungeprüft.
