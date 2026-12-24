@@ -1,6 +1,21 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · C1a Klare Fehler aus der Bestandsaufnahme (einzeln von Marco freigegeben)
+- Stau-Karte und „Noch da?“: Knöpfe unter dem Text, Karte liegt über dem Menü-Griff.
+- Menü bei Navigation: Griff bleibt immer über dem Ampelfeld, das offene Menü liegt darüber. Auf schmalen iPhones rückt der Wetterknopf dafür nach rechts.
+- Bahnzeile: Ziel wird umbrochen statt abgeschnitten, „Ampel in … m“ steht darunter (Feld bis zu zwei Zeilen höher).
+- Rückfragen: Knöpfe rutschen unter die Frage, wenn es eng wird; dunkle Schrift auf Rot; sichtbarer Rand an neutralen Knöpfen.
+- Suche: deutsche Ortsarten, unbekannte werden weggelassen. „Alle eigenen löschen“ fragt nach.
+- Test `t_design2412.cjs`; Bilder vorher/nachher auf SE, 15, Pro Max, Tag und Nacht (nachgestellter Browser).
+- Im Auto prüfen: Bahnzeile und Rückfrage gleichzeitig (Feld wird hoch, bleibt genug Karte sichtbar?), Stau-Karte.
+
+## 24.12.2026 · C1 Design-Bestandsaufnahme (einzeln von Marco freigegeben)
+- 26 Ansichten auf iPhone SE, 15 und 15 Pro Max, Tag und Nacht (156 Aufnahmen, Version 24.12.2026 · 2). Gemessen: Abschneiden, Kontrast, Tippflächen, Schriftgrößen.
+- Zehn Schwächen gefunden, eingetragen als C1a (Fehler) und C1b (Aussehen).
+- Grenzen: nachgestellter Browser statt echter Geräte, kein Straßenhintergrund, Querformat nicht geprüft.
+- App unverändert, im Auto nichts zu prüfen.
+
 ## 24.12.2026 · A11–A13 Fehler der Fahrt vom 23.12. (einzeln von Marco freigegeben)
 - A11 Flackern an 1208007: Die Grün-Wahrscheinlichkeit pendelte um 50 %. Solange sie seit Beginn des Anstiegs nie 80 % erreicht hat, bleibt „Grün in x–y s“ stehen. Nebenwirkung: „Grün noch“ erscheint dort erst, wenn die Stadt sich sicher ist.
 - A12 „Rot · noch x–y s“ bleibt stehen, auch wenn der Halt länger dauert als die meisten eigenen (dann mit Erfahrung aus allen Ampeln gemischt).
