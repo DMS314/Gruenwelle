@@ -1,6 +1,10 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 24.12.2026 · B5 Sperrung/Stau-Fehlalarme per Test abgesichert (Bereichs-Agent Navigation)
+- Neuer Test `t_stau_sperrung.cjs` für den Fall Zuckelhäuser Str. (08.12.): Ausweichroute durch dieselbe Sperrung erbt Zeit und Abschnitt; Gegenrichtung, Parallelstraße (40 m) und schon bekannte Sperrung erben nicht; Titel „Stau“/„Sperrung“/„danach Sperrung“.
+- Gegenprobe: ein eingebauter Fehler (Abstandsprüfung entfernt) wird erkannt. App-Code unverändert, im Auto nichts zu prüfen.
+
 ## 24.12.2026 · B4 Navigation: Neuberechnung ohne Netz (Bereichs-Agent Navigation)
 - Vorher: Schlug die Neuberechnung nach Abweichen fehl (kein Netz/Zeitüberschreitung), wiederholte die App alle ~12 s mit neuer Sprachansage, die Anzeige blieb bei „Abseits der Route“.
 - Jetzt: Anzeige „Route wird neu berechnet …“, bei Fehlschlag „Keine neue Route gefunden · neuer Versuch“; Wartezeit wächst (12/20/28/36 s…, max. 60 s), Ansage nur einmal; Fehlschläge im Fahrtprotokoll (`reroute`/`fehlgeschlagen`).
