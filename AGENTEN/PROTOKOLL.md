@@ -6,6 +6,11 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Behoben: `dvh` hinter jedem `vh` (Blatt, Querformat, Routenliste, Navi-Menü). Test `t_blatt_dvh.cjs` (jede vh-Höhe braucht dvh dahinter). Echtes Safari lässt sich hier nicht nachstellen.
 - Im Auto/auf dem iPhone prüfen: Legende öffnen in Safari und als Homebildschirm-App, Titel und Reiter oben sichtbar, in jedem Reiter bis „Schließen“ scrollbar; ebenso Suche, Routenvorschau.
 
+## 24.12.2026 · Eigenes Positionssymbol wählbar (Funktions-Agent, Marco: „Fahricon gelber Pfeil soll änderbar sein … Größenänderung … kleine Fahrzeuge“)
+- Neu in der Testversion (Einstellungen › Verkehr › „Symbol für deine Position“): Pfeil (Standard, wie bisher) oder Comic-Fahrzeug von oben: Auto, Sportwagen, Bus, Lastwagen, Motorrad, Fahrrad; dazu Größe Klein/Mittel/Groß. Auswahl wird gespeichert (`set.carIco`, `set.carSz`).
+- Fahrtrichtung bleibt bei jedem Symbol klar (kleiner Pfeil vor der Front); der Kreis mit Punkt bei ungenauem GPS bleibt unverändert.
+- Test `t_fahrzeug_symbol.cjs`; Vorschau Tag/Nacht in design/fahrzeug-2412/. Nur Testversion.
+- Im Auto/iPhone prüfen: Auswahl bleibt nach Neustart; Größe ändert sich sofort; Front zeigt bei geneigter Karte klar nach vorn.
 ## 24.12.2026 · Natürlichere Stimmen: Hörproben zum Vergleichen (Bereichs-Agent Navigation, Marco: „etwas normalere Stimmen“)
 - Befund: Web-Apps bekommen auf dem iPhone nur die fest eingebauten Stimmen; in iOS nachgeladene Premium/Erweitert-Stimmen und Siri-Stimmen gibt Safari nicht an Webseiten weiter (WebKit-Fehler 290497; gleiche Aussage in [Issue #18](https://github.com/Petit-a-petit-francais/Petit-a-petit-francais.github.io/issues/18), [Issue #150](https://github.com/mbenfowler/bird-alert/issues/150)). Die App wählt schon die beste vorhandene Stimme.
 - Neu in der Testversion (Einstellungen › Stimme): „Alle Stimmen anhören“ spielt jede deutsche Stimme mit Namen und demselben Satz nacheinander vor, „Diese nehmen“ übernimmt die gerade laufende; dazu Tempo (Langsamer/Normal/Schneller). Test `tests/browser/t_stimmen.js`.
