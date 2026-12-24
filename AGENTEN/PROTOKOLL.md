@@ -15,6 +15,10 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Neuer Test `t_stau_sperrung.cjs` für den Fall Zuckelhäuser Str. (08.12.): Ausweichroute durch dieselbe Sperrung erbt Zeit und Abschnitt; Gegenrichtung, Parallelstraße (40 m) und schon bekannte Sperrung erben nicht; Titel „Stau“/„Sperrung“/„danach Sperrung“.
 - Gegenprobe: ein eingebauter Fehler (Abstandsprüfung entfernt) wird erkannt. App-Code unverändert, im Auto nichts zu prüfen.
 
+## 24.12.2026 · A17 Bahnzeile im Fahrtprotokoll (Bereich Ampelprognose und ÖPNV)
+- Das Ereignis `bahn` trägt jetzt zwei Felder am Ende: `show` (Bahnzeile war sichtbar, 1/0) und `due` („Bahn kommt“ galt, 1/0). Ein Wechsel der Sichtbarkeit schreibt einen neuen Eintrag, damit man sieht, wann die Zeile erschien oder verschwand.
+- Dient der Messung B6 (Trefferquote Bahn/Bus-Hinweis). Anzeige und Prognose unverändert. Test `t_bahn_sichtbar.cjs`.
+- Im Auto nichts zu prüfen; im nächsten Fahrtprotokoll nachsehen.
 ## 24.12.2026 · B4 Navigation: Neuberechnung ohne Netz (Bereichs-Agent Navigation)
 - Vorher: Schlug die Neuberechnung nach Abweichen fehl (kein Netz/Zeitüberschreitung), wiederholte die App alle ~12 s mit neuer Sprachansage, die Anzeige blieb bei „Abseits der Route“.
 - Jetzt: Anzeige „Route wird neu berechnet …“, bei Fehlschlag „Keine neue Route gefunden · neuer Versuch“; Wartezeit wächst (12/20/28/36 s…, max. 60 s), Ansage nur einmal; Fehlschläge im Fahrtprotokoll (`reroute`/`fehlgeschlagen`).
