@@ -301,3 +301,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 25.12.2026 · Navigation: Stelle der TomTom-Sperrung auf der Karte zeigen
 - Marco: „Wo soll die Sperrung genau sein?“ Der Hinweis „TomTom meldet Sperrung bei …“ (und „Sperrung laut TomTom …“) ist antippbar („Stelle zeigen“): Karte zoomt auf den Sperrpunkt (Zoom 17, von oben, über dem Auswahlfenster), rote Marke; ein Hinweis nennt die Straße, die Fahrtrichtung, die nächste Abbiegung auf der Route und ob die Stadt die Sperrung bestätigt. Die Marke verschwindet beim Schließen/Wechseln. Zuschlag unverändert (nur bestätigte Sperrungen). Test `tests/browser/t_routenwahl_karte.js` (echte Karte) und `t_routenwahl.cjs`.
+
+## 25.12.2026 · Navigation: Gesperrte Abschnitte bleiben in Navigation und Simulation sichtbar
+- Marco sah in der Simulation keinen Verkehrsfluss. Das ist so gewollt (seit 28.11.): Die allgemeine Ebene war in Navigation und Simulation unsichtbar (Deckkraft 0), nur die Route selbst wird eingefärbt. Neu: In Navigation/Simulation zeigt die Ebene nur noch die von TomTom gesperrten Abschnitte (dunkelgrau, Filter `road_closure`); der übrige Verkehr abseits der Route bleibt aus. Zur Routenfärbung in der Simulation: Code unverändert (Abfrage alle 4 s auf die geladenen Kacheln, bis 6 km voraus); mit echten TomTom-Daten von hier nicht prüfbar. Test `t_routenwahl.cjs`.
