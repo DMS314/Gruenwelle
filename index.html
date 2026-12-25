@@ -865,6 +865,19 @@ async function flowRoute(R,s0=0,s1=Infinity,ms=5000){if(!flowOn()||FLOW.stop||!R
 // wenn man trotzdem hindurchfährt. Gegenrichtung zählt nicht: einseitige Sperrungen bleiben in der gesperrten Richtung bestehen.
 const CLOK_MS=14*864e5;let CLOK=LS.get("gw_clok",[]).filter(x=>Date.now()-x.t<CLOK_MS);
 const clOk=(lat,lon,br)=>CLOK.some(x=>dist(x,{lat,lon})<40&&(x.br==null||br==null||Math.abs(adiff(x.br,br))<60));
+// Befahrene Stadt-Sperrungen (Fahrt 25.12.2026, Prager Straße): Die Stadt meldete noch eine Vollsperrung bis 08.01.2027, die Straße war aber frei (37–40 km/h
+// hindurch). Fährt man zügig (≥ 25 km/h) auf mindestens 3 aufeinanderfolgenden Messungen durch eine Vollsperrung der Stadt (Fläche/Linie ≤ 12 m, ohne
+// Richtungsangabe), gilt sie 14 Tage nicht mehr; sie fehlt dann auch in Hinweisen und beim Routing. Einseitige Sperrungen und TomTom-Sperrungen bleiben
+// wie bisher (TomTom: clPass). Nur Testversion, die Stadt-Datei selbst wird nicht verändert.
+const WKOK_MS=14*864e5;let WKOK=LS.get("gw_wkok",[]).filter(x=>Date.now()-x.t<WKOK_MS),WKIN={};
+function wkOk(w){return !!w.id&&WKOK.some(x=>x.id===w.id)}
+function wkNear(w,p){const P=(w.poly&&w.poly.length?w.poly:w.line)||[];if(P.length<2)return false;const kx=Math.cos(p.lat*RAD)*111320,ky=110540;
+ for(let i=0;i<P.length-1;i++){const[x1,y1]=P[i],[x2,y2]=P[i+1],ax=(x1-p.lon)*kx,ay=(y1-p.lat)*ky,bx=(x2-p.lon)*kx,by=(y2-p.lat)*ky,dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0;if(Math.hypot(ax+t*dx,ay+t*dy)<=12)return true}return false}
+function wkPass(p){if(!WORKS||SIM.on||(p.acc||0)>25)return;const seen=new Set();
+ if(v>=6.9)for(const w of WORKS){if(w.src!=='leipzig'||!w.blocked||w.dirs||!w.id||!wkNear(w,p))continue;seen.add(w.id);WKIN[w.id]=(WKIN[w.id]||0)+1;
+  if(WKIN[w.id]>=3&&!wkOk(w)){WKOK.push({id:w.id,t:Date.now()});WKOK=WKOK.filter(x=>Date.now()-x.t<WKOK_MS).slice(-60);LS.set("gw_wkok",WKOK);tripEv('sperrungBefahren','stadt',w.id,w.title||'',Math.round(v*3.6));
+   WORKS=WORKS_ALL.filter(x=>workOn(x));try{drawWorks()}catch(e){}}}
+ for(const k in WKIN)if(!seen.has(k))delete WKIN[k]}
 let CLSEEN=[];   // zuletzt gemeldete Sperrpunkte aller berechneten Routen: [lon, lat, Richtung, Zeit]
 function clSeen(P){const now=Date.now();for(const p of P||[])if(!CLSEEN.some(q=>Math.abs(q[0]-p[0])<2e-4&&Math.abs(q[1]-p[1])<1.5e-4&&Math.abs(adiff(q[2],p[2]))<60))CLSEEN.push([p[0],p[1],p[2],now]);
  CLSEEN=CLSEEN.filter(q=>now-q[3]<6*3600e3).slice(-400)}
@@ -1319,6 +1332,7 @@ function workWindows(w){const D=Array.isArray(w.desc)?w.desc.join(' | '):'',W=[]
  while(m=r2.exec(D)){const[d,mo,y]=P(m[1],m[2],m[3]),[d2,mo2,y2]=P(m[6],m[7],m[8]);W.push([berlinMs(y,mo,d,+m[4],+m[5]),berlinMs(y2,mo2,d2,+m[9],+m[10])])}
  return W}
 function workOn(w,t=Date.now()){
+ if(typeof wkOk==='function'&&wkOk(w))return false   // vom Fahrer befahrene Stadt-Vollsperrung (25.12.2026): 14 Tage nicht mehr zählen
  if(w.start){const a=Date.parse(w.start);if(isFinite(a)&&t<a)return false}
  if(w.end){const e=/^\d{4}-\d{2}-\d{2}$/.test(w.end)?Date.parse(w.end+'T23:59:59+01:00'):Date.parse(w.end);if(isFinite(e)&&t>e)return false}
  const D=Array.isArray(w.desc)?w.desc.join(' | '):'',W=workWindows(w);
@@ -2394,7 +2408,7 @@ function onFix(pos){
  const hv=c.heading!=null&&!isNaN(c.heading)&&c.heading>=0&&v>2;if(hv)heading=c.heading;
  if(!lastMove)lastMove=p;else if(dist(lastMove,p)>8){if(!hv&&v>1.5&&dist(lastMove,p)>Math.max(8,(c.accuracy||10)*0.8))heading=bearing(lastMove,p);lastMove=p}
  if(NAV&&!navGo){if(v>=TRIP_MOVE&&!jump){if(++navGoN>=2)navGo=true}else if(v<1)navGoN=0}
- prev=p;cur=p;accShow();carLights();clPass(p);SM.fixT=performance.now();if(SM.on&&v<1.2&&dist(SM,p)>Math.max(20,(p.acc||0)*1.5))SM.snap=true;DIAG.fixes++;DIAG.acc=c.accuracy;
+ prev=p;cur=p;accShow();carLights();clPass(p);try{wkPass(p)}catch(e){}SM.fixT=performance.now();if(SM.on&&v<1.2&&dist(SM,p)>Math.max(20,(p.acc||0)*1.5))SM.snap=true;DIAG.fixes++;DIAG.acc=c.accuracy;
  DIAG.gpsTxt='±'+Math.round(c.accuracy)+' m';$('gps').classList.toggle('warn',c.accuracy>30);if(!STR.name||c.accuracy>30)$('gps').textContent=DIAG.gpsTxt;
  applyView();
  if(Date.now()-sigDrawT>3000&&(!sigDrawAt||dist(p,sigDrawAt)>80||(heading!=null&&sigDrawH!=null&&Math.abs(adiff(heading,sigDrawH))>30)))updateSigs();
