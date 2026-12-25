@@ -2,7 +2,7 @@
 const fs=require('fs'),s=fs.readFileSync('index.html','utf8').replace(/\r\n/g,'\n');
 const ok=(n,c)=>{console.log((c?'OK  ':'FAIL')+' '+n);if(!c)process.exitCode=1};
 const i=s.indexOf('async function loadWorks()'),j=s.indexOf('function drawWorks()',i),f=s.slice(i,j);
-let WORKS=null,worksT=0,WKa=null,WKb=null,workState='',worksUpd='',set={works:1},cur={};
+let WORKS=null,WORKS_ALL=null,workOn=()=>true,worksT=0,WKa=null,WKb=null,workState='',worksUpd='',set={works:1},cur={};
 const drawWorks=()=>{},tfetch=async u=>{const a=cur[u];if(!a)throw new Error('offline');return{ok:true,json:async()=>a}};
 eval(f.replace('async function loadWorks','globalThis.loadWorks=async function loadWorks'));
 const A={updated:'x',items:[{src:'leipzig',blocked:0},{src:'autobahn'}]},B={updated:'2026-12-24',items:[{src:'leipzig',blocked:1}]};
