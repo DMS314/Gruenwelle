@@ -2683,7 +2683,16 @@ const WICHTIG=new Set(['near','blitz','wx','vwd','test','speed','reroute']);
 const volNow=()=>set.audio==='aus'?'aus':set.vol||'alle';
 function announce(kind,text,pan){tripEv('say',kind,text,set.audio==='aus'||set.vol==='aus'||(set.vol==='wichtig'&&!WICHTIG.has(kind))?'stumm':set.audio);if(set.audio==='aus'||set.vol==='aus')return;if(set.vol==='wichtig'&&!WICHTIG.has(kind))return;if(set.audio==='ton'){beep(TONES[kind]||TONES.far,pan);return}say(text)}
 const panOf=st=>{const m=(st&&st.st.maneuver.modifier)||'';return /left/.test(m)?-0.8:/right/.test(m)?0.8:0};
-function say(text){if(set.audio!=='sprache')return;if(set.piper&&piperSay(text))return;if(!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';voices=voices||pickVoice();if(voices){u.voice=voices;u.lang=voices.lang};u.rate=(set.voice||(voices&&vQual(voices)>=2)?1:0.97)*(+set.vrate||1);u.pitch=1;if(speechSynthesis.paused)speechSynthesis.resume();
+// Aussprache für Straßennamen und Abkürzungen (Marco 25.12.2026: „BMW“ wurde als kurzes B gesprochen). Der angezeigte Text bleibt unverändert,
+// nur was an die Sprachausgabe geht (Systemstimme und Piper) wird umgeschrieben: Abkürzungen aus Großbuchstaben werden buchstabiert,
+// „Str.“ wird „Straße“, Straßenkennungen (A 14, B 2, S 38) mit Buchstabennamen.
+const LETTER={A:'A',B:'Be',C:'Ze',D:'De',E:'E',F:'Ef',G:'Ge',H:'Ha',I:'I',J:'Jott',K:'Ka',L:'El',M:'Em',N:'En',O:'O',P:'Pe',Q:'Ku',R:'Er',S:'Es',T:'Te',U:'U',V:'Fau',W:'We',X:'Iks',Y:'Ypsilon',Z:'Zett',Ä:'Ä',Ö:'Ö',Ü:'Ü'};
+const SPELL_NOT=new Set(['NATO','UNO','OPEC','TÜV','DEKRA','ELSTER']);   // werden als Wort gesprochen
+function speakText(t){return String(t==null?'':t)
+ .replace(/(\p{L})-?Str\.(?=[\s,.;]|$)/gu,(m,a)=>a+'straße').replace(/\bStr\.(?=[\s,.;]|$)/g,'Straße').replace(/\bPl\.(?=[\s,.;]|$)/g,'Platz')
+ .replace(/\b([ABLKS])\s?(\d{1,3})\b/g,(m,a,n)=>(LETTER[a])+' '+n)
+ .replace(/(?<![\p{L}\d-])[A-ZÄÖÜ]{2,6}(?![\p{L}\d])/gu,w=>SPELL_NOT.has(w)?w:[...w].map(c=>LETTER[c]||c).join(' '))}
+function say(text){text=speakText(text);if(set.audio!=='sprache')return;if(set.piper&&piperSay(text))return;if(!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';voices=voices||pickVoice();if(voices){u.voice=voices;u.lang=voices.lang};u.rate=(set.voice||(voices&&vQual(voices)>=2)?1:0.97)*(+set.vrate||1);u.pitch=1;if(speechSynthesis.paused)speechSynthesis.resume();
  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),120)}else speechSynthesis.speak(u)}catch(e){}}  // iOS verschluckt speak() direkt nach cancel()
 // ---------- Natürliche Stimme: Piper „Ramona“ auf dem Gerät (24.12.2026, Marco: „etwas normalere Stimmen“, Hörprobe → Ramona) ----------
 // iOS gibt Web-Apps die nachgeladenen Premium-Stimmen nicht weiter. Darum erzeugt ein Web Worker (stimme/worker.js) die Sprache selbst:
@@ -2721,7 +2730,7 @@ function piperSay(text){if(PIPER.st==='aus'||PIPER.st==='fehler'){if(PIPER.st===
  piperAsk(text,true);return true}
 function piperAsk(text,play){if(PIPER.st!=='bereit'||!PIPER.w)return;const id=++PIPER.id;PIPER.pend.set(id,{text,play,t:Date.now()});PIPER.w.postMessage({cmd:'say',id,text,speed:+set.vrate||1})}
 // Satz vorab erzeugen (z. B. das „Jetzt links“ der nächsten Abbiegung), wenn nichts anderes wartet
-function piperWarm(text){if(!set.piper||set.audio!=='sprache'||PIPER.st!=='bereit'||PIPER.cache.has(text)||PIPER.pend.size>1)return;for(const t of PIPER.pend.values())if(t.text===text)return;piperAsk(text,false)}
+function piperWarm(text){text=speakText(text);if(!set.piper||set.audio!=='sprache'||PIPER.st!=='bereit'||PIPER.cache.has(text)||PIPER.pend.size>1)return;for(const t of PIPER.pend.values())if(t.text===text)return;piperAsk(text,false)}
 $('piperBtn').onclick=()=>{unlockSpeech();if(PIPER.st==='bereit'){set.piper=set.piper?0:1;saveSet();piperUi();if(set.piper){PIPER.cache.clear();say('In 300 Metern rechts abbiegen.')}return}
  if(PIPER.st==='laden')return;PIPER.w=null;set.piper=1;saveSet();piperStart()};
 // Wurde die Stimme schon einmal geladen, im Hintergrund starten (nur aus dem Zwischenspeicher, kein Download)
