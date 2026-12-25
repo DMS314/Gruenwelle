@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 78';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 79';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -2494,7 +2494,7 @@ function dispLog(){try{if(!cur||SIM.on)return;if(!tgt||!tgt.s){if(dispSig){dispS
 function chZeig(c,id){$('cd').textContent=chTxt(c);if(appr&&appr.id===id&&!appr.ch)appr.ch=[+c.p.toFixed(2),c.n]}
 // „Gleich Grün · Motor an“ (24.12.2026, Wunsch Marco: Start-Stopp schaltet im Stand selbst aus, gebraucht wird nur der Hinweis vor Grün):
 // nur wer an der Haltelinie steht (waiting, ≥ 5 s), bei Rot, mit Stadt-Sekunden ohne breite Zeitspanne (sonst wäre es ein vorgetäuschtes Grün).
-const MOT_AN=5,MOT_STAND=5;let MOTR=null,MOTL=null,MOTX=0;
+const MOT_AN=8,MOT_STAND=5;let MOTR=null,MOTL=null,MOTX=0;   // Fenster 25.12.2026 von 5 auf 8 s: Fahrt 25.12. 14:15, zwei Halte an der Haltelinie mit Stadt-Sekunden, Anfahrt jeweils vor „noch 5 s“
 const motorOk=(waiting,sek,stRed,wide,standS)=>!!waiting&&!!sek&&!!stRed&&!wide&&standS>=MOT_STAND;
 function motorEval(r,now){if(!r)return MOTL&&now-MOTX<3?MOTL:null;if(r.lf>MOT_AN||r.lf<0)return MOTL&&MOTL.k===r.k&&now-MOTX<3?MOTL:null;MOTX=now;return MOTL&&MOTL.k===r.k?MOTL:{k:r.k,lf:r.lf,t:now}}
 function motorUpdate(){const el=$('motor');if(!el)return;const now=Date.now()/1000;let L=set.motor&&v<1.5?motorEval(MOTR,now):null;
@@ -2538,6 +2538,7 @@ function renderCore(){
   $('src').textContent=tNote(m)+(gn||pn?`Lernt: ${gn} Halt${gn==1?'':'e'}${qn?` · ${qn}× angerollt`:''} · ${pn} Durchfahrt${pn==1?'':'en'}${oth?` (${oth} von anderen)`:''}${m.nJ?` · ${m.nJ}\u00a0von der Kreuzung`:''}`:m.nJ?`Lernt über die Kreuzung: ${m.nJ}\u00a0Beobachtungen`:'Erste Fahrt hier, App lernt mit');$('band').style.width='0';return}
  const ph=phaseOf(m,now),lf=Math.max(1,Math.round(ph.left)),sek=!!m.city&&lf<=900,ca=sek&&canAdvise(m);   // Fahrt 19.12. 05:03: „ca. Grün in 9998 s“ (Umlauf 9999 nach Stand-Ende) → keine Stadt-Zahl über 15 min
 sig.className='sig est';lamps.forEach(e=>e.classList.toggle('on',ca&&e.classList.contains(ph.st)));
+ if(set.motor&&waiting&&!SIM.on){const stS=Math.max(0,now-appr.stopT),b=(stS>=MOT_STAND?1:0)+(lf<=12?2:0);if(b&&(appr.md||0)<b){appr.md=b;tripEv('motorPruef',tgt.s.id,sek?1:0,ph.st,(m.whi||0)-(m.wlo||0)>=4?1:0,Math.round(stS),lf)}}   // Protokoll, warum der Hinweis erscheint oder nicht
  if(motorOk(waiting,sek,ph.st!=='g',(m.whi||0)-(m.wlo||0)>=4,Math.max(0,now-(appr&&appr.stopT||now))))MOTR={k:tgt.s.id+'|'+appr.stopT,lf,stand:Math.round(now-appr.stopT)};
  // Ehrliche Anzeige (10.12.2026, Weg A): Sekunden und Tempoband nur aus geprüfter Stadt-Prognose. Gelerntes und Server-Takt lagen am 10.12. 5 von 6 Mal
  // 8–42 s daneben → nur Tendenz ohne Zahl („eher Grün“, „eher Rot“, „wechselt bald“), und nur wenn das Gelernte als zuverlässig gilt.
