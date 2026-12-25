@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 25.12.2026 · Diagnose-Modus: Tasten je Richtung + Auswertung (Bereich Ampelprognose, Marco: „Trennt der Diagnosemodus zwischen Geradeaus, Links, Rechts?“)
+- Vorher nicht: nur Stadt-Gruppen wählbar, ein Tipp je Gruppe. Neu: Block mit Grün/Gelb/Rot je Geradeaus, Links, Rechts nebeneinander (ohne Gruppenwahl), dazu Auswahl „Zufahrt“ (Fahrtrichtung, sonst aus GPS). Jeder Tipp speichert [ms, Art, Gruppe, Richtung, Zufahrt, GPS-Richtung°]. Bahn/Bus-Tasten und Gruppenwahl bleiben.
+- Auswertung (im Diagnosefenster und im Bericht `auswertung`): Dauer Geradeaus-/Links-/Rechts-Grün und Abstand „Ende Geradeaus (Rot/Gelb) → Links-Grün“, je Zufahrt als Anzahl, Spanne, Mitte. Test `t_diag_richtung.cjs`.
+- Im Auto prüfen: an Am Schenkberg Geradeaus und Links parallel antippen, Bericht nach „Beenden“.
+
 ## 25.12.2026 · Diagnose-Modus: Spur ohne Stadt-Gruppe wählbar (Bereich Ampelprognose, Marco: „dann brauchst du die Dauer der Grünphase“)
 - Auswahlfeld „Ich beobachte“ hat jetzt „Linksspur (ohne Stadt-Gruppe)“ und „Geradeaus-Spur (ohne Stadt-Gruppe)“. Die Tasten Grün/Gelb/Rot werden dann mit `spur:links` bzw. `spur:gerade` im Diagnosebericht markiert, so lässt sich Dauer von Geradeaus-Grün und Abstand zu Links-Grün messen (Anlage 159). Das Ereignis `gruppenKreuzung` (PR #168) enthält je Grünfenster Beginn und Ende, also auch die Dauer von 159002.
 

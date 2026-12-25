@@ -89,6 +89,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;max-height:88dvh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .25s;z-index:900}
+.dgr{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px 8px;margin-top:8px;align-items:center}.dgr b{font-size:14px}.dgr button{min-height:52px;border-radius:12px;border:2px solid #1f1f1f;font:inherit;font-weight:700;font-size:16px;color:#111;-webkit-user-select:none;user-select:none;touch-action:manipulation}.dgr .dg-g{background:#47c56b}.dgr .dg-y{background:#f4c542}.dgr .dg-r{background:#e5534b}
 .dgk{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.dgk button{grid-column:span 2;min-height:64px;border-radius:14px;border:2px solid #1f1f1f;font:inherit;font-weight:700;font-size:17px;color:#111;-webkit-user-select:none;user-select:none;touch-action:manipulation}.dgk button.w{grid-column:span 3}.dgk button:active{transform:scale(.95)}.dg-g{background:#51cf66}.dg-y{background:#fcc419}.dg-r{background:#fa5252;color:#fff!important}.dg-t{background:#74c0fc}.dg-b{background:#b197fc}
 .dgpill{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:1050;background:#e03131;color:#fff;border:0;border-radius:20px;padding:8px 14px;font:inherit;font-weight:700;display:none;box-shadow:0 4px 12px #0006}
 .sheet.on{transform:none;box-shadow:0 -10px 30px -10px #0008}.sheet h2{margin:0 0 8px;font-size:20px}.sheet h3{font-size:14px;color:var(--mute);font-weight:500;margin:16px 0 6px}
@@ -533,7 +534,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <div class="row" style="margin-top:14px"><button class="btn pri" id="riYes" style="flex:1">Noch da</button><button class="btn" id="riDel" style="flex:1;background:#e5484d;color:#fff">Nicht mehr da</button></div>
  <p class="small" id="riInfo" style="margin-top:8px"></p><button class="btn big" data-close style="margin-top:4px">Schließen</button></div>
 
-<div class="sheet" id="dgSheet"><h2>Diagnose an der Ampel</h2><p class="small" id="dgAmp">Suche Standort …</p><div class="row" style="gap:8px;align-items:center"><button class="btn" id="dgNext">Andere Ampel</button><select id="dgGrp" style="flex:1;min-width:0;font:inherit;padding:8px;border-radius:10px"></select></div><div class="dgk"><button data-dg="gruen" class="dg-g">Grün</button><button data-dg="gelb" class="dg-y">Gelb</button><button data-dg="rot" class="dg-r">Rot</button><button data-dg="bahnEin" class="dg-t w">Bahn fährt ein</button><button data-dg="bahnAb" class="dg-t w">Bahn fährt ab</button><button data-dg="busEin" class="dg-b w">Bus fährt ein</button><button data-dg="busAb" class="dg-b w">Bus fährt ab</button></div><div id="dgApp" class="small" style="line-height:1.5;margin-top:10px"></div><div id="dgLog" class="small" style="line-height:1.5;margin-top:8px"></div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="dgUndo">Rückgängig</button><button class="btn" id="dgEnd">Beenden</button><button class="btn" data-close>Ausblenden</button></div></div>
+<div class="sheet" id="dgSheet"><h2>Diagnose an der Ampel</h2><p class="small" id="dgAmp">Suche Standort …</p><div class="row" style="gap:8px;align-items:center"><button class="btn" id="dgNext">Andere Ampel</button><select id="dgGrp" style="flex:1;min-width:0;font:inherit;padding:8px;border-radius:10px"></select></div><div class="dgk"><button data-dg="gruen" class="dg-g">Grün</button><button data-dg="gelb" class="dg-y">Gelb</button><button data-dg="rot" class="dg-r">Rot</button><button data-dg="bahnEin" class="dg-t w">Bahn fährt ein</button><button data-dg="bahnAb" class="dg-t w">Bahn fährt ab</button><button data-dg="busEin" class="dg-b w">Bus fährt ein</button><button data-dg="busAb" class="dg-b w">Bus fährt ab</button></div><div class="small" style="margin-top:10px">Nach Richtung getrennt (ohne Gruppenwahl): Geradeaus, Links und Rechts nebeneinander antippen. Zufahrt: <select id="dgZuf" style="font:inherit;padding:6px;border-radius:8px"><option value="">nach GPS-Richtung</option><option>Norden</option><option>Osten</option><option>Süden</option><option>Westen</option></select></div><div class="dgr"><b>Geradeaus</b><button data-dgr="s:gruen" class="dg-g">Grün</button><button data-dgr="s:gelb" class="dg-y">Gelb</button><button data-dgr="s:rot" class="dg-r">Rot</button><b>Links</b><button data-dgr="l:gruen" class="dg-g">Grün</button><button data-dgr="l:gelb" class="dg-y">Gelb</button><button data-dgr="l:rot" class="dg-r">Rot</button><b>Rechts</b><button data-dgr="r:gruen" class="dg-g">Grün</button><button data-dgr="r:gelb" class="dg-y">Gelb</button><button data-dgr="r:rot" class="dg-r">Rot</button></div><div id="dgApp" class="small" style="line-height:1.5;margin-top:10px"></div><div id="dgLog" class="small" style="line-height:1.5;margin-top:8px"></div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="dgUndo">Rückgängig</button><button class="btn" id="dgEnd">Beenden</button><button class="btn" data-close>Ausblenden</button></div></div>
 <button class="dgpill" id="dgPill">Diagnose läuft · öffnen</button>
 <div class="sheet" id="tramSheet"><h2 id="trN">Haltestelle</h2><div class="tlines" id="trL"></div><div id="trD"></div><p class="small" id="trS" style="margin-top:10px"></p><button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
@@ -3609,9 +3610,22 @@ function dgStart(){if(DG&&!DG.end){dgOpen();return}
  DGS.push(DG);while(DGS.length>3)DGS.shift();dgL={city:'',own:'',ownT:-1e9,dep:'',anz:''};dgPick(false);
  clearInterval(dgT);dgT=setInterval(dgTick,1000);dgOpen();dgTick()}
 function dgOpen(){if(watch==null&&!SIM.on)$('go').onclick();closeSheets();$('dgSheet').classList.add('on');dgRender()}
-function dgEnd(){if(!DG)return;DG.end=Date.now();clearInterval(dgT);dgT=null;dgSave();const d=DG;DG=null;closeSheets();dgRender();
+function dgEnd(){if(!DG)return;DG.end=Date.now();try{DG.auswertung=dgAuswert(DG.tap)}catch(e){}clearInterval(dgT);dgT=null;dgSave();const d=DG;DG=null;closeSheets();dgRender();
  setTab('mehr');$('setSheet').classList.add('on');renderDgList();dgShare(DGS.indexOf(d))}
-function dgTap(art){if(!DG||DG.end)return;DG.tap.push([Date.now()-DG.start,art,DG.grp]);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}dgRender();dgSave()}
+// Beobachtung je Richtung (25.12.2026, Marco: Geradeaus/Links/Rechts getrennt, auch ohne Stadt-Gruppe): Tipp = [ms, Art, Gruppe, Richtung s|l|r, Zufahrt (Fahrtrichtung), GPS-Richtung °]
+function dgZuf(){const z=$('dgZuf')&&$('dgZuf').value;if(z)return z;return heading==null?null:DG_DIR[Math.round(mod(heading,360)/90)*2%8]}
+function dgTap(art,rich){if(!DG||DG.end)return;DG.tap.push(rich?[Date.now()-DG.start,art,DG.grp,rich,dgZuf(),heading==null?null:Math.round(heading)]:[Date.now()-DG.start,art,DG.grp]);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}dgRender();dgSave()}
+// Auswertung der Richtungs-Tipps: Dauer des Grüns je Richtung (Grün → Rot/Gelb), Abstand „Links-Grün nach Geradeaus-Ende“ (Rot/Gelb von Geradeaus bis Grün von Links), je Zufahrt
+function dgAuswert(tap){const T=tap.filter(x=>x[3]),Z={};for(const x of T){const z=x[4]||'?';(Z[z]||(Z[z]=[])).push(x)}const out=[];
+ const sp=a=>a.length?{n:a.length,min:Math.min(...a),max:Math.max(...a),med:a.slice().sort((p,q)=>p-q)[a.length>>1],alle:a}:null;
+ for(const z in Z){const L=Z[z].sort((p,q)=>p[0]-q[0]),dau={s:[],l:[],r:[]},abst=[];
+  for(const r of['s','l','r']){let g=null;for(const x of L.filter(x=>x[3]===r)){if(x[1]==='gruen')g=x[0];else if((x[1]==='rot'||x[1]==='gelb')&&g!=null){dau[r].push(+((x[0]-g)/1000).toFixed(1));g=null}}}
+  const sEnd=L.filter(x=>x[3]==='s'&&(x[1]==='rot'||x[1]==='gelb')).map(x=>x[0]);
+  for(const x of L)if(x[3]==='l'&&x[1]==='gruen'){const e=sEnd.filter(t=>t<=x[0]).pop();if(e!=null&&x[0]-e<30000)abst.push(+((x[0]-e)/1000).toFixed(1))}
+  out.push({zufahrt:z,dauerGeradeaus:sp(dau.s),dauerLinks:sp(dau.l),dauerRechts:sp(dau.r),abstandLinks:sp(abst)})}
+ return out}
+function dgAuswertHtml(tap){const A=dgAuswert(tap);if(!A.length)return'';const f=x=>x?`${x.n}× · ${x.min}–${x.max} s (Mitte ${x.med} s)`:'–';
+ return'<br><b>Auswertung</b>'+A.map(a=>`<br>Zufahrt ${esc(a.zufahrt)}: Geradeaus-Grün ${f(a.dauerGeradeaus)} · Links-Grün ${f(a.dauerLinks)} · Abstand Geradeaus-Ende → Links-Grün ${f(a.abstandLinks)}`).join('')}
 function dgUndo(){if(!DG||!DG.tap.length)return;const x=DG.tap.pop();DG.note.push([Date.now()-DG.start,'rückgängig',...x]);dgRender();dgSave()}
 // Gruppen der Stadt nahe der gewählten Ampel (für Anzeige und Auswahl „Ich beobachte …“)
 function dgGroups(s){const G=new Map();for(const x of CITY.list){const d=dist(s,x);if(d>80)continue;const g=G.get(x.grp);if(!g||d<g.d)G.set(x.grp,{x,d})}return[...G.values()].sort((a,b)=>a.d-b.d)}
@@ -3655,7 +3669,7 @@ function dgRender(){const pill=$('dgPill');if(pill)pill.style.display=DG&&!DG.en
  const html=lines.join('<br>');$('dgApp').innerHTML=html;
  const txt=$('dgApp').textContent,sg=txt.replace(/\d+/g,'#');if(sg!==dgL.anz){dgL.anz=sg;DG.anz.push([now-DG.start,txt])}
  const ms=now-DG.start,mm=Math.floor(ms/60000),ss=Math.floor(ms/1000)%60;
- $('dgLog').innerHTML=`Läuft seit ${mm}:${String(ss).padStart(2,'0')} · ${DG.tap.length} ${DG.tap.length===1?'Tipp':'Tipps'}`+DG.tap.slice(-4).reverse().map(x=>`<br>${dgHms(DG.start+x[0])} · ${DG_ART[x[1]]}${x[2]?' · '+esc(x[2]):''}`).join('')}
+ $('dgLog').innerHTML=`Läuft seit ${mm}:${String(ss).padStart(2,'0')} · ${DG.tap.length} ${DG.tap.length===1?'Tipp':'Tipps'}`+DG.tap.slice(-4).reverse().map(x=>`<br>${dgHms(DG.start+x[0])} · ${DG_ART[x[1]]}${x[3]?' · '+DG_TU[x[3]]:''}${x[2]?' · '+esc(x[2]):''}`).join('')+dgAuswertHtml(DG.tap)}
 async function dgShare(i){const d=DGS[i];if(!d)return;const out={...d};delete out._D;
  const name='gruenwelle-diagnose-'+new Date(d.start).toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json',txt=JSON.stringify(out);
  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Grünwelle Diagnose'});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -3668,6 +3682,7 @@ function renderDgList(){const el=$('dgList');if(!el)return;$('dgGo').textContent
  const x=$('dgDel');if(x)x.onclick=()=>{DGS=[];LS.set('gw_diag',[]);renderDgList()}}
 $('dgGo').onclick=dgStart;$('dgNext').onclick=()=>{if(DG&&!DG.end){dgPick(true);dgRender()}};$('dgUndo').onclick=dgUndo;$('dgEnd').onclick=dgEnd;$('dgPill').onclick=dgOpen;
 $('dgGrp').onchange=e=>{if(!DG)return;DG.grp=e.target.value||null;DG.note.push([Date.now()-DG.start,'gruppe',DG.grp]);dgL.anz='';dgRender();dgSave()};
+document.querySelectorAll('[data-dgr]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const[k,a]=b.dataset.dgr.split(':');dgTap(a,k)}));
 document.querySelectorAll('[data-dg]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();dgTap(b.dataset.dg)}));
 $('setBtn').addEventListener('click',renderDgList);
 // iOS lädt die Web-App manchmal neu: eine nicht beendete Diagnose (< 3 h) läuft weiter, GPS startet beim Öffnen
