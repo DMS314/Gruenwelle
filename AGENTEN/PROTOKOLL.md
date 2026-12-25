@@ -1,6 +1,14 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 25.12.2026 · Übernahme in die Live-App, Version 25.12.2026 · 2 (Marco: „Übernehmen“) [DES]
+- Schnellziele mit Luftlinie statt Netzabruf sind live. Stimme „Ramona“ weiter nur in der Testversion.
+- Testversion: Test 81 kam ohne Stimmdateien (GitHub-Download gab 503). `tools/build_test.sh` holt sie jetzt über git statt über den Download.
+
+## 25.12.2026 · Schnellziele ohne Netzabruf beim Öffnen [DES]
+- Zuhause/Arbeit zeigen statt der Fahrzeit die Luftlinie, auf dem Gerät gerechnet. Vorher gingen beim Öffnen letzter Standort und Zielort an den Routing-Dienst. Die Fahrzeit steht nach dem Antippen in der Routenvorschau.
+- Test `t_schnellziele.cjs`. Nur Testversion.
+
 ## 25.12.2026 · Übernahme in die Live-App, Version 25.12.2026 · 1 (Marco: „Übernehmen“) [DES]
 - Alles aus `entwicklung` seit 24.12.2026 · 3 geht live, außer der Stimme „Ramona“ (`PIPER_AN` nur in der Testversion). Ihre Dateien liegen nicht mehr im Hauptordner, `tools/build_test.sh` holt sie mit Prüfsumme nach `test/stimme/`.
 - `supabase/bahn_rueck_spaeter.sql` hat Marco vorher ausgeführt, „Kam später“ ist live.

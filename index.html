@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 1';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -660,7 +660,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
  <details><summary>Mehr zur App</summary>
  <ul>
    <li><b>Ampelzeiten:</b> Die App lernt die Schaltzeiten aus Fahrten: wo angehalten wird, wann es weitergeht und wo man bei Grün durchkommt. Zusätzlich nutzt sie die Ampelprognose der Stadt Leipzig (Mobilithek), die jede Minute für viele Ampeln neu kommt. Die Trefferquote siehst du in den Einstellungen.</li>
-   <li><b>Zuhause und Arbeit:</b> Heißt ein gespeicherter Ort „Zuhause“ oder „Arbeit“ (Name ändern mit ✎ in der Suche), steht er hier oben als Schnellziel mit ungefährer Fahrzeit ohne aktuelle Verkehrslage.</li>
+   <li><b>Zuhause und Arbeit:</b> Heißt ein gespeicherter Ort „Zuhause“ oder „Arbeit“ (Name ändern mit ✎ in der Suche), steht er hier oben als Schnellziel mit der Entfernung (Luftlinie). Die Fahrzeit siehst du nach dem Antippen.</li>
    <li><b>Alles sind Schätzungen.</b> Die echte Ampel hat immer Vorrang. Ampeln schalten je nach Tageszeit und Verkehr unterschiedlich, und nachts sind manche aus.</li>
    <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
    <li><b>Unterwegs:</b> Straßenbahnen nach Fahrplan, Wetterwarnungen, Verkehrsmeldungen und Meldungen anderer Nutzer. Blitzer sind standardmäßig aus.</li>
@@ -3965,11 +3965,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='
 // Schnellziele Zuhause/Arbeit (24.12.2026, neue Funktion): gespeicherte Orte mit passendem Namen stehen auf der Startseite, Tipp startet die Fahrt und zeigt die Routen.
 const QUICK_RE=[[/^\s*(zuhause|zu hause|daheim|home)\b/i,'Zuhause'],[/^\s*(arbeit|büro|work|job)\b/i,'Arbeit']];
 const quickPick=favs=>QUICK_RE.map(([re,l])=>{const f=(favs||[]).find(x=>!x.car&&re.test(x.name||''));return f?{l,f}:null}).filter(Boolean);
-const QT={};
-async function quickTime(f){const k=f.id;if(QT[k]&&Date.now()-QT[k].t<10*60e3)return QT[k].s;const o=cur||LS.get('gw_lastpos',null);if(!o)return null;
- try{const r=await tfetch(`https://routing.openstreetmap.de/routed-car/route/v1/driving/${o.lon},${o.lat};${f.lon},${f.lat}?overview=false`,{},8000),j=await r.json();const s=j&&j.routes&&j.routes[0]&&j.routes[0].duration;if(s>0){QT[k]={t:Date.now(),s};return s}}catch(e){}return null}
-function renderQuick(){const el=$('quick');if(!el)return;const L=quickPick(FAV);el.innerHTML=L.map(q=>`<button class="btn" data-q="${esc(q.f.id)}"><b>${q.l}</b><small id="qt${esc(q.f.id)}">${esc(q.f.name===q.l?'':q.f.name)}</small></button>`).join('');
- L.forEach(q=>quickTime(q.f).then(s=>{const e=$('qt'+q.f.id);if(e&&s)e.textContent='ca. '+fmtDur(s)+' ohne Stau'}))}
+// Kein Netzabruf beim Öffnen (25.12.2026, Sicherheitsdurchsicht): Früher gingen dafür letzter Standort und Zuhause/Arbeit an den Routing-Dienst. Jetzt nur die
+// Luftlinie, auf dem Gerät gerechnet; die Fahrzeit kommt nach dem Antippen mit der Route.
+function quickDist(f){const o=cur||LS.get('gw_lastpos',null);return o&&isFinite(o.lat)&&isFinite(o.lon)?fmt(dist(o,f))+' Luftlinie':''}
+function renderQuick(){const el=$('quick');if(!el)return;const L=quickPick(FAV);el.innerHTML=L.map(q=>`<button class="btn" data-q="${esc(q.f.id)}"><b>${q.l}</b><small id="qt${esc(q.f.id)}">${esc(quickDist(q.f)||(q.f.name===q.l?'':q.f.name))}</small></button>`).join('')}
 function quickGo(id){const f=FAV.find(x=>x.id==id);if(!f)return;if(watch==null&&!SIM.on)$('go').onclick();let n=0;const iv=setInterval(()=>{if(cur){clearInterval(iv);preview({name:f.name,sub:f.sub,lat:f.lat,lon:f.lon})}else if(++n>90)clearInterval(iv)},1000)}
 $('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)quickGo(b.dataset.q)};
 renderQuick();
