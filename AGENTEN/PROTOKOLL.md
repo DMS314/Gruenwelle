@@ -292,3 +292,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Zuckelhäuser Str. 5: Stadt meldet dort nur eine Richtung (einseitig, mit Linie und Fläche), TomTom markiert die Strecke; liegt am selben Stück, deshalb weiter bestätigt. Test `t_stau_sperrung.cjs` (erfundene Koordinaten).
 - Aktualität: Stadtdatei alle 2 Stunden neu gebaut (Workflow closures, Cron `41 */2 * * *`), die App lädt sie höchstens alle 30 Min. Fahrtprotokoll-Ereignis `sperrung` enthält jetzt auch „unbestätigt“ mit Zahl und Straße.
 - Test `t_rueckstau.js` lief abends (Berlin ab 19 Uhr) rot; wie `t_nacht0312` jetzt mit auf Mittag verschobener Uhr.
+
+## 25.12.2026 · Navigation: Aussprache von Abkürzungen und Straßennamen
+- Marco: „BMW“ wurde als kurzes B gesprochen. Neu `speakText()` vor der Sprachausgabe (Systemstimme und Piper, auch beim Vorerzeugen): Abkürzungen aus Großbuchstaben (2–6) werden buchstabiert (BMW → „Be Em We“), „Str.“ → „Straße“, „Pl.“ → „Platz“, Straßenkennungen mit Buchstabennamen („B 2“ → „Be 2“, „S 38“ → „Es 38“, „A 14“ unverändert). Ausnahmen als Wort: NATO, UNO, TÜV u. a. Der angezeigte Text bleibt gleich. Test `t_aussprache.cjs`. Das Ergebnis ist nicht gehört, nur die Textumschreibung getestet.
