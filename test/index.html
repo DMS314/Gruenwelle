@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 71';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 72';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -787,7 +787,8 @@ function flowAt(G,p,br,tol){const cell=.001,kx=Math.cos(p.lat*RAD)*111320,ky=110
  return best}
 function flowOnRoute(force){const R=NAV;
  // Navigation: nur die Route zeigt Verkehr; übrige Straßen unsichtbar (Deckkraft 0, damit die Kacheln weiter laden)
- const op=R?0:.95;if(FR.op!==op&&mapReady&&map.getLayer('flow')){FR.op=op;try{map.setPaintProperty('flow','line-opacity',op)}catch(e){}}
+ // Marco 25.12.2026: gesperrte Abschnitte laut TomTom bleiben auch in Navigation und Simulation sichtbar (dunkelgrau), der übrige Verkehr abseits der Route nicht
+ const fl=R?'sperr':'alle';if(FR.fl!==fl&&mapReady&&map.getLayer('flow')){FR.fl=fl;try{map.setFilter('flow',R?['has','road_closure']:null);map.setPaintProperty('flow','line-opacity',.95)}catch(e){}}
  if(!R||!flowOn()||!mapReady||!map.getSource('flow')||!R.cum){if(FR.on){src('flowRoute',EMPTY);FR.on=false}return}
  const now=Date.now();if(!force&&now-FR.t<4000)return;FR.t=now;
  let fs;try{fs=map.querySourceFeatures('flow',{sourceLayer:'Traffic flow'})}catch(e){return}
