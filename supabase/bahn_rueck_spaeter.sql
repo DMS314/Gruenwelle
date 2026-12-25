@@ -1,4 +1,4 @@
--- Bahn-Rückfrage: dritte Antwort „Kam später“ (24.12.2026, Testversion). Vor dem Übernehmen im Supabase-SQL-Editor ausführen.
+-- Bahn-Rückfrage: dritte Antwort „Kam später“ (24.12.2026). Von Marco am 25.12.2026 im Supabase-SQL-Editor ausgeführt.
 -- Ohne diese Änderung lehnt die Funktion die Antwort 'spaeter' ab (die App ignoriert den Fehler still).
 alter table public.bahn_rueck drop constraint if exists bahn_rueck_antwort_check;
 alter table public.bahn_rueck add constraint bahn_rueck_antwort_check check (antwort in ('kam','spaeter','nicht'));

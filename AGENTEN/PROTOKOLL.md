@@ -1,6 +1,13 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 25.12.2026 · Übernahme in die Live-App, Version 25.12.2026 · 1 (Marco: „Übernehmen“) [DES]
+- Alles aus `entwicklung` seit 24.12.2026 · 3 geht live, außer der Stimme „Ramona“ (`PIPER_AN` nur in der Testversion). Ihre Dateien liegen nicht mehr im Hauptordner, `tools/build_test.sh` holt sie mit Prüfsumme nach `test/stimme/`.
+- `supabase/bahn_rueck_spaeter.sql` hat Marco vorher ausgeführt, „Kam später“ ist live.
+- Sicherheitsdurchsicht der Änderungen von Hand (Plugin Claude Security startet hier nicht): keine ernsten Befunde. Behoben: Kennungen gespeicherter Orte wurden ohne Maskierung ins HTML gesetzt (nur über eine manipulierte Importdatei ausnutzbar). Offen, gering: Schnellziele senden beim Öffnen der App letzten Standort und Zuhause/Arbeit an den Routing-Dienst (Fahrzeit); Browser-Tests installieren Playwright ohne feste Version.
+- Test `tests/browser/t_live_aus.js` prüft Live- und Testadresse.
+- Im Auto prüfen: die Punkte der Einträge darunter.
+
 ## 25.12.2026 · Diagnose-Modus: Tasten je Richtung + Auswertung (Bereich Ampelprognose, Marco: „Trennt der Diagnosemodus zwischen Geradeaus, Links, Rechts?“)
 - Vorher nicht: nur Stadt-Gruppen wählbar, ein Tipp je Gruppe. Neu: Block mit Grün/Gelb/Rot je Geradeaus, Links, Rechts nebeneinander (ohne Gruppenwahl), dazu Auswahl „Zufahrt“ (Fahrtrichtung, sonst aus GPS). Jeder Tipp speichert [ms, Art, Gruppe, Richtung, Zufahrt, GPS-Richtung°]. Bahn/Bus-Tasten und Gruppenwahl bleiben.
 - Auswertung (im Diagnosefenster und im Bericht `auswertung`): Dauer Geradeaus-/Links-/Rechts-Grün und Abstand „Ende Geradeaus (Rot/Gelb) → Links-Grün“, je Zufahrt als Anzahl, Spanne, Mitte. Test `t_diag_richtung.cjs`.
