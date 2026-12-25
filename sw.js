@@ -2,6 +2,7 @@
 // - Seite (index.html): zuerst Netz, nach 4 s oder ohne Netz die zuletzt geladene Fassung. So bleibt die Update-Prüfung der App wirksam.
 // - vendor/ (Karte, Schriften), Icons, Manifest: aus dem Zwischenspeicher. Wird eine dieser Dateien ersetzt, CACHE hochzählen.
 // - Daten (*.json auf dieser Adresse): zuerst Netz, ohne Netz der letzte Stand.
+// - stimme/ (natürliche Stimme: Worker, Ausspracheliste): wie Daten, damit sie auch ohne Netz spricht.
 // - Alles andere (fremde Adressen, Teilabrufe der Update-Prüfung, POST) läuft unverändert am Service Worker vorbei.
 const TESTSCOPE=/\/test\/$/.test(self.registration.scope);   // Testversion unter …/test/: eigener Zwischenspeicher, damit sich beide nicht stören
 const PFX=TESTSCOPE?'gwt-shell-':'gw-shell-',CACHE=PFX+'v1';
@@ -23,4 +24,4 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||q.heade
  const path=u.pathname.slice(new URL(ROOT).pathname.length);
  if(q.mode==='navigate'||path===''||path==='index.html'){e.respondWith(netFirst(q,ROOT,4000));return}
  if(path.startsWith('vendor/')||/\.(png|webmanifest)$/.test(path)){e.respondWith(caches.match(u.origin+u.pathname).then(hit=>hit||fetch(q).then(r=>put(u.origin+u.pathname,r))));return}
- if(/\.json$/.test(path))e.respondWith(netFirst(q,u.origin+u.pathname,6000))});
+ if(path.startsWith('stimme/')||/\.json$/.test(path))e.respondWith(netFirst(q,u.origin+u.pathname,6000))});

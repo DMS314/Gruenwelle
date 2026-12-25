@@ -2,7 +2,8 @@
 """Baut den Ordner für den Zweig `agent/stimme-daten` (Piper-Stimme Ramona im Browser). Aufruf:
    python3 tools/stimme_bauen.py <Ausgabeordner> <entpacktes vits-piper-de_DE-ramona-low> <@diffusionstudio/piper-wasm package/build> <onnxruntime-web@1.17.3 package/dist>
 Quellen (Stand 24.12.2026): Modell https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-de_DE-ramona-low.tar.bz2,
-`npm pack @diffusionstudio/piper-wasm@1.0.0` und `npm pack onnxruntime-web@1.17.3`. Der Code dazu (stimme/worker.js, ort.wasm.min.js, piper_phonemize.js) liegt seit 25.12.2026 nur im Stand dd91f90, siehe tools/build_test.sh."""
+`npm pack @diffusionstudio/piper-wasm@1.0.0` und `npm pack onnxruntime-web@1.17.3`. Der Code dazu liegt in stimme/ (worker.js, ort.wasm.min.js, aussprache.json). Seit 25.12.2026 lädt die App piper_phonemize.* (eSpeak NG) nicht mehr;
+piper_phonemize.js liegt im Stand dd91f90 und wird nur noch von tools/aussprache_bauen.py gebraucht."""
 import json, os, shutil, sys
 out, model, phon, ortdir = sys.argv[1:5]
 os.makedirs(out, exist_ok=True)
