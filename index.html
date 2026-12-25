@@ -2148,13 +2148,21 @@ function cityWid(){const pub=Date.parse(CITY.pub)/1000;if(!pub)return;let ch=0;
  if(widSeen.size>5000)widSeen.clear();if(ch)LS.set('gw_city',CST)}
 // Prognose-Stand an die laufende Annäherung hängen (bis 6 Stände; nach dem Anfahren nicht mehr nötig)
 function cityAttach(a){if(!CITY.list.length||!CITY.pub||(a.stopT&&a.departT))return;const pub=Date.parse(CITY.pub)/1000;if(a.cs&&a.cs.length&&a.cs[a.cs.length-1].pub===pub)return;
- const s=SIG.get(a.id),h=a.hb??heading??a.h0;if(!s||h==null)return;const G={};
+ const s=SIG.get(a.id),h=a.hb??heading??a.h0;if(!s||h==null)return;kreuzungLog(a,s,pub);const G={};
  for(const x of CITY.list){const d=dist(s,x);if(d>60||Math.abs(adiff(x.brg,h))>45)continue;const g=G[x.grp];
   if(g){g.n++;g.d=Math.min(g.d,d)}else G[x.grp]={b:x.base/1000,e:x.end/1000,v:x.v||[],st:x.state,anl:x.anl,name:x.name,n:1,d,tu:''};
   for(const c of x.turns||'')if(!G[x.grp].tu.includes(c))G[x.grp].tu+=c}
  if(!Object.keys(G).length){a.cityNone=1;return}a.cityNone=0;for(const k in G)G[k].fz=cFuzzy(G[k])?1:0;
  a.cg=a.turn&&a.turn!=='s'&&a.key&&cityOwn(keyWithTurn(keyBase(a.key),a.turn))?null:cityPickK(G,a.turn,a.key);   // Signalgruppe passend zur Abbiegerichtung (ohne Route: geradeaus); erkannte eigene Abbiegeampel: keine
  (a.cs||(a.cs=[])).push({pub,G});if(a.cs.length>6)a.cs.shift()}
+// Anlage 159 (BMW-Allee/Am Schenkberg), Zufahrt Am Schenkberg links (25.12.2026, Marco: Links wird 2–3 s nach Rot für Geradeaus grün): Welche Stadtgruppe zur Zufahrt gehört, ist
+// unklar (159002 hängt in den Protokollen an der Südzufahrt). Deshalb schreibt das Fahrtprotokoll hier einmal je Prognosestand ALLE Gruppen der Kreuzung mit ihren
+// Grünfenstern (Sekunden ab jetzt) und Peilung/Abbiegerichtung. So lässt sich aus Marcos nächsten Halten ablesen, welche Gruppe das Links-Grün auslöst.
+const KREUZUNG_LOG=[4449618788];
+function kreuzungLog(a,s,pub){if(!KREUZUNG_LOG.includes(a.id)||a.k159===pub)return;a.k159=pub;const now=Date.now()/1000,L=[];
+ for(const x of CITY.list){if(dist(s,x)>80)continue;const g={b:x.base/1000,e:x.end/1000,v:x.v||[]};
+  L.push({grp:x.grp,brg:Math.round(x.brg),turns:x.turns||'',state:x.state,unscharf:cFuzzy(g)?1:0,fenster:cWin(g).map(w=>[Math.round(w[0]-now),Math.round(w[1]-now)])})}
+ try{tripEv('gruppenKreuzung',a.id,a.key,{stand:Math.round(now-pub),gruppen:L})}catch(e){}}
 // Vergleich nach der Ampel. art: 'halt' (Grünbeginn aus dem Anfahren), 'durch' (Durchfahrt ohne Halt)
 function cityEval(a,art,x){if(SIM.on||!a.cs||!a.cs.length)return null;const S=[...a.cs].reverse().find(s=>s.pub<=x-1);if(!S)return null;
  const R={};for(const k in S.G){const g=S.G[k];if(x<g.b||x>g.e){R[k]={aus:1};continue}

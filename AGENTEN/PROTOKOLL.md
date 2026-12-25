@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 25.12.2026 · Anlage 159: Links-Grün nach Geradeaus (Bereich Ampelprognose, Marco: Links wird 2–3 s nach Rot für Geradeaus grün)
+- Befund: 159002 hängt in den Protokollen an der Südzufahrt (OSM 10656981092, Sektor 4), die Linksabbieger-Ampel von Am Schenkberg ist 4449618788 (Sektor 2, Links = Schlüssel `_10`) und hat keine Stadtgruppe. 159 ist in der Statusdatei „nur Haltelinie“, 159002 kam zuletzt unscharf. Gespeichert sind nur Grünbeginne, kein Grünende.
+- Deshalb noch KEIN Ansagen. Neu nur Messung: Ereignis `gruppenKreuzung` schreibt an 4449618788 je Prognosestand alle Stadtgruppen der Kreuzung mit Peilung, Abbiegerichtungen, unscharf und Grünfenstern (Sekunden ab jetzt). Test `t_kreuzung159.cjs`.
+- Danach prüfen: Welche Gruppe wird 2–3 s vor Links-Grün rot? Dann Kopplung bauen.
+
 ## 24.12.2026 · Ebene Ampel-Qualität während Navigation/Simulation ausgeblendet (Bereich Ampelprognose, Marco: „Ampelpunkte sind hier versetzt“)
 - Die Punkte sind die Qualitätsebene (Mitte der Stadt-Haltelinien je Anlage), nicht die Ampeln. Sie sind jetzt nur in der Kartenansicht sichtbar, nicht während Navigation oder Simulation; Einstellung bleibt unverändert.
 
