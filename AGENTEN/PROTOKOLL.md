@@ -1,6 +1,254 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 25.12.2026 · Übernahme in die Live-App, Version 25.12.2026 · 1 (Marco: „Übernehmen“) [DES]
+- Alles aus `entwicklung` seit 24.12.2026 · 3 geht live, außer der Stimme „Ramona“ (`PIPER_AN` nur in der Testversion). Ihre Dateien liegen nicht mehr im Hauptordner, `tools/build_test.sh` holt sie mit Prüfsumme nach `test/stimme/`.
+- `supabase/bahn_rueck_spaeter.sql` hat Marco vorher ausgeführt, „Kam später“ ist live.
+- Sicherheitsdurchsicht der Änderungen von Hand (Plugin Claude Security startet hier nicht): keine ernsten Befunde. Behoben: Kennungen gespeicherter Orte wurden ohne Maskierung ins HTML gesetzt (nur über eine manipulierte Importdatei ausnutzbar). Offen, gering: Schnellziele senden beim Öffnen der App letzten Standort und Zuhause/Arbeit an den Routing-Dienst (Fahrzeit); Browser-Tests installieren Playwright ohne feste Version.
+- Behoben: Vor dem Losfahren stand „Bis 500 m keine Ampel auf der Route“, obwohl Ampeln nur ausgeblendet waren. Jetzt „Bereit · Ampeln erscheinen, sobald du losfährst“.
+- Test `tests/browser/t_live_aus.js` prüft Live- und Testadresse.
+- Im Auto prüfen: die Punkte der Einträge darunter.
+
+## 25.12.2026 · Diagnose-Modus: Tasten je Richtung + Auswertung (Bereich Ampelprognose, Marco: „Trennt der Diagnosemodus zwischen Geradeaus, Links, Rechts?“)
+- Vorher nicht: nur Stadt-Gruppen wählbar, ein Tipp je Gruppe. Neu: Block mit Grün/Gelb/Rot je Geradeaus, Links, Rechts nebeneinander (ohne Gruppenwahl), dazu Auswahl „Zufahrt“ (Fahrtrichtung, sonst aus GPS). Jeder Tipp speichert [ms, Art, Gruppe, Richtung, Zufahrt, GPS-Richtung°]. Bahn/Bus-Tasten und Gruppenwahl bleiben.
+- Auswertung (im Diagnosefenster und im Bericht `auswertung`): Dauer Geradeaus-/Links-/Rechts-Grün und Abstand „Ende Geradeaus (Rot/Gelb) → Links-Grün“, je Zufahrt als Anzahl, Spanne, Mitte. Test `t_diag_richtung.cjs`.
+- Im Auto prüfen: an Am Schenkberg Geradeaus und Links parallel antippen, Bericht nach „Beenden“.
+
+## 25.12.2026 · Diagnose-Modus: Spur ohne Stadt-Gruppe wählbar (Bereich Ampelprognose, Marco: „dann brauchst du die Dauer der Grünphase“)
+- Auswahlfeld „Ich beobachte“ hat jetzt „Linksspur (ohne Stadt-Gruppe)“ und „Geradeaus-Spur (ohne Stadt-Gruppe)“. Die Tasten Grün/Gelb/Rot werden dann mit `spur:links` bzw. `spur:gerade` im Diagnosebericht markiert, so lässt sich Dauer von Geradeaus-Grün und Abstand zu Links-Grün messen (Anlage 159). Das Ereignis `gruppenKreuzung` (PR #168) enthält je Grünfenster Beginn und Ende, also auch die Dauer von 159002.
+
+## 25.12.2026 · Anlage 159: Links-Grün nach Geradeaus (Bereich Ampelprognose, Marco: Links wird 2–3 s nach Rot für Geradeaus grün)
+- Befund: 159002 hängt in den Protokollen an der Südzufahrt (OSM 10656981092, Sektor 4), die Linksabbieger-Ampel von Am Schenkberg ist 4449618788 (Sektor 2, Links = Schlüssel `_10`) und hat keine Stadtgruppe. 159 ist in der Statusdatei „nur Haltelinie“, 159002 kam zuletzt unscharf. Gespeichert sind nur Grünbeginne, kein Grünende.
+- Deshalb noch KEIN Ansagen. Neu nur Messung: Ereignis `gruppenKreuzung` schreibt an 4449618788 je Prognosestand alle Stadtgruppen der Kreuzung mit Peilung, Abbiegerichtungen, unscharf und Grünfenstern (Sekunden ab jetzt). Test `t_kreuzung159.cjs`.
+- Danach prüfen: Welche Gruppe wird 2–3 s vor Links-Grün rot? Dann Kopplung bauen.
+
+## 24.12.2026 · Ebene Ampel-Qualität während Navigation/Simulation ausgeblendet (Bereich Ampelprognose, Marco: „Ampelpunkte sind hier versetzt“)
+- Die Punkte sind die Qualitätsebene (Mitte der Stadt-Haltelinien je Anlage), nicht die Ampeln. Sie sind jetzt nur in der Kartenansicht sichtbar, nicht während Navigation oder Simulation; Einstellung bleibt unverändert.
+
+## 24.12.2026 · Fix: „Rückfahrt zum Start“ in der Simulation (Marco, Bild: Route nur 10 m)
+- Ursache: Am Ziel beendete `arrived()` über `endNav` auch die Simulation. Die App schaltete zurück auf das echte GPS (steht am Start), die Rückfahrt wurde von dort aus berechnet: 10 m.
+- Jetzt bleibt die Simulation am simulierten Ziel stehen; „Rückfahrt zum Start“ rechnet von dort, „Los“/„Simulieren“ startet die Fahrt wieder. Test `t_sim_rueckfahrt.cjs`. Nur Testversion, in der Simulation auf dem iPhone prüfen.
+## 24.12.2026 · Bremslichter und Scheinwerfer am Positionssymbol (Funktions-Agent, Marco: „wenn die Geschwindigkeit verringert wird, Bremslichter … nachts Scheinwerfer“)
+- Bremslichter (zwei rote Leuchten hinten) gehen an bei Verlangsamen über 1,2 m/s² (1,5 s Nachleuchten) und nach dem Anhalten für 20 s (Ampel); Scheinwerfer-Lichtkegel nach vorn, sobald die App nachts ist (Tag/Nacht wie die Karte). Bei ungenauem GPS (Kreis mit Punkt) beides aus.
+- Test `t_bremslicht.cjs`, Bild design/fahrzeug-2412/licht_bremse.png. Nur Testversion, im Auto ungetestet.
+## 24.12.2026 · Mehr Autotypen und schrullige Symbole (Funktions-Agent, Marco: „unterschiedliche Autos wie SUV, Kombi … Blumen oder Zombie-Rettungswagen“)
+- Positionssymbole jetzt 14: Pfeil, Kleinwagen, Limousine, Kombi, SUV, Pickup, Rennwagen, Bus, Lastwagen, Motorrad, Fahrrad sowie Blumenauto, Zombie-Rettung, Marienkäfer. Alle im Comic-Stil, eigene Standardfarbe, Farbwahl wirkt auf die Karosserie.
+- Alte Auswahl „Auto“ heißt jetzt Kleinwagen (gleiche Kennung), „Sportwagen“ → „Rennwagen“. Bild: design/fahrzeug-2412/vergleich_comic_v3.png. Nur Testversion.
+## 24.12.2026 · Simulation: Rotphase passt zur Anzeige (Bereich Ampelprognose, Marco: Leiste „Rot · 36 s“, unten „Rot · noch 1–60 s“)
+- Ursache: Die Simulation würfelte die Rotdauer (12–40 s) unabhängig von der Spanne, die die App unten zeigt (waitSpan, Rückfall 5–60 s).
+- Neu: `simRotDauer()` zieht die Dauer aus der angezeigten Spanne der Ziel-Ampel (sonst 12–40 s). Die Leiste heißt jetzt „Sim · Rot x s“, damit erkennbar ist, dass die Zeit simuliert ist. Position der Leiste und Spuranzeige unverändert.
+- Breite Spannen (1–60 s): Entscheidung 18.12. (A+D) bleibt, Spanne trifft 8 von 9; kein Beleg für eine Änderung. Die Anzeige beim frühen Erscheinen deckt PR #145 (nur im Halt immer sichtbar).
+- Im Auto/Simulation prüfen: Leiste und Feld unten nennen ähnliche Zeiten.
+
+## 24.12.2026 · Radstreifen aus der Spuranzeige im Automodus (Bereichs-Agent Navigation, Marco: Luftbild Prager Str./Russenstr. + Regel vom 06.12.)
+- Luftbild (Marco, Apple Karten): stadtauswärts zwei Autospuren (links geradeaus, rechts geradeaus + rechts) und ganz rechts ein Radstreifen mit vorgezogener Haltlinie. Das passt zur Anzeige „geradeaus | geradeaus + rechts | geradeaus“: die dritte „Spur“ war der Radstreifen. Dass der Radstreifen in OSM als Spur mitgezählt ist, ist nicht belegt (Daten aus der Sitzung nicht lesbar), aber die einzige Erklärung, die zu Bild und Anzeige passt.
+- Regel (allgemein, nur bei ausdrücklichen OSM-Tags je Spur): Spuren mit `vehicle`/`motor_vehicle`/`access:lanes` = no, oder `bicycle`/`bus`/`psv:lanes` = designated ohne Freigabe für Autos, zählen nicht als Autospur und fallen im Automodus aus der Spuranzeige und der Empfehlung. Voraussetzung: Spurzahl in OSM = Spurzahl des Routers, Tags der Straße vor der Kreuzung (≤ 80 m). Radmodus unverändert. Ohne solche Tags ändert sich nichts. Test `t_radspur.cjs`.
+- Offen: Ob diese Stelle in OSM wirklich so getaggt ist (z. B. nur `bicycle:lanes`), zeigt der nächste Simulationslauf im Fahrtprotokoll (Ereignis `spuren`, Feld „x“ = ausgeblendet). Fehlen die Tags, bleibt die dritte Spur; dann wäre die OSM-Angabe unvollständig, und Marco entscheidet, ob sie ergänzt werden soll (nicht vor seiner Zustimmung).
+
+## 24.12.2026 · Spuranzeige Prager Str./Russenstr. und Simulationsleiste (Bereichs-Agent Navigation, Marco: „mittlere Spur zeigt geradeaus und rechts“)
+- Befund: Die App zeigt, was der Router liefert (3 Spuren: geradeaus | geradeaus+rechts | geradeaus, rechte zwei als Weiterfahrt-Spuren empfohlen wegen „danach 2 Spuren“). Ob das so in OpenStreetMap steht oder die dritte Spur eine Bus-/Radspur ist, ist NICHT belegt: Die Daten waren aus meiner Sitzung nicht lesbar (Overpass gesperrt, der Prüflauf in GitHub Actions wurde von der Sicherheitsprüfung blockiert). Darum bewusst keine Regel in die Spurlogik eingebaut.
+- Neu: Das Fahrtprotokoll schreibt jetzt zu jeder Spuranzeige die Router-Rohdaten (Ereignis `spuren`: Spuren mit Hinweisen, * = nutzbar, empfohlene Spuren, Straße). Damit ist der nächste Durchlauf der Simulation an dieser Stelle eine Datenprüfung.
+- Simulationsleiste: wird nicht mehr vom Tachofeld verdeckt (rückt nach oben, sonst vor das Tachofeld). Test `t_simleiste.cjs`.
+
+## 24.12.2026 · [AMP] Ampelfeld erscheint nicht mehr zu früh (Marco 16:55, Simulation Breslauer Str.)
+- Vorher: Mit Route erschien jede Ampel der Route bis 500 m voraus, auch hinter einem noch ausstehenden Abbiegen und auch nur als Spanne („ca. Grün in 56–96 s · schaltet unregelmäßig“).
+- Neu (nur Anzeige, `ampelSichtbar` in renderCore): Ohne Tempo-Empfehlung (Spanne, gelernt, unbekannt) erst ab max(150 m, 15 s Fahrt): 30 km/h → 150 m, 50 km/h → 208 m. Mit verlässlicher Stadt-Prognose und Tempo-Empfehlung wie bisher bis 500 m. Liegt noch ein Abbiegen davor, erscheint die Ampel erst nach dem Abbiegen, außer sie folgt ≤ 100 m danach; mit Empfehlung dann ab max(200 m, 20 s): 30 km/h → 200 m, 50 km/h → 278 m. Währenddessen steht „Gute Fahrt · Die nächste Ampel erscheint rechtzeitig“.
+- Annäherung, Lernen und Fahrtprotokoll laufen unverändert (die Anzeige ist nur ausgeblendet; bei Halt oder < 80 m immer sichtbar). Ohne Navigation unverändert.
+- Test `t_ampel_sicht.cjs`; 37 Tests und 24 Browser-Tests grün.
+- Im Auto prüfen: Fahrt mit Route, Ampel hinter einem Abbiegen erscheint erst danach; auf freier Strecke Spannen-Ampeln erst ab ~150–200 m.
+
+## 24.12.2026 · Natürliche Stimme „Ramona“ (Piper) auf dem Gerät (Bereichs-Agent Navigation, Marco: „Starte Weg 2“, Hörprobe → Ramona)
+- Einstellungen › Stimme: „Natürliche Stimme laden (92 MB)“ → lädt einmal (am besten WLAN), danach an/aus. Sie läuft ohne Netz, kostenlos, ohne Server und Konto. Bis sie bereit ist oder bei einem Fehler spricht weiter die Systemstimme. „Probe“, Tempo und alle Ansagen nutzen sie.
+- Technik: Web Worker `stimme/worker.js` (Piper-Phonemisierer mit eSpeak NG + ONNX Runtime Web, WebAssembly). Dateien (Modell 61 MB, Phonemisierer 18 MB, ONNX-Wasm 10 MB) liegen im Zweig `agent/stimme-daten` (gebaut mit `tools/stimme_bauen.py`) und im Zwischenspeicher `gw-stimme-v2`. Gesprochene Sätze werden gemerkt, das „Jetzt …“ der nächsten Abbiegung wird bei der Vorankündigung vorbereitet (Erzeugen dauert ~1 s).
+- Geprüft: echter Chromium-Worker erzeugt Sprache aus dem Modell (3,6 s Audio in ~1 s), App-Ablauf mit Attrappen-Worker (`tests/browser/t_piper.js`). Nicht geprüft: Klang und Geschwindigkeit auf dem iPhone, Stummschalter (Ton läuft über Web Audio, `audioSession=playback`), Speicherverbrauch.
+- OFFEN VOR LIVE (Marco): Lizenz. eSpeak NG ist GPL-3 (steckt im Phonemisierer, getrennt als Wasm im Worker geladen); Stimme „Ramona“ stammt aus dem M-AILABS-Datensatz (Lizenz siehe Quelle). Quellenvermerk steht in „Quellen und Lizenzen“, LIZENZ.txt im Datenzweig. Vor der Übernahme nach main bitte rechtlich einordnen (zusammen mit Impressum/Datenschutz).
+- Im Auto/iPhone prüfen: Laden im WLAN, dann Probe, Fahrt mit Ansagen, Flugmodus, Stummschalter, Hörbarkeit.
+
+## 24.12.2026 · Positionssymbole im Comic-Stil mit Farben (Funktions-Agent, Marco: „folgen nicht dem Comic Style und alle sind gelb“)
+- Neu gezeichnet: dicke dunkle Kontur, flache Farben, weiße Glanzkante, weißer Aufkleber-Rand (auch am Tag). Jedes Fahrzeug hat eine eigene Standardfarbe: Pfeil gelb, Auto rot, Sportwagen blau, Bus grün, Lastwagen orange, Motorrad violett, Fahrrad türkis.
+- Einstellungen › Verkehr: Farbwahl (Regenbogen = je Fahrzeug eigene Farbe, sonst Gelb/Rot/Blau/Grün/Orange/Violett/Pink), `set.carCol`.
+- Vergleich mit Kartensymbolen: design/fahrzeug-2412/vergleich_comic.png. Nur Testversion.
+## 24.12.2026 · Stummschalter-Hinweis bei der Stimmen-Probe auffälliger (Bereichs-Agent Debugging/Optimierung)
+- Prüfung: Der Hinweis aus PR #137 war in der ausgelieferten Testversion (Test 48) enthalten, stand aber nur als letzter Satz im langen Grautext unter der Stimmenauswahl. Jetzt eigene fette Zeile direkt unter „Probe“. Marcos Bild (IMG_8556) zeigte: auch die erste Fassung wäre unsichtbar geblieben, denn Absätze der Klasse `sx` sind in den Einstellungen bis zum Tippen auf das „i“ ausgeblendet (`.sr .sx{display:none}`); der Hinweis steht deshalb ohne diese Klasse. Test `t_stumm_hinweis.cjs` prüft das, gemessen: Höhe 59–78 px, display:block.
+- Erkennen kann eine Web-App den Stummschalter nicht (keine Abfrage in Safari). Möglich wäre nur, `navigator.audioSession.type='playback'` zu setzen (Ton ignoriert dann den Stummschalter, unterbricht aber Musik anderer Apps). Nicht gebaut, Ausgabe unverändert, bei Marco nachfragen.
+
+## 24.12.2026 · Blätter ragten oben unter die Safari-Adressleiste (Bereichs-Agent Debugging/Optimierung)
+- Marcos Bild (Legende, Testversion, iPhone-Safari): Reiter oben abgeschnitten, „Schließen“ mit Leerraum darunter. Ursache: `.sheet` war `max-height:88vh`; `vh` ist auf dem iPhone die Höhe ohne eingefahrene Leisten, das Blatt war also höher als der sichtbare Teil und ragte oben unter die Adressleiste (Titel, X und Reiter lagen außerhalb). Betrifft alle Blätter und auch die Live-Version (dort noch `88vh`). Die Einstellungen hatten schon `dvh`.
+- Behoben: `dvh` hinter jedem `vh` (Blatt, Querformat, Routenliste, Navi-Menü). Test `t_blatt_dvh.cjs` (jede vh-Höhe braucht dvh dahinter). Echtes Safari lässt sich hier nicht nachstellen.
+- Im Auto/auf dem iPhone prüfen: Legende öffnen in Safari und als Homebildschirm-App, Titel und Reiter oben sichtbar, in jedem Reiter bis „Schließen“ scrollbar; ebenso Suche, Routenvorschau.
+
+## 24.12.2026 · Eigenes Positionssymbol wählbar (Funktions-Agent, Marco: „Fahricon gelber Pfeil soll änderbar sein … Größenänderung … kleine Fahrzeuge“)
+- Neu in der Testversion (Einstellungen › Verkehr › „Symbol für deine Position“): Pfeil (Standard, wie bisher) oder Comic-Fahrzeug von oben: Auto, Sportwagen, Bus, Lastwagen, Motorrad, Fahrrad; dazu Größe Klein/Mittel/Groß. Auswahl wird gespeichert (`set.carIco`, `set.carSz`).
+- Fahrtrichtung bleibt bei jedem Symbol klar (kleiner Pfeil vor der Front); der Kreis mit Punkt bei ungenauem GPS bleibt unverändert.
+- Test `t_fahrzeug_symbol.cjs`; Vorschau Tag/Nacht in design/fahrzeug-2412/. Nur Testversion.
+- Im Auto/iPhone prüfen: Auswahl bleibt nach Neustart; Größe ändert sich sofort; Front zeigt bei geneigter Karte klar nach vorn.
+## 24.12.2026 · Natürlichere Stimmen: Hörproben zum Vergleichen (Bereichs-Agent Navigation, Marco: „etwas normalere Stimmen“)
+- Befund: Web-Apps bekommen auf dem iPhone nur die fest eingebauten Stimmen; in iOS nachgeladene Premium/Erweitert-Stimmen und Siri-Stimmen gibt Safari nicht an Webseiten weiter (WebKit-Fehler 290497; gleiche Aussage in [Issue #18](https://github.com/Petit-a-petit-francais/Petit-a-petit-francais.github.io/issues/18), [Issue #150](https://github.com/mbenfowler/bird-alert/issues/150)). Die App wählt schon die beste vorhandene Stimme.
+- Neu in der Testversion (Einstellungen › Stimme): „Alle Stimmen anhören“ spielt jede deutsche Stimme mit Namen und demselben Satz nacheinander vor, „Diese nehmen“ übernimmt die gerade laufende; dazu Tempo (Langsamer/Normal/Schneller). Test `tests/browser/t_stimmen.js`.
+- Wege zu wirklich natürlicheren Stimmen (Entscheidung Marco, braucht Dienst/Kosten): Sprachdienst im Netz (z. B. Azure/Google Neural über Supabase-Funktion, Cache je Satz), Neuronale Stimme im Browser (Piper, ~60 MB, offline, hier nicht testbar), vorab erzeugte Sätze (nur feste Teile, Straßennamen bleiben Systemstimme), native App (Capacitor) mit allen iOS-Stimmen.
+- Im Auto/iPhone prüfen: „Alle Stimmen anhören“, welche Stimmen erscheinen?
+## 24.12.2026 · Fix: P+R- und Tankstellen-Symbole beim Herauszoomen zu groß (Marco, Bild)
+- Ursache: Die Symbole waren feste Bildschirm-Elemente (HTML-Marker, 40 px) ohne Zoom-Anpassung und lagen über allen Kartenebenen.
+- Jetzt echte Kartenebenen wie Ampeln und Blitzer: Größe wächst mit dem Zoom (Tankstelle ab Zoom 12, P+R ab Zoom 8), liegen unter Baustellen, Ampeln, Favoriten, Blitzern (Ampeln und Zahlen werden nie verdeckt), Tankstellen blenden sich bei Gedränge selbst aus, markenlose zuletzt. Bilder entstehen im Comic-Stil mit Nachtrand wie die anderen. P+R-Zahl und Markenschild sind ins Bild eingebaut und können nichts mehr überdecken.
+- Test `t_pr_tank.cjs` erweitert; im Browser mit Kartenstil-Attrappe geprüft (Zoom 10 und 15, Bilder design/pr-tank-2412/karte_zoom*.png). Nur Testversion.
+- Auf dem iPhone prüfen: Herauszoomen (gekippt): Größe der Symbole etwa wie Ampeln/Baustellen?
+
+## 24.12.2026 · Fehler: P+R- und Tankstellen-Symbole blieben beim Verschieben der Karte stehen (Marco)
+- Ursache: Mein Comic-Stil setzte `position:relative` auf die Symbole und überschrieb damit die Kartenposition (MapLibre braucht `position:absolute`). Behoben, Test `t_pr_tank.cjs` prüft das jetzt. Im Browser geprüft: Symbole liegen absolut mit je eigener Kartenposition.
+- Im Auto/iPhone prüfen: Karte verschieben und zoomen, die Symbole wandern mit.
+
+## 24.12.2026 · F9/F10 Comic-Symbole für P+R und Tankstellen (Wunsch Marco)
+- P+R: blaues „P+R“-Schild mit dicker dunkler Kontur wie die übrigen Kartensymbole, darunter ein Zahlen-Schild in Ampelfarbe (grün/gelb/rot, grau „?“ bei veralteten Daten, wie vorher).
+- Tankstelle: Comic-Zapfsäule statt ⛽, daran ein kleines selbst gestaltetes Markenschild (Farbe + Kürzel, keine Original-Logos): Aral A, Shell S, Esso E, TotalEnergies T, Jet J, HEM, Star ★, Orlen OR, OMV, bft, Avia AV u. a.; Marke aus OSM-Feldern brand/operator/name. Ohne bekannte Marke nur die Zapfsäule.
+- Nachts weißer Rand wie bei den anderen Symbolen. Test `t_pr_tank.cjs` um Marken erweitert. Bilder: design/pr-tank-2412/comic_tag.png, comic_nacht.png. Nur Testversion.
+
+## 24.12.2026 · F9 Park+Ride-Plätze + F10 Tankstellen (Wunsch Marco: „Freie Plätze klingt gut sowie Tankstellenanzeige“)
+- F9: Auf der Karte erscheinen die 7 Leipziger Park+Ride-Anlagen als Pille „P+R 207“ (grün ab 20 % frei, gelb ab 5 %, rot darunter oder 0, grau „?“ ohne aktuelle Daten). Tipp öffnet Details (freie von gesamt, Stand, Adresse, Kosten, E-Laden) mit „Navigieren“. Quelle: Stadt Leipzig Open Data (WFS/GeoJSON, ODbL, alle 5 Min), direkt aus dem Browser; die Antwort erlaubt CORS für dms314.github.io (in dieser Umgebung geprüft, Format an echter Antwort vom 24.12. 13:30 gebaut, liegt als Testdatei bei). Daten gelten nur bis 60 Min Alter: am 24.12. meldeten 2 Anlagen (Knauthain, Völkerschlachtdenkmal) seit 09.03.2026 nichts, Krakauer Straße seit 05:14 → grau. Fehlt die Verbindung, steht „Park+Ride: keine Daten erreichbar“ und in den Einstellungen der Zustand. Schalter „Park+Ride: freie Plätze“ (Standard an).
+- F10: Tankstellen (OSM amenity=fuel) als ⛽ ab Kartenzoom 12, per Overpass je 0,1°-Feld einmal, höchstens ein Abruf alle 15 s. Tipp = Name, Adresse, Öffnungszeiten, „Navigieren“. Keine Preise. Schalter „Tankstellen auf der Karte“ (Standard an). Ladesäulen nicht gebaut (nicht genannt).
+- Test `t_pr_tank.cjs` (mit echter Antwort in `tests/daten/`); Browser-Probelauf: 7 Pillen, keine Fehler. Bild: design/pr-tank-2412/symbole.png.
+- Im Auto/auf dem iPhone prüfen: Erscheinen die P+R-Pillen auf der Karte mit Zahlen? Wenn nicht: Einstellungen > „Park+Ride: freie Plätze“ zeigt den Grund. Tankstellen: Karte auf Leipzig zoomen, kommen ⛽ nach ein paar Sekunden?
+## 24.12.2026 · [AMP] A19 Freie Rechtsabbiegespur Prager → Naunhofer ohne Ampel
+- Marco: Auf der Spur gibt es nur eine Fußgängerampel und einen Zebrastreifen. Neu: Liste `FREIE_SPUR` (Ampel 2756398146, Anfahrt 325° ±45°, Route biegt rechts ab). Dort wird die Ampel nicht angezeigt (findTarget überspringt sie) und deshalb auch nichts gelernt. Geradeaus auf der Prager, Linksabbiegen, andere Zufahrten und andere Ampeln bleiben unberührt. Keine allgemeine Regel: die Daten tragen sie nicht, die Liste wächst mit Marcos Hinweisen.
+- Test `t_freie_spur.cjs`; 32 Tests und 22 Browser-Tests grün.
+- Im Auto prüfen: Prager Richtung Nordwest, rechts in die Naunhofer: kein Ampelfeld an der Spur. Geradeaus: Ampel wie bisher.
+
+## 24.12.2026 · F7 Zwischenstopp (Bereichs-Agent Navigation, Marco: „Zwischenstopp macht Sinn“)
+- Vor dem Start: in der Routenvorschau „+ Zwischenstopp“ → Ort suchen → Vorschau zeigt „Stopp: … · danach weiter zu …“; „Zwischenstopp entfernen“ nimmt ihn wieder heraus. Unterwegs: im Navi-Menü „+ Stopp“ / „Stopp entfernen“.
+- Ein Stopp ist eine Etappe (`NAV.dest` = Stopp, `NAV.final` = Ziel). Bei Ankunft am Stopp („Zwischenstopp erreicht. Weiter zum Ziel“) rechnet die App automatisch zum Ziel (mit Parkplatz-Zuordnung). Neuberechnung nach Abweichen, Stau-/Sperr-Umfahrung und Fortsetzen nach App-Neustart behalten den Stopp. Ohne Netz bleibt die alte Route, Wiederholung frühestens nach 8 s.
+- „Ankunft senden“ nennt das Ziel; Zeit = Ankunft am Stopp + 5 Min Pause (Annahme) + geschätzte zweite Etappe (ohne Verkehr). Oben im Navi zeigt die Ankunft den Stopp („Stopp · …“).
+- Grenzen: nur ein Stopp; Stopp wird in der Suche gewählt (nicht per Kartenpunkt); Etappe 2 wird erst am Stopp mit aktuellem Verkehr gerechnet.
+- Test `t_zwischenstopp.cjs`. Version unverändert.
+- Im Auto prüfen: Stopp in der Vorschau setzen, losfahren, am Stopp ankommen (Ansage + Weiterfahrt), „Ankunft senden“, Flugmodus beim Wechsel zur zweiten Etappe.
+## 24.12.2026 · F8 „Wenig sprechen“ (Marco: „sollte eigentlich schon drin sein“)
+- Befund: Gab es schon. Live und Testversion haben im Seitenmenü während der Navigation die Wahl Lautlos / Wichtige / Alle (`set.vol`). Wichtig war: Jetzt abbiegen, Blitzer, Wetter, Verkehrswarnung, Test. Es fehlte in den Einstellungen und „Neue Route“ war nicht wichtig.
+- Neu: Einstellung „Umfang der Ansagen“ (Alle / Wenig sprechen), mit Erklärung; „Neue Route“ zählt jetzt als wichtig. Vorankündigung 150 m, Spurhinweise, Start/Ziel entfallen weiter.
+- Test `t_wenig_sprechen.cjs`. Nur Testversion.
+
+## 24.12.2026 · F6b Tempo-Warnton einstellbar in 5er-Schritten (Marco)
+- Marco: „Tempo Warnton sollte einstellbar sein mit 5er Schritten, 55 km/h, 60 km/h“. Gelesen als Schwelle über dem Limit: Aus, +5, +10, +15, +20 (bei Tempo 50: ab 55, 60, 65, 70). Die Einstellung zeigt das Beispiel für Tempo 50. Der alte Schalter „An“ zählt als +5.
+- Test `t_tempo_warnton.cjs` erweitert. Nur Testversion.
+
+## 24.12.2026 · F6 Tempo-Warnton (optional, Agent Neue Funktionen)
+- Nach Marcos Auftrag „weitere Funktionsvorschläge“: Liste in AUFTRAEGE.md (F7–F12); oberste Empfehlung ohne Marcos Zutun: Tempo-Warnton.
+- Neu: Schalter „Warnton bei zu schnell“ (Standard aus). Dreifach-Ton + „Tempolimit 30“, wenn 4 s lang mehr als 5 km/h über einem eingetragenen Limit; danach 45 s Pause oder anderes Limit. Nicht bei vermutetem Limit, nicht in der Simulation. Ereignis `tempoWarnung` im Fahrtprotokoll.
+- Test `t_tempo_warnton.cjs`. Nur Testversion.
+- Im Auto prüfen: Kommt der Ton nur bei echtem Zu-schnell, nicht an Limitwechseln (Limit-Wechsel kann kurz verzögert sein)?
+
+## 24.12.2026 · [AMP] Bahn-/Bus-Rückfrage: dritte Antwort „Kam später“ (Marco 11:52)
+- Fahrt 24.12. 11:13, Linie 74: Plan 12:22, Echtzeit +136 s. Bei 647 s fragte die App „gekommen?“ (Planzeit −14 s), du hast nicht geantwortet (Fenster lief ab, bahnAntwort leer). Bei 701 s stand dieselbe Linie 74 mit +21 s an der nächsten Ampel (Schönbachstr.): Der Bus kam also später als angezeigt. Zwei Antworten reichten nicht.
+- Neu: Knöpfe „Kam“ · „Kam später“ (gelb) · „Kam nicht“. „Kam später“ sperrt die Fahrt nicht (anders als „Kam nicht“), steht als `bahnAntwort … spaeter` im Fahrtprotokoll und geht als antwort=spaeter an den Server, getrennt von „nicht“ zu zählen. Drei Knöpfe ohne Symbole, kleinere Schrift, auf dem iPhone SE (320 px) eine Zeile, 46 px hoch, 56–107 px breit.
+- Tests: `t_bahn_rueck.cjs` (+4), `tests/browser/t_bahnfrage3.js`. SQL für den Server: `supabase/bahn_rueck_spaeter.sql` (Marco führt es VOR dem Übernehmen im SQL-Editor aus, sonst lehnt der Server „spaeter“ ab, die App ignoriert den Fehler).
+- Trefferquote B6: kam / später / nicht getrennt zählen.
+
+## 24.12.2026 · [AMP] Zebrastreifen-Halt wurde in Leipzig nie erkannt (Prager/Naunhofer, Fahrt 11:13)
+- Befund: Marco hielt dort 50 s an der Rechtsabbiegespur mit Zebrastreifen. Die App wertete das als Rechtsabbieger-Halt der Ampel (Ergebnis „grünpfeil“), nicht als „Zebra“. Gleiche Ecke wie am 05.12. (PR #46, E: Halte ≤ 30 m am Zebrastreifen nicht lernen; Marco bestätigte am 06.12., dass der Zebrastreifen in OSM steht).
+- Ursache: Die Zebrastreifen (CROSS) wurden nur für Routen außerhalb der Leipzig-Datei geladen, in Leipzig also nie. Regel E lief hier nie.
+- Fix: `loadRouteCrossings` lädt die Zebrastreifen (highway=crossing, nicht Ampelübergänge) im Umkreis von 30 m der Route immer. Test `tests/browser/t_zebra.js`; 28 Tests und 21 Browser-Tests grün.
+- Offen: Die Rechtsabbieger-Ampel 2756398146 wird dort weiter angezeigt (Stadt führt eine Rechtsabbieger-Gruppe 1557003 mit Haltelinie); ob die freie Abbiegespur signalgesteuert ist, steht nicht fest. Nicht geändert.
+- Im Auto prüfen: Halt am Zebrastreifen an Prager/Naunhofer: im Fahrtprotokoll erscheint „zebra“ statt „grünpfeil“, nichts wird gelernt.
+
+## 24.12.2026 · F5 „Gleich Grün · Motor an“ (Wunsch Marco, Agent Neue Funktionen)
+- Marco: Start-Stopp schaltet den Motor im Stand selbst aus → keine „Motor aus“-Empfehlung, nur der Hinweis vor Grün. Kein Mindestwert nötig.
+- Blaue Pille „Gleich Grün · Motor an“ (plus kurzer Ton) erscheint nur, wenn: du an der Haltelinie wartest (mind. 5 s Stand), die Ampel Rot ist, die Restzeit aus der Stadt-Prognose als Sekunden gezeigt wird (nicht Tendenz/gelernt/Spanne) und noch höchstens 5 s fehlen. Bei breiter Zeitspanne (unregelmäßige Ampel) nie, damit kein sicheres Grün vorgetäuscht wird. Verschwindet beim Losfahren. Schalter in den Einstellungen („Gleich Grün“ im Stand, Standard aus, Marco: optional). Fahrtprotokoll: Ereignis `motor`.
+- Test `t_gleich_gruen.cjs`. Nur Testversion, Ampelanzeige selbst unverändert (nur eine Zeile merkt sich die Restzeit).
+- Im Auto prüfen: Kommt der Hinweis ca. 5 s vor Grün an Ampeln mit Stadt-Sekunden? Stadt-Grünbeginn kann bis ~13 s nach echtem Grün liegen (1328005), dort kommt er dann zu früh.
+
+## 24.12.2026 · [AMP] Routenstart: keine Ampel-, Bahn-, Bushinweise vor dem Losfahren (Marco 10:59)
+- Neu `navGo`: Nach „Route starten“ ist die Annäherung (und damit Ampelfeld, Bahn- und Bushinweis, Lernen) aus, bis zwei Fixe nacheinander echte Fahrt (≥ 2,8 m/s, kein GPS-Sprung) melden. Danach bleibt alles an, auch bei Halt an der Ampel oder im Stau. Fortgesetzte Navigation, Simulation und Start während der Fahrt: sofort an.
+- Test `t_routenstart.cjs`; alle 26 Tests und 20 Browser-Tests grün.
+- Im Auto prüfen: Route im Stand starten, nichts Ampel-/Bahnartiges bis zum Anfahren; dann normal.
+
+## 24.12.2026 · C1b Nachtrag 2: Annäherungsanzeige beginnt später [DES]
+- Fahrt 24.12. 10:46 (Test 27): Füllung begann immer 500 m vor der Abbiegung bzw. gleich nach der letzten. Marco: viel zu früh.
+- Jetzt rund 10 s vorher: 80 m (bis 29 km/h), 111 m bei 40, 139 m bei 50, 278 m bei 100, höchstens 400 m. Beginn bleibt je Abbiegung stehen, damit beim Bremsen nichts zurückspringt.
+- Im Auto prüfen: Beginn passend, vor allem in Tempo 30 und auf der Bundesstraße?
+## 24.12.2026 · [AMP] Bahnhinweis beim Routenstart (Fahrt 24.12. 10:46, Test 27)
+- Befund: 66 s Stand am Start, dann Anfahren auf 23 km/h. Bei 77 s zeigte die App „Linie 15 → Miltitz“ (nur Plan 10:48, keine Echtzeit) an der Ampel 500 m voraus. Ursache: Die Ankunftsschätzung nutzt das geglättete Tempo (noch ~0 nach dem Stand) mit Untergrenze 15 km/h: 119 s statt real ca. 75 s. Damit lag die Bahn scheinbar „kurz nach uns“ und wurde gezeigt, obwohl sie real erst deutlich später gekommen wäre.
+- Fix: Beschleunigt man > 2 m/s über dem geglätteten Tempo, zählt das aktuelle Tempo (ETA_AT). Kriechen und Stop-and-go bleiben bei der Untergrenze. Test in `t_ankunft.cjs` (+2).
+- Auswertung derselben Fahrt: 5 Ampeln, alle ohne Halt; „Meist/Eher Grün“ (82 %, 71 %, 55 %) 3 von 3 durchgefahren; keine Spanne ohne Halt prüfbar; gelernte Sekunden („aus Fahrten gelernt“) kamen nicht vor, die Sekunden bei 2756385252 stammten von der Stadt. Zählstand gesamt: „Eher Grün“ 7 von 12.
+- Im Auto prüfen: Routenstart nach längerem Stand an einer Ampel mit Bahn in der Nähe: kein Bahnhinweis, wenn die Bahn real erst nach uns käme.
+
+## 24.12.2026 · A2 [AMP] Sechs alte Browser-Tests an den heutigen Stand angepasst
+- `t_mehrampeln`: „kurze Sicht schlecht: gesperrt“ war KEIN App-Fehler. Seit Weg D (18.12., Marco: A+D) zeigt eine Gruppe mit 70 % auf 10 s nur die Spanne ±20 s statt gesperrt zu sein. Test erwartet jetzt die Spanne.
+- `t_anzeigeregel`, `t_nachtunbekannt`, `t_rueckfall`, `t_rueckstau`, `t_spanne`: Erwartungen waren überholt durch gewollte Änderungen: Texte „Voraussichtlich Grün/Rot“, „Wechselt bald“ (groß), „nachts oft aus“, „Immer eine Prognose“ (22.12., Chance statt leerer Zeile), Rückfall „Erfahrung aus allen Ampeln“ unter 6 Halten, und gelernte Sekunden bleiben sichtbar (Marco 24.12.).
+- Alle 19 Browser-Tests grün. Keine App-Änderung.
+
+## 24.12.2026 · C1b Nachtrag: Annäherung wieder über die ganze Navi-Karte [DES]
+- Marco: Anzeige soll die ganze Karte füllen. Jetzt gleichmäßige Füllung (24 %, letzte 60 m 38 %) statt Verlauf mit Pfeil, dazu der kräftige Balken unten; Nebentext dunkler (nachts heller).
+- Test `t_design2412b.cjs` rechnet den Kontrast nach (mindestens 4,5:1, Tag und Nacht).
+- Im Auto prüfen: ist die Füllung beim kurzen Hinsehen erkennbar?
+## 24.12.2026 · B1 Startzeit, A2 alte Browser-Tests (Bereichs-Agent Debugging/Optimierung)
+- B1 gemessen (390×844, lokal): Seite lädt in ~0,4 s, JS-Heap 10 MB. Übertragen werden gezippt ca. 170 kB (index.html) + ca. 300 kB (Karte); daten: signals 37, roadworks 13, closures 9 kB gezippt. Also kein Engpass. Kleine Verbesserung: die zwei Hauptschriften werden vorab geladen (spart eine Wartezeit beim ersten Text). `arr.png`, `arr_full.png`, `nav.png` (250 kB) liegen im Repo, werden aber nirgends geladen (nur Altlast, nichts gelöscht).
+- A2: 45 alte Browser-Tests gegen den heutigen Stand gelaufen: 13 grün (jetzt `tests/browser/`, eigener Workflow), 12 mit Fehlschlägen, 20 brechen vor dem Test ab. Einordnung in der Auftragsliste (A2).
+- Im Auto prüfen: nichts Neues; Schrift erscheint beim Start einen Tick früher.
+
+
+## 24.12.2026 · B4 Sprachansagen-Zeitpunkte (Bereichs-Agent Navigation)
+- Neuer Test `t_ansagen.cjs` auf erfundener Strecke (keine echten Orte) bei 10, 30, 50, 90, 130 km/h: je Abbiegung genau eine „Jetzt“-Ansage ≥ 3 s vor der Abbiegung (33 m bei 10–30 km/h, 56 m bei 50, 100 m bei 90, ~125 m bei 130), Vorankündigung höchstens einmal, zwei Abbiegungen 120 m hintereinander bekommen beide „Jetzt“, Ziel ohne „Jetzt“. Kein Fehler gefunden, App-Code unverändert.
+## 24.12.2026 · A14 Gelerntes nie als Sekunden ([AMP], Marco: „Lass die Regel wieder gelten“)
+- Gelernte Phasen ohne Stadt- oder Servertakt zeigten „ca. Grün in x s“. Jetzt nur noch Tendenz („Wechselt bald“, „Voraussichtlich Grün/Rot“) wie in Anzeigeregel A vom 10.12. Legendentext angepasst. Test `t_gelernt_ohne_sek.cjs`.
+- Im Auto prüfen: an Ampeln mit nur eigenem Lernen steht keine Sekundenzahl mehr im Ampelfeld.
+## 24.12.2026 · A14 abgeschlossen: gelernte Sekunden bleiben sichtbar ([AMP], Marco 08:55)
+- Marco: Gelernte Zeiten wie „ca. Grün in x s · aus Fahrten gelernt“ dürfen sichtbar bleiben. Die kurz zuvor gebaute Einschränkung (PR #114) ist zurückgenommen, Anzeige wie vorher. Gilt als Ausnahme von Anzeigeregel A (nur für gelernte Sekunden ohne Stadt-/Servertakt).
+- Messen: in künftigen Fahrtprotokollen zählen, wie oft diese Sekundenwerte stimmen (Abweichung beim Grünbeginn); bisher 3 von 3 (23.12.).
+
+## 24.12.2026 · B4 Wende-Logik abgesichert (Bereichs-Agent Navigation)
+- Neuer Test `t_wende.cjs` für „Wenden als Hinweis auf ein Hindernis“: Hinweis nur bei Gegenrichtung und (neue Route <5 Min oder Ø <12 km/h); nicht im Stand, nicht kurz vor dem Ziel, nur einmal je Route; Sperrstrecke ≈300 m und endet 150 m vor dem Ziel. Alles besteht, App-Code unverändert.
+- Nicht geprüft: Sprachansagen-Zeitpunkte (Abstände je Tempo) an echten Routen; dafür fehlen nachgestellte Routen im Repo (`tools/zeitleiste/route*.json` liegen nur im Projektordner).
+
+## 24.12.2026 · C1b Aussehen: Navi-Karte, Routenkarte, Ampelkarte, Legende, Tippflächen [DES]
+- Je zwei Varianten gebaut, nach Marcos Dauerregel die empfohlene umgesetzt (Bilder: Projektordner `design/varianten-2412/`).
+- Annäherung an die Abbiegung: blauer Balken am unteren Rand statt Fläche hinter dem Text (Alternative: Pfeil-Kachel füllt sich, zu klein).
+- Routenkarte: höchstens ein Etikett, keins bei nur einer Route; größere, kontrastreiche Hinweise (Alternative: farbige Schilder, höher).
+- Ampelkarte: gleiche Signalgruppen zusammengefasst, Schließen-Kreuz oben. Legende: vier Reiter statt drei Bildschirmlängen (Alternative Ampelkarte: Kennzahlen, passt nur bei gleichen Gruppen).
+- Tippflächen in Einstellungen, Karte und Start mindestens 44 px, Knöpfe sehen gleich aus (Alternative: größere Knöpfe, auf SE muss man dann scrollen).
+- Test `t_design2412b.cjs`; Aufnahmen auf SE, 15, Pro Max im nachgestellten Browser.
+- Im Auto prüfen: ist der Balken vor der Abbiegung gut zu sehen?
+## 24.12.2026 · A4 Service Worker / Offline (Bereichs-Agent Debugging/Optimierung)
+- `sw.js` durchgesehen und mit nachgestelltem Speicher getestet (`t_sw.cjs`, 7 Fälle): kein Fehler gefunden, App unverändert.
+- Im Auto/zu Hause prüfen: iPhone in den Flugmodus, App vom Homebildschirm starten (muss ohne Netz laden).
+
+## 24.12.2026 · A5 Ladefehler (Bereichs-Agent Debugging/Optimierung)
+- Alle 21 Abrufe durchgesehen: Zeitgrenzen und Fehleranzeige sind fast überall da. Echte Lücke: `loadWorks` ersetzte beide Teile, auch wenn nur einer ankam. Fiel `closures.json` (Stadtsperrungen) aus, fehlten Sperrungen für Routen, ohne Hinweis. Jetzt bleibt der letzte gute Stand je Datei, Einstellungen sagen „Abruf fehlgeschlagen, letzter Stand“.
+- Ohne Netz sagt die Routensuche „Keine Route gefunden: kein Netz“.
+- Test `t_ladefehler.cjs`. Version unverändert.
+- Im Auto prüfen: Flugmodus, Ziel wählen: Meldung mit „kein Netz“.
+
+
+
+## 24.12.2026 · F2 Ankunft senden + F3 Schnellziele Zuhause/Arbeit (Agent Neue Funktionen)
+- F2: Im Navi-Menü neuer Knopf „Ankunft senden“: Teilen-Menü mit „Ich bin voraussichtlich um 17:42 Uhr bei <Ziel>. (Grünwelle)“. Nur Text, nie Standort oder Route; ohne Teilen-Menü wird kopiert. Uhrzeit wie in der Anzeige (inkl. Stauzuschlag).
+- F3: Gespeicherte Orte, die „Zuhause“ oder „Arbeit“ (auch Büro, Home, zu Hause) heißen, erscheinen als Schnellziele auf der Startseite mit ungefährer Fahrzeit (OSRM, ohne Verkehrslage, ab letzter Position). Tipp startet die Fahrt und zeigt die Routen, sobald GPS da ist. Name ändern per ✎ in der Suche.
+- Tests `t_eta_teilen.cjs`, `t_schnellziele.cjs`. Nur Testversion, Version unverändert, keine Supabase-Änderung.
+- Im Auto prüfen: „Ankunft senden“ in WhatsApp/Nachrichten; Startseite mit umbenanntem Ort: Fahrzeit plausibel, Tipp startet Fahrt + Routenwahl.
+## 24.12.2026 · [AMP] Auswertung Spannenbreite und „Eher Grün“ (A14/A15, ohne Codeänderung)
+- Grundlage: alle Fahrtprotokolle mit `wartezeit`/`chance` (18.12.–24.12., 5 Fahrten). Echte Halte mit Spanne: 9, davon 8 getroffen (Rückfall „Erfahrung aus allen Ampeln“ 5/6, eigene Halte ≥ 6: 3/3). Echte Wartezeiten (13 Halte): Median 25 s, 80 %-Quantil rund 45–58 s. Der Rückfall 5–60 s liegt damit richtig; breiter (5–90/125 s) wird es nur bei Gruppen mit stark schwankenden Halten.
+- „Eher Grün“ (55–75 %): 4 von 9 ohne Halt (44 %), „Meist Grün“ 85–90 %: 13 von 14. Bei n = 9 nicht signifikant (erwartet etwa 6 von 9), also kein belegter Eingriff. Beobachten, ab etwa 20 Fällen neu rechnen.
+- Folgerung: Keine belegte Verbesserung; schmalere Spannen würden die Trefferquote unter die 80 % drücken. A14 bleibt bei Marco (die drei gelernten Sekundenwerte waren richtig, 3/3, widersprechen aber Anzeigeregel A).
+
+## 24.12.2026 · F1 Neue Funktion: „Mein Auto“ (Parkplatz merken)
+- Nach jeder Fahrt über 300 m legt die App die letzte Position als gespeicherten Ort „Mein Auto“ ab (ein Eintrag, wird überschrieben, Straße per Ortssuche ergänzt). Er steht oben in der Suche, wird mit 🚗 markiert und auf der Karte angezeigt; Tippen = Route dorthin, ✕ löscht. Schalter „Parkplatz des Autos merken“ in den Einstellungen (Standard an). Bleibt auf dem Gerät, wird nie geteilt, keine Supabase-Änderung.
+- Test `t_auto_parken.cjs`; Testharness `t_nachtfragen.cjs` um einen Stub erweitert.
+- Im Auto prüfen: Fahrt beenden, aussteigen, Suche öffnen: steht „Mein Auto“ am richtigen Ort? Nach Ankunft am Ziel (Zielflagge) ebenso.
+## 24.12.2026 · B5 Sperrung/Stau-Fehlalarme per Test abgesichert (Bereichs-Agent Navigation)
+- Neuer Test `t_stau_sperrung.cjs` für den Fall Zuckelhäuser Str. (08.12.): Ausweichroute durch dieselbe Sperrung erbt Zeit und Abschnitt; Gegenrichtung, Parallelstraße (40 m) und schon bekannte Sperrung erben nicht; Titel „Stau“/„Sperrung“/„danach Sperrung“.
+- Gegenprobe: ein eingebauter Fehler (Abstandsprüfung entfernt) wird erkannt. App-Code unverändert, im Auto nichts zu prüfen.
+
+## 24.12.2026 · A17 Bahnzeile im Fahrtprotokoll (Bereich Ampelprognose und ÖPNV)
+- Das Ereignis `bahn` trägt jetzt zwei Felder am Ende: `show` (Bahnzeile war sichtbar, 1/0) und `due` („Bahn kommt“ galt, 1/0). Ein Wechsel der Sichtbarkeit schreibt einen neuen Eintrag, damit man sieht, wann die Zeile erschien oder verschwand.
+- Dient der Messung B6 (Trefferquote Bahn/Bus-Hinweis). Anzeige und Prognose unverändert. Test `t_bahn_sichtbar.cjs`.
+- Im Auto nichts zu prüfen; im nächsten Fahrtprotokoll nachsehen.
+## 24.12.2026 · B4 Navigation: Neuberechnung ohne Netz (Bereichs-Agent Navigation)
+- Vorher: Schlug die Neuberechnung nach Abweichen fehl (kein Netz/Zeitüberschreitung), wiederholte die App alle ~12 s mit neuer Sprachansage, die Anzeige blieb bei „Abseits der Route“.
+- Jetzt: Anzeige „Route wird neu berechnet …“, bei Fehlschlag „Keine neue Route gefunden · neuer Versuch“; Wartezeit wächst (12/20/28/36 s…, max. 60 s), Ansage nur einmal; Fehlschläge im Fahrtprotokoll (`reroute`/`fehlgeschlagen`).
+- Test `t_reroute.cjs`. Version unverändert.
+- Im Auto prüfen: Flugmodus an, absichtlich abbiegen: Anzeige und Ansage wie beschrieben, nach Netz zurück kommt die neue Route.
+
+## 24.12.2026 · A6 Alter der Datendateien (Bereich Debugging/Optimierung)
+- Neu: `tools/datenalter.mjs` prüft signals, cameras, parking, roadworks, closures, lsa_status gegen ihr erlaubtes Alter; Workflow „Datenalter“ läuft täglich 7:23 UTC auf `main` und wird rot, wenn ein Job still ausfällt (GitHub mailt das). Alle Dateien sind heute im Rahmen.
+- Test `t_datenalter.cjs`. App selbst unverändert, im Auto nichts zu prüfen.
+- Hinweis: Der Workflow läuft erst, wenn die Datei per Übernahme in `main` liegt.
+
 ## 24.12.2026 · C1a Klare Fehler aus der Bestandsaufnahme (einzeln von Marco freigegeben)
 - Stau-Karte und „Noch da?“: Knöpfe unter dem Text, Karte liegt über dem Menü-Griff.
 - Menü bei Navigation: Griff bleibt immer über dem Ampelfeld, das offene Menü liegt darüber. Auf schmalen iPhones rückt der Wetterknopf dafür nach rechts.
@@ -29,3 +277,69 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Gefunden und behoben: `t_ankunft.cjs` und `t_fahrtprotokoll.cjs` meldeten Fehler nur als Text, nicht als Fehlschlag.
 - Gegenprobe: vier absichtlich eingebaute Fehler wurden alle erkannt.
 - App selbst unverändert, im Auto nichts zu prüfen.
+
+## 24.12.2026 · Navigation: Spuranzeige ohne OSM-Kennzeichnung, Simulationsleiste frei
+- Prager Straße: PR #147 griff nicht (keine Spur-Tags in OSM). Neu `rightStraight`: im Automodus fällt die äußerste reine Geradeaus-Spur weg, wenn links daneben eine Spur mit Rechtspfeil liegt (min. 3 Spuren, Lage der Radspur laut Luftbild). Empfehlung/„Danach n Spuren“ nutzen die verbleibenden Spuren. Radmodus unverändert. Test `t_radspur.cjs`.
+- Simulationsleiste in der Navigation unten links über dem Panel statt oben rechts, damit Fahrzeug und Ampel auf der Karte frei bleiben. Test `t_simleiste.cjs`.
+
+## 24.12.2026 · Navigation: Spurregel auch ohne passende OSM-Daten
+- Marco 24.12. 17:50 (Prager Straße, vier Router-Spuren): die Regel `rightStraight` griff nicht, weil sie nur mit einem OSM-Profil gleicher Spurzahl lief. Jetzt gilt sie immer im Automodus, auch bei abweichender Spurzahl oder fehlendem Profil; OSM-Tags (nc) haben weiter Vorrang. Test `t_radspur.cjs`.
+
+## 24.12.2026 · Navigation: eine Stimmenauswahl
+- Marco: Feld zeigte „Automatisch (Anna)“, obwohl Ramona an war. Jetzt steht Ramona als erster Eintrag im selben Feld (zeigt Laden/Fehler/„laden · 92 MB“); andere Stimme wählen schaltet sie ab, „Diese nehmen“ ebenso. Eigener Ein/Aus-Knopf versteckt (Code bleibt). Test `tests/browser/t_piper.js`.
+
+## 24.12.2026 · Navigation: Ort der TomTom-Sperrung auf der Routenkarte
+- Marco 24.12. abends: zwei der Routen zeigten „Sperrung laut TomTom (+10 Min)“. Der Zuschlag ist pauschal 600 s je Sperrabschnitt. Die Karte nennt jetzt die Straße der Sperrung („bei …“), damit man sie vor Ort prüfen kann. Rechenlogik unverändert.
+
+## 24.12.2026 · Navigation: Routenwahl lässt die Karte frei
+- Marco: In der Routenauswahl verdeckte das Fenster fast die ganze Karte. Ursache: Seit dem Zwischenstopp (F7) hat das Fenster zwei zusätzliche große Knöpfe; es füllte bis zu 70 % der Höhe. Jetzt: Zwischenstopp und Abbrechen in einer Zeile, kleinere Abstände, Routenliste höchstens 30 % der Höhe, Karte wird auf höchstens die obere Hälfte eingepasst und beim Nachladen weiterer Routen erneut. Je Route steht „über <Straße>, <Straße>“. Test `t_routenwahl.cjs`. Am Gerät (Safari mit beiden Leisten, kleines iPhone) ungeprüft.
+
+## 24.12.2026 · Navigation: Routen in der Vorschau wirklich einpassen
+- Marco: Die Karte blieb in der Routenwahl schräg und ohne Route. Ursache (nachgestellt mit echter MapLibre-Karte): Die Folgeansicht setzt einen Kartenrand (padding, bis 50 % der Höhe). Mit ihm plus dem Rand für das Auswahlfenster passte die Route nicht mehr in die Karte, `fitBounds` tat dann stillschweigend nichts. Jetzt wird der Rand vor dem Einpassen zurückgesetzt. Test `tests/browser/t_routenwahl_karte.js`.
+- „0 von 22 Ampeln gelernt“ nach 22 Uhr: Nachtzeiten werden getrennt gelernt (`band` 0 ab 22 Uhr). Der Text sagt jetzt, dass Nachtzeiten noch fehlen und die Tageszeiten bleiben.
+- Sperrung „bei BMW-Allee“: Lage und Richtung nicht belegbar (kein TomTom-Zugriff von hier); Zuordnung unverändert. Ortsangabe in der Routenkarte bleibt als Prüfhilfe.
+- Test `t_nacht0312.js` war abends (Berlin ab 22 Uhr) rot, unabhängig von dieser Änderung: er prüft den Tagbetrieb und läuft jetzt nachts mit auf Mittag verschobener Uhr.
+
+## 24.12.2026 · Navigation: Sperrung BMW-Allee prüfen
+- Geprüft: `closures.json` (52 Einträge) und `roadworks.json` (204) in `main` haben im Raum BMW-Werk/AS Leipzig-Mitte keinen Eintrag (nur A-14-Baustellen Messegelände–Nordost und Ost–Nordost sowie Molitorstraße/Sandgrubenweg weiter südlich bzw. östlich). TomTom (Supabase `flow`) und der Router sind von der Umgebung aus gesperrt, Geometrie von Route 1 nicht prüfbar. Neu: Ereignis `sperrung` im Fahrtprotokoll (Route, Anzahl, Koordinaten und Richtung der gemeldeten Sperrpunkte), damit sich Lage und Richtung am Protokoll prüfen lassen. Zuordnung unverändert.
+
+## 24.12.2026 · Navigation: Protokoll einer Simulation mit TomTom-Sperrung ausgewertet
+- Das Protokoll (Test 64) hatte kein Ereignis „sperrung“ und keine „routes“-Ereignisse: `tripEv` verwirft alles, solange keine Fahrt läuft, also auch die Planung vor „Los“. Jetzt werden Planungsereignisse (routes, routesVerkehr, sperrung, routeZeit, routeSpaet) bis zu 30 Min vorgemerkt und beim Fahrtbeginn mit negativer Zeit nachgetragen.
+- Sprung der Routenposition an einer Autobahnauffahrt (Routenmeter +540 m, „Abseits der Route“): Die globale Suche nahm einen weit voraus liegenden Routenpunkt, obwohl man nur knapp neben der Route war. Jetzt kein Sprung über 250 m voraus, solange die Abweichung unter 80 m bleibt.
+- „Auf mittlerer Spur einordnen“ bei vier Spuren mit „rechts*“ auf den beiden rechten: nicht eindeutig falsch (Spur 3 von 4 ist erlaubt), nur unglücklich formuliert; unverändert.
+
+## 24.12.2026 · Navigation: Sperrungen zählen nur mit Stadtdaten
+- Marco: Sperrungen sollen aus der Baustellendatenbank der Stadt kommen, nicht von TomTom. Jetzt zählt eine TomTom-Sperrung (road_closure) für Fahrzeit, Reihenfolge und Umfahrung nur, wenn in `closures.json`/`roadworks.json` (Stadt Leipzig, Autobahn GmbH; nicht OSM) eine Voll- oder einseitige Sperrung höchstens 80 m vom TomTom-Sperrpunkt liegt (Linie, Fläche oder Mittelpunkt). Sonst: kein 10-Min-Zuschlag, keine Umfahrung, nur der Hinweis „TomTom meldet Sperrung bei …, von der Stadt nicht bestätigt“. Fehlt die Baustellendatei ganz, gilt weiter TomTom. Verkehrsfluss und Stau bleiben bei TomTom. Nutzermeldungen und Stadtsperrungen auf der Route (`m.block`) unverändert.
+- Zuckelhäuser Str. 5: Stadt meldet dort nur eine Richtung (einseitig, mit Linie und Fläche), TomTom markiert die Strecke; liegt am selben Stück, deshalb weiter bestätigt. Test `t_stau_sperrung.cjs` (erfundene Koordinaten).
+- Aktualität: Stadtdatei alle 2 Stunden neu gebaut (Workflow closures, Cron `41 */2 * * *`), die App lädt sie höchstens alle 30 Min. Fahrtprotokoll-Ereignis `sperrung` enthält jetzt auch „unbestätigt“ mit Zahl und Straße.
+- Test `t_rueckstau.js` lief abends (Berlin ab 19 Uhr) rot; wie `t_nacht0312` jetzt mit auf Mittag verschobener Uhr.
+
+## 25.12.2026 · Navigation: Aussprache von Abkürzungen und Straßennamen
+- Marco: „BMW“ wurde als kurzes B gesprochen. Neu `speakText()` vor der Sprachausgabe (Systemstimme und Piper, auch beim Vorerzeugen): Abkürzungen aus Großbuchstaben (2–6) werden buchstabiert (BMW → „Be Em We“), „Str.“ → „Straße“, „Pl.“ → „Platz“, Straßenkennungen mit Buchstabennamen („B 2“ → „Be 2“, „S 38“ → „Es 38“, „A 14“ unverändert). Ausnahmen als Wort: NATO, UNO, TÜV u. a. Der angezeigte Text bleibt gleich. Test `t_aussprache.cjs`. Das Ergebnis ist nicht gehört, nur die Textumschreibung getestet.
+
+## 25.12.2026 · Navigation: Baustellen nur im gültigen Zeitraum
+- Marco: Eine Autobahn-Baustelle, die erst am 04.01. gilt, wurde jetzt berücksichtigt und gezeigt. Ursache: Die Autobahn-Kurzbaustellen haben `start: null`, der Zeitraum steht nur im Text. `incidents()`, Karte und Sperrwarnung nahmen jeden Eintrag. Neu `workOn()`: Zeitraum aus start/end oder Beschreibung („04.01.27 von 11:00 bis 15:00 Uhr“, „27.12.26 22:00 bis zum 28.12.26 05:00 Uhr“, „Beginn:/Ende:“, Berliner Zeit); nur gültige Einträge kommen in `WORKS` (bei jedem Laden und Planen neu gefiltert). Ohne lesbaren Zeitraum gilt der Eintrag wie bisher. Heute ausgeblendet: 7 von 204 Einträgen aus `roadworks.json` (Autobahn-Kurzbaustellen); `closures.json` (Stadt, Vollsperrungen und einseitig) hat dieselbe Prüfung über das Feld `end`, heute keine abgelaufenen. Die Dateien selbst bleiben unverändert, die Live-Version ist nicht betroffen. Test `t_baustellenzeit.cjs`.
+
+## 25.12.2026 · Navigation: Stelle der TomTom-Sperrung auf der Karte zeigen
+- Marco: „Wo soll die Sperrung genau sein?“ Der Hinweis „TomTom meldet Sperrung bei …“ (und „Sperrung laut TomTom …“) ist antippbar („Stelle zeigen“): Karte zoomt auf den Sperrpunkt (Zoom 17, von oben, über dem Auswahlfenster), rote Marke; ein Hinweis nennt die Straße, die Fahrtrichtung, die nächste Abbiegung auf der Route und ob die Stadt die Sperrung bestätigt. Die Marke verschwindet beim Schließen/Wechseln. Zuschlag unverändert (nur bestätigte Sperrungen). Test `tests/browser/t_routenwahl_karte.js` (echte Karte) und `t_routenwahl.cjs`.
+
+## 25.12.2026 · Navigation: Gesperrte Abschnitte bleiben in Navigation und Simulation sichtbar
+- Marco sah in der Simulation keinen Verkehrsfluss. Das ist so gewollt (seit 28.11.): Die allgemeine Ebene war in Navigation und Simulation unsichtbar (Deckkraft 0), nur die Route selbst wird eingefärbt. Neu: In Navigation/Simulation zeigt die Ebene nur noch die von TomTom gesperrten Abschnitte (dunkelgrau, Filter `road_closure`); der übrige Verkehr abseits der Route bleibt aus. Zur Routenfärbung in der Simulation: Code unverändert (Abfrage alle 4 s auf die geladenen Kacheln, bis 6 km voraus); mit echten TomTom-Daten von hier nicht prüfbar. Test `t_routenwahl.cjs`.
+
+## 25.12.2026 · Navigation: Umkehrsuche verwirft weit entfernte Treffer
+- Marco: Das Ortsfenster zeigte für einen angetippten Punkt eine Adresse in einer anderen Stadt, 18 km entfernt. Die Photon-Umkehrsuche kann einen Treffer weit vom Punkt liefern; die App übernahm ihn. Jetzt wird ein Treffer, der mehr als 400 m vom angetippten Punkt liegt, verworfen („Ort auf der Karte“ ohne Adresse) und als Ereignis `revGeoFern` im Fahrtprotokoll vermerkt (Punkt, Abstand, Name). Ursache der Abweichung ist damit nicht belegt (Umkehrsuche von hier nicht abrufbar). Test `t_revgeo.cjs`.
+
+## 25.12.2026 · Navigation · Messung TomTom-Verkehr gegen echte Fahrt (nur Testversion)
+- Anlass: Marco hält die TomTom-Verkehrsdichte für unzuverlässig (Stellen mit gemeldetem Stau, die man normal durchfährt). Erst messen, nichts an Routenwahl oder Anzeige ändern, keinen anderen Anbieter einbauen.
+- Neu im Fahrtprotokoll: `seg` je 100 m Route [Abschnitt, TomTom „Klasse+Stufe 0–9“ (x = keine Daten, Klasse 4 = gesperrt), Sekunden in Fahrt, Sekunden im Stand] und `segHalt` [Routenmeter, Sekunden] für Halte ab 4 s. Ampel-Halt und Rückstau lassen sich über die vorhandenen Ampel-Ereignisse (Zeit) trennen.
+- `flowRoute` liefert dafür `prof` (zwei Zeichen je 100 m, schlechtester Wert im Abschnitt). Test: tests/t_abschnittslog.cjs.
+- Auswertung der alten Protokolle: Tempo ließ sich für eine Stelle rekonstruieren, die TomTom-Stufe war nicht gespeichert.
+
+## 25.12.2026 · Navigation · Befahrene Stadt-Vollsperrung nicht mehr zählen (nur Testversion)
+- Anlass: Die Stadt meldete (Verkehrsraumeinschränkungen, Vollsperrung bis 08.01.2027) eine Sperrung, die laut Fahrer nicht mehr besteht; GPS zeigt zügige Durchfahrt (37–40 km/h). Quelle war die Stadt-Datei, nicht TomTom.
+- Gewählt (Dauerregel, empfohlene Option): Fährt man mit ≥ 25 km/h auf 3 aufeinanderfolgenden Messungen durch eine Stadt-Vollsperrung (≤ 12 m, ohne Richtungsangabe), gilt sie 14 Tage nicht mehr (Hinweise, Routing, Karte). Einseitige und TomTom-Sperrungen unverändert. Protokoll: `sperrungBefahren`,'stadt',id. Stadt-Datei bleibt unverändert; Meldung an die Stadt macht Marco.
+- Test: tests/t_sperrung_befahren.cjs.
+
+## 25.12.2026 · Navigation · „Gleich Grün · Motor an“ erschien nicht (nur Testversion)
+- Fahrt 25.12. 14:15, Schalter war an: kein Ereignis `motor`. Zwei Halte an der Haltelinie mit Stadt-Sekunden (Stand 41 s und 47 s); Anfahrt jeweils schon vor „noch 5 s“ bzw. rund 2 s davor, Vermutung: das Fenster war zu kurz (nicht belegt, deshalb das neue Protokoll). Die übrigen Halte standen in der Schlange (50–60 m vor der Ampel), mit breiter Spanne oder ohne Stadt-Sekunden.
+- Fenster von 5 auf 8 s. Neu im Protokoll: `motorPruef` [Ampel, Stadt-Sekunden, Phase, breite Spanne, Standzeit, Rest-Sekunden] einmal bei Stand ≥ 5 s und einmal bei Rest ≤ 12 s, damit klar ist, woran es liegt. Test: tests/t_gleich_gruen.cjs.

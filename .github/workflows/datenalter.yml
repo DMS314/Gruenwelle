@@ -1,0 +1,20 @@
+name: Datenalter
+# Meldet rot (GitHub schickt eine E-Mail), wenn eine Datendatei der Live-App zu alt ist, weil ein Job still ausgefallen ist.
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/datenalter.mjs

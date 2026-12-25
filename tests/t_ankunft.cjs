@@ -11,3 +11,6 @@ run(0,60);e=E.at(200);ok('langer Stand, 200 m: 48 s (15 km/h Untergrenze)',Math.
 run(2,60);e=E.at(200);ok('Kriechen 7 km/h: Untergrenze gilt',Math.abs(e-200/4.2)<0.1,e.toFixed(1));
 run(13.9,60);e=E.at(300);ok('wieder zügig: zurück bei ca. 22 s',Math.abs(e-300/13.9)<1.5,e.toFixed(1));
 clock+=120000;v=8;E.tick();ok('nach langer Pause: Start mit aktuellem Tempo',E.vs===8,E.vs);
+// Anfahren nach langem Stand (Fahrt 24.12.2026 10:47): 23 km/h, geglättetes Tempo noch ~0 → Ankunft aus aktuellem Tempo, nicht mit 15 km/h
+run(0,70);run(6.4,1);e=E.at(500);ok('Anfahren aus dem Stand mit 23 km/h, 500 m: ca. 78 s statt 119 s',e>70&&e<90,e.toFixed(1));
+run(0,70);run(3,2);e=E.at(200);ok('Kriechen mit 3 m/s nach Stand: Untergrenze bleibt',Math.abs(e-200/4.2)<0.1,e.toFixed(1));

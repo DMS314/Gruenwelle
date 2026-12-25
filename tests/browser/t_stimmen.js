@@ -1,0 +1,25 @@
+// Stimmen vergleichen (Alle anhören / Diese nehmen / Tempo) mit Attrappen-Sprachausgabe. Aufruf: node t_stimmen.js <repo>
+const {chromium}=require('playwright');
+const ok=(n,c,x='')=>{console.log((c?'OK  ':'FAIL')+' '+n+(x?' ('+x+')':''));if(!c)process.exitCode=1};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:375,height:667}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
+ await p.addInitScript(()=>{const V=[['Anna','de-DE','a'],['Petra (Erweitert)','de-DE','p'],['Eddy (Deutsch (Deutschland))','de-DE','e'],['Thomas','fr-FR','t']].map(([name,lang,voiceURI])=>({name,lang,voiceURI,localService:true,default:false}));
+  window.__said=[];Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:function(t){this.text=t}});
+  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{speaking:false,pending:false,paused:false,getVoices:()=>V,addEventListener(){},cancel(){},resume(){},speak(u){window.__said.push([u.text,u.voice&&u.voice.name,u.rate]);setTimeout(()=>u.onend&&u.onend(),30)}}})});
+ await p.goto('file://'+(process.argv[2]||process.cwd())+'/index.html');await p.waitForTimeout(1500);
+ const r=await p.evaluate(async()=>{const q=id=>document.getElementById(id);
+  localStorage.setItem('gw_set',JSON.stringify({audio:'sprache'}));return !!(q('voiceAll')&&q('voiceTake')&&q('voiceRate'))});
+ ok('Bedienelemente vorhanden',r);
+ await p.reload();await p.waitForTimeout(1500);
+ const res=await p.evaluate(async()=>{const q=id=>document.getElementById(id);q('voiceAll').click();await new Promise(r=>setTimeout(r,900));
+  const mid=[q('voiceAll').textContent,q('voiceTake').style.display,q('voiceNow').textContent];
+  q('voiceTake').click();await new Promise(r=>setTimeout(r,100));return{mid,said:window.__said.filter(x=>x[0].trim()),after:[q('voiceAll').textContent,q('voiceNow').textContent],set:localStorage.getItem('gw_set')}});
+ok('läuft: Knopf zeigt „Stopp“, „Diese nehmen“ sichtbar',res.mid[0]==='Stopp'&&res.mid[1]==='');
+ ok('nur deutsche Stimmen, beste zuerst (Petra Erweitert vor Anna)',res.said.map(x=>x[1]).join('|').startsWith('Petra (Erweitert)|Anna')&&!res.said.some(x=>x[1]==='Thomas'),res.said.map(x=>x[1]).join());
+ ok('Stimme wird mit Namen vorgestellt',/^Petra\. In 300 Metern/.test(res.said[0][0]));
+ ok('„Diese nehmen“ speichert die laufende Stimme',/"voice":"[ape]"/.test(res.set),res.set);
+ ok('danach Anzeige zurückgesetzt',res.after[0]==='Alle Stimmen anhören'&&/übernommen/.test(res.after[1]),res.after.join(' | '));
+ const rate=await p.evaluate(async()=>{window.__said.length=0;const e=document.getElementById('voiceRate');e.value='1.1';e.dispatchEvent(new Event('change'));await new Promise(r=>setTimeout(r,400));return window.__said.filter(x=>x[0].trim()).map(x=>x[2])});
+ ok('Tempo „Schneller“ wirkt auf die Sprechgeschwindigkeit',rate.length&&rate.every(x=>x>1.05),rate.join());
+ ok('keine Seitenfehler',errs.length===0,errs.join('; '));
+ await b.close()})();
