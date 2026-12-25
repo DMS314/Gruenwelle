@@ -9,3 +9,5 @@ ok(f.motorEval({k:'a',lf:9},100)===null,'noch 9 s: kein Hinweis');ok(f.motorEval
 f.setL(f.motorEval({k:'a',lf:5},100));ok(f.motorEval(null,101)&&f.motorEval(null,101).k==='a','kurze Lücke (1 s): Hinweis bleibt');ok(f.motorEval(null,110)===null,'nach 10 s ohne Daten: weg');
 ok(/carpos:1,motor:0/.test(s),'Standard: aus (Marco: optional)');
 ok(/function render\(\)\{MOTR=null;renderCore\(\);motorUpdate\(\)/.test(s)&&/data-motor="1"/.test(s),'verdrahtet');process.exitCode=bad?1:0;
+ok(f.MOT_AN===8,'Fenster 8 s (Fahrt 25.12.: Anfahrt vor „noch 5 s“)');
+ok(s.includes("tripEv('motorPruef'"),'Protokoll motorPruef je Halt (Stand ≥5 s, Rest ≤12 s)');

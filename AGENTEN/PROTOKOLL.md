@@ -331,3 +331,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Anlass: Die Stadt meldete (Verkehrsraumeinschränkungen, Vollsperrung bis 08.01.2027) eine Sperrung, die laut Fahrer nicht mehr besteht; GPS zeigt zügige Durchfahrt (37–40 km/h). Quelle war die Stadt-Datei, nicht TomTom.
 - Gewählt (Dauerregel, empfohlene Option): Fährt man mit ≥ 25 km/h auf 3 aufeinanderfolgenden Messungen durch eine Stadt-Vollsperrung (≤ 12 m, ohne Richtungsangabe), gilt sie 14 Tage nicht mehr (Hinweise, Routing, Karte). Einseitige und TomTom-Sperrungen unverändert. Protokoll: `sperrungBefahren`,'stadt',id. Stadt-Datei bleibt unverändert; Meldung an die Stadt macht Marco.
 - Test: tests/t_sperrung_befahren.cjs.
+
+## 25.12.2026 · Navigation · „Gleich Grün · Motor an“ erschien nicht (nur Testversion)
+- Fahrt 25.12. 14:15, Schalter war an: kein Ereignis `motor`. Zwei Halte an der Haltelinie mit Stadt-Sekunden (Stand 41 s und 47 s); Anfahrt jeweils schon vor „noch 5 s“ bzw. rund 2 s davor, Vermutung: das Fenster war zu kurz (nicht belegt, deshalb das neue Protokoll). Die übrigen Halte standen in der Schlange (50–60 m vor der Ampel), mit breiter Spanne oder ohne Stadt-Sekunden.
+- Fenster von 5 auf 8 s. Neu im Protokoll: `motorPruef` [Ampel, Stadt-Sekunden, Phase, breite Spanne, Standzeit, Rest-Sekunden] einmal bei Stand ≥ 5 s und einmal bei Rest ≤ 12 s, damit klar ist, woran es liegt. Test: tests/t_gleich_gruen.cjs.
