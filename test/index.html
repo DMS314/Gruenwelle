@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 79';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 1 · Test 80';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -599,7 +599,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <div class="sg">
    <div class="sr col"><div class="sl">Symbol für deine Position</div><div class="carsel" id="carIcoSel" role="group" aria-label="Symbol für deine Position"></div><div class="seg" role="group" aria-label="Größe des Symbols"><button class="chip" data-carsz="0.8">Klein</button><button class="chip" data-carsz="1">Mittel</button><button class="chip" data-carsz="1.3">Groß</button></div><div class="small sx" style="margin-top:8px">Farbe (Regenbogen = je Fahrzeug eigene Farbe)</div><div class="carcols" id="carColSel" role="group" aria-label="Farbe des Symbols"></div><p class="small sx">Das Symbol zeigt dich auf der Karte, die Spitze oder Front zeigt in Fahrtrichtung. Bei ungenauem GPS siehst du wie bisher einen Kreis mit Punkt.</p></div>
    <div class="sr"><div class="sl">Parkplatz des Autos merken</div><div class="seg"><button class="chip" data-carpos="1">An</button><button class="chip" data-carpos="0">Aus</button></div><p class="small sx">Nach jeder Fahrt (länger als 300 m) merkt sich die App, wo du ausgestiegen bist, und zeigt „Mein Auto“ oben in der Suche. Tippen führt dich dorthin zurück, ✕ löscht den Eintrag. Der Ort bleibt auf diesem Gerät und wird nie geteilt.</p></div>
-   <div class="sr"><div class="sl">„Gleich Grün · Motor an“ (Standard aus)</div><div class="seg"><button class="chip" data-motor="1">An</button><button class="chip" data-motor="0">Aus</button></div><p class="small sx">Steht du an einer roten Ampel und die Stadt-Prognose sagt Grün in höchstens 5 Sekunden, erscheint „Gleich Grün · Motor an“ (für Autos, deren Start-Stopp den Motor im Stand ausschaltet). Nur bei einer sicheren Stadt-Prognose, nie bei breiter Zeitspanne oder gelernter Schätzung. Die echte Ampel hat Vorrang.</p></div>
+   <div class="sr"><div class="sl">„Gleich Grün · Motor an“ (Standard aus)</div><div class="seg"><button class="chip" data-motor="1">An</button><button class="chip" data-motor="0">Aus</button></div><p class="small sx">Stehst du an einer roten Ampel und die Stadt-Prognose sagt Grün in höchstens 5 Sekunden, erscheint „Gleich Grün · Motor an“ (für Autos, deren Start-Stopp den Motor im Stand ausschaltet). Nur bei einer sicheren Stadt-Prognose, nie bei breiter Zeitspanne oder gelernter Schätzung. Die echte Ampel hat Vorrang.</p></div>
    <div class="sr"><div class="sl">Warnton bei zu schnell</div><div class="seg"><button class="chip" data-vwarn="0">Aus</button><button class="chip" data-vwarn="5">+5</button><button class="chip" data-vwarn="10">+10</button><button class="chip" data-vwarn="15">+15</button><button class="chip" data-vwarn="20">+20</button></div><p class="small sx"><b id="vwarnEx"></b> Ein kurzer Dreifach-Ton und die Ansage „Tempolimit 30“, wenn du 4 Sekunden lang so viel km/h über dem Limit fährst, wie eingestellt ist. Erst nach 45 Sekunden wieder, außer das Limit wechselt. Nur bei eingetragenen Limits, nicht bei vermuteten. Es gelten immer die Schilder. Standard aus.</p></div>
    <div class="sr"><div class="sl">Park+Ride: freie Plätze</div><div class="seg"><button class="chip" data-pr="1">An</button><button class="chip" data-pr="0">Aus</button></div><p class="small sx" id="prInfo">Zeigt auf der Karte die freien Plätze der Leipziger Park+Ride-Anlagen (Daten der Stadt Leipzig, alle 5 Minuten). Fehlen aktuelle Daten, steht ein graues „?“.</p></div>
    <div class="sr"><div class="sl">Tankstellen auf der Karte</div><div class="seg"><button class="chip" data-fuel="1">An</button><button class="chip" data-fuel="0">Aus</button></div><p class="small sx" id="fuelInfo">Zeigt Tankstellen (OpenStreetMap) ab Kartenmaßstab ~1 km, ohne Preise. Spritpreise gibt es noch nicht.</p></div>
@@ -645,7 +645,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   </div>
   <details class="sdt" id="tripsBox"><summary>Fahrtprotokoll</summary><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div></details>
   <details class="sdt"><summary>Diagnose</summary><div id="diag" class="small" style="line-height:1.5"></div></details>
-  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. Natürliche Stimme (wenn geladen): Piper (MIT) mit der Stimme „Ramona“ (M-AILABS Speech Dataset), eSpeak NG (GPL-3.0), ONNX Runtime (MIT). Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
+  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. <span id="licPiper">Natürliche Stimme (wenn geladen): Piper (MIT) mit der Stimme „Ramona“ (M-AILABS Speech Dataset), eSpeak NG (GPL-3.0), ONNX Runtime (MIT).</span> Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
  </section>
  </div></div>
 
@@ -2515,7 +2515,7 @@ function renderCore(){
  $('spd').textContent=kmh;$('tMax').textContent=max+' km/h';$('ndl').style.left=Math.min(100,kmh/max*100)+'%';
  const sig=$('sig'),lamps=sig.querySelectorAll('i');
  if(!cur)return
- if(!tgt||!tgt.s){$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
+ if(!tgt||!tgt.s){$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=NAV&&!navGo?'Bereit':'Keine Ampel voraus';$('hint').textContent=NAV&&!navGo?'Ampeln erscheinen, sobald du losfährst':NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
  const dRaw=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s),dOff=lineOff(tgt.key),d=Math.max(0,dRaw-dOff),mL=fitTurn(tgt.key,now,tgt.sep),m0=(appr&&appr.id===tgt.s.id&&(cityModelH(appr,now)||ownModel(appr,now,mL)))||mL;lastTgt=tgt.s.id;if(tgtId!==tgt.s.id){tgtId=tgt.s.id;updateSigs()}
  const m=(m0.offN||m0.unkN)&&appr&&appr.id===tgt.s.id&&cityOn(appr,now)?{...m0,offN:false,unkN:false,irrN:true}:m0;
  if(NAV&&!(appr&&appr.id===tgt.s.id&&(appr.stopT||dRaw<80))){let adv=false;try{adv=!!(m.ok&&m.city&&!m.cspan&&canAdvise(m))}catch(e){}
@@ -2707,7 +2707,7 @@ const vLabel=v=>{const q=vQual(v),nm=v.name.replace(/\s*\((premium|enhanced|erwe
  return nm.replace(/\s*\(Deutsch[^)]*\)\)?/,'')+(q===3?' · Premium':q===2?' · Erweitert':q===0?' · Effektstimme':/compact|kompakt/i.test(v.voiceURI+v.name)?' · einfach':'')+(/^de[-_](at|ch)/i.test(v.lang)?(/at/i.test(v.lang)?' (AT)':' (CH)'):'')};
 const pickVoice=()=>{const vs=deVoices();if(!vs.length)return null;const own=set.voice&&vs.find(v=>v.voiceURI===set.voice);return own||vs.slice().sort((a,b)=>vScore(b)-vScore(a))[0]};
 function renderVoices(){const box=$('voiceBox');if(!box)return;box.style.display=set.audio==='sprache'?'':'none';const vs=deVoices().sort((a,b)=>vScore(b)-vScore(a)),sel=$('voiceSel'),best=vs[0];
- const pi=typeof PIPER==='undefined'?null:PIPER,pl=!pi?'':pi.st==='laden'?`Natürliche Stimme (Ramona) lädt … ${pi.pct} %`:pi.st==='bereit'?'Natürliche Stimme (Ramona)':pi.st==='fehler'?'Natürliche Stimme (Ramona) · Fehler, nochmal':`Natürliche Stimme (Ramona) laden · ${PIPER_MB} MB`;
+ const pi=typeof PIPER==='undefined'||!PIPER_AN?null:PIPER,pl=!pi?'':pi.st==='laden'?`Natürliche Stimme (Ramona) lädt … ${pi.pct} %`:pi.st==='bereit'?'Natürliche Stimme (Ramona)':pi.st==='fehler'?'Natürliche Stimme (Ramona) · Fehler, nochmal':`Natürliche Stimme (Ramona) laden · ${PIPER_MB} MB`;
  sel.innerHTML=(pl?`<option value="__piper">${esc(pl)}</option>`:'')+(vs.length?`<option value="">Automatisch${best?' ('+esc(vLabel(best))+')':''}</option>`+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(vLabel(v))}</option>`).join(''):'<option value="">Keine deutsche Systemstimme gefunden</option>');
  sel.value=pl&&set.piper?'__piper':set.voice&&vs.some(v=>v.voiceURI===set.voice)?set.voice:'';
  const top=best?vQual(best):0;
@@ -2745,13 +2745,17 @@ function say(text){text=speakText(text);if(set.audio!=='sprache')return;if(set.p
 // Die Dateien (~92 MB) liegen im Zweig `agent/stimme-daten` (tools/stimme_bauen.py), werden einmal geladen und im Zwischenspeicher `gw-stimme-v2` behalten.
 // Solange die Stimme lädt oder falls etwas schiefgeht, spricht weiter die Systemstimme. Neu erzeugte Sätze brauchen ~1 s, darum werden
 // bereits gesprochene Sätze gemerkt und das „Jetzt …“ der nächsten Abbiegung schon bei der Vorankündigung vorbereitet.
+// Nur in der Testversion, bis die Lizenzfrage zu eSpeak NG (GPL-3) geklärt ist: Die Live-App bietet die Stimme nicht an und enthält ihre Dateien nicht
+// (tools/build_test.sh holt sie nur nach test/stimme/). Freigeben: PIPER_AN=true und den Ordner stimme/ wieder in den Hauptordner legen.
+var PIPER_AN=GW_TEST||location.protocol==='file:';
+if(!PIPER_AN){const li=$('licPiper');if(li)li.remove()}
 const PIPER_BASE='https://raw.githubusercontent.com/DMS314/Gruenwelle/agent/stimme-daten/',PIPER_MB=92;
 const PIPER={w:null,st:'aus',pct:0,msg:'',cache:new Map(),pend:new Map(),id:0,want:null,src:null,t:0};
-function piperUi(){const b=$('piperBtn'),i=$('piperInfo');if(!b)return;
+function piperUi(){const b=$('piperBtn'),i=$('piperInfo');if(!b)return;if(!PIPER_AN){i.textContent='';try{renderVoices()}catch(e){}return}
  const on=!!set.piper;b.textContent=PIPER.st==='laden'?`Natürliche Stimme lädt … ${PIPER.pct} %`:PIPER.st==='bereit'?(on?'Natürliche Stimme (Ramona): an':'Natürliche Stimme (Ramona): aus'):PIPER.st==='fehler'?'Natürliche Stimme: Fehler, nochmal versuchen':`Natürliche Stimme laden (${PIPER_MB} MB)`;
  b.disabled=PIPER.st==='laden';b.classList.toggle('on',on&&PIPER.st==='bereit');
  i.textContent=PIPER.st==='fehler'?PIPER.msg:PIPER.st==='laden'?'Einmalig laden, am besten im WLAN. Währenddessen spricht die Systemstimme.':PIPER.st==='bereit'?'Klingt natürlicher als die Systemstimmen und läuft ohne Netz. Tempo und „Probe“ gelten auch hier.':'Eine Stimme, die sich normaler anhört als die eingebauten iPhone-Stimmen. Wird einmal auf das Gerät geladen.';try{renderVoices()}catch(e){}}
-function piperStart(){if(PIPER.w||!window.Worker||!window.WebAssembly||!window.caches){if(!PIPER.w){PIPER.st='fehler';PIPER.msg='Dieses Gerät kann die natürliche Stimme nicht abspielen.';piperUi()}return}
+function piperStart(){if(!PIPER_AN)return;if(PIPER.w||!window.Worker||!window.WebAssembly||!window.caches){if(!PIPER.w){PIPER.st='fehler';PIPER.msg='Dieses Gerät kann die natürliche Stimme nicht abspielen.';piperUi()}return}
  PIPER.st='laden';PIPER.pct=0;piperUi();let w;try{w=PIPER.w=new Worker('stimme/worker.js')}catch(e){PIPER.w=null;PIPER.st='fehler';PIPER.msg='Die Stimme konnte nicht gestartet werden.';piperUi();return}
  const fail=m=>{try{w.terminate()}catch(e){}PIPER.w=null;PIPER.st='fehler';PIPER.msg=m;PIPER.pend.clear();PIPER.want=null;tripEv('stimme','fehler',m);piperUi()};
  w.onmessage=e=>{const m=e.data;
@@ -2768,7 +2772,7 @@ function piperPlay(buf){if(!buf||!actx)return;try{if(PIPER.src){PIPER.src.onende
  if(actx.state!=='running'){try{actx.resume()}catch(e){}}const s=actx.createBufferSource();s.buffer=buf;s.connect(actx.destination);s.start();PIPER.src=s}
 const sayFallback=text=>{const keep=set.piper;set.piper=0;try{say(text)}finally{set.piper=keep}};
 // true = Piper übernimmt (spricht jetzt oder gleich); false = Systemstimme
-function piperSay(text){if(PIPER.st==='aus'||PIPER.st==='fehler'){if(PIPER.st==='aus')piperStart();return false}if(PIPER.st!=='bereit')return false;
+function piperSay(text){if(!PIPER_AN)return false;if(PIPER.st==='aus'||PIPER.st==='fehler'){if(PIPER.st==='aus')piperStart();return false}if(PIPER.st!=='bereit')return false;
  PIPER.want=text;const hit=PIPER.cache.get(text);if(hit){piperPlay(hit);return true}
  try{speechSynthesis.cancel()}catch(e){}
  for(const t of PIPER.pend.values())if(t.text===text){t.play=true;t.t=Date.now();return true}
@@ -2776,10 +2780,10 @@ function piperSay(text){if(PIPER.st==='aus'||PIPER.st==='fehler'){if(PIPER.st===
 function piperAsk(text,play){if(PIPER.st!=='bereit'||!PIPER.w)return;const id=++PIPER.id;PIPER.pend.set(id,{text,play,t:Date.now()});PIPER.w.postMessage({cmd:'say',id,text,speed:+set.vrate||1})}
 // Satz vorab erzeugen (z. B. das „Jetzt links“ der nächsten Abbiegung), wenn nichts anderes wartet
 function piperWarm(text){text=speakText(text);if(!set.piper||set.audio!=='sprache'||PIPER.st!=='bereit'||PIPER.cache.has(text)||PIPER.pend.size>1)return;for(const t of PIPER.pend.values())if(t.text===text)return;piperAsk(text,false)}
-$('piperBtn').onclick=()=>{unlockSpeech();if(PIPER.st==='bereit'){set.piper=set.piper?0:1;saveSet();piperUi();if(set.piper){PIPER.cache.clear();say('In 300 Metern rechts abbiegen.')}return}
+$('piperBtn').onclick=()=>{if(!PIPER_AN)return;unlockSpeech();if(PIPER.st==='bereit'){set.piper=set.piper?0:1;saveSet();piperUi();if(set.piper){PIPER.cache.clear();say('In 300 Metern rechts abbiegen.')}return}
  if(PIPER.st==='laden')return;PIPER.w=null;set.piper=1;saveSet();piperStart()};
 // Wurde die Stimme schon einmal geladen, im Hintergrund starten (nur aus dem Zwischenspeicher, kein Download)
-if(set.piper&&set.audio==='sprache')setTimeout(()=>{try{caches.has('gw-stimme-v2').then(h=>{if(h)piperStart();else piperUi()})}catch(e){}},3000);
+if(PIPER_AN&&set.piper&&set.audio==='sprache')setTimeout(()=>{try{caches.has('gw-stimme-v2').then(h=>{if(h)piperStart();else piperUi()})}catch(e){}},3000);
 else piperUi();
 // iOS hält den Audiokanal an, sobald die App kurz im Hintergrund war (anderer App-Wechsel, Bildschirm aus, Anruf).
 // Beim Zurückkommen und bei jeder Berührung wieder aufwecken; Sprache braucht dafür eine Berührung.
@@ -3436,7 +3440,7 @@ async function revGeo(lat,lon){try{const r=await tfetch(`https://photon.komoot.i
 async function addFav(lat,lon,label){const f={id:Date.now()*1000+Math.floor(Math.random()*1000),name:label||'Gespeicherter Ort',sub:'',lat,lon,t:Date.now(),when:nowTxt()};FAV.unshift(f);FAV=FAV.slice(0,40);saveFav();toast('Ort gespeichert');
  const g=await revGeo(lat,lon);if(g.name&&!label)f.name=g.name;f.sub=[g.sub||'',`gespeichert ${f.when}`].filter(Boolean).join(' · ');saveFav();if($('searchSheet').classList.contains('on')&&$('q').value.trim().length<3)renderRecent();return f}
 $('saveHere').onclick=async()=>{if(!cur){toast('Noch kein GPS-Signal');return}await addFav(cur.lat,cur.lon,'Mein Standort '+hm())};
-function favRows(L){return L.map(f=>`<div class="fv"><button data-f="${f.id}"><span class="dk">${cur?fmt(dist(cur,f)):''}</span>${f.car?'🚗':'★'} ${esc(f.name)}<small>${esc(f.sub||'')}</small></button><button class="mini" data-fren="${f.id}" aria-label="Umbenennen">✎</button><button class="mini" data-fdel="${f.id}" aria-label="Löschen">✕</button></div>`).join('')}
+function favRows(L){return L.map(f=>`<div class="fv"><button data-f="${esc(f.id)}"><span class="dk">${cur?fmt(dist(cur,f)):''}</span>${f.car?'🚗':'★'} ${esc(f.name)}<small>${esc(f.sub||'')}</small></button><button class="mini" data-fren="${esc(f.id)}" aria-label="Umbenennen">✎</button><button class="mini" data-fdel="${esc(f.id)}" aria-label="Löschen">✕</button></div>`).join('')}
 function renameFav(id){const f=FAV.find(x=>x.id==id);if(!f)return;const n=prompt('Name für diesen Ort',f.name);if(n&&n.trim()){f.name=n.trim().slice(0,60);saveFav()}}
 function delFav(id){FAV=FAV.filter(x=>x.id!=id);saveFav();toast('Ort gelöscht')}
 // Ort auf der Karte: antippen zeigt Adresse, Navigation und Speichern
@@ -3964,7 +3968,7 @@ const quickPick=favs=>QUICK_RE.map(([re,l])=>{const f=(favs||[]).find(x=>!x.car&
 const QT={};
 async function quickTime(f){const k=f.id;if(QT[k]&&Date.now()-QT[k].t<10*60e3)return QT[k].s;const o=cur||LS.get('gw_lastpos',null);if(!o)return null;
  try{const r=await tfetch(`https://routing.openstreetmap.de/routed-car/route/v1/driving/${o.lon},${o.lat};${f.lon},${f.lat}?overview=false`,{},8000),j=await r.json();const s=j&&j.routes&&j.routes[0]&&j.routes[0].duration;if(s>0){QT[k]={t:Date.now(),s};return s}}catch(e){}return null}
-function renderQuick(){const el=$('quick');if(!el)return;const L=quickPick(FAV);el.innerHTML=L.map(q=>`<button class="btn" data-q="${q.f.id}"><b>${q.l}</b><small id="qt${q.f.id}">${esc(q.f.name===q.l?'':q.f.name)}</small></button>`).join('');
+function renderQuick(){const el=$('quick');if(!el)return;const L=quickPick(FAV);el.innerHTML=L.map(q=>`<button class="btn" data-q="${esc(q.f.id)}"><b>${q.l}</b><small id="qt${esc(q.f.id)}">${esc(q.f.name===q.l?'':q.f.name)}</small></button>`).join('');
  L.forEach(q=>quickTime(q.f).then(s=>{const e=$('qt'+q.f.id);if(e&&s)e.textContent='ca. '+fmtDur(s)+' ohne Stau'}))}
 function quickGo(id){const f=FAV.find(x=>x.id==id);if(!f)return;if(watch==null&&!SIM.on)$('go').onclick();let n=0;const iv=setInterval(()=>{if(cur){clearInterval(iv);preview({name:f.name,sub:f.sub,lat:f.lat,lon:f.lon})}else if(++n>90)clearInterval(iv)},1000)}
 $('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)quickGo(b.dataset.q)};
