@@ -17,6 +17,13 @@ const ok=(c,m)=>{console.log((c?'OK   ':'FEHL ')+m);if(!c)process.exitCode=1};
   __gw.pv.fit();await new Promise(r=>setTimeout(r,500));
   const ys=ll.map(c=>map.project([c[1],c[0]]).y),H=document.getElementById('map').clientHeight;
   return{pitch:map.getPitch(),ymin:Math.min(...ys),ymax:Math.max(...ys),free:H-sh.offsetHeight,pad:map.getPadding().top}});
+ const sp=await pg.evaluate(async()=>{const map=__gw.map;if(!map||typeof map.jumpTo!=='function')return null;
+  const ofe=map.easeTo.bind(map);map.easeTo=o=>ofe({...o,duration:0});
+  const ll=[],cum=[];for(let i=0;i<60;i++){ll.push([51.30+i*.0004,12.40]);cum.push(i*44.5)}
+  const R={ll,cum,total:cum[cum.length-1],steps:[{s:0,st:{name:'Teststraße',distance:900,maneuver:{type:'depart'}}},{s:900,st:{name:'Nebenweg',distance:1700,maneuver:{type:'turn',modifier:'right'}}}],ft:{unc:1,uncAt:[400],cl:0,clAt:[]}};
+  __gw.pv.sperr(R,'u0');await new Promise(r=>setTimeout(r,300));
+  return{m:!!document.querySelector('.spmark'),t:document.getElementById('toast').textContent,z:Math.round(map.getZoom()),la:+map.getCenter().lat.toFixed(4)}});
+ if(sp){console.log('     ',JSON.stringify(sp));ok(sp.m&&sp.z===17,'Sperrstelle: Marke gesetzt, herangezoomt');ok(/Teststraße/.test(sp.t)&&/Fahrtrichtung Norden/.test(sp.t)&&/Danach: .* in \d+ m/.test(sp.t),'Hinweis nennt Straße, Fahrtrichtung und nächste Querstraße')}
  if(!r)console.log('     Karte nicht verfügbar (kein WebGL): übersprungen');
  else{console.log('     ',JSON.stringify(r));ok(r.pitch===0&&r.pad===0,'Übersicht von oben, ohne Folgeansicht-Rand');ok(r.ymin>=0&&r.ymax<=r.free,'ganze Route liegt im freien Bereich über dem Fenster')}
  ok(errs.length===0,'keine Seitenfehler '+errs.join(';'));await b.close()})();
