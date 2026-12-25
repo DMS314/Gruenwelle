@@ -1,0 +1,41 @@
+# Wörter, die in Ansagen vorkommen können, aber nicht im Text von index.html stehen (Wetterwarnungen des DWD, Ordnungszahlen, Orte). Eine Zeile = ein Eintrag.
+Komma
+erste ersten
+zweite zweiten
+dritte dritten
+vierte vierten
+fünfte fünften
+sechste sechsten
+siebte siebten
+achte achten
+neunte neunten
+zehnte zehnten
+elfte elften
+zwölfte zwölften
+dreizehnte dreizehnten
+vierzehnte vierzehnten
+fünfzehnte fünfzehnten
+sechzehnte sechzehnten
+siebzehnte siebzehnten
+achtzehnte achtzehnten
+neunzehnte neunzehnten
+zwanzigste zwanzigsten
+einundzwanzigste einundzwanzigsten
+zweiundzwanzigste zweiundzwanzigsten
+dreiundzwanzigste dreiundzwanzigsten
+vierundzwanzigste vierundzwanzigsten
+fünfundzwanzigste fünfundzwanzigsten
+sechsundzwanzigste sechsundzwanzigsten
+siebenundzwanzigste siebenundzwanzigsten
+achtundzwanzigste achtundzwanzigsten
+neunundzwanzigste neunundzwanzigsten
+dreißigste dreißigsten
+einunddreißigste einunddreißigsten
+Frost strenger Frost Glätte Glatteis Schneefall leichter Schneefall starker Schneefall extrem starker Schneefall Schneeverwehung starke Schneeverwehung
+Windböen Sturmböen schwere Sturmböen orkanartige Böen Orkanböen Wind Sturm Orkan Nebel Tauwetter starkes Tauwetter
+Gewitter starkes Gewitter schweres Gewitter extremes Gewitter Hagel Starkregen heftiger Starkregen extrem heftiger Starkregen Dauerregen ergiebiger Dauerregen extrem ergiebiger Dauerregen
+Hitze Hitzebelastung starke extreme UV-Index überfrierende Nässe Amtliche Warnung vor markantem Wetter Unwetterwarnung
+Leipzig Halle Markkleeberg Taucha Schkeuditz Markranstädt Grimma Wurzen Borna Delitzsch Eilenburg Zwenkau Pegau Naunhof Großpösna Borsdorf Leuna Merseburg Dresden Chemnitz Berlin Magdeburg Erfurt Gera Jena München Nürnberg Bitterfeld Torgau Leisnig Döbeln Altenburg Weißenfels Naumburg Dessau
+Kreuz Dreieck Rippachtal Parthenaue Schkeuditzer Leipzig-West Leipzig-Ost Leipzig-Mitte Leipzig-Nord Leipzig-Südost Leipzig-Messegelände Flughafen Hauptbahnhof Zentrum
+Doktor Professor Sankt
+linker linken rechter rechten mittlerer mittleren mittlere linke rechte Spur Spuren

@@ -1,6 +1,14 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 25.12.2026 · Stimme „Ramona“ ohne eSpeak NG (Marco: „Wie löse ich das Lizenzproblem“, empfohlener Weg 1)
+- Die App rechnet die Aussprache nicht mehr selbst aus, sondern schlägt sie in `stimme/aussprache.json` nach (12.700 Einträge, 437 kB): alle Ansagetexte, Zahlen, Wetterwarnungen und 8.681 Straßennamen aus Leipzig und Umgebung (© OpenStreetMap-Mitwirkende, ODbL, über Overture Maps). eSpeak NG (GPL-3) läuft nur noch beim Bauen der Liste (`tools/aussprache_bauen.py`), die App liefert es nicht mehr aus. Download 74 statt 92 MB.
+- Unbekannter Name: erst Zusammensetzen aus bekannten Teilen, sonst spricht die Systemstimme diesen Satz.
+- Nebenbei behoben: „2. Ausfahrt“ (war „zwei. Ausfahrt“), „18. Oktober“, Schkeuditz/Schkopau (wurden buchstabiert), „Dr.“, „Allee“, „ur“ in Burg/durch/Eilenburger.
+- Neue Ansagetexte: Liste neu bauen; `tests/t_aussprache_liste.cjs` schlägt an, wenn ein Wort fehlt.
+- Weiter nur Testversion (`PIPER_AN`), live nach Marcos „Übernehmen“. Vor dem App Store Lizenzlage fachlich prüfen lassen. Die alten Dateien `piper_phonemize.*` liegen noch im Datenzweig `agent/stimme-daten`, die App lädt sie nicht mehr.
+- Im Auto/iPhone prüfen: Klang, Straßennamen, wie oft die Systemstimme einspringt (Fahrtprotokoll: „stimme / Fehler / unbekanntes Wort“).
+
 ## 25.12.2026 · Übernahme in die Live-App, Version 25.12.2026 · 2 (Marco: „Übernehmen“) [DES]
 - Schnellziele mit Luftlinie statt Netzabruf sind live. Stimme „Ramona“ weiter nur in der Testversion.
 - Testversion: Test 81 kam ohne Stimmdateien (GitHub-Download gab 503). `tools/build_test.sh` holt sie jetzt über git statt über den Download.
