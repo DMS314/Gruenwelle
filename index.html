@@ -2515,7 +2515,7 @@ function renderCore(){
  $('spd').textContent=kmh;$('tMax').textContent=max+' km/h';$('ndl').style.left=Math.min(100,kmh/max*100)+'%';
  const sig=$('sig'),lamps=sig.querySelectorAll('i');
  if(!cur)return
- if(!tgt||!tgt.s){$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent='Keine Ampel voraus';$('hint').textContent=NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
+ if(!tgt||!tgt.s){$('cd').parentElement.classList.remove('qw');sig.className='sig';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=NAV&&!navGo?'Bereit':'Keine Ampel voraus';$('hint').textContent=NAV&&!navGo?'Ampeln erscheinen, sobald du losfährst':NAV?'Bis 500 m keine Ampel auf der Route':heading==null?'Richtung wird ermittelt, bitte losfahren':'Gute Fahrt';$('src').textContent='';$('band').style.width='0';lastTgt=null;return}
  const dRaw=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s),dOff=lineOff(tgt.key),d=Math.max(0,dRaw-dOff),mL=fitTurn(tgt.key,now,tgt.sep),m0=(appr&&appr.id===tgt.s.id&&(cityModelH(appr,now)||ownModel(appr,now,mL)))||mL;lastTgt=tgt.s.id;if(tgtId!==tgt.s.id){tgtId=tgt.s.id;updateSigs()}
  const m=(m0.offN||m0.unkN)&&appr&&appr.id===tgt.s.id&&cityOn(appr,now)?{...m0,offN:false,unkN:false,irrN:true}:m0;
  if(NAV&&!(appr&&appr.id===tgt.s.id&&(appr.stopT||dRaw<80))){let adv=false;try{adv=!!(m.ok&&m.city&&!m.cspan&&canAdvise(m))}catch(e){}

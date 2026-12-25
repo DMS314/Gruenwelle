@@ -5,6 +5,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Alles aus `entwicklung` seit 24.12.2026 · 3 geht live, außer der Stimme „Ramona“ (`PIPER_AN` nur in der Testversion). Ihre Dateien liegen nicht mehr im Hauptordner, `tools/build_test.sh` holt sie mit Prüfsumme nach `test/stimme/`.
 - `supabase/bahn_rueck_spaeter.sql` hat Marco vorher ausgeführt, „Kam später“ ist live.
 - Sicherheitsdurchsicht der Änderungen von Hand (Plugin Claude Security startet hier nicht): keine ernsten Befunde. Behoben: Kennungen gespeicherter Orte wurden ohne Maskierung ins HTML gesetzt (nur über eine manipulierte Importdatei ausnutzbar). Offen, gering: Schnellziele senden beim Öffnen der App letzten Standort und Zuhause/Arbeit an den Routing-Dienst (Fahrzeit); Browser-Tests installieren Playwright ohne feste Version.
+- Behoben: Vor dem Losfahren stand „Bis 500 m keine Ampel auf der Route“, obwohl Ampeln nur ausgeblendet waren. Jetzt „Bereit · Ampeln erscheinen, sobald du losfährst“.
 - Test `tests/browser/t_live_aus.js` prüft Live- und Testadresse.
 - Im Auto prüfen: die Punkte der Einträge darunter.
 
