@@ -1,6 +1,9 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 25.12.2026 · Diagnose-Modus: Spur ohne Stadt-Gruppe wählbar (Bereich Ampelprognose, Marco: „dann brauchst du die Dauer der Grünphase“)
+- Auswahlfeld „Ich beobachte“ hat jetzt „Linksspur (ohne Stadt-Gruppe)“ und „Geradeaus-Spur (ohne Stadt-Gruppe)“. Die Tasten Grün/Gelb/Rot werden dann mit `spur:links` bzw. `spur:gerade` im Diagnosebericht markiert, so lässt sich Dauer von Geradeaus-Grün und Abstand zu Links-Grün messen (Anlage 159). Das Ereignis `gruppenKreuzung` (PR #168) enthält je Grünfenster Beginn und Ende, also auch die Dauer von 159002.
+
 ## 25.12.2026 · Anlage 159: Links-Grün nach Geradeaus (Bereich Ampelprognose, Marco: Links wird 2–3 s nach Rot für Geradeaus grün)
 - Befund: 159002 hängt in den Protokollen an der Südzufahrt (OSM 10656981092, Sektor 4), die Linksabbieger-Ampel von Am Schenkberg ist 4449618788 (Sektor 2, Links = Schlüssel `_10`) und hat keine Stadtgruppe. 159 ist in der Statusdatei „nur Haltelinie“, 159002 kam zuletzt unscharf. Gespeichert sind nur Grünbeginne, kein Grünende.
 - Deshalb noch KEIN Ansagen. Neu nur Messung: Ereignis `gruppenKreuzung` schreibt an 4449618788 je Prognosestand alle Stadtgruppen der Kreuzung mit Peilung, Abbiegerichtungen, unscharf und Grünfenstern (Sekunden ab jetzt). Test `t_kreuzung159.cjs`.
