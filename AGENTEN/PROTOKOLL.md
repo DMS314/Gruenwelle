@@ -304,3 +304,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 25.12.2026 · Navigation: Gesperrte Abschnitte bleiben in Navigation und Simulation sichtbar
 - Marco sah in der Simulation keinen Verkehrsfluss. Das ist so gewollt (seit 28.11.): Die allgemeine Ebene war in Navigation und Simulation unsichtbar (Deckkraft 0), nur die Route selbst wird eingefärbt. Neu: In Navigation/Simulation zeigt die Ebene nur noch die von TomTom gesperrten Abschnitte (dunkelgrau, Filter `road_closure`); der übrige Verkehr abseits der Route bleibt aus. Zur Routenfärbung in der Simulation: Code unverändert (Abfrage alle 4 s auf die geladenen Kacheln, bis 6 km voraus); mit echten TomTom-Daten von hier nicht prüfbar. Test `t_routenwahl.cjs`.
+
+## 25.12.2026 · Navigation: Umkehrsuche verwirft weit entfernte Treffer
+- Marco: Das Ortsfenster zeigte für einen angetippten Punkt eine Adresse in einer anderen Stadt, 18 km entfernt. Die Photon-Umkehrsuche kann einen Treffer weit vom Punkt liefern; die App übernahm ihn. Jetzt wird ein Treffer, der mehr als 400 m vom angetippten Punkt liegt, verworfen („Ort auf der Karte“ ohne Adresse) und als Ereignis `revGeoFern` im Fahrtprotokoll vermerkt (Punkt, Abstand, Name). Ursache der Abweichung ist damit nicht belegt (Umkehrsuche von hier nicht abrufbar). Test `t_revgeo.cjs`.
