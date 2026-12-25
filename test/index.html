@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 69';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 70';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -1303,16 +1303,35 @@ const logEv=e=>{LOG.push(e);if(LOG.length>40)LOG=LOG.slice(-40);LS.set('gw_log',
 let FILEBOX=null,fileState='lädt';
 const inBox=(p,m=0.02)=>FILEBOX&&p.lat>FILEBOX[0]+m&&p.lat<FILEBOX[2]-m&&p.lon>FILEBOX[1]+m*1.6&&p.lon<FILEBOX[3]-m*1.6;
 // ---------- Baustellen ----------
-let WORKS=null,workState='lädt …',worksUpd='';
+let WORKS=null,WORKS_ALL=null,workState='lädt …',worksUpd='';
+// Zeitraum einer Baustelle/Sperrung (Marco 25.12.2026: eine erst am 04.01. geltende Autobahn-Baustelle wurde jetzt berücksichtigt).
+// Gültig ist ein Eintrag, wenn der Zeitpunkt in einem lesbaren Zeitraum liegt: Felder start/end oder Text der Beschreibung („04.01.27 von 11:00 bis 15:00 Uhr“,
+// „27.12.26 22:00 bis zum 28.12.26 05:00 Uhr“, „Beginn: …“/„Ende: …“). Ohne lesbaren Zeitraum gilt der Eintrag wie bisher immer.
+const berlinMs=(y,mo,d,h,mi)=>{const g=Date.UTC(y,mo-1,d,h,mi);const f=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Berlin',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(new Date(g)).reduce((a,x)=>(a[x.type]=+x.value,a),{});
+ return g-(Date.UTC(f.year,f.month-1,f.day,f.hour,f.minute)-g)};
+function workWindows(w){const D=Array.isArray(w.desc)?w.desc.join(' | '):'',W=[],P=(d,m,y)=>[+d,+m,y.length==2?2000+ +y:+y];let m;
+ const r1=/(\d{2})\.(\d{2})\.(\d{2,4})\s+von\s+(\d{1,2}):(\d{2})\s+bis\s+(\d{1,2}):(\d{2})/g;
+ while(m=r1.exec(D)){const[d,mo,y]=P(m[1],m[2],m[3]);W.push([berlinMs(y,mo,d,+m[4],+m[5]),berlinMs(y,mo,d,+m[6],+m[7])])}
+ const r2=/(\d{2})\.(\d{2})\.(\d{2,4})\s+(\d{1,2}):(\d{2})\s+bis\s+(?:zum\s+)?(\d{2})\.(\d{2})\.(\d{2,4})\s+(\d{1,2}):(\d{2})/g;
+ while(m=r2.exec(D)){const[d,mo,y]=P(m[1],m[2],m[3]),[d2,mo2,y2]=P(m[6],m[7],m[8]);W.push([berlinMs(y,mo,d,+m[4],+m[5]),berlinMs(y2,mo2,d2,+m[9],+m[10])])}
+ return W}
+function workOn(w,t=Date.now()){
+ if(w.start){const a=Date.parse(w.start);if(isFinite(a)&&t<a)return false}
+ if(w.end){const e=/^\d{4}-\d{2}-\d{2}$/.test(w.end)?Date.parse(w.end+'T23:59:59+01:00'):Date.parse(w.end);if(isFinite(e)&&t>e)return false}
+ const D=Array.isArray(w.desc)?w.desc.join(' | '):'',W=workWindows(w);
+ if(W.length)return W.some(([a,b])=>t>=a&&t<=b);
+ let m=/Beginn:\s*(\d{2})\.(\d{2})\.(\d{2,4})\s+um\s+(\d{1,2}):(\d{2})/.exec(D);if(m&&t<berlinMs(m[3].length==2?2000+ +m[3]:+m[3],+m[2],+m[1],+m[4],+m[5]))return false;
+ m=/Ende:\s*(\d{2})\.(\d{2})\.(\d{2,4})\s+um\s+(\d{1,2}):(\d{2})/.exec(D);if(m&&t>berlinMs(m[3].length==2?2000+ +m[3]:+m[3],+m[2],+m[1],+m[4],+m[5]))return false;
+ return true}
 // Baustellen: roadworks.json (OSM + Autobahn GmbH, täglich) und closures.json (Stadt Leipzig, alle 2 h). Immer geladen: Vollsperrungen gelten für die Routenwahl auch bei ausgeblendeten Baustellen.
 let worksT=0,WKa=null,WKb=null;
-async function loadWorks(){if(WORKS&&Date.now()-worksT<30*60000){drawWorks();return}worksT=Date.now();
+async function loadWorks(){if(WORKS_ALL&&Date.now()-worksT<30*60000){WORKS=WORKS_ALL.filter(w=>workOn(w));drawWorks();return}worksT=Date.now();
  const get=async f=>{try{const r=await tfetch(f,{cache:'no-cache'},30000);if(!r.ok)throw new Error(r.status);return await r.json()}catch(e){return null}};
  const[a0,b0]=await Promise.all([get('roadworks.json'),get('closures.json')]),a=a0||WKa,b=b0||WKb;WKa=a;WKb=b;
  if(!a&&!b){if(!WORKS)workState='Baustellen-Datei nicht verfügbar';drawWorks();return}
- WORKS=[...(a&&a.items||[]),...(b&&b.items||[])];worksUpd=[a&&a.updated,b&&b.updated].filter(Boolean).sort().pop()||'';
+ WORKS_ALL=[...(a&&a.items||[]),...(b&&b.items||[])];WORKS=WORKS_ALL.filter(w=>workOn(w));const wOff=WORKS_ALL.length-WORKS.length;worksUpd=[a&&a.updated,b&&b.updated].filter(Boolean).sort().pop()||'';
  const ab=WORKS.filter(w=>w.src==='autobahn').length,lz=WORKS.filter(w=>w.src==='leipzig').length,bl=WORKS.filter(w=>w.blocked&&w.src!=='osm').length;
- workState=`${WORKS.length} Baustellen (${lz} Stadt Leipzig, ${ab} Autobahn, ${WORKS.length-ab-lz} OSM), ${bl} Vollsperrungen, ${WORKS.filter(w=>w.dirs).length} einseitig${set.works?'':' · Anzeige aus, Sperrungen gelten trotzdem für Routen'}${b?' · Stadt Stand '+b.updated+(b0?'':' (Abruf fehlgeschlagen, letzter Stand)'):' · Stadt-Datei fehlt'}${a0?'':a?' · Baustellen: Abruf fehlgeschlagen, letzter Stand':''}`;drawWorks()}
+ workState=`${WORKS.length} Baustellen${wOff?` (${wOff} zeitlich nicht gültig, ausgeblendet)`:''} (${lz} Stadt Leipzig, ${ab} Autobahn, ${WORKS.length-ab-lz} OSM), ${bl} Vollsperrungen, ${WORKS.filter(w=>w.dirs).length} einseitig${set.works?'':' · Anzeige aus, Sperrungen gelten trotzdem für Routen'}${b?' · Stadt Stand '+b.updated+(b0?'':' (Abruf fehlgeschlagen, letzter Stand)'):' · Stadt-Datei fehlt'}${a0?'':a?' · Baustellen: Abruf fehlgeschlagen, letzter Stand':''}`;drawWorks()}
 function drawWorks(){const on=set.works&&WORKS;
  src('works',{type:'FeatureCollection',features:on?WORKS.filter(w=>w.line&&w.line.length>1).map(w=>({type:'Feature',geometry:{type:'LineString',coordinates:w.line},properties:{b:(w.blocked||w.dirs)&&w.src!=='osm'?1:0}})):[]});
  worksAt=cur?{lat:cur.lat,lon:cur.lon}:null;
