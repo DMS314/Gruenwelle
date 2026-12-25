@@ -14,3 +14,4 @@ ok('Routenposition: kein Sprung über 250 m voraus bei nur knapper Abweichung',/
 ok('Planungsereignisse (Routen, Sperrung) werden bis zum Fahrtbeginn vorgemerkt',/PRE_ART=\/\^\(routes\|routesVerkehr\|sperrung/.test(s)&&/TRIP_PRE\.splice\(0\)/.test(s));
 ok('Sperrhinweis zeigt die Stelle: Marke, Zoom, Fahrtrichtung, Straße, nächste Querstraße',/function showSperr\(R,kind\)/.test(s)&&/data-sp="u0"/.test(s)&&/data-sp="c0"/.test(s)&&/Fahrtrichtung \$\{dir\}/.test(s)&&/Danach: \$\{stepText/.test(s));
 ok('Marke verschwindet beim Schließen der Fenster',/closeSheets=\(\)=>\{VIAPICK=null;if\(typeof hideSperr==='function'\)hideSperr\(\)/.test(s));
+ok('Navigation/Simulation: Verkehrsfluss-Ebene zeigt nur gesperrte Abschnitte (Filter road_closure), sonst alles',/FR\.fl!==fl/.test(s)&&/map\.setFilter\('flow',R\?\['has','road_closure'\]:null\)/.test(s));
