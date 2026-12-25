@@ -320,3 +320,9 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 25.12.2026 · Navigation: Umkehrsuche verwirft weit entfernte Treffer
 - Marco: Das Ortsfenster zeigte für einen angetippten Punkt eine Adresse in einer anderen Stadt, 18 km entfernt. Die Photon-Umkehrsuche kann einen Treffer weit vom Punkt liefern; die App übernahm ihn. Jetzt wird ein Treffer, der mehr als 400 m vom angetippten Punkt liegt, verworfen („Ort auf der Karte“ ohne Adresse) und als Ereignis `revGeoFern` im Fahrtprotokoll vermerkt (Punkt, Abstand, Name). Ursache der Abweichung ist damit nicht belegt (Umkehrsuche von hier nicht abrufbar). Test `t_revgeo.cjs`.
+
+## 25.12.2026 · Navigation · Messung TomTom-Verkehr gegen echte Fahrt (nur Testversion)
+- Anlass: Marco hält die TomTom-Verkehrsdichte für unzuverlässig (Stellen mit gemeldetem Stau, die man normal durchfährt). Erst messen, nichts an Routenwahl oder Anzeige ändern, keinen anderen Anbieter einbauen.
+- Neu im Fahrtprotokoll: `seg` je 100 m Route [Abschnitt, TomTom „Klasse+Stufe 0–9“ (x = keine Daten, Klasse 4 = gesperrt), Sekunden in Fahrt, Sekunden im Stand] und `segHalt` [Routenmeter, Sekunden] für Halte ab 4 s. Ampel-Halt und Rückstau lassen sich über die vorhandenen Ampel-Ereignisse (Zeit) trennen.
+- `flowRoute` liefert dafür `prof` (zwei Zeichen je 100 m, schlechtester Wert im Abschnitt). Test: tests/t_abschnittslog.cjs.
+- Auswertung der alten Protokolle: Tempo ließ sich für eine Stelle rekonstruieren, die TomTom-Stufe war nicht gespeichert.
