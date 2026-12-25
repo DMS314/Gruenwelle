@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 82';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 83';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -645,7 +645,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   </div>
   <details class="sdt" id="tripsBox"><summary>Fahrtprotokoll</summary><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div></details>
   <details class="sdt"><summary>Diagnose</summary><div id="diag" class="small" style="line-height:1.5"></div></details>
-  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. <span id="licPiper">Natürliche Stimme (wenn geladen): Piper (MIT) mit der Stimme „Ramona“ (M-AILABS Speech Dataset), eSpeak NG (GPL-3.0), ONNX Runtime (MIT).</span> Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
+  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. <span id="licPiper">Natürliche Stimme (wenn geladen): Piper (MIT) mit der Stimme „Ramona“ (M-AILABS Speech Dataset), ONNX Runtime (MIT), Aussprache vorab berechnet, Straßennamen darin © OpenStreetMap-Mitwirkende.</span> Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
  </section>
  </div></div>
 
@@ -2741,15 +2741,15 @@ function say(text){text=speakText(text);if(set.audio!=='sprache')return;if(set.p
  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),120)}else speechSynthesis.speak(u)}catch(e){}}  // iOS verschluckt speak() direkt nach cancel()
 // ---------- Natürliche Stimme: Piper „Ramona“ auf dem Gerät (24.12.2026, Marco: „etwas normalere Stimmen“, Hörprobe → Ramona) ----------
 // iOS gibt Web-Apps die nachgeladenen Premium-Stimmen nicht weiter. Darum erzeugt ein Web Worker (stimme/worker.js) die Sprache selbst:
-// Piper-Stimme (Modell 61 MB) + eSpeak-Aussprache + ONNX Runtime als WebAssembly, alles kostenlos, ohne Server und Konto, offline nutzbar.
-// Die Dateien (~92 MB) liegen im Zweig `agent/stimme-daten` (tools/stimme_bauen.py), werden einmal geladen und im Zwischenspeicher `gw-stimme-v2` behalten.
+// Piper-Stimme (Modell 61 MB) + fertige Ausspracheliste (stimme/aussprache.json) + ONNX Runtime als WebAssembly, alles kostenlos, ohne Server und Konto, offline nutzbar.
+// Unbekannte Wörter: der Worker meldet einen Fehler zum Auftrag, dann spricht die Systemstimme den Satz (sayFallback).
+// Die Dateien (~74 MB) liegen im Zweig `agent/stimme-daten` (tools/stimme_bauen.py), werden einmal geladen und im Zwischenspeicher `gw-stimme-v2` behalten.
 // Solange die Stimme lädt oder falls etwas schiefgeht, spricht weiter die Systemstimme. Neu erzeugte Sätze brauchen ~1 s, darum werden
 // bereits gesprochene Sätze gemerkt und das „Jetzt …“ der nächsten Abbiegung schon bei der Vorankündigung vorbereitet.
-// Nur in der Testversion, bis die Lizenzfrage zu eSpeak NG (GPL-3) geklärt ist: Die Live-App bietet die Stimme nicht an und enthält ihre Dateien nicht
-// (tools/build_test.sh holt sie nur nach test/stimme/). Freigeben: PIPER_AN=true und den Ordner stimme/ wieder in den Hauptordner legen.
+// Nur in der Testversion, bis Marco die Fassung ohne eSpeak NG (GPL-3) angehört und übernommen hat. Freigeben: PIPER_AN=true.
 var PIPER_AN=GW_TEST||location.protocol==='file:';
 if(!PIPER_AN){const li=$('licPiper');if(li)li.remove()}
-const PIPER_BASE='https://raw.githubusercontent.com/DMS314/Gruenwelle/agent/stimme-daten/',PIPER_MB=92;
+const PIPER_BASE='https://raw.githubusercontent.com/DMS314/Gruenwelle/agent/stimme-daten/',PIPER_MB=74;
 const PIPER={w:null,st:'aus',pct:0,msg:'',cache:new Map(),pend:new Map(),id:0,want:null,src:null,t:0};
 function piperUi(){const b=$('piperBtn'),i=$('piperInfo');if(!b)return;if(!PIPER_AN){i.textContent='';try{renderVoices()}catch(e){}return}
  const on=!!set.piper;b.textContent=PIPER.st==='laden'?`Natürliche Stimme lädt … ${PIPER.pct} %`:PIPER.st==='bereit'?(on?'Natürliche Stimme (Ramona): an':'Natürliche Stimme (Ramona): aus'):PIPER.st==='fehler'?'Natürliche Stimme: Fehler, nochmal versuchen':`Natürliche Stimme laden (${PIPER_MB} MB)`;
