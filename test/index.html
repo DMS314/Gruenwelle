@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 72';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='24.12.2026 · 3 · Test 73';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -3394,7 +3394,10 @@ $('q').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(qt);const q=$('q').value.tr
 let FAV=LS.get('gw_fav',[]);const saveFav=()=>{LS.set('gw_fav',FAV);drawFavs();try{renderQuick()}catch(e){}};
 function drawFavs(){src('favs',{type:'FeatureCollection',features:FAV.map(f=>({type:'Feature',geometry:{type:'Point',coordinates:[f.lon,f.lat]},properties:{id:f.id}}))})}
 const nowTxt=()=>new Date(Date.now()).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-async function revGeo(lat,lon){try{const r=await tfetch(`https://photon.komoot.io/reverse?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&lang=de&limit=1`,{},8000);const j=await r.json();const p=(j.features&&j.features[0]||{}).properties||{};
+const REV_MAX_M=400;
+async function revGeo(lat,lon){try{const r=await tfetch(`https://photon.komoot.io/reverse?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&lang=de&limit=1`,{},8000);const j=await r.json();const f0=j.features&&j.features[0]||{},c0=f0.geometry&&f0.geometry.coordinates,p=f0.properties||{};
+ // Treffer weit vom angetippten Punkt (Marco 25.12.2026: „Rübsener Weg, Schkopau“ für einen Punkt am Werk): nicht als Adresse des Punktes ausgeben
+ if(c0&&c0.length>1&&dist({lat,lon},{lat:c0[1],lon:c0[0]})>REV_MAX_M){tripEv('revGeoFern',+lat.toFixed(5),+lon.toFixed(5),Math.round(dist({lat,lon},{lat:c0[1],lon:c0[0]})),p.name||p.street||'');return{name:'',sub:''}}
  const street=[p.street,p.housenumber].filter(Boolean).join(' '),city=[p.postcode,p.city||p.town||p.village].filter(Boolean).join(' ');
  return{name:street||p.name||'',sub:[street&&p.name&&p.name!==street?p.name:'',city].filter(Boolean).join(', ')}}catch(e){return{name:'',sub:''}}}
 async function addFav(lat,lon,label){const f={id:Date.now()*1000+Math.floor(Math.random()*1000),name:label||'Gespeicherter Ort',sub:'',lat,lon,t:Date.now(),when:nowTxt()};FAV.unshift(f);FAV=FAV.slice(0,40);saveFav();toast('Ort gespeichert');
