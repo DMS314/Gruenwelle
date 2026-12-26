@@ -1,6 +1,10 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · F14 Pausen-Erinnerung und F15 „Meine Fahrten“ (Funktions-Agent, Auftrag: nächste sinnvolle Funktionen)
+- F14 (Einstellungen › Verkehr, Standard aus): nach 1,5 / 2 / 3 Stunden Fahrt ohne Halt (10 Min Stand zählt als Pause) Ansage „Du fährst seit … Zeit für eine Pause?“ plus nächste Tankstelle aus den geladenen Kartendaten (bis 15 km), danach stündlich erneut. Zählt als wichtige Ansage („Wenig sprechen“ bleibt hörbar). In der Simulation aus.
+- F15 (Einstellungen › Mehr › „Meine Fahrten“): Liste der letzten Fahrten (bis zu 100, ab 300 m und 1 Min) mit Summen (Fahrten, km, Zeit, Ø-Tempo, Ampeln bei Grün/Halte). Nur auf dem Gerät (`gw_hist`), löschbar. Die Fahrtprotokolle bleiben unverändert (nur 3).
+- Tests `t_pause.cjs`, `t_fahrtenliste.cjs`; Bilder design/funktionen-2612/. Nur Testversion, im Auto ungetestet.
 ## 26.12.2026 · Bahn an der Starthaltestelle (Bereich ÖPNV, Marco: Linie 4 „kam“, war aber weit weg; Abendfahrt 25.12.)
 - Befund: Linie 4 (Richtung Gohlis) startet an der Endstelle Naunhofer Str. (Halt-Nr. 0, Plan 21:02, 45 m von der Ampel Prager/Naunhofer, Peilung Steig→Ampel 341°, Fahrt nach 329°, also fährt sie über die Ampel; Richtungsprüfung (PR 61) stimmt). Sie fuhr pünktlich ab (Messe M gleichauf mit Marco um 21:03:03, Plan Altes Messegelände 21:03) und war um 21:03:14 schon rund 400 m hinter der Ampel. Die App zeigte sie noch, weil bei Fahrplan-Bahnen ohne Echtzeit 60 s Verspätung angenommen werden und das Fenster bis 90 s danach offen bleibt (dt −14).
 - Fix: Fahrplan-Bahn mit Halt-Nr. 0: Spielraum 15 s, Nachlauf 30 s (PLAN_SPAET0/PLAN_WEG0), ab Halt 1 unverändert 60/90 s. Test `t_bahn_start.cjs`. Eine Beobachtung, mit den nächsten Fahrten gegenprüfen.
