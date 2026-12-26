@@ -7,6 +7,22 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - C3 Einheitlichkeit: Antwortknöpfe und gewählte Felder überall mit Tuschekontur, nicht gewählte Reiter lesbarer, Fahrzeugnamen in der App-Schrift, „Übersicht“ steht nicht mehr über den Knopf hinaus.
 - C4: nur Knöpfe und drei kürzere Hinweise. Ampel-/Bahnfragen dienen laut Marco (26.12.) nur der Diagnose und fallen später weg, darum nicht weiter ausgebaut.
 - Test `tests/browser/t_design2612.js` (iPhone 15 quer, SE quer/hoch, Tag/Nacht). Im Auto prüfen: Querformat mit Spurempfehlung, Lesbarkeit bei Sonne.
+## 26.12.2026 · B3 Browserspeicher (Bereichs-Agent Debugging/Optimierung)
+- Befund: `LS.set` schluckte jeden Fehler. Wäre der Speicher (iPhone etwa 5 MB) voll, wären gelernte Daten (Beobachtungen, Stadt-Zähler …) still nicht gespeichert worden, während bis zu 3 Fahrtprotokolle Platz belegen. Die meisten Listen sind schon gedeckelt (Log 40, Diag 400, Pending 500, Trust 400, Nacht 300, Recent 6); echte Größen auf dem Gerät kenne ich nicht, es liegen keine Fahrtprotokolle im Projektordner.
+- Jetzt: bei vollem Speicher weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), dann neuer Versuch; scheitert es doch, wird es gezählt und einmal angezeigt („Speicher voll …“). Diagnose zeigt Zeile „Speicher (Browser)“: Summe, größte drei Einträge, Fehlschläge.
+- Test `t_speicher.cjs` (Speicher mit Grenze nachgestellt). Version unverändert.
+- Im Auto/auf dem iPhone prüfen: Einstellungen > Diagnose > Zeile „Speicher (Browser)“ ablesen und Marco/Thread melden (Summe und größte Einträge).
+## 26.12.2026 · A2 [AMP]: t_eigen in tests/browser (Bereich Ampelprognose)
+- `t_eigen.js` (eigene Abbiegeampel, 03.12.) lag nur in den Projektdateien. Jetzt in `tests/browser/`. Erwartungen an die Logik seit PR #41 angepasst: Halt+Taste bei Stadt-Rot zählt als Grünpfeil (nichts gelernt), erst die 2. Durchfahrt bei Stadt-Rot macht die Ampel zur „eigenen Abbiegeampel“. Kein App-Fehler. Die übrigen Ampel-Tests aus A2 ([AMP]) waren seit PR #120 grün.
+
+## 26.12.2026 · F14 Pausen-Erinnerung und F15 „Meine Fahrten“ (Funktions-Agent, Auftrag: nächste sinnvolle Funktionen)
+- F14 (Einstellungen › Verkehr, Standard aus): nach 1,5 / 2 / 3 Stunden Fahrt ohne Halt (10 Min Stand zählt als Pause) Ansage „Du fährst seit … Zeit für eine Pause?“ plus nächste Tankstelle aus den geladenen Kartendaten (bis 15 km), danach stündlich erneut. Zählt als wichtige Ansage („Wenig sprechen“ bleibt hörbar). In der Simulation aus.
+- F15 (Einstellungen › Mehr › „Meine Fahrten“): Liste der letzten Fahrten (bis zu 100, ab 300 m und 1 Min) mit Summen (Fahrten, km, Zeit, Ø-Tempo, Ampeln bei Grün/Halte). Nur auf dem Gerät (`gw_hist`), löschbar. Die Fahrtprotokolle bleiben unverändert (nur 3).
+- Tests `t_pause.cjs`, `t_fahrtenliste.cjs`; Bilder design/funktionen-2612/. Nur Testversion, im Auto ungetestet.
+## 26.12.2026 · A3 abgesichert, A10/B6 Zählung, Linie 4 ohne Echtzeit (Bereich Ampelprognose und ÖPNV)
+- A3: Die drei Fehler der Fahrt 10.12. (Geister-Durchfahrten abseits der Route, Doppelknoten, Richtung von der Route) sind seit PR #65 behoben. Neu: `t_a3_fahrt1012.cjs` prüft die Mechanismen im Code, damit sie nicht verloren gehen. A3 erledigt.
+- A10: In 28 Protokollen hatte Linie 4 bei 7 von 7 Auftritten nur den gtfs.de-Platzhalter („Halt 0, Verspätung 0“, Fahrt ist im Strom, aber ohne Messwert), Linie 14 4 von 5, Linie 15 2 von 6, Busse fast nie. Die Fahrten werden also richtig zugeordnet, die Quelle liefert für Linie 4 keine echten Werte. Zweite Quelle (SIRI ET Oberelbe gehört zum VVO Dresden, nicht belegt für LVB) ist ungeprüft und braucht Zertifikat/Supabase: nur mit Marcos Ja.
+- B6: nur 3 Antworten zu Bahn/Bus in 28 Protokollen (2× „kam“), zu wenig für eine Trefferquote. Weiter sammeln; „Kam später“ (PR #126) und die Starthaltestellen-Regel (PR #179) liefern ab jetzt Daten.
 
 ## 26.12.2026 · Bahn an der Starthaltestelle (Bereich ÖPNV, Marco: Linie 4 „kam“, war aber weit weg; Abendfahrt 25.12.)
 - Befund: Linie 4 (Richtung Gohlis) startet an der Endstelle Naunhofer Str. (Halt-Nr. 0, Plan 21:02, 45 m von der Ampel Prager/Naunhofer, Peilung Steig→Ampel 341°, Fahrt nach 329°, also fährt sie über die Ampel; Richtungsprüfung (PR 61) stimmt). Sie fuhr pünktlich ab (Messe M gleichauf mit Marco um 21:03:03, Plan Altes Messegelände 21:03) und war um 21:03:14 schon rund 400 m hinter der Ampel. Die App zeigte sie noch, weil bei Fahrplan-Bahnen ohne Echtzeit 60 s Verspätung angenommen werden und das Fenster bis 90 s danach offen bleibt (dt −14).
@@ -379,3 +395,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 26.12.2026 · Navigation · „Gleich Grün · Motor an“ lief nie (Fehler gefunden, nur Testversion)
 - Ursache: Weiter unten im Code ersetzt `render=function(){renderCore();…}` die erste Fassung von `render()`. Nur die erste rief `motorUpdate()` auf, also lief der Hinweis seit PR #124 nie. Fahrt 25.12. 19:44: `motorPruef` zeigte erfüllte Bedingungen (Stand 58 s, Stadt-Sekunden, Rest 12 s), aber kein Ereignis `motor`.
 - Fix: die spätere Fassung ruft `motorUpdate()` mit auf. Neuer Browser-Test tests/browser/t_motor.js (Halt an der Haltelinie mit Stadt-Sekunden: Hinweis ab Rest 8 s sichtbar, Ereignis `motor`, nicht bei 9 s).
+
+## 26.12.2026 · Navigation · B4/B5 Durchsicht (nur Testversion)
+- B5: Test ergänzt (t_sperrung_befahren): Eine gelernte (befahrene) Stadt-Sperrung liefert keine Stützpunkte mehr für die TomTom-Bestätigung (`cityClosurePts`), TomTom-Sperrungen dort zählen dann nicht mehr; einseitige bleiben. Die übrigen Fehlalarm-Fälle (unbestätigte TomTom-Sperrung, Vererbung, Titel) sind in t_stau_sperrung/t_routenwahl abgedeckt.
+- B4: Fahrt 25.12. geprüft: Neuberechnung nach verpasster Abbiegung kam nach 3 s (abseits ≥ 3 Messungen), Ansagen kamen passend („Sperrung in 250 Metern“, Abbiegehinweise). Kein neuer Fehler gefunden; die Routenposition blieb beim Verpassen erwartungsgemäß stehen.
