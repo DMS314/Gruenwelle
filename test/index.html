@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 84';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 85';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -2047,7 +2047,7 @@ function ampAntwort(q,x){const a=q.a,o=q.o;tripEvL('ampelAntwort',a.id,a.key,q.a
  else if(x==='spaet'){const i=o.g.lastIndexOf(q.gs);if(i>=0)o.g.splice(i,1);const j=o.r.indexOf(q.r);if(j>=0)o.r.splice(j,1);
   const[sig,sec]=a.key.split('_').map(Number),ts=q.gs!=null?toSrv(q.gs):null;
   if(ts!=null){PEND=PEND.filter(p=>!(p.sig===sig&&p.sec===sec&&(p.kind==='g'||p.kind==='r')&&Math.abs((p.kind==='r'?p.t2+0.5:p.t)-ts)<1));LS.set('gw_pend',PEND)}
-  const h=a.hit,m=a.pred;if(h&&h.art==='halt'){HITS.n=Math.max(0,HITS.n-1);if(h.ok)HITS.ok=Math.max(0,HITS.ok-1);if(m&&m.adv){HITS.an=Math.max(0,HITS.an-1);if(h.ok)HITS.aok=Math.max(0,HITS.aok-1)}
+  const h=a.hit,m=a.pred;if(h&&h.art==='halt'&&!h.keineAussage){HITS.n=Math.max(0,HITS.n-1);if(h.ok)HITS.ok=Math.max(0,HITS.ok-1);if(m&&m.adv){HITS.an=Math.max(0,HITS.an-1);if(h.ok)HITS.aok=Math.max(0,HITS.aok-1)}
    const k=HITS.d.lastIndexOf(h.abw);if(k>=0)HITS.d.splice(k,1);LS.set('gw_hit',HITS);try{hitInfo()}catch(e){}}
   saveObs()}
  try{renderStats();renderLearn()}catch(e){}
@@ -2102,6 +2102,10 @@ function ausreisser(o,a,x,t,art){const m=fit(a.key,t,1);if(!(m.ok&&m.conf>=.5&&m
 // Halt: Grünbeginn höchstens 3 s daneben (bei breitem Zeitfenster ohne Tempoempfehlung: im Fenster ±1 s). Durchfahrt: nicht bei vorhergesagtem Rot.
 let HITS=LS.get('gw_hit',{n:0,ok:0,an:0,aok:0,d:[]});
 function predEval(a,art,x){const m=a.pred;if(!m)return;let r;
+ // Fahrt 25.12.2026 (zwei „Ausreißer“ von 87–90 s): Kennt die Prognose nur den nächsten Wechsel (C = 9999, „nur nächster Wechsel“) und der Halt kommt nach dem Ende
+ // dieses angesagten Grüns, sagte sie über das nächste Grün nichts. Der Abstand zur nächsten Grünphase (hier 70–90 s) ist dann kein Prognosefehler:
+ // nicht als Fehltreffer zählen, keine Rückfrage auslösen, nur im Protokoll vermerken.
+ if(art==='halt'&&m.C>=9999&&x-m.g0>m.G+3){a.hit={art,ok:null,keineAussage:1,nachGruenEnde:+(x-m.g0-m.G).toFixed(1),sicher:+m.conf.toFixed(2),tempo:m.adv,umlauf:m.C,vorher:Math.round(x-m.t)};return}
  if(art==='durch'){const ph=mod(x-m.g0,m.C),rot=ph>=m.G+3;r={art,ok:!rot,abw:rot?+Math.min(ph-m.G-3,m.C-ph).toFixed(1):0}}
  else{let dd=mod(x-m.g0,m.C);if(dd>m.C/2)dd-=m.C;const inW=m.fenster&&dd>=m.wlo-1&&dd<=m.whi+1;r={art,ok:Math.abs(dd)<=3||!!inW,abw:+dd.toFixed(1)}}
  Object.assign(r,{sicher:+m.conf.toFixed(2),tempo:m.adv,umlauf:m.C,fenster:m.fenster?[+m.wlo.toFixed(1),+m.whi.toFixed(1)]:null,vorher:Math.round(x-m.t)});a.hit=r;
