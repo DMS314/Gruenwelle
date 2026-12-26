@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · Zwei „Ausreißer“ von ~88 s in der Abendfahrt 25.12. (Bereich Ampelprognose)
+- Ursache: Beide Halte (2728484848 bei 863 s, 2728492685 bei 1031 s) hatten als Prognose nur „nur nächster Wechsel“ (Umlauf 9999). Die Halte kamen NACH dem Ende des angesagten Grüns. `predEval` rechnete trotzdem den Abstand zur nächsten Grünphase (71 s Halt + Restgrün) als Abweichung, obwohl die Prognose dazu nichts sagte. Auswirkung: falscher Fehltreffer, außerdem die Rückfrage „Ampel …?“ (ampelFrage 89,6 s).
+- Fix: Bei C ≥ 9999 und Halt nach Grünende gilt „keine Aussage“: nicht gezählt, keine Rückfrage, im Protokoll `keineAussage` und `nachGruenEnde`. Bewertung mit Takt und Halt im angesagten Fenster unverändert. Test `t_pred_keineaussage.cjs`.
+- Zahlen der Fahrt danach: eigenes Lernen 8 von 10 gewertet (statt 8 von 12). Der Halt bei 863 s: Stadt-Grünbeginn auf 0,9 s genau getroffen, die Stadt war dort also richtig.
+
 ## 25.12.2026 · Stimme „Ramona“ ohne eSpeak NG (Marco: „Wie löse ich das Lizenzproblem“, empfohlener Weg 1)
 - Die App rechnet die Aussprache nicht mehr selbst aus, sondern schlägt sie in `stimme/aussprache.json` nach (12.700 Einträge, 437 kB): alle Ansagetexte, Zahlen, Wetterwarnungen und 8.681 Straßennamen aus Leipzig und Umgebung (© OpenStreetMap-Mitwirkende, ODbL, über Overture Maps). eSpeak NG (GPL-3) läuft nur noch beim Bauen der Liste (`tools/aussprache_bauen.py`), die App liefert es nicht mehr aus. Download 74 statt 92 MB.
 - Unbekannter Name: erst Zusammensetzen aus bekannten Teilen, sonst spricht die Systemstimme diesen Satz.
