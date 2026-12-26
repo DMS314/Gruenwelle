@@ -15,7 +15,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
   - `t_mehrampeln` (1 Fall „kurze Sicht schlecht: gesperrt“): Ursache nicht geklärt, Bereich Ampelprognose.
   - 20 brechen vor dem Test ab (fehlende Hilfsdateien oder Module `geojson-vt`, `lib.json`): `t_stau`, `t_stau_tippen`, `t_sperrung`, `t_schilder`, `t_flow*`, `t_steig`, `t_rt`, `t_fein`, `t_gruen`, `t_dir`, `t_diag`, `t_arr`, `t_bahn_richtung`, `t_fahrt1012`, `t_rueck`, `t_ziel`, `t_routeschnell`: Hilfsdateien aus dem Projektordner nachziehen oder neu schreiben.
   - Folge: Es gibt keinen Befund, der vor dem nächsten „Übernehmen“ behoben sein müsste. Unsicher bleibt nur der Block der 20 nicht ausführbaren Tests.
-- [ ] A3 [AMP] Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
+- [x] A3 [AMP] (26.12.: alle drei seit PR #65 im Code, jetzt durch `t_a3_fahrt1012.cjs` abgesichert) Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
 - [x] A4 [OPT] (24.12.) Service Worker geprüft, kein Fehler gefunden. Test `t_sw.cjs` sichert: Offline-Start, Update-Vorrang, 404 ersetzt nichts, Trennung Live/Test. Echtes Gerät (Flugmodus, Homebildschirm-App) bleibt Marcos Prüfung.
 - [x] A5 [OPT] (24.12.) Ladestellen durchgesehen: fast alle hatten Zeitgrenze und Anzeige. Lücke geschlossen: fällt nur Baustellen- oder Sperrdatei aus, bleibt der letzte Stand der anderen erhalten (vorher gingen deren Sperrungen verloren) + Hinweis in den Einstellungen; „Keine Route gefunden: kein Netz“.
 - [x] A6 [OPT] (24.12.) Datenjobs: `tools/datenalter.mjs` + Workflow „Datenalter“ (täglich, rot bei zu alten Dateien). Fahrplan (Zweig `fahrplan`) und mobile.json (abgeschaltet) nicht erfasst.
@@ -23,7 +23,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 
 - [x] A8 (24.12., Nachtfahrt 00:36 ausgewertet, alles wie gewollt) Aus Marcos bisheriger Sitzung (Version 23.12. · 1, „Nachtfragen“, im Auto ungetestet): Auswertung des nächsten Nachtfahrt-Protokolls: standen alle unsicheren Ampeln in der Liste „Waren diese Ampeln aus?“, stimmt „Rot · noch x–y s“ beim Warten, Rückstau nachts aus/tagsüber ≤ 300 m, Bahnzeile ohne Flackern. Protokoll liefert Marco.
 - [x] A9 (Marco 24.12.: so lassen) Regel „14 Tage keine Nachfrage nach ‚aus‘“ wurde in der alten Sitzung ohne ausdrückliche Absprache eingebaut: Marco bestätigt oder ändert. Fahrt 24.12.: 4 von 16 Ampeln deshalb nicht gefragt.
-- [ ] A10 [AMP] Bahn/Bus ohne echte Echtzeitmeldung wird als „Plan“ geführt (22.12. · 4): an weiteren Protokollen gegenprüfen.
+- [ ] A10 [AMP] Bahn/Bus ohne echte Echtzeitmeldung wird als „Plan“ geführt (22.12. · 4): an weiteren Protokollen gegenprüfen. (26.12.: Linie 4 hat in 28 Protokollen bei 7 von 7 Auftritten nur den Platzhalter „Halt 0, Verspätung 0“, nie echte Daten; Linie 14 4 von 5, Linie 15 2 von 6. Platzhalter wird richtig als „Plan“ geführt.)
 - [x] A11 (24.12., live · 2) Fahrt 23.12. (Version · 1): Signalgruppe 1208007 flackert an der Haltelinie alle 5 s zwischen „Grün in 1–43 s“ und „Grün noch 5 s“.
 - [x] A12 (24.12., live · 2) Fahrt 23.12.: „Rot · noch 5–80 s“ fiel nach 27 s auf „du wartest“ zurück, obwohl noch 29 s Rot.
 - [x] A13 (24.12., live · 2) Fahrt 23.12.: `lsa_hist` lief beim Start zweimal in Zeitüberschreitung; Wiederholung wie bei `lsa_near` einbauen.
@@ -40,7 +40,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [ ] B3 [OPT] Speicher: localStorage-Größe (Fahrten, Lernen), Aufräumen alter Daten.
 - [x] B4 [NAV] Navigation: Neuberechnung, Sprachansagen, Wende-Logik an nachgestellten Routen (tools/zeitleiste/route*.json) auf Plausibilität prüfen.
 - [x] B5 [NAV] Stau-/Fluss-Routing: Fehlalarme (vgl. Sperrung Zuckelhäuser Str.) per Test absichern.
-- [ ] B6 [AMP] Bahn/Bus-Hinweis: Trefferquote aus Protokollen messen (Ankunftsschätzung, Platzhalter).
+- [ ] B6 [AMP] Bahn/Bus-Hinweis: Trefferquote aus Protokollen messen (Ankunftsschätzung, Platzhalter). (26.12.: erst 3 Kam-Antworten in 28 Protokollen (Bus 70 und 84 „kam“, 74 ohne Antwort), zu wenig für eine Quote; Bahn nie gefragt, weil Marco nicht wartete. Einzelfall Linie 4 25.12. siehe PROTOKOLL.)
 - [M] B7 [NEU] Ideen von Marco, noch nicht gebaut: dichter Verkehr/Abstandstipps, Ampeln ohne Daten per Nachbar-Versatz, mobile Kontrollen (keine Quelle), Park+Ride-Belegung. Agent liefert nur Entwurf mit Optionen.
 
 ## C. Design
