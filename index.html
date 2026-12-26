@@ -688,7 +688,15 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 {
 const $=id=>document.getElementById(id);
 // APP_VERSION steht ganz oben im <head> (eigener Script-Block in den ersten Bytes der Datei), damit die Update-Prüfung nur den Dateianfang laden muss.
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// Speicher (26.12.2026): Ist der Browserspeicher voll (iPhone ca. 5 MB), ging das Speichern gelernter Daten früher still verloren.
+// Jetzt weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), dann wird einmal neu versucht; ein endgültiger Fehlschlag wird gezählt und gemeldet.
+const LSX={fail:0,key:'',t:0};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){let t;try{t=JSON.stringify(v)}catch(e){return false}
+ for(let i=0;i<4;i++){try{localStorage.setItem(k,t);return true}catch(e){let freed=false;
+   if(!/^gw_trip/.test(k)){try{const o=TRIPS&&TRIPS.find(x=>x!==TRIP);if(o){TRIPS.splice(TRIPS.indexOf(o),1);localStorage.removeItem(tripKey(o));freed=true}}catch(x){}}
+   if(!freed)break}}
+ LSX.fail++;LSX.key=k;LSX.t=Date.now();try{if(typeof toast==='function'&&!LSX.warned){LSX.warned=1;toast('Speicher voll: Gelerntes konnte nicht gesichert werden. Einstellungen > Daten: alte Fahrtprotokolle löschen.')}}catch(e){}return false}};
+function lsUsage(){let tot=0;const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==null)continue;const n=k.length+(localStorage.getItem(k)||'').length;tot+=n;a.push([k,n])}}catch(e){}a.sort((x,y)=>y[1]-x[1]);return{tot,top:a.slice(0,3)}}
 // Erscheinungsbild (eigenes Comic-Design statt Waze-Farben, 30.11.): Kartenfarben bei Tag, Route, Fahrzeugpfeil; Rest über CSS [data-look].
 // 'alt' = frühere Waze-ähnliche Farben (nur zum Vergleich, LOOK_ID ändern)
 const LOOKS={
@@ -3570,7 +3578,8 @@ function renderDiag(){const now=Date.now()/1000,R=NAV;
   ['Nächste Ampel',(()=>{if(!cur||!SIG.size)return '–';let b=1e9;for(const x of SIG.values()){const d=dist(cur,x);if(d<b)b=d}return fmt(b)+' entfernt'})()],
   ['Fahrtrichtung',heading==null?'noch unbekannt (erst losfahren)':Math.round(heading)+'°'],
   ['Navigation',R?`aktiv, ${(R.onRoute||[]).length} Ampeln auf der Route`:'aus (Ampeln werden per Fahrtrichtung erkannt)'],
-  ['Diese Fahrt',`${drive.pass} Ampeln passiert, ${drive.stops} Stopps`]];
+  ['Diese Fahrt',`${drive.pass} Ampeln passiert, ${drive.stops} Stopps`],
+  ['Speicher (Browser)',(()=>{const u=lsUsage();return `${(u.tot/1e6).toFixed(2)} MB von etwa 5 MB`+(u.top.length?' · größte: '+u.top.map(x=>x[0].replace(/^gw_/,'')+' '+(x[1]/1e3).toFixed(0)+' kB').join(', '):'')+(LSX.fail?` · ${LSX.fail} Speichern fehlgeschlagen (zuletzt ${LSX.key})`:'')})()]];
  const lg=LOG.slice(-12).reverse().map(e=>{const tm=new Date(e.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
   if(e.miss)return `${tm} · Ampel ${e.id}: nicht nah genug vorbeigefahren (${e.minD} m), nicht gezählt`;
   return `${tm} · Ampel ${e.id}: ${e.stop?'mit Halt':'ohne Halt'} · ${e.ok?'Schätzung bereit':`${Math.min(e.g,3)} von 3 Halten, ${e.p} Durchfahrten`}`});

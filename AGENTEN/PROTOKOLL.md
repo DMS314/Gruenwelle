@@ -1,6 +1,11 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · B3 Browserspeicher (Bereichs-Agent Debugging/Optimierung)
+- Befund: `LS.set` schluckte jeden Fehler. Wäre der Speicher (iPhone etwa 5 MB) voll, wären gelernte Daten (Beobachtungen, Stadt-Zähler …) still nicht gespeichert worden, während bis zu 3 Fahrtprotokolle Platz belegen. Die meisten Listen sind schon gedeckelt (Log 40, Diag 400, Pending 500, Trust 400, Nacht 300, Recent 6); echte Größen auf dem Gerät kenne ich nicht, es liegen keine Fahrtprotokolle im Projektordner.
+- Jetzt: bei vollem Speicher weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), dann neuer Versuch; scheitert es doch, wird es gezählt und einmal angezeigt („Speicher voll …“). Diagnose zeigt Zeile „Speicher (Browser)“: Summe, größte drei Einträge, Fehlschläge.
+- Test `t_speicher.cjs` (Speicher mit Grenze nachgestellt). Version unverändert.
+- Im Auto/auf dem iPhone prüfen: Einstellungen > Diagnose > Zeile „Speicher (Browser)“ ablesen und Marco/Thread melden (Summe und größte Einträge).
 ## 26.12.2026 · A2 [AMP]: t_eigen in tests/browser (Bereich Ampelprognose)
 - `t_eigen.js` (eigene Abbiegeampel, 03.12.) lag nur in den Projektdateien. Jetzt in `tests/browser/`. Erwartungen an die Logik seit PR #41 angepasst: Halt+Taste bei Stadt-Rot zählt als Grünpfeil (nichts gelernt), erst die 2. Durchfahrt bei Stadt-Rot macht die Ampel zur „eigenen Abbiegeampel“. Kein App-Fehler. Die übrigen Ampel-Tests aus A2 ([AMP]) waren seit PR #120 grün.
 
