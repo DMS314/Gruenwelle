@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · Ausarbeitung der jetzigen App: C1c, C2, C3, C4 [DES] (Marco: „Alle Agenten sollen weiter an der App arbeiten“, Comic-Stil bleibt)
+- C1c Querformat: Navi-Karte mit Spuren rund ein Viertel flacher, unteres Feld mit Bahnzeile vollständig. Rückfrage im Querformat als eigene Karte unten rechts (Platz der Meldungen). Die vier Knöpfe unter der Navi-Karte stehen dort 2 × 2.
+- C2 Lesbarkeit: Bahnzeit und Verspätung am Tag kräftiger (Kontrast 2,3 bis 3,7 → über 4,5), Entfernung mit Spuren 24 statt 20 px, Straßenname 15 statt 13 px, Tempoband 14 statt 10 px.
+- C3 Einheitlichkeit: Antwortknöpfe und gewählte Felder überall mit Tuschekontur, nicht gewählte Reiter lesbarer, Fahrzeugnamen in der App-Schrift, „Übersicht“ steht nicht mehr über den Knopf hinaus.
+- C4: nur Knöpfe und drei kürzere Hinweise. Ampel-/Bahnfragen dienen laut Marco (26.12.) nur der Diagnose und fallen später weg, darum nicht weiter ausgebaut.
+- Test `tests/browser/t_design2612.js` (iPhone 15 quer, SE quer/hoch, Tag/Nacht). Im Auto prüfen: Querformat mit Spurempfehlung, Lesbarkeit bei Sonne.
 ## 26.12.2026 · B2 Akku/CPU, A2 zwei Stau-Tests (Bereichs-Agent Debugging/Optimierung)
 - B2: Hauptthread bei nachgestellter Fahrt 2–3 %, alle Zeitgeber zusammen < 10 ms je 15 s: kein Akku-Problem im Skript. Teuer sind Kartenzeichnen und die (inzwischen entschärfte) Verkehrsberechnung. Echte Akkudaten nur auf dem iPhone.
 - A2: `t_stau` und `t_stau_tippen` laufen wieder (brauchen `geojson-vt@3` und `vt-pbf@3`, der Workflow „Browser-Tests“ installiert sie). `t_sperrung` hat noch 3 Fehlschläge (Sperrungswortlaut/Karte), gehört zur Navigation.
