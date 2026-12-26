@@ -2583,7 +2583,8 @@ const renderLearn=()=>{const now=Date.now()/1000;let n=0;const ks=new Set([...Ob
  const obsN=Object.values(OBS).reduce((s,o)=>s+o.g.length+o.p.length,0);$('dataInfo').textContent=`${Object.keys(OBS).length} Ampel-Richtungen beobachtet, ${obsN} Beobachtungen, ${n} mit Schätzung. ${REPS.length} eigene Meldungen.`;
  const L2=new Set();for(const k of ks)if(fit(k,now).ok)L2.add(+k.split('_')[0]);if(L2.size!==LEARNED.size||[...L2].some(x=>!LEARNED.has(x))){LEARNED=L2;updateSigs()}renderStats()};
 setInterval(()=>{if(cur)render()},500);
-render=function(){renderCore();try{tramHint()}catch(e){}try{ampFrageTick()}catch(e){}dispLog()};
+render=function(){MOTR=null;renderCore();try{motorUpdate()}catch(e){}try{tramHint()}catch(e){}   // „Gleich Grün · Motor an“ (26.12.2026): diese spätere Fassung ersetzte die oben und ließ motorUpdate nie laufen
+ try{ampFrageTick()}catch(e){}dispLog()};
 
 // ---------- Tempolimit aus OpenStreetMap (maxspeed) ----------
 // Straßen im Umkreis von 900 m werden per Overpass geladen und lokal mit Position und Fahrtrichtung abgeglichen.

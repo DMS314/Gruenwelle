@@ -359,3 +359,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 25.12.2026 · Navigation · „Gleich Grün · Motor an“ erschien nicht (nur Testversion)
 - Fahrt 25.12. 14:15, Schalter war an: kein Ereignis `motor`. Zwei Halte an der Haltelinie mit Stadt-Sekunden (Stand 41 s und 47 s); Anfahrt jeweils schon vor „noch 5 s“ bzw. rund 2 s davor, Vermutung: das Fenster war zu kurz (nicht belegt, deshalb das neue Protokoll). Die übrigen Halte standen in der Schlange (50–60 m vor der Ampel), mit breiter Spanne oder ohne Stadt-Sekunden.
 - Fenster von 5 auf 8 s. Neu im Protokoll: `motorPruef` [Ampel, Stadt-Sekunden, Phase, breite Spanne, Standzeit, Rest-Sekunden] einmal bei Stand ≥ 5 s und einmal bei Rest ≤ 12 s, damit klar ist, woran es liegt. Test: tests/t_gleich_gruen.cjs.
+
+## 26.12.2026 · Navigation · „Gleich Grün · Motor an“ lief nie (Fehler gefunden, nur Testversion)
+- Ursache: Weiter unten im Code ersetzt `render=function(){renderCore();…}` die erste Fassung von `render()`. Nur die erste rief `motorUpdate()` auf, also lief der Hinweis seit PR #124 nie. Fahrt 25.12. 19:44: `motorPruef` zeigte erfüllte Bedingungen (Stand 58 s, Stadt-Sekunden, Rest 12 s), aber kein Ereignis `motor`.
+- Fix: die spätere Fassung ruft `motorUpdate()` mit auf. Neuer Browser-Test tests/browser/t_motor.js (Halt an der Haltelinie mit Stadt-Sekunden: Hinweis ab Rest 8 s sichtbar, Ereignis `motor`, nicht bei 9 s).
