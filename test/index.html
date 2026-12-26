@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 85';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 86';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -1596,6 +1596,10 @@ function rtApply(x){const o={...x,rt:x.t,d:null,cx:false};if(!x.tid||!set.rt||SI
 // Halt 1–5, 3 von 4 bis ~+75…120 s). Intern zählt darum Plan + PLAN_SPAET, angezeigt wird nur die Planzeit ohne Sekunden-Countdown; das Fenster
 // bleibt bis PLAN_WEG s danach offen, die Rückfrage kommt erst PLAN_FRAGE s danach (also gut 2 min nach Plan), und die Ampelzeit bleibt stehen.
 const PLAN_SPAET=60,PLAN_WEG=90,PLAN_FRAGE=70;
+// Starthaltestelle (26.12.2026, Fahrt 25.12. 21:03: Linie 4 fuhr pünktlich um 21:02 an der Endstelle Naunhofer Str. ab und war schon weg, die App zeigte sie
+// wegen der 60 s Verspätungsannahme noch an): Eine Fahrt, die an dieser Haltestelle beginnt (Halt-Nr. 0), fährt nie früher und selten viel später ab.
+// Dafür nur 15 s Spielraum und ein kurzes Nachlauffenster. Unterwegs (ab Halt 1) bleibt es bei 60 s.
+const PLAN_SPAET0=15,PLAN_WEG0=30;
 // Straßenbahn an der Ampel voraus: fährt in Kürze an einer Haltestelle in der Nähe ab?
 // Richtung (09.12.2026, Marco: „Richtung beachten“): Seit die Kacheln je Steig die Richtung zur nächsten (nb) und von der vorigen
 // Haltestelle (pb) kennen, zählt eine Abfahrt nur, wenn die Bahn über diese Ampel fährt:
@@ -1654,7 +1658,7 @@ function tramNear(s,hor=150,tramOnly){if(!(set.tram||set.bus)||!TRAM||!s)return 
  if(!near.length)return null;const now=Date.now();let best=null;
  const cand=[];for(const t of near)for(const x of nextDeps(t,now,-(PLAN_SPAET+PLAN_WEG+10)-(set.rt&&!SIM.on?RT.back:0),hor+60)){if(isBus(x.L)?(!set.bus||tramOnly):!set.tram)continue;const off=tramVia(t,s,x);if(off==null)continue;cand.push([t,x,off])}
  rtWant(cand.map(c=>c[1]));
- for(const[t,x0,off]of cand){const bk=bahnKey(t,x0);if(bahnNein(bk))continue;const x=rtApply(x0);if(x.cx)continue;const dt=(x.rt-now)/1000+off+(x.d==null?PLAN_SPAET:0);if(dt<(x.d==null?-PLAN_WEG:-40)||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={dt,L:x.L,h:x.h,stop:t.n+(t.p?' Steig '+t.p:''),her:off<0,live:x.d!=null,d:x.d,raw:x.rraw||null,rtT:RT.t||null,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null,k:bk,tid:x0.tid||null,weit:!!x.weit}}
+ for(const[t,x0,off]of cand){const bk=bahnKey(t,x0);if(bahnNein(bk))continue;const x=rtApply(x0);if(x.cx)continue;const st0=x.seq===0,dt=(x.rt-now)/1000+off+(x.d==null?(st0?PLAN_SPAET0:PLAN_SPAET):0);if(dt<(x.d==null?-(st0?PLAN_WEG0:PLAN_WEG):-40)||dt>hor)continue;if(!best||Math.abs(dt)<Math.abs(best.dt))best={st0,dt,L:x.L,h:x.h,stop:t.n+(t.p?' Steig '+t.p:''),her:off<0,live:x.d!=null,d:x.d,raw:x.rraw||null,rtT:RT.t||null,bus:isBus(x.L),plan:new Date(x0.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),rtAlter:RT.ok?Math.round((now-RT.ok)/1000):null,k:bk,tid:x0.tid||null,weit:!!x.weit}}
  return best}
 // Fahrtlog (19.12.: bahn/bahnVoraus zusätzlich rohe Echtzeitmeldung [seq, absZeit, Verspätung, Ausfall, 1=gestrichen, n Updates, trip] + Abrufzeit):  Bahn-Hinweis bei jeder Änderung [Ampel, Linie, Ziel, Sekunden bis Abfahrt, Echtzeit ja/nein, Verspätung s, Haltestelle, ab 09.12.: Planzeit HH:MM, Alter der Echtzeit-Abfrage s]
 let tramSig='';
@@ -1672,7 +1676,7 @@ function vSlowTick(){const now=Date.now();if(!vSlowT||now-vSlowT>30000)vSlow=v;e
 // (119 s statt 70 s) und eine Plan-Bahn ohne Echtzeit erschien zu Unrecht. Beschleunigt man deutlich (> 2 m/s über dem geglätteten Tempo), zählt das aktuelle Tempo.
 const ETA_AT=d=>d/Math.max(ETA_VMIN,v-vSlow>2?v:0,Math.min(vSlow,Math.max(v,8.3)));   // nie früher als die alte Schätzung (Abstand / Tempo, mind. 30 km/h)
 const TRAM_ETA=()=>{if(!tgt||!tgt.s||!cur)return 0;const d=(tgt.rs!=null&&NAV)?Math.max(0,tgt.rs-NAV.s):dist(cur,tgt.s);return ETA_AT(d)};
-const TRAM_AB=b=>b.live===false?-PLAN_WEG:-20;   // so lange nach der erwarteten Zeit zählt sie noch
+const TRAM_AB=b=>b.live===false?-(b.st0?PLAN_WEG0:PLAN_WEG):-20;   // so lange nach der erwarteten Zeit zählt sie noch
 const TRAM_DUE=(b,eta)=>!!b&&b.dt-eta>=TRAM_AB(b)&&b.dt-eta<=90;
 // Anzeige (15.12.2026, Wunsch Nutzer nach Fahrt 05:00, Linie 8 Theodor-Heuss-Str.: Bahn kam laut Plan ~30 s nach der Ankunft, man war
 // schon durch): Eine Bahn, die erst nach einem an der Ampel ist, ist für die Prognose ohne Belang. Gezeigt wird sie nur, wenn sie
