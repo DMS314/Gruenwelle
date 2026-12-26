@@ -6,7 +6,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 
 ## A. Fehler und Stabilität (zuerst)
 - [x] A1 (24.12.) Tests als Prüfung: Workflow, der bei jedem PR alle `tests/t_*.cjs`/`.mjs` ausführt und rot meldet. (Voraussetzung für alles Weitere.)
-- [~] A2 [OPT] (24.12.) Alte Browser-Tests: 13 von 45 grün in `tests/browser/` (Workflow „Browser-Tests“). Die 12 mit Fehlschlägen eingeordnet (kein belegter App-Fehler gefunden):
+- [~] A2 [OPT] (26.12.: `t_stau`, `t_stau_tippen` dazu, laufen mit `geojson-vt@3`/`vt-pbf@3`; jetzt 15 von 45 aus der alten Sammlung, 30 Browser-Tests insgesamt) Alte Browser-Tests: 13 von 45 grün in `tests/browser/` (Workflow „Browser-Tests“). Die 12 mit Fehlschlägen eingeordnet (kein belegter App-Fehler gefunden):
   - Anzeigewortlaut/-regeln seit dem Test geändert (Absicht: Tendenz statt Sekunden 10.12., Rückstau-Text, Spannen-Texte PR 84/85, Sekunden seit 24.12. wieder sichtbar): `t_anzeigeregel`, `t_nachtunbekannt`, `t_rueckfall`, `t_rueckstau`, `t_spanne`. Erwartungen neu festlegen, gehört zum Bereich Ampelprognose.
   - Grünpfeil-/Tastenlogik seit 03.12. geändert (Taste bei Grünpfeil verworfen, eigene Abbiegeampel): `t_eigen`. Ebenso Ampelprognose. (26.12. [AMP]: `t_eigen` nach `tests/browser/` geholt, Erwartungen auf den heutigen Stand gebracht: Halt+Taste bei Stadt-Rot = Grünpfeil, eigene Abbiegeampel nach der 2. Durchfahrt bei Stadt-Rot, alle 13 Prüfungen grün. Alle Ampel-Browser-Tests aus A2 [AMP] sind damit grün, 28 von 28 im Lauf.)
   - Fahrplan kommt in der Testumgebung nicht an („Fahrplan noch nicht verfügbar“, Quelle raw.githubusercontent.com ist gesperrt): `t_bahn`, `t_bahnvoraus`, `t_bus`. Mit nachgestelltem Fahrplan statt Netz neu aufsetzen.
@@ -36,7 +36,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 
 ## B. Funktionsoptimierung
 - [ ] B1 [OPT] Start- und Ladezeit messen (Playwright, gedrosselt), größte Posten verkleinern (`index.html` ~460 kB, Fahrplan-Kacheln).
-- [ ] B2 [OPT] Akku/CPU im Fahrbetrieb: Zeichnen, Timer, GPS-Takt; Messung vorher/nachher.
+- [x] B2 [OPT] (26.12.) Akku/CPU gemessen (nachgestellt, Software-GL): Startseite 2 % und Simulation 3 % Hauptthread, alle Zeitgeber zusammen unter 10 ms je 15 s. Der JS-Anteil ist kein Akkufresser; was kostet, ist das Zeichnen der Karte (MapLibre, 3D) und der Verkehrsberechnung (siehe Ruckeln 26.12.). Echte Akku-Messung nur auf dem iPhone möglich (Einstellungen > Akku). Idee, nicht gebaut: Bildrate der Karte bei Stillstand senken.
 - [x] B3 [OPT] (26.12.) Speicher: `LS.set` verschluckte volle Speicher still (gelernte Daten gingen verloren). Jetzt weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), Fehlschlag wird gezählt, einmal gemeldet; Diagnose zeigt „Speicher (Browser)“ mit Summe und größten Einträgen. Offen: echte Größen auf Marcos iPhone ablesen (Einstellungen > Diagnose).
 - [x] B4 [NAV] Navigation: Neuberechnung, Sprachansagen, Wende-Logik an nachgestellten Routen (tools/zeitleiste/route*.json) auf Plausibilität prüfen.
 - [x] B5 [NAV] Stau-/Fluss-Routing: Fehlalarme (vgl. Sperrung Zuckelhäuser Str.) per Test absichern.
