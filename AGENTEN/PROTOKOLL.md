@@ -2,6 +2,10 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · Stau-Browsertests scheitern „bei Ampelprognose“ (Bereichs-Agent Debugging/Optimierung)
+- Geprüft auf `entwicklung` (b850dc4, nach Ruckel-Umbau PR 186 und PR 189): `t_stau` (14 OK) und `t_stau_tippen` (7 OK) bestehen, ebenso alle 31 Browser-Tests; der Workflow „Browser-Tests“ war auf PR 189 grün. Kein App-Fehler durch den Verkehrsumbau.
+- Ursache der Fehlmeldung: Ohne drittes Argument (Ordner mit `geojson-vt@3`/`vt-pbf@3`) brachen die Tests mit „Cannot find module 'undefined/geojson-vt'“ ab. Die Tests suchen die Pakete jetzt auch im Repo-`node_modules` und global. Aufruf: `npm i geojson-vt@3 vt-pbf@3` und `node tests/browser/alle.mjs`.
+
 ## 26.12.2026 · Ausarbeitung der jetzigen App: C1c, C2, C3, C4 [DES] (Marco: „Alle Agenten sollen weiter an der App arbeiten“, Comic-Stil bleibt)
 - C1c Querformat: Navi-Karte mit Spuren rund ein Viertel flacher, unteres Feld mit Bahnzeile vollständig. Rückfrage im Querformat als eigene Karte unten rechts (Platz der Meldungen). Die vier Knöpfe unter der Navi-Karte stehen dort 2 × 2.
 - C2 Lesbarkeit: Bahnzeit und Verspätung am Tag kräftiger (Kontrast 2,3 bis 3,7 → über 4,5), Entfernung mit Spuren 24 statt 20 px, Straßenname 15 statt 13 px, Tempoband 14 statt 10 px.
