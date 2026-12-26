@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 94';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 95';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -448,6 +448,40 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .nav-on .panel{max-height:calc(100dvh - var(--navh,64px) - 30px - var(--spdh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));clip-path:inset(calc(-1 * var(--spdh) - 4px) -40px 0 -40px round 20px)}
 .nav-on .panel>:not(#spdW){overflow:hidden}
 }
+/* ---------- Ausarbeitung 26.12.2026 (C1c Querformat, C2 Lesbarkeit, C3 Einheitlichkeit, C4 Rückfragen), Comic-Stil unverändert ---------- */
+/* C2: kräftigere Farben auf der hellblauen Bahnzeile (vorher 2,3:1 bis 3,7:1), Entfernung bleibt groß, wenn die Spuren erscheinen, breiteres Tempoband */
+:root[data-look=comic][data-ui=day] .trh .tt{color:#1558a0}
+:root[data-look=comic][data-ui=day] :is(.trh,.dep) .rtd{color:#a01c1c}:root[data-look=comic][data-ui=day] :is(.trh,.dep) .rtd.fr{color:#1f6b31}:root[data-look=comic][data-ui=day] :is(.trh,.dep) .rtd.pl{color:var(--mute)}
+:root[data-look=comic][data-ui=night] .trh .rtd:not(.fr,.pl){color:#ffa3a3}
+.trh .tx2{color:color-mix(in srgb,var(--mute) 70%,var(--ink))}
+#nav.lanes-on .tx b{font-size:24px}
+#nav .cur,#nav .cur .then{font-size:15px}
+#spdW .spd small{font-size:13px}
+.tape{height:14px;border-radius:7px}.ndl{height:22px}.panel .band{border-radius:7px}
+.vol button{color:color-mix(in srgb,var(--mute) 60%,var(--ink))}.vol button,.volw .dh{font-size:12px}
+/* C3: Antwortknöpfe mit derselben Tuschekontur wie die übrigen Knöpfe, vier Knöpfe unter der Navi-Karte ohne überstehenden Text */
+:root[data-look=comic] .bq button:not(.neutral){border:2.5px solid var(--k);box-shadow:0 2px 0 var(--k);border-radius:14px}
+.bq button.neutral{border-radius:14px}
+#nav .acts{display:grid;grid-template-columns:repeat(4,auto)}#nav .acts button{min-width:0;padding:6px 5px;font-size:15px}
+/* Nicht gewählte Reiter und Auswahlknöpfe lesbarer (vorher 4,4:1), Gewähltes überall mit Tuschekontur, Fahrzeugnamen in der App-Schrift */
+.stabs button:not([aria-selected=true]),.seg .chip:not([aria-pressed=true]),#limits .chip:not([aria-pressed=true]){color:color-mix(in srgb,var(--mute) 65%,var(--ink))}
+#carIcoSel{display:grid;flex:1 1 100%;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}#carIcoSel button{font-family:inherit;width:auto;min-width:0}#carIcoSel button span{font-family:inherit;font-size:12px;line-height:1.1}
+:root[data-look=comic] :is(.nq button,#carIcoSel button)[aria-pressed=true]{border:2.5px solid var(--k);box-shadow:0 2px 0 var(--k)}
+@media (orientation:landscape) and (max-height:540px){
+/* C1c: Navi-Karte mit Spuren flacher (Straßenname steht schon im Abbiegetext), Rückfrage als eigene Karte unten rechts, wie die Meldungen */
+:root[data-look=comic] .panel{border:2.5px solid var(--k);box-shadow:none}
+#nav.lanes-on .cur{display:none!important}
+#nav.lanes-on .lanes.on{padding-top:6px;padding-bottom:0}
+#nav.lanes-on .lanes .l{width:34px;height:42px}#nav.lanes-on .lanes .l svg{width:30px;height:30px}
+#nav.lanes-on .lanes .lt b{font-size:16px;hyphens:manual}
+#nav.lanes-on .tx b{font-size:21px}
+.tape{height:10px}.ndl{height:18px}
+#app:has(#nav.lanes-on) .panel:has(.trh.on) .foot{display:none}
+.trh.on .tx2{display:none}
+.nav-on .panel:has(.bq.on){clip-path:none}
+.panel .bq{position:absolute;left:calc(100% + 14px);bottom:-2.5px;width:min(360px,44vw);box-sizing:border-box;margin:0;padding:10px;background:color-mix(in srgb,var(--amber) 22%,var(--card));border:2.5px solid var(--k);border-radius:18px;z-index:2}
+#nav .acts{grid-template-columns:repeat(2,1fr)}
+}
 </style></head><body>
 <div id="app">
  <div id="mapwrap"><div id="map"></div><div class="attr"><a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span id="attrTT" style="display:none"> · Verkehr © <a href="https://www.tomtom.com">TomTom</a></span></div></div>
@@ -747,7 +781,7 @@ async function flowCache(){try{if(!window.caches)return null;const n='gw-flow-'+
 function flowFail(st,px){if(px){if(st===429){FLOW.stop='Tageslimit für alle Nutzer erreicht, morgen wieder da';FLOW.err='';toast('Verkehrsfluss: Tageslimit erreicht')}
   else if(st===400)return;else{FLOW.pause=Date.now()+120000;FLOW.err=st===503?'Verkehrsdienst nicht bereit (HTTP 503)':'Verkehrsdienst HTTP '+st}renderFlowInfo();return}
  if(st===401||st===403){FLOW.stop='Schlüssel ungültig oder für diese Seite gesperrt (HTTP '+st+')';toast('TomTom: Schlüssel ungültig')}
- else if(st===429){FLOW.stop='TomTom-Kontingent erschöpft (HTTP 429)';toast('TomTom-Kontingent erschöpft, Verkehrsfluss pausiert')}else FLOW.err='HTTP '+st;renderFlowInfo()}
+ else if(st===429){FLOW.stop='TomTom-Kontingent erschöpft (HTTP 429)';toast('Verkehrsfluss pausiert: Tageslimit erreicht')}else FLOW.err='HTTP '+st;renderFlowInfo()}
 // Eine Kachel holen (Speicher → Cache-API → Server/TomTom), mit Zähler und Limits. Liefert immer eine Kopie (MapLibre übernimmt den Puffer).
 async function flowBuf(z,x,y,st,signal){
  const id=st+'/'+z+'/'+x+'/'+y,now=Date.now(),c=FLOW.mem.get(id);
@@ -3856,7 +3890,7 @@ $('searchSheet').addEventListener('click',e=>{if(e.target.matches('[data-close]'
 function openLeg(){const im=(lit,ring,o)=>`<img alt="" src="data:image/svg+xml;utf8,${encodeURIComponent(AMPEL(lit,ring))}"${o?` style="opacity:${o}"`:''}>`,A={l:[true,false],u:[false,false],t:[true,true],b:[false,false,.35]};
  document.querySelectorAll('#legSheet [data-amp]').forEach(e=>{const x=A[e.dataset.amp];e.innerHTML=im(...x)});
  $('legLines').innerHTML=lineIco(['9','','t'])+lineIco(['89','','b']);closeSheets();legTab('ampel');$('legSheet').classList.add('on')}
-$('sig').onclick=()=>{if(cur&&v>3&&!SIM.on){toast('Legende im Stand ansehen oder unter Einstellungen › Ampeln');return}openLeg()};
+$('sig').onclick=()=>{if(cur&&v>3&&!SIM.on){toast('Legende bitte im Stand ansehen');return}openLeg()};
 const legTab=k=>{document.querySelectorAll('#legTabs [data-ltab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ltab===k));document.querySelectorAll('#legSheet [data-leg]').forEach(e=>{e.hidden=e.dataset.leg!==k});$('legSheet').scrollTop=0};
 $('legTabs').onclick=e=>{const b=e.target.closest('[data-ltab]');if(b)legTab(b.dataset.ltab)};
 $('legBtn').onclick=openLeg;
@@ -4116,7 +4150,7 @@ fitApp();setTimeout(()=>{fitApp();healViewport()},500);fsState();
 let updT=0;
 async function checkUpdate(){try{if(Date.now()-updT<600000)return;
  const r=await fetch('./?v='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-599'}});if(!r.ok)return;const t=await r.text();
- const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]===APP_VERSION)updT=Date.now();if(m&&m[1]!==APP_VERSION){if(cur&&(NAV||v>3)){toast('Neue Version verfügbar, wird nach der Fahrt geladen');return}
+ const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]===APP_VERSION)updT=Date.now();if(m&&m[1]!==APP_VERSION){if(cur&&(NAV||v>3)){toast('Neue Version: lädt nach der Fahrt');return}
   let n=0;try{n=+sessionStorage.getItem('gw_upd')||0}catch(e){}if(n>2)return;try{sessionStorage.setItem('gw_upd',n+1)}catch(e){}
   location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
 // Offline-Start (15.12.2026): Service Worker hält Seite, Karte, Schriften und Datendateien bereit (sw.js). Ohne Netz fehlen Kartenkacheln und Live-Daten.
