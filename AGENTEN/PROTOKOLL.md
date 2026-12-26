@@ -1,6 +1,13 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · Ruckeln bei der Routenführung (Marco: Live-App, oft beim Geradeausfahren)
+- Befund: Pfeil bleibt kurz stehen und gleitet dann weiter = das Bild hängt kurz (die Pfeilanimation springt nach dem Hänger nach). Verdächtig war alles, was periodisch im Hauptthread läuft. Gemessen (nachgestellte Fahrt, echter Seitencode, 70 s, 1 Hz): GPS-Verarbeitung je Fix 3 ms (Median), 15 ms (max); Protokoll speichern <1 ms; Zeitgeber insgesamt unauffällig. Der große Posten ist die Verkehrsberechnung `flowOnRoute`: alle 4 s fragt sie alle geladenen Verkehrslinien der Karte ab, baut daraus Segmente und ein Raster und tastet 6 km Route ab, alles in einem Stück. Mit nachgestellten Daten (2 000 bis 15 000 Linien) 23–67 ms am PC; auf dem iPhone ein Vielfaches, dazu die Abfrage in MapLibre selbst (hier nicht messbar, kein Kartenstil erreichbar). Das passt zu „kein Muster, oft Geradeaus“ (alle paar Sekunden, am Geradeausfahren fällt ein Stehenbleiben am meisten auf). Beweis auf dem Gerät steht noch aus.
+- Behoben (nur Testversion): Berechnung nur bei neuen Kacheln, nach 400 m oder alle 20 s statt alle 4 s; nur Linien nahe der nächsten 6 km Route werden aufgenommen; Arbeit in Häppchen (je ca. 8 ms, dazwischen Pause); überholte Läufe brechen ab.
+- Messung eingebaut: Bildlücken > 120 ms werden gezählt und im Fahrtprotokoll als `ruck` (Länge, ob kurz nach der Verkehrsberechnung) festgehalten; Diagnose-Zeile „Bildruckler“ (Anzahl, längster, letzte Verkehrsberechnung). `flowJob`-Ereignis bei langen Blöcken.
+- Test `t_flow_ruckeln.cjs`. Version unverändert.
+- Im Auto prüfen: Fahrt mit Navigation in der Testversion; Ruckeln spürbar weniger? Danach Fahrtprotokoll abgeben (Ereignisse `ruck`/`flowJob`) und Einstellungen > Diagnose „Bildruckler“ ablesen.
+
 ## 26.12.2026 · B3 Browserspeicher (Bereichs-Agent Debugging/Optimierung)
 - Befund: `LS.set` schluckte jeden Fehler. Wäre der Speicher (iPhone etwa 5 MB) voll, wären gelernte Daten (Beobachtungen, Stadt-Zähler …) still nicht gespeichert worden, während bis zu 3 Fahrtprotokolle Platz belegen. Die meisten Listen sind schon gedeckelt (Log 40, Diag 400, Pending 500, Trust 400, Nacht 300, Recent 6); echte Größen auf dem Gerät kenne ich nicht, es liegen keine Fahrtprotokolle im Projektordner.
 - Jetzt: bei vollem Speicher weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), dann neuer Versuch; scheitert es doch, wird es gezählt und einmal angezeigt („Speicher voll …“). Diagnose zeigt Zeile „Speicher (Browser)“: Summe, größte drei Einträge, Fehlschläge.
