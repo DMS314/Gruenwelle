@@ -372,3 +372,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 26.12.2026 · Navigation · „Gleich Grün · Motor an“ lief nie (Fehler gefunden, nur Testversion)
 - Ursache: Weiter unten im Code ersetzt `render=function(){renderCore();…}` die erste Fassung von `render()`. Nur die erste rief `motorUpdate()` auf, also lief der Hinweis seit PR #124 nie. Fahrt 25.12. 19:44: `motorPruef` zeigte erfüllte Bedingungen (Stand 58 s, Stadt-Sekunden, Rest 12 s), aber kein Ereignis `motor`.
 - Fix: die spätere Fassung ruft `motorUpdate()` mit auf. Neuer Browser-Test tests/browser/t_motor.js (Halt an der Haltelinie mit Stadt-Sekunden: Hinweis ab Rest 8 s sichtbar, Ereignis `motor`, nicht bei 9 s).
+
+## 26.12.2026 · Navigation · B4/B5 Durchsicht (nur Testversion)
+- B5: Test ergänzt (t_sperrung_befahren): Eine gelernte (befahrene) Stadt-Sperrung liefert keine Stützpunkte mehr für die TomTom-Bestätigung (`cityClosurePts`), TomTom-Sperrungen dort zählen dann nicht mehr; einseitige bleiben. Die übrigen Fehlalarm-Fälle (unbestätigte TomTom-Sperrung, Vererbung, Titel) sind in t_stau_sperrung/t_routenwahl abgedeckt.
+- B4: Fahrt 25.12. geprüft: Neuberechnung nach verpasster Abbiegung kam nach 3 s (abseits ≥ 3 Messungen), Ansagen kamen passend („Sperrung in 250 Metern“, Abbiegehinweise). Kein neuer Fehler gefunden; die Routenposition blieb beim Verpassen erwartungsgemäß stehen.
