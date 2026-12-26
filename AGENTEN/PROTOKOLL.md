@@ -1,6 +1,9 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · A2 [AMP]: t_eigen in tests/browser (Bereich Ampelprognose)
+- `t_eigen.js` (eigene Abbiegeampel, 03.12.) lag nur in den Projektdateien. Jetzt in `tests/browser/`. Erwartungen an die Logik seit PR #41 angepasst: Halt+Taste bei Stadt-Rot zählt als Grünpfeil (nichts gelernt), erst die 2. Durchfahrt bei Stadt-Rot macht die Ampel zur „eigenen Abbiegeampel“. Kein App-Fehler. Die übrigen Ampel-Tests aus A2 ([AMP]) waren seit PR #120 grün.
+
 ## 26.12.2026 · A3 abgesichert, A10/B6 Zählung, Linie 4 ohne Echtzeit (Bereich Ampelprognose und ÖPNV)
 - A3: Die drei Fehler der Fahrt 10.12. (Geister-Durchfahrten abseits der Route, Doppelknoten, Richtung von der Route) sind seit PR #65 behoben. Neu: `t_a3_fahrt1012.cjs` prüft die Mechanismen im Code, damit sie nicht verloren gehen. A3 erledigt.
 - A10: In 28 Protokollen hatte Linie 4 bei 7 von 7 Auftritten nur den gtfs.de-Platzhalter („Halt 0, Verspätung 0“, Fahrt ist im Strom, aber ohne Messwert), Linie 14 4 von 5, Linie 15 2 von 6, Busse fast nie. Die Fahrten werden also richtig zugeordnet, die Quelle liefert für Linie 4 keine echten Werte. Zweite Quelle (SIRI ET Oberelbe gehört zum VVO Dresden, nicht belegt für LVB) ist ungeprüft und braucht Zertifikat/Supabase: nur mit Marcos Ja.
