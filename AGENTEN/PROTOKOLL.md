@@ -1,6 +1,9 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · A2 [AMP]: t_eigen in tests/browser (Bereich Ampelprognose)
+- `t_eigen.js` (eigene Abbiegeampel, 03.12.) lag nur in den Projektdateien. Jetzt in `tests/browser/`. Erwartungen an die Logik seit PR #41 angepasst: Halt+Taste bei Stadt-Rot zählt als Grünpfeil (nichts gelernt), erst die 2. Durchfahrt bei Stadt-Rot macht die Ampel zur „eigenen Abbiegeampel“. Kein App-Fehler. Die übrigen Ampel-Tests aus A2 ([AMP]) waren seit PR #120 grün.
+
 ## 26.12.2026 · F14 Pausen-Erinnerung und F15 „Meine Fahrten“ (Funktions-Agent, Auftrag: nächste sinnvolle Funktionen)
 - F14 (Einstellungen › Verkehr, Standard aus): nach 1,5 / 2 / 3 Stunden Fahrt ohne Halt (10 Min Stand zählt als Pause) Ansage „Du fährst seit … Zeit für eine Pause?“ plus nächste Tankstelle aus den geladenen Kartendaten (bis 15 km), danach stündlich erneut. Zählt als wichtige Ansage („Wenig sprechen“ bleibt hörbar). In der Simulation aus.
 - F15 (Einstellungen › Mehr › „Meine Fahrten“): Liste der letzten Fahrten (bis zu 100, ab 300 m und 1 Min) mit Summen (Fahrten, km, Zeit, Ø-Tempo, Ampeln bei Grün/Halte). Nur auf dem Gerät (`gw_hist`), löschbar. Die Fahrtprotokolle bleiben unverändert (nur 3).
