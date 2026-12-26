@@ -1,6 +1,12 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · B3 Browserspeicher (Bereichs-Agent Debugging/Optimierung)
+- Befund: `LS.set` schluckte jeden Fehler. Wäre der Speicher (iPhone etwa 5 MB) voll, wären gelernte Daten (Beobachtungen, Stadt-Zähler …) still nicht gespeichert worden, während bis zu 3 Fahrtprotokolle Platz belegen. Die meisten Listen sind schon gedeckelt (Log 40, Diag 400, Pending 500, Trust 400, Nacht 300, Recent 6); echte Größen auf dem Gerät kenne ich nicht, es liegen keine Fahrtprotokolle im Projektordner.
+- Jetzt: bei vollem Speicher weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), dann neuer Versuch; scheitert es doch, wird es gezählt und einmal angezeigt („Speicher voll …“). Diagnose zeigt Zeile „Speicher (Browser)“: Summe, größte drei Einträge, Fehlschläge.
+- Test `t_speicher.cjs` (Speicher mit Grenze nachgestellt). Version unverändert.
+- Im Auto/auf dem iPhone prüfen: Einstellungen > Diagnose > Zeile „Speicher (Browser)“ ablesen und Marco/Thread melden (Summe und größte Einträge).
+
 ## 26.12.2026 · Bahn an der Starthaltestelle (Bereich ÖPNV, Marco: Linie 4 „kam“, war aber weit weg; Abendfahrt 25.12.)
 - Befund: Linie 4 (Richtung Gohlis) startet an der Endstelle Naunhofer Str. (Halt-Nr. 0, Plan 21:02, 45 m von der Ampel Prager/Naunhofer, Peilung Steig→Ampel 341°, Fahrt nach 329°, also fährt sie über die Ampel; Richtungsprüfung (PR 61) stimmt). Sie fuhr pünktlich ab (Messe M gleichauf mit Marco um 21:03:03, Plan Altes Messegelände 21:03) und war um 21:03:14 schon rund 400 m hinter der Ampel. Die App zeigte sie noch, weil bei Fahrplan-Bahnen ohne Echtzeit 60 s Verspätung angenommen werden und das Fenster bis 90 s danach offen bleibt (dt −14).
 - Fix: Fahrplan-Bahn mit Halt-Nr. 0: Spielraum 15 s, Nachlauf 30 s (PLAN_SPAET0/PLAN_WEG0), ab Halt 1 unverändert 60/90 s. Test `t_bahn_start.cjs`. Eine Beobachtung, mit den nächsten Fahrten gegenprüfen.
