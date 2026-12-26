@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 92';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 93';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -781,7 +781,7 @@ async function flowTest(){const k=flowKey(),u=flowUse();u.n++;u.mn++;LS.set('gw_
   if(r.ok){FLOW.err='';toast(k?'Eigener Schlüssel funktioniert':'Verkehrsdienst funktioniert');drawFlow()}else{flowFail(r.status,!k);toast('Verkehrsfluss: Fehler HTTP '+r.status)}}catch(e){toast('Verkehrsdienst nicht erreichbar');FLOW.err='nicht erreichbar'}renderFlowInfo()}
 // ---------- Verkehrsfluss auf der Route: nur Fahrtrichtung, Route selbst eingefärbt, Stau animiert ----------
 // Ordnet jedem Routenpunkt (alle 15 m, bis 6 km voraus) das TomTom-Segment derselben Fahrtrichtung zu (≤ 14 m, Richtung ±50°).
-var FR={t:0,on:false,tick:0,ph:[0,0,0,0]};
+var FR={t:0,on:false,tick:0,ph:[0,0,0,0]},RUCK={n:0,max:0};
 const FR_COL=['#21b35b','#ff9800','#e53935','#8e1b1b','#6b6b6b'];
 function frClass(p){if(p.road_closure!=null&&p.road_closure!==false)return 4;const l=+p.traffic_level;if(!(l>=0))return-1;return l<.25?3:l<.5?2:l<.75?1:0}
 // Raster 0,001° über alle Segmente, dann je Routenpunkt das nächste Segment derselben Fahrtrichtung (≤ tol m, Richtung ±50°; `full` gilt für beide Richtungen)
@@ -796,20 +796,39 @@ function flowAt(G,p,br,tol){const cell=.001,kx=Math.cos(p.lat*RAD)*111320,ky=110
    const ax=(sg.a[0]-p.lon)*kx,ay=(sg.a[1]-p.lat)*ky,bx=(sg.b[0]-p.lon)*kx,by=(sg.b[1]-p.lat)*ky,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
    const u=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0,d=Math.hypot(ax+u*dx,ay+u*dy);if(d<bd){bd=d;best=sg}}}
  return best}
+// Ruckeln (26.12.2026, Marco: Pfeil bleibt kurz stehen, gleitet dann weiter): Diese Berechnung lief alle 4 s in einem Stück im Hauptthread
+// (alle geladenen Kacheln abfragen, jedes Segment aufnehmen, Raster bauen, 6 km Route abtasten); auf dem iPhone viele zehn bis hundert ms am Stück.
+// Jetzt: nur bei Bedarf (neue Kacheln, 400 m weiter oder alle 20 s), nur Linien nahe der Route, und in Häppchen mit Pausen dazwischen.
+const FR_SLICE_MS=8,tickP=()=>new Promise(r=>setTimeout(r,0));
 function flowOnRoute(force){const R=NAV;
  // Navigation: nur die Route zeigt Verkehr; übrige Straßen unsichtbar (Deckkraft 0, damit die Kacheln weiter laden)
  // Marco 25.12.2026: gesperrte Abschnitte laut TomTom bleiben auch in Navigation und Simulation sichtbar (dunkelgrau), der übrige Verkehr abseits der Route nicht
  const fl=R?'sperr':'alle';if(FR.fl!==fl&&mapReady&&map.getLayer('flow')){FR.fl=fl;try{map.setFilter('flow',R?['has','road_closure']:null);map.setPaintProperty('flow','line-opacity',.95)}catch(e){}}
  if(!R||!flowOn()||!mapReady||!map.getSource('flow')||!R.cum){if(FR.on){src('flowRoute',EMPTY);FR.on=false}return}
- const now=Date.now();if(!force&&now-FR.t<4000)return;FR.t=now;
- let fs;try{fs=map.querySourceFeatures('flow',{sourceLayer:'Traffic flow'})}catch(e){return}
- const segs=[];for(const f of fs){const g=f.geometry;flowSegs(f.properties,g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[],segs)}
- const G=flowGrid(segs),end=R.cum[R.cum.length-1],s0=Math.max(0,R.s||0),s1=Math.min(end,s0+6000),runs=[];let cur=null;
+ const now=Date.now(),mv=Math.abs((R.s||0)-(FR.s0||0));if(!force&&(FR.busy||now-FR.t<4000||(now-FR.t<20000&&mv<400&&!FR.dirty)))return;
+ if(FR.busy&&!force)return;FR.t=now;FR.dirty=false;FR.s0=R.s||0;FR.busy=true;const job=++FR.job||(FR.job=1);flowRun(R,job).catch(()=>{}).finally(()=>{if(FR.job===job)FR.busy=false})}
+async function flowRun(R,job){const t0=performance.now();let slice=t0,worst=0;
+ const yieldNow=async()=>{const n=performance.now();worst=Math.max(worst,n-slice);await tickP();slice=performance.now()};
+ const need=()=>performance.now()-slice>FR_SLICE_MS;
+ const end=R.cum[R.cum.length-1],s0=Math.max(0,R.s||0),s1=Math.min(end,s0+6000);
+ // Rahmen um die nächsten 6 km der Route (plus ~60 m): Linien weit abseits werden gar nicht erst aufgenommen
+ let la0=90,la1=-90,lo0=200,lo1=-200;for(let s=s0;s<=s1;s+=60){const q=routeAt(R,s);la0=Math.min(la0,q.lat);la1=Math.max(la1,q.lat);lo0=Math.min(lo0,q.lon);lo1=Math.max(lo1,q.lon)}
+ const pad=.0006;la0-=pad;la1+=pad;lo0-=pad*1.6;lo1+=pad*1.6;
+ let fs;const tq=performance.now();try{fs=map.querySourceFeatures('flow',{sourceLayer:'Traffic flow'})}catch(e){return}const dq=performance.now()-tq;slice=performance.now();worst=Math.max(worst,dq);
+ const segs=[];let nin=0;
+ for(let i=0;i<fs.length;i++){const f=fs[i],g=f.geometry,ls=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
+  let hit=false;for(const ln of ls){for(let k=0;k<ln.length;k+=Math.max(1,ln.length>>2)){const c=ln[k];if(c[1]>=la0&&c[1]<=la1&&c[0]>=lo0&&c[0]<=lo1){hit=true;break}}if(hit)break}
+  if(hit){nin++;flowSegs(f.properties,ls,segs)}
+  if(need()){await yieldNow();if(FR.job!==job||NAV!==R)return}}
+ const G=flowGrid(segs);if(need()){await yieldNow();if(FR.job!==job||NAV!==R)return}
+ const runs=[];let cur=null;
  for(let s=s0;s<s1;s+=15){const p=routeAt(R,s),q=routeAt(R,Math.min(s+15,end)),best=flowAt(G,p,bearing(p,q),14);
   const c=best?best.c:-1;
-  if(!cur||cur.c!==c){if(cur)cur.pts.push([p.lon,p.lat]);cur={c,pts:[[p.lon,p.lat]]};runs.push(cur)}else cur.pts.push([p.lon,p.lat])}
+  if(!cur||cur.c!==c){if(cur)cur.pts.push([p.lon,p.lat]);cur={c,pts:[[p.lon,p.lat]]};runs.push(cur)}else cur.pts.push([p.lon,p.lat])
+  if(need()){await yieldNow();if(FR.job!==job||NAV!==R)return}}
  if(cur){const q=routeAt(R,s1);cur.pts.push([q.lon,q.lat])}
- src('flowRoute',FR.fc={type:'FeatureCollection',features:runs.filter(r=>r.c>=0&&r.pts.length>1).map(r=>({type:'Feature',geometry:{type:'LineString',coordinates:r.pts},properties:{c:r.c}}))});FR.on=true}
+ src('flowRoute',FR.fc={type:'FeatureCollection',features:runs.filter(r=>r.c>=0&&r.pts.length>1).map(r=>({type:'Feature',geometry:{type:'LineString',coordinates:r.pts},properties:{c:r.c}}))});FR.on=true;
+ const tot=performance.now()-t0;FR.last={t:Date.now(),tot:Math.round(tot),worst:Math.round(worst),dq:Math.round(dq),n:fs.length,in:nin};if(worst>60)try{tripEv('flowJob',FR.last.worst,FR.last.dq,FR.last.tot,fs.length,nin)}catch(e){}}
 // Animation: helle Striche wandern in Fahrtrichtung, je dichter der Verkehr desto langsamer
 const FR_DASH=[[0,4,3],[.5,4,2.5],[1,4,2],[1.5,4,1.5],[2,4,1],[2.5,4,.5],[3,4,0],[0,.5,3,3.5],[0,1,3,3],[0,1.5,3,2.5],[0,2,3,2],[0,2.5,3,1.5],[0,3,3,1],[0,3.5,3,.5]];
 setInterval(()=>{if(!FR.on||document.hidden||!mapReady)return;FR.tick++;
@@ -998,7 +1017,7 @@ map.on('load',()=>{
  map.addSource('flowRoute',{type:'geojson',data:EMPTY});
  map.addLayer({id:'flowRoute',type:'line',source:'flowRoute',layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':['match',['get','c'],0,FR_COL[0],1,FR_COL[1],2,FR_COL[2],3,FR_COL[3],FR_COL[4]],'line-width':['interpolate',['linear'],['zoom'],12,4,18,15]}},before);
  for(const c of[1,2,3])map.addLayer({id:'flowRoute-a'+c,type:'line',source:'flowRoute',filter:['==',['get','c'],c],layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':'rgba(255,255,255,.55)','line-width':['interpolate',['linear'],['zoom'],12,1.5,18,5],'line-dasharray':FR_DASH[0]}},before);
- map.on('sourcedata',e=>{if(e.sourceId==='flow'&&e.isSourceLoaded&&NAV)flowOnRoute()});
+ map.on('sourcedata',e=>{if(e.sourceId==='flow'&&e.isSourceLoaded&&NAV){FR.dirty=true;flowOnRoute()}});
  // Baustellen-Symbole: nahe beieinander liegende zu einer Bake zusammenfassen (Cluster ~46 px), Sperrung gewinnt
  map.addSource('works',{type:'geojson',data:EMPTY});
  map.addSource('worksPt',{type:'geojson',data:EMPTY,cluster:true,clusterRadius:46,clusterMaxZoom:19,clusterProperties:{b:['max',['get','b']],a:['max',['get','a']]}});
@@ -1264,7 +1283,10 @@ function applyView(force){
  SM.cam=set.ori!=='nord'?SM.brg:0;SM.easeUntil=performance.now()+650;
  map.easeTo({center:[SM.lon,SM.lat],bearing:SM.cam,...camOpts(),duration:600})}
 function smoothFrame(){requestAnimationFrame(smoothFrame);if(!SM.on||!cur)return;
- const now=performance.now(),dt=Math.min(0.2,Math.max(0,(now-(SM.last||now))/1000));SM.last=now;if(!dt)return;
+ const now=performance.now(),gap=SM.last?now-SM.last:0,dt=Math.min(0.2,Math.max(0,(now-(SM.last||now))/1000));SM.last=now;
+ // Bildlücken > 120 ms (nicht im Hintergrund) mitzählen und im Fahrtprotokoll mit dem letzten schweren Job festhalten
+ if(gap>120&&gap<5000&&!document.hidden){RUCK.n++;RUCK.max=Math.max(RUCK.max,Math.round(gap));try{if(NAV||TRIP)tripEv('ruck',Math.round(gap),FR.last?FR.last.t>Date.now()-1500?'flow':'':'')}catch(e){}}
+ if(!dt)return;
  if(SM.snap){SM.snap=false;SM.s=null;SM.lat=cur.lat;SM.lon=cur.lon}
  const lag=Math.min(1.3,(now-SM.fixT)/1000),kp=1-Math.exp(-dt/0.7),kb=1-Math.exp(-dt/0.35),moving=v>1.2;
  const R=NAV,onRoute=R&&R.cum&&R.off!=null&&R.off<25&&!(R.offN>0);let brgT;
@@ -3579,6 +3601,7 @@ function renderDiag(){const now=Date.now()/1000,R=NAV;
   ['Fahrtrichtung',heading==null?'noch unbekannt (erst losfahren)':Math.round(heading)+'°'],
   ['Navigation',R?`aktiv, ${(R.onRoute||[]).length} Ampeln auf der Route`:'aus (Ampeln werden per Fahrtrichtung erkannt)'],
   ['Diese Fahrt',`${drive.pass} Ampeln passiert, ${drive.stops} Stopps`],
+  ['Bildruckler (>120 ms)',`${RUCK.n} seit App-Start, längster ${RUCK.max} ms`+(FR.last?` · Verkehrsberechnung zuletzt ${FR.last.tot} ms gesamt, längster Block ${FR.last.worst} ms, ${FR.last.in} von ${FR.last.n} Linien`:'')],
   ['Speicher (Browser)',(()=>{const u=lsUsage();return `${(u.tot/1e6).toFixed(2)} MB von etwa 5 MB`+(u.top.length?' · größte: '+u.top.map(x=>x[0].replace(/^gw_/,'')+' '+(x[1]/1e3).toFixed(0)+' kB').join(', '):'')+(LSX.fail?` · ${LSX.fail} Speichern fehlgeschlagen (zuletzt ${LSX.key})`:'')})()]];
  const lg=LOG.slice(-12).reverse().map(e=>{const tm=new Date(e.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
   if(e.miss)return `${tm} · Ampel ${e.id}: nicht nah genug vorbeigefahren (${e.minD} m), nicht gezählt`;
