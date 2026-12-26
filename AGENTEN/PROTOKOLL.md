@@ -1,6 +1,13 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · Ausarbeitung der jetzigen App: C1c, C2, C3, C4 [DES] (Marco: „Alle Agenten sollen weiter an der App arbeiten“, Comic-Stil bleibt)
+- C1c Querformat: Navi-Karte mit Spuren rund ein Viertel flacher, unteres Feld mit Bahnzeile vollständig. Rückfrage im Querformat als eigene Karte unten rechts (Platz der Meldungen). Die vier Knöpfe unter der Navi-Karte stehen dort 2 × 2.
+- C2 Lesbarkeit: Bahnzeit und Verspätung am Tag kräftiger (Kontrast 2,3 bis 3,7 → über 4,5), Entfernung mit Spuren 24 statt 20 px, Straßenname 15 statt 13 px, Tempoband 14 statt 10 px.
+- C3 Einheitlichkeit: Antwortknöpfe und gewählte Felder überall mit Tuschekontur, nicht gewählte Reiter lesbarer, Fahrzeugnamen in der App-Schrift, „Übersicht“ steht nicht mehr über den Knopf hinaus.
+- C4: nur Knöpfe und drei kürzere Hinweise. Ampel-/Bahnfragen dienen laut Marco (26.12.) nur der Diagnose und fallen später weg, darum nicht weiter ausgebaut.
+- Test `tests/browser/t_design2612.js` (iPhone 15 quer, SE quer/hoch, Tag/Nacht). Im Auto prüfen: Querformat mit Spurempfehlung, Lesbarkeit bei Sonne.
+
 ## 26.12.2026 · Bahn an der Starthaltestelle (Bereich ÖPNV, Marco: Linie 4 „kam“, war aber weit weg; Abendfahrt 25.12.)
 - Befund: Linie 4 (Richtung Gohlis) startet an der Endstelle Naunhofer Str. (Halt-Nr. 0, Plan 21:02, 45 m von der Ampel Prager/Naunhofer, Peilung Steig→Ampel 341°, Fahrt nach 329°, also fährt sie über die Ampel; Richtungsprüfung (PR 61) stimmt). Sie fuhr pünktlich ab (Messe M gleichauf mit Marco um 21:03:03, Plan Altes Messegelände 21:03) und war um 21:03:14 schon rund 400 m hinter der Ampel. Die App zeigte sie noch, weil bei Fahrplan-Bahnen ohne Echtzeit 60 s Verspätung angenommen werden und das Fenster bis 90 s danach offen bleibt (dt −14).
 - Fix: Fahrplan-Bahn mit Halt-Nr. 0: Spielraum 15 s, Nachlauf 30 s (PLAN_SPAET0/PLAN_WEG0), ab Halt 1 unverändert 60/90 s. Test `t_bahn_start.cjs`. Eine Beobachtung, mit den nächsten Fahrten gegenprüfen.

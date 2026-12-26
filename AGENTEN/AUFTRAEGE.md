@@ -53,10 +53,10 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
   - Suche: „attraction“ ohne deutschen Text (`KIND_TXT`).
   - „Alle eigenen löschen“ (`#delAllReps`) ohne Sicherheitsabfrage.
 - [x] C1b (24.12., nur Testversion) Befunde aus C1, die das Aussehen ändern: blaue Annäherungsfüllung läuft durch Text; Routenkarte mit bis zu acht Etiketten und schwachem Kontrast („Verkehr frei“ 2,3:1); Ampelkarte/Legende sehr lang, Schließen nur ganz unten; Tippflächen unter 44 px (Schalter 34, Reiter 37, Kartenknöpfe 40, Menü-Griff 29 breit).
-- [ ] C1c [DES] Querformat: mit Spurempfehlung wird das untere Feld abgeschnitten, Bahnzeile und Rückfrage sind dann nicht oder nur halb zu sehen (auch schon vor dem 24.12.).
-- [ ] C2 [DES] Lesbarkeit beim Fahren: Größe/Kontrast von Tempoband, Ampelzeile, Bahnzeile; Varianten A/B als Bild, Marco wählt.
-- [ ] C3 [DES] Konsistenz im Comic-Stil: Abstände, Ecken, Farben vereinheitlichen (kein neuer Stil).
-- [ ] C4 [DES] Rückfrage-Dialoge und Meldungen: weniger Text, klarere Knöpfe, auf SE ohne Umbruchfehler.
+- [x] C1c [DES] (26.12., nur Testversion) Querformat: mit Spurempfehlung wird das untere Feld abgeschnitten, Bahnzeile und Rückfrage sind dann nicht oder nur halb zu sehen (auch schon vor dem 24.12.).
+- [x] C2 [DES] (26.12., nur Testversion) Lesbarkeit beim Fahren: Größe/Kontrast von Tempoband, Ampelzeile, Bahnzeile; Varianten A/B als Bild, Marco wählt.
+- [x] C3 [DES] (26.12., nur Testversion) Konsistenz im Comic-Stil: Abstände, Ecken, Farben vereinheitlichen (kein neuer Stil).
+- [x] C4 [DES] (26.12., nur Testversion) Rückfrage-Dialoge und Meldungen: weniger Text, klarere Knöpfe, auf SE ohne Umbruchfehler.
 - [M] C5 [DES] Neue Optik/Symbole/Logo: nur als Vorschlagsbilder.
 
 ## D. Ampelprognose (Abdeckung wartet auf die Stadt)
