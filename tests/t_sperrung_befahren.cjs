@@ -8,11 +8,13 @@ const W={id:'lz-1',src:'leipzig',blocked:true,title:'Sperrung: Teststraße',poly
 const E1={id:'lz-2',src:'leipzig',blocked:true,dirs:[{d:90}],title:'Einseitig',poly:W.poly};
 let WORKS_ALL=[W,E1],WORKS=[...WORKS_ALL],drawn=0;const drawWorks=()=>drawn++;
 const workOn=w=>!(typeof wkOk==='function'&&wkOk(w));
-eval(s.slice(a,b)+';globalThis.T={wkPass,wkOk,get WORKS(){return WORKS}}');
+const cA=s.indexOf('function cityClosurePts('),cB=s.indexOf('\n',cA);
+eval(s.slice(cA,cB)+';'+s.slice(a,b)+';globalThis.T={wkPass,wkOk,cityClosurePts,get WORKS(){return WORKS}}');
 const on=(i)=>({lat:51.30015,lon:12.4001+i*1e-5,acc:5});
 T.wkPass(on(0));T.wkPass(on(1));ok('nach 2 Messungen noch gesperrt',!T.wkOk(W));
 T.wkPass(on(2));ok('nach 3 zügigen Messungen als befahren gemerkt',T.wkOk(W)&&ev.length===1&&ev[0][1]==='stadt');
 ok('Sperrung fällt aus der Liste, Karte neu gezeichnet',!T.WORKS.includes(W)&&drawn===1);
+ok('B5: gelernte Sperrung liefert keine Stützpunkte mehr für die TomTom-Bestätigung (cityClosurePts), einseitige schon',T.cityClosurePts().length===E1.poly.length);
 ok('einseitige Sperrung bleibt',T.WORKS.includes(E1)&&!T.wkOk(E1));
 // langsam / daneben / Simulation
 WORKS=[...WORKS_ALL];const W2={...W,id:'lz-3'};WORKS.push(W2);v=3;for(let i=0;i<5;i++)T.wkPass(on(i));ok('langsam (11 km/h) zählt nicht',!T.wkOk(W2));

@@ -38,8 +38,8 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [ ] B1 [OPT] Start- und Ladezeit messen (Playwright, gedrosselt), größte Posten verkleinern (`index.html` ~460 kB, Fahrplan-Kacheln).
 - [ ] B2 [OPT] Akku/CPU im Fahrbetrieb: Zeichnen, Timer, GPS-Takt; Messung vorher/nachher.
 - [x] B3 [OPT] (26.12.) Speicher: `LS.set` verschluckte volle Speicher still (gelernte Daten gingen verloren). Jetzt weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), Fehlschlag wird gezählt, einmal gemeldet; Diagnose zeigt „Speicher (Browser)“ mit Summe und größten Einträgen. Offen: echte Größen auf Marcos iPhone ablesen (Einstellungen > Diagnose).
-- [ ] B4 [NAV] Navigation: Neuberechnung, Sprachansagen, Wende-Logik an nachgestellten Routen (tools/zeitleiste/route*.json) auf Plausibilität prüfen.
-- [ ] B5 [NAV] Stau-/Fluss-Routing: Fehlalarme (vgl. Sperrung Zuckelhäuser Str.) per Test absichern.
+- [x] B4 [NAV] Navigation: Neuberechnung, Sprachansagen, Wende-Logik an nachgestellten Routen (tools/zeitleiste/route*.json) auf Plausibilität prüfen.
+- [x] B5 [NAV] Stau-/Fluss-Routing: Fehlalarme (vgl. Sperrung Zuckelhäuser Str.) per Test absichern.
 - [ ] B6 [AMP] Bahn/Bus-Hinweis: Trefferquote aus Protokollen messen (Ankunftsschätzung, Platzhalter). (26.12.: erst 3 Kam-Antworten in 28 Protokollen (Bus 70 und 84 „kam“, 74 ohne Antwort), zu wenig für eine Quote; Bahn nie gefragt, weil Marco nicht wartete. Einzelfall Linie 4 25.12. siehe PROTOKOLL.)
 - [M] B7 [NEU] Ideen von Marco, noch nicht gebaut: dichter Verkehr/Abstandstipps, Ampeln ohne Daten per Nachbar-Versatz, mobile Kontrollen (keine Quelle), Park+Ride-Belegung. Agent liefert nur Entwurf mit Optionen.
 
