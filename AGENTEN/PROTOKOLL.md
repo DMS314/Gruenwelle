@@ -1,6 +1,10 @@
 # Protokoll der Agentenläufe
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 26.12.2026 · Bahn an der Starthaltestelle (Bereich ÖPNV, Marco: Linie 4 „kam“, war aber weit weg; Abendfahrt 25.12.)
+- Befund: Linie 4 (Richtung Gohlis) startet an der Endstelle Naunhofer Str. (Halt-Nr. 0, Plan 21:02, 45 m von der Ampel Prager/Naunhofer, Peilung Steig→Ampel 341°, Fahrt nach 329°, also fährt sie über die Ampel; Richtungsprüfung (PR 61) stimmt). Sie fuhr pünktlich ab (Messe M gleichauf mit Marco um 21:03:03, Plan Altes Messegelände 21:03) und war um 21:03:14 schon rund 400 m hinter der Ampel. Die App zeigte sie noch, weil bei Fahrplan-Bahnen ohne Echtzeit 60 s Verspätung angenommen werden und das Fenster bis 90 s danach offen bleibt (dt −14).
+- Fix: Fahrplan-Bahn mit Halt-Nr. 0: Spielraum 15 s, Nachlauf 30 s (PLAN_SPAET0/PLAN_WEG0), ab Halt 1 unverändert 60/90 s. Test `t_bahn_start.cjs`. Eine Beobachtung, mit den nächsten Fahrten gegenprüfen.
+
 ## 26.12.2026 · Zwei „Ausreißer“ von ~88 s in der Abendfahrt 25.12. (Bereich Ampelprognose)
 - Ursache: Beide Halte (2728484848 bei 863 s, 2728492685 bei 1031 s) hatten als Prognose nur „nur nächster Wechsel“ (Umlauf 9999). Die Halte kamen NACH dem Ende des angesagten Grüns. `predEval` rechnete trotzdem den Abstand zur nächsten Grünphase (71 s Halt + Restgrün) als Abweichung, obwohl die Prognose dazu nichts sagte. Auswirkung: falscher Fehltreffer, außerdem die Rückfrage „Ampel …?“ (ampelFrage 89,6 s).
 - Fix: Bei C ≥ 9999 und Halt nach Grünende gilt „keine Aussage“: nicht gezählt, keine Rückfrage, im Protokoll `keineAussage` und `nachGruenEnde`. Bewertung mit Takt und Halt im angesagten Fenster unverändert. Test `t_pred_keineaussage.cjs`.
