@@ -3790,18 +3790,26 @@ function dgStart(){if(DG&&!DG.end){dgOpen();return}
  DGS.push(DG);while(DGS.length>3)DGS.shift();dgL={city:'',own:'',ownT:-1e9,dep:'',anz:''};dgPick(false);
  clearInterval(dgT);dgT=setInterval(dgTick,1000);dgOpen();dgTick()}
 function dgOpen(){if(watch==null&&!SIM.on)$('go').onclick();closeSheets();$('dgSheet').classList.add('on');dgRender()}
-// Diagnose → Lernen (27.12.2026, Marco): von Hand getippte Grünbeginne sind sehr genau (Reaktion ca. 0,5 s). Ab 3 Grün-Tipps einer Gruppe gehen sie als Grünbeginne und Rot-Intervalle in den Schlüssel der gewählten Zufahrt (dgZuf, sonst die Richtungen dieser Ampel, zu denen schon Beobachtungen da sind), jeder 2-fach gewichtet; Tag/Nacht trennt fit() über die Uhrzeit.
+// Diagnose → Lernen (27.12.2026, Marco): von Hand getippte Grünbeginne sind sehr genau (Reaktion ca. 0,5 s). Ab 3 Grün-Tipps einer Gruppe gehen sie als Grünbeginne und Rot-Intervalle in den Schlüssel der gewählten Zufahrt (dgZuf, sonst nichts: nur eine belegte Richtung wird gelernt), jeder 2-fach gewichtet; Tag/Nacht trennt fit() über die Uhrzeit.
 function dgLearn(d){if(!d||!d.amp||d.sim||!d.start)return 0;const G=(d.tap||[]).filter(x=>x[1]==='gruen'&&!x[3]);if(G.length<3)return 0;
- const sec=[],z=DG_DIR.indexOf((d.zuf||$('dgZuf')&&$('dgZuf').value)||'');if(z>=0)sec.push(z);else for(const k in OBS)if(k.indexOf(d.amp.id+'_')===0&&OBS[k]&&(OBS[k].g||[]).length+(OBS[k].p||[]).length>=3)sec.push(+k.slice(k.lastIndexOf('_')+1)%8);
+ const zz=d.zufahrt&&d.zufahrt.sicher?d.zufahrt.z:'',sec=[],z=DG_DIR.indexOf(zz||d.zuf||'');if(z<0)return 0;sec.push(z);
  const gs=G.map(x=>+((d.start+x[0])/1000-.5).toFixed(1)),rot=(d.tap||[]).filter(x=>x[1]==='rot'&&!x[3]).map(x=>(d.start+x[0])/1000);let n=0;
  for(const sc of[...new Set(sec)]){const key=d.amp.id+'_'+sc,o=OBS[key]||(OBS[key]={g:[],p:[],r:[]});
   for(const g of gs){if(o.g.some(t=>Math.abs(t-g)<2))continue;o.g.push(g,g);n++;const r=rot.filter(t=>t<g&&g-t<150).pop();if(r!=null)o.r.push([+r.toFixed(1),+(g-.5).toFixed(1)])}
   o.g=o.g.slice(-200);o.r=o.r.slice(-200)}
  if(n){saveObs();fitCache.clear();try{tripEv('diagLernen',d.amp.id,sec,gs.length)}catch(e){}}return n}
-function dgEnd(){if(!DG)return;DG.end=Date.now();try{DG.auswertung=dgAuswert(DG.tap)}catch(e){}try{DG.gelernt=dgLearn(DG)}catch(e){}clearInterval(dgT);dgT=null;dgSave();const d=DG;DG=null;closeSheets();dgRender();
+function dgEnd(){if(!DG)return;DG.end=Date.now();try{DG.auswertung=dgAuswert(DG.tap)}catch(e){}try{const za=dgAutoZuf(),zw=$('dgZuf')&&$('dgZuf').value;DG.zufahrt=zw?{z:zw,quelle:'gewählt',sicher:1,kompass:dgKompass}:(za||DG.zufA||null)}catch(e){}try{DG.gelernt=dgLearn(DG)}catch(e){}clearInterval(dgT);dgT=null;dgSave();const d=DG;DG=null;closeSheets();dgRender();
  setTab('mehr');$('setSheet').classList.add('on');renderDgList();dgShare(DGS.indexOf(d))}
 // Beobachtung je Richtung (25.12.2026, Marco: Geradeaus/Links/Rechts getrennt, auch ohne Stadt-Gruppe): Tipp = [ms, Art, Gruppe, Richtung s|l|r, Zufahrt (Fahrtrichtung), GPS-Richtung °]
-function dgZuf(){const z=$('dgZuf')&&$('dgZuf').value;if(z)return z;return heading==null?null:DG_DIR[Math.round(mod(heading,360)/90)*2%8]}
+// Zufahrt automatisch (27.12.2026, Marco): beim Fahren aus dem GPS-Kurs der Anfahrt (sicher), im Stand nur aus der Lage zur Ampel (Verkehr kommt von der Seite, auf der du stehst: unsicher, Rückfrage), Kompass nur mitgeschrieben.
+let dgKompass=null;try{addEventListener('deviceorientationabsolute',e=>{if(e.alpha!=null)dgKompass=Math.round(mod(360-e.alpha,360))});addEventListener('deviceorientation',e=>{if(e.webkitCompassHeading!=null)dgKompass=Math.round(e.webkitCompassHeading)})}catch(e){}
+const dgDirName=h=>DG_DIR[Math.round(mod(h,360)/45)%8];
+function dgAutoZuf(){const D=DG;if(!D||!D.amp||!cur)return null;const d=dist(D.amp,cur),acc=DIAG.acc==null?99:DIAG.acc;
+ if(v>=TRIP_MOVE&&heading!=null&&acc<=25&&d<80){const z=dgDirName(Math.round(heading/90)*90);return D.zufA={z,quelle:'Kurs '+Math.round(heading)+'°',sicher:1,kurs:Math.round(heading),kompass:dgKompass}}
+ if(D.zufA&&D.zufA.sicher)return D.zufA;
+ if(d>=6&&acc<=15){const b=bearing(D.amp,cur),z=dgDirName(b+180);return{z,quelle:'Lage '+Math.round(d)+' m '+dgDirName(b)+' der Ampel',sicher:0,kurs:heading==null?null:Math.round(heading),kompass:dgKompass,lage:Math.round(b)}}
+ return null}
+function dgZuf(){const z=$('dgZuf')&&$('dgZuf').value;if(z)return z;const a=DG&&dgAutoZuf();if(a){DG.zufA=a;return a.z}return heading==null?null:DG_DIR[Math.round(mod(heading,360)/90)*2%8]}
 function dgTap(art,rich){if(!DG||DG.end)return;DG.tap.push(rich?[Date.now()-DG.start,art,DG.grp,rich,dgZuf(),heading==null?null:Math.round(heading)]:[Date.now()-DG.start,art,DG.grp]);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}dgRender();dgSave()}
 // Auswertung der Richtungs-Tipps: Dauer des Grüns je Richtung (Grün → Rot/Gelb), Abstand „Links-Grün nach Geradeaus-Ende“ (Rot/Gelb von Geradeaus bis Grün von Links), je Zufahrt
 function dgAuswert(tap){const T=tap.filter(x=>x[3]),Z={};for(const x of T){const z=x[4]||'?';(Z[z]||(Z[z]=[])).push(x)}const out=[];
@@ -3842,7 +3850,7 @@ function dgTick(){if(!DG||DG.end)return;const now=Date.now(),ms=now-DG.start,t=n
  dgRender();if(ms%10000<1000)dgSave()}
 function dgRender(){const pill=$('dgPill');if(pill)pill.style.display=DG&&!DG.end&&!$('dgSheet').classList.contains('on')?'block':'none';
  if(!DG||DG.end||!$('dgSheet').classList.contains('on'))return;const now=Date.now(),t=now/1000,s=DG.amp;
- $('dgAmp').textContent=s?`Ampel ${s.id}${cur?' · '+Math.round(dist(s,cur))+' m entfernt':''}${cur&&DIAG.acc!=null?' · GPS ±'+Math.round(DIAG.acc)+' m':''}`:(cur?'Keine Ampel im Umkreis von 150 m':'Suche Standort …');
+ const za=s?dgAutoZuf():null,zw=$('dgZuf')&&$('dgZuf').value;$('dgAmp').textContent=s?`Ampel ${s.id}${cur?' · '+Math.round(dist(s,cur))+' m entfernt':''}${cur&&DIAG.acc!=null?' · GPS ±'+Math.round(DIAG.acc)+' m':''}${zw?' · Zufahrt '+zw+' (gewählt)':za?' · Zufahrt '+za.z+' ('+za.quelle+(za.sicher?'':', unsicher: bitte unten wählen')+')':' · Zufahrt unbekannt, bitte wählen'}`:(cur?'Keine Ampel im Umkreis von 150 m':'Suche Standort …');
  dgGrpOpts();const lines=[];
  if(s){const L=dgGroups(s),pub=CITY.pub?dgHms(Date.parse(CITY.pub)):'';
   const sel=DG.grp&&!DG.grp.startsWith('spur:')?L.filter(g=>g.x.grp===DG.grp):L.slice(0,4);
