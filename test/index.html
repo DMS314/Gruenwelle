@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 106';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 107';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -2308,7 +2308,9 @@ function spanP(grp){const q=grp&&CQ.get(grp);if(!q||cityOwnBad(grp))return 0;ret
 // Beim Warten: wie lange noch, aus den Halten, die länger dauerten als bisher (ab 4 solchen, sonst mit allen Ampeln gemischt).
 const WZ_N=6,wzR=(x,u)=>u(x/5)*5;
 // Unter WZ_N eigenen Halten (22.12.2026 · 3): eigene Halte doppelt gewichtet mit den Wartezeiten aller Ampeln gemischt (Rückprüfung 168 Halte: 82 % Treffer, beim Warten 75–84 %).
-function waitSpan(key,now,el){const o=merged(key),nn=sigNight(now),D=[];for(const[a,z]of o&&o.r||[]){const w=z-a;if(w>=3&&w<=150&&sigNight(a)===nn)D.push(w)}
+function waitSpan(key,now,el){const o=merged(key),nn=sigNight(now),D=[];
+ const rk=o&&o.rotK;if(rk&&rk.n>=2&&rk.nt===(nn?1:0)){const rest=rk.d-(el||0);if(rest<-2)return null;return{n:rk.n,lo:0,hi:Math.max(5,wzR(Math.max(rest,0),Math.ceil)),max:1,rot:1}}   // 27.12.2026: belegt konstante Rotdauer (2 Messungen) → „höchstens x s“, kein Countdown auf eine Sekunde
+for(const[a,z]of o&&o.r||[]){const w=z-a;if(w>=3&&w<=150&&sigNight(a)===nn)D.push(w)}
  // Fahrt 23.12. 14:11 (A12): Dauerte der Halt länger als die meisten eigenen, fiel „Rot · noch 5–80 s“ nach 27 s auf „du wartest“ zurück. Jetzt dann ebenfalls gemischt.
  if(D.length<WZ_N||(el>0&&D.filter(w=>w>el+1).length<4)){const G=alleStat().w,M=[...D,...D];for(let i=0;i<9;i++)M.push(G[Math.floor((i+.5)/9*G.length)]);
   const R=(el>0?M.filter(w=>w>el+1).map(w=>w-el):M).sort((x,y)=>x-y);if(R.length<3)return null;const q=f=>R[Math.min(R.length-1,Math.floor(f*R.length))];
@@ -2332,7 +2334,7 @@ const chSrc=c=>c.n?`aus ${c.n}\u00a0Anfahrt${c.n==1?'':'en'} hier`:'hier neu, Sc
 let LTRUST=LS.get('gw_ltrust',{});
 function lernBad(key){const L=(LTRUST[key]||[]).slice(-4),w=L.filter(x=>!x).length;return w>=2&&w>L.length-w}
 function lernRec(key,ok){(LTRUST[key]||(LTRUST[key]=[])).push(ok?1:0);LTRUST[key]=LTRUST[key].slice(-8);LS.set('gw_ltrust',LTRUST)}
-const wzTxt=w=>w?(w.lo>=w.hi?`${w.hi}`:`${w.lo}–${w.hi}`)+'\u00a0s':'';
+const wzTxt=w=>w&&w.max?`höchstens ${w.hi}\u00a0s`:w?(w.lo>=w.hi?`${w.hi}`:`${w.lo}–${w.hi}`)+'\u00a0s':'';
 function cityFuzzOk(grp){const q=grp&&CQ.get(grp);return!!q&&!cityOwnBad(grp)&&q.zn>=KQ_N&&q.z10/q.zn>=KQ10&&q.z3/q.zn>=KQ3}
 function trustRec(a){if(SIM.on||a.tram||a.past||!a.cy)return;let ch=0;
  for(const r of a.cy){if(!r||!r.grp||r.aus||(r.unscharf&&!(a.pred&&a.pred.evt)))continue;let v=null;   // 09.12.: unscharfe Gruppe zählt, wenn ihr nächster Wechsel angezeigt wurde
@@ -2609,7 +2611,7 @@ function renderCore(){
  // Rückstau: Autos ab der gelernten Haltelinie zählen (sonst ab ca. Q_L m vor dem Ampelpunkt)
  const q=m.offN?null:queueAt(tgt.s,dOff?d+Q_L:dRaw,waiting);$('cd').parentElement.classList.toggle('qw',!!q);
  // Immer eine Prognose (22.12.2026 · 3): beim Warten die restliche Rotzeit, sonst die Chance ohne Halt
- const ch=m.offN?null:chance(tgt.key,now),fr=wz?` · falls Rot: meist ${wzTxt(wz)}`:'',rotTxt=wz?`Rot · noch ${wzTxt(wz)}`:'Rot · du wartest',rotHint=wz?(wz.mix?'Meist so lange · Erfahrung aus allen Ampeln':`Meist so lange · aus ${wz.n} Halten hier`):'Die App merkt sich, wann es grün wird';
+ const ch=m.offN?null:chance(tgt.key,now),fr=wz?` · falls Rot: meist ${wzTxt(wz)}`:'',rotTxt=wz?`Rot · noch ${wzTxt(wz)}`:'Rot · du wartest',rotHint=wz?(wz.rot?'Rotdauer hier gemessen konstant, nur eine Obergrenze':wz.mix?'Meist so lange · Erfahrung aus allen Ampeln':`Meist so lange · aus ${wz.n} Halten hier`):'Die App merkt sich, wann es grün wird';
  if(!m.ok){const o=merged(tgt.key)||{g:[],p:[]},gn=o.g.length,pn=o.p.length,qn=(o.q||[]).length,ow=OBS[tgt.key],oth=Math.max(0,gn+pn+qn-(ow?ow.g.length+ow.p.length+(ow.q||[]).length:0));
   if(m.offN){sig.className='sig unk';lamps.forEach(e=>e.classList.remove('on'));$('cd').textContent=ampIn(d);$('hint').textContent='Nachts vermutlich aus · Vorfahrt beachten'}
   else if(waiting){sig.className='sig';lamps.forEach(e=>e.classList.toggle('on',e.classList.contains('r')));$('cd').textContent=rotTxt;$('hint').textContent=rotHint}
@@ -3791,9 +3793,18 @@ function dgStart(){if(DG&&!DG.end){dgOpen();return}
  clearInterval(dgT);dgT=setInterval(dgTick,1000);dgOpen();dgTick()}
 function dgOpen(){if(watch==null&&!SIM.on)$('go').onclick();closeSheets();$('dgSheet').classList.add('on');dgRender()}
 // Diagnose → Lernen (27.12.2026, Marco): von Hand getippte Grünbeginne sind sehr genau (Reaktion ca. 0,5 s). Eine einzelne Diagnose lernt NIE allein: sie wird nur vorgemerkt (o.dgP). Erst eine zweite Diagnose derselben Zufahrt mit gleichmäßigen Grünabständen (≤1 s Streuung), gleichem Umlauf (±1 s) UND passender Phase (±3 s) übernimmt beide als Grünbeginne (je 2-fach gewichtet) in den Schlüssel der belegten Zufahrt (sichere/gewählte, sonst nichts). Eine spätere ungleichmäßige oder phasenfremde Diagnose nimmt Übernommenes wieder zurück (o.dgC) – dann ist die Ampel verkehrsabhängig. Rot-Intervalle werden nie eingetragen (Rotdauer ist keine Wartezeit).
-function dgLearn(d){if(!d||!d.amp||d.sim||!d.start)return 0;const G=(d.tap||[]).filter(x=>x[1]==='gruen'&&!x[3]);if(G.length<3)return 0;
+// Rotdauer getrennt vom Takt (27.12.2026, Marco): Rot (Rot-Tipp bis Grünbeginn) kann konstant sein, auch wenn das Grün schwankt. Aus Rot→Gelb→Grün-Folgen; in einer Messung ≥2 Werte ≤1 s Streuung (Ausreißer >1,5 s vom Median fallen weg); als o.rotK erst nach ZWEI Messungen mit gleicher Rotdauer (±1 s); eine abweichende spätere Messung (>2 s) nimmt sie zurück. waitSpan nutzt sie nur dann: „höchstens x s“, minus Standzeit, ausgeblendet über der Obergrenze.
+function dgRot(d,o){const T=(d.tap||[]).filter(x=>!x[3]&&(x[1]==='rot'||x[1]==='gelb'||x[1]==='gruen')),W=[];
+ for(let i=0;i+2<T.length;i++)if(T[i][1]==='rot'&&T[i+1][1]==='gelb'&&T[i+2][1]==='gruen'){const w=(T[i+2][0]-T[i][0])/1000;if(w>=5&&w<=150)W.push(w)}
+ if(W.length<2)return;const srt=W.slice().sort((a,b)=>a-b),med=srt[srt.length>>1],K=W.filter(w=>Math.abs(w-med)<=1.5);if(K.length<2||Math.max(...K)-Math.min(...K)>1)return;
+ const m=+(K.reduce((a,b)=>a+b,0)/K.length).toFixed(1),nt=sigNight((d.start+T[0][0])/1000)?1:0;
+ if(o.rotK&&o.rotK.nt===nt&&Math.abs(m-o.rotK.d)>2){delete o.rotK;delete o.rotP;saveObs();return}
+ if(o.rotP&&o.rotP.nt===nt&&Math.abs(m-o.rotP.d)<=1){o.rotK={d:+((m+o.rotP.d)/2).toFixed(1),n:2,nt};delete o.rotP;saveObs();return}
+ o.rotP={d:m,nt};saveObs()}
+function dgLearn(d){if(!d||!d.amp||d.sim||!d.start)return 0;
  const zz=d.zufahrt&&d.zufahrt.sicher?d.zufahrt.z:'',z=DG_DIR.indexOf(zz||d.zuf||'');if(z<0)return 0;
- const key=d.amp.id+'_'+z,o=OBS[key]||(OBS[key]={g:[],p:[],r:[]});
+ const key=d.amp.id+'_'+z,o=OBS[key]||(OBS[key]={g:[],p:[],r:[]});try{dgRot(d,o)}catch(e){}
+ const G=(d.tap||[]).filter(x=>x[1]==='gruen'&&!x[3]);if(G.length<3)return 0;
  const gs=G.map(x=>+((d.start+x[0])/1000-.5).toFixed(1)),dif=gs.slice(1).map((t,k)=>t-gs[k]),C=dif.reduce((p,q)=>p+q,0)/dif.length;
  const rev=()=>{if(o.dgC){const del=new Set(o.dgC);o.g=o.g.filter(t=>!del.has(t))}delete o.dgC;delete o.dgP;delete o.dgCy;saveObs();fitCache.clear();try{tripEv('diagLernen',d.amp.id,key,'zurück')}catch(e){}return 0};
  if(Math.max(...dif)-Math.min(...dif)>1)return(o.dgC||o.dgP)?rev():0;
