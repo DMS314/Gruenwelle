@@ -1,0 +1,37 @@
+name: Prüflauf OSM Tempolimits
+# Einmaliger Prüflauf auf dem Arbeitszweig, wird nicht übernommen.
+on:
+  push:
+    branches: [agent/27-12-pruef-osm]
+    paths: [.github/workflows/pruef-osm.yml]
+permissions:
+  contents: write
+jobs:
+  osm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Overpass
+        run: |
+          Q='[out:json][timeout:180];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)(_link)?$"](51.23,12.23,51.45,12.55);out tags geom;'
+          ok=0
+          for u in https://overpass-api.de/api/interpreter https://overpass.private.coffee/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter https://overpass.kumi.systems/api/interpreter; do
+            curl -sS -m 170 -A 'Gruenwelle/1.0 (+https://github.com/DMS314/Gruenwelle)' --data-urlencode "data=$Q" "$u" -o osm.json || continue
+            if python3 -c "import json;d=json.load(open('osm.json'));print(len(d['elements']));assert len(d['elements'])>5000"; then ok=1; break; fi
+          done
+          test $ok = 1
+          python3 - <<'P'
+          import json,re
+          d=json.load(open('osm.json'));o=[]
+          K=re.compile(r'^(highway|name|ref|oneway|maxspeed|zone|source:maxspeed|red_turn|service|hgv|junction|access)')
+          for w in d['elements']:
+              t={k:v for k,v in w['tags'].items() if K.match(k)}
+              if t.get('highway')=='service' and not any(k.startswith(('maxspeed','red_turn')) for k in t): continue
+              o.append([w['id'],t,[[round(p['lat'],6),round(p['lon'],6)] for p in w['geometry']]])
+          json.dump({'ts':d['osm3s']['timestamp_osm_base'],'ways':o},open('debug/osm_tempo.json','w'),ensure_ascii=False,separators=(',',':'))
+          print(d['osm3s'],len(o))
+          P
+          gzip -9 -f debug/osm_tempo.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add debug/osm_tempo.json.gz && git commit -qm "Prüflauf-Ergebnis" && git push -q
