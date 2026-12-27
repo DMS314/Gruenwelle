@@ -1,0 +1,22 @@
+// Diagnoseblatt: Richtungsanzeige (27.12.2026)
+const fs=require('fs'),s=fs.readFileSync(__dirname+'/../index.html','utf8');let f=0;const ok=(n,c)=>{console.log((c?'ok  ':'FAIL ')+n);if(!c)f=1};
+const i=s.indexOf('function dgKompHtml(o)'),j=s.indexOf('function dgKompRender()');
+const H=new Function('DG_DIR','esc','mod',s.slice(i,j)+';return dgKompHtml')(['Norden','Nordosten','Osten','Südosten','Süden','Südwesten','Westen','Nordwesten'],x=>x,(a,b)=>((a%b)+b)%b);
+const arme=[{nm:'Schönbachstraße',arm:260,fahrt:80},{nm:'Schönbachstraße',arm:80,fahrt:260}];
+let r=H({fahrt:272,k:10,alt:0,arme});
+ok('Fahren: GPS-Kurs statt Kompass',/fährst nach Westen/.test(r.h)&&r.rot===272&&!/Übernehmen/.test(r.h));
+r=H({fahrt:null,k:272,alt:100,acc:10,arme});
+ok('Blick nach Westen mit Gradzahl',/schaust nach Westen/.test(r.h)&&/272°/.test(r.h));
+ok('Vorschlag Zufahrt, Tipp zum Übernehmen',/Zufahrt <b>Schönbachstraße<\/b> von Westen/.test(r.h)&&/Fahrt nach Osten|nach Osten/.test(r.h)&&/id="dgKSug" data-z="Osten"/.test(r.h));
+r=H({fahrt:null,k:272,alt:100,acc:40,arme});
+ok('Ungenauer Kompass: Hinweis, kein Vorschlag',/Kompass ungenau/.test(r.h)&&!/dgKSug/.test(r.h));
+r=H({fahrt:null,k:180,alt:100,arme});
+ok('Blick auf keine Zufahrt: kein Vorschlag',!/dgKSug/.test(r.h));
+r=H({fahrt:null,k:null,alt:1e9,arme,frei:true});
+ok('iPhone: Knopf Kompass erlauben',/id="dgKFrei"/.test(r.h));
+r=H({fahrt:null,k:null,alt:1e9,arme,st:'abgelehnt'});
+ok('Abgelehnt: verständlicher Hinweis',/Kompass abgelehnt/.test(r.h)&&/Bewegung/.test(r.h));
+r=H({fahrt:null,k:null,alt:1e9,arme});
+ok('Kein Signal: Hinweis',/Kein Kompass-Signal/.test(r.h));
+ok('Anzeige im Blatt',s.includes('id="dgKomp"'));
+process.exit(f);
