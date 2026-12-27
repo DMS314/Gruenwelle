@@ -1,4 +1,5 @@
 # Protokoll der Agentenläufe
+- 27.12. [AMP] Diagnose → Lernen: `dgLearn` (beim Beenden der Diagnose) übernimmt ab 3 getippten Grün-Beginnen Grünbeginne (−0,5 s, 2-fach) und Rot-Intervalle in die Beobachtungen der gewählten Zufahrt, sonst der Richtungen dieser Ampel mit schon ≥3 Beobachtungen; Tag/Nacht trennt `fit` über die Uhrzeit. Ereignis `diagLernen`. Test `tests/t_diag_lernen.cjs`. Anlass: Diagnose 27.12. Ampel 12312937267 (Takt 49 s, Modell 85/43 s). Nur Testversion.
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
