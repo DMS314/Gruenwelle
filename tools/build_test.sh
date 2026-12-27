@@ -10,6 +10,8 @@ cp -r "$SRC/index.html" "$SRC/sw.js" "$SRC/manifest.webmanifest" "$SRC"/icon-*.p
 cp -r "$SRC/stimme" "$DST/"
 # Angekündigte Haltverbote: liegt bis zur Übernahme nicht im Hauptordner. Beim Bau frisch laden, sonst Stand aus dem Zweig.
 python3 "$SRC/tools/build_haltverbote.py" "$DST/haltverbote.json" || cp "$SRC/haltverbote.json" "$DST/"
+# Tempo 30 mit Uhrzeit (amtliche Schilder): Stand aus dem Zweig
+cp "$SRC/tempo_zeit.json" "$DST/"
 # RB-Heimspiele: ebenso
 python3 "$SRC/tools/build_spieltage.py" "$DST/spieltage.json" || cp "$SRC/spieltage.json" "$DST/"
 # Eigene Kennung in der Version, damit die Testversion sich nach jedem Lauf selbst aktualisiert
