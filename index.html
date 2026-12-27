@@ -3826,13 +3826,13 @@ let dgKompass=null,dgKompT=0,dgKompAcc=null,dgKompSt='';
 try{addEventListener('deviceorientationabsolute',e=>{if(e.alpha!=null){dgKompass=Math.round(mod(360-e.alpha,360));dgKompT=Date.now();dgKompSt='ok';dgKompRender()}});
  addEventListener('deviceorientation',e=>{if(e.webkitCompassHeading!=null){dgKompass=Math.round(e.webkitCompassHeading);dgKompT=Date.now();dgKompAcc=e.webkitCompassAccuracy!=null?e.webkitCompassAccuracy:null;dgKompSt='ok';dgKompRender()}})}catch(e){}
 // Richtungsanzeige (27.12.2026, Marco): beim Fahren GPS-Kurs, sonst Kompass (iPhone braucht einen Tipp zur Freigabe). Die Zufahrt-Auswahl wird nur VORGESCHLAGEN (Tipp übernimmt), nie automatisch als sicher.
-// Wording: „Zufahrt von Westen“ = Blick zeigt zu der Straße, aus der der Verkehr kommt (Fahrt nach Osten).
+// Blick = Fahrtrichtung: Wer Grün/Gelb/Rot sehen will, schaut wie der Fahrer auf das Signal; Blick nach Westen → Zufahrt „Fahrt nach Westen“.
 function dgKompFrei(){try{const D=DeviceOrientationEvent;if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{dgKompSt=r==='granted'?'ok':'abgelehnt';dgKompRender()}).catch(()=>{dgKompSt='abgelehnt';dgKompRender()});else{dgKompSt='ok';dgKompRender()}}catch(e){dgKompSt='abgelehnt';dgKompRender()}}
 function dgKompHtml(o){const dn=h=>DG_DIR[Math.round(mod(h,360)/45)%8];
  if(o.fahrt!=null)return{h:`<b>Du fährst nach ${dn(o.fahrt)}</b> (${Math.round(o.fahrt)}°, GPS-Kurs)`,rot:o.fahrt};
  if(o.k!=null&&o.alt<3000){const bad=o.acc!=null&&(o.acc<0||o.acc>25);let sug='';
-  const a=(o.arme||[]).filter(x=>Math.abs(((x.arm-o.k+540)%360)-180)<=30).sort((x,y)=>Math.abs(((x.arm-o.k+540)%360)-180)-Math.abs(((y.arm-o.k+540)%360)-180))[0];
-  if(a&&!bad)sug=`<br>Schaust du auf die Zufahrt <b>${esc(a.nm)}</b> von ${dn(a.arm)}? Dann fährt der Verkehr nach ${dn(a.fahrt)}. <button class="btn" id="dgKSug" data-z="${dn(a.fahrt)}" style="padding:4px 10px;margin-top:4px">Übernehmen</button>`;
+  const dd=x=>Math.abs(((x.fahrt-o.k+540)%360)-180),a=(o.arme||[]).filter(x=>dd(x)<=30).sort((x,y)=>dd(x)-dd(y))[0];   // Blick = Fahrtrichtung (wie der Fahrer aufs Signal)
+  if(a&&!bad)sug=`<br>Schau auf das Signal, das du tippst: <b>Fahrt nach ${dn(a.fahrt)}</b>, auf ${esc(a.nm)}. <button class="btn" id="dgKSug" data-z="${dn(a.fahrt)}" style="padding:4px 10px;margin-top:4px">Übernehmen</button>`;
   return{h:`<b>Du schaust nach ${dn(o.k)}</b> (${o.k}°, Kompass)${bad?'<br><b>Kompass ungenau:</b> das Handy in einer Acht schwenken, dann erneut prüfen.':''}${sug}`,rot:o.k}}
  if(o.st==='abgelehnt')return{h:'<b>Kompass abgelehnt.</b> iPhone: Einstellungen › Safari › „Bewegung & Ausrichtung“ erlauben, Seite neu laden. Bis dahin die Zufahrt von Hand wählen.',rot:null};
  if(o.frei)return{h:'Richtung: Kompass noch nicht freigegeben. <button class="btn" id="dgKFrei" style="padding:4px 10px">Kompass erlauben</button>',rot:null};
