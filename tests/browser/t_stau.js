@@ -1,6 +1,6 @@
 // Test: Verkehrsfluss in der Routenplanung (A Bewertung, B Stau umfahren, C Stauwarnung unterwegs). Aufruf: node t_stau.js <repo> <vt-node_modules>
 const {chromium}=require('playwright');const fs=require('fs');const repo=process.argv[2],NM=process.argv[3];
-const req=n=>{for(const b of[NM,require('path').join(__dirname,'..','..','node_modules')].filter(Boolean)){try{return require(b+'/'+n)}catch(e){}}return require(n)};   // ohne 3. Argument: Repo-node_modules oder globale Pakete (npm i geojson-vt@3 vt-pbf@3)
+const req=n=>{for(const b of[NM,require('path').join(__dirname,'..','..','node_modules')].filter(Boolean)){try{return require(b+'/'+n)}catch(e){}}try{return require(n)}catch(e){console.log('UMGEBUNG: Paket '+n+' fehlt (kein App-Fehler). Bitte `npm i geojson-vt@3 vt-pbf@3` im Repo-Ordner ausführen oder node tests/browser/alle.mjs benutzen, das installiert sie selbst.');process.exit(3)}};   // ohne 3. Argument: Repo-node_modules oder globale Pakete (npm i geojson-vt@3 vt-pbf@3)
 const gvt=req('geojson-vt'),vtpbf=req('vt-pbf');
 const ok=(c,m)=>{console.log((c?'OK   ':'FEHL ')+m);if(!c)process.exitCode=1};
 const L=12.40,B=51.33,ln=(c,p)=>({type:'Feature',geometry:{type:'LineString',coordinates:c},properties:p});

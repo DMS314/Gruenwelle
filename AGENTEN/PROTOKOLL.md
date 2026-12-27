@@ -9,6 +9,10 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 27.12.2026 · Stau-Browsertests „scheitern“ wieder (Test 108, Bereichs-Agent Debugging/Optimierung)
+- Auf `entwicklung` (0b597b8): `t_stau` 14 OK, `t_stau_tippen` 7 OK, alle 31 Browser-Tests grün. Kein App-Fehler. Bei frischer Umgebung ohne `geojson-vt`/`vt-pbf` stürzten die Tests mit einem Python-artigen Stapel ab, was wie ein Testfehler aussah.
+- Behoben: Fehlen die Pakete, sagt der Test „UMGEBUNG: Paket fehlt (kein App-Fehler)“ mit Anleitung; `node tests/browser/alle.mjs` installiert sie bei Bedarf selbst (ins Repo-`node_modules`, per `.gitignore` ausgeschlossen).
+
 ## 27.12.2026 · F18 niedrigere Dauerlimits, einzeln am Bild geprüft (Funktions-Agent, nur Testversion)
 - 80 Schilder mit niedrigerem Limit als OSM in Street View angesehen (Bilder 08/2022 bis 08/2023): 27 bestätigt (15 Straßen) und übernommen. 4 widerlegt (Bornaische Straße: „Ende 30“; Torgauer Straße 2×: 60 statt 50; Hersvelder Straße: 50 statt 70), 18 jünger als das Bild, 15 ohne Bild, 16 nicht gefunden. Diese 53 bleiben unverändert und stehen in der Übersicht (Artifact aus F18).
 - `tempo_zeit.json` enthält sie als `h:[0,24]`; Liste `GESEHEN` in `tools/build_tempo_zeit.py`. Ende: nächstes Limit-/Endeschild bis 1.000 m, sonst Gegenrichtung, sonst 200 m (Annahme, 5 Strecken). `tzLimit` nimmt bei zwei Treffern das niedrigere. Test `t_tempo_zeit.cjs`.
