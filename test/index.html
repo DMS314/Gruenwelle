@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 105';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 106';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -3790,15 +3790,21 @@ function dgStart(){if(DG&&!DG.end){dgOpen();return}
  DGS.push(DG);while(DGS.length>3)DGS.shift();dgL={city:'',own:'',ownT:-1e9,dep:'',anz:''};dgPick(false);
  clearInterval(dgT);dgT=setInterval(dgTick,1000);dgOpen();dgTick()}
 function dgOpen(){if(watch==null&&!SIM.on)$('go').onclick();closeSheets();$('dgSheet').classList.add('on');dgRender()}
-// Diagnose → Lernen (27.12.2026, Marco): von Hand getippte Grünbeginne sind sehr genau (Reaktion ca. 0,5 s). Ab 3 Grün-Tipps einer Gruppe gehen sie als Grünbeginne und Rot-Intervalle in den Schlüssel der gewählten Zufahrt (dgZuf, sonst nichts: nur eine belegte Richtung wird gelernt), jeder 2-fach gewichtet; Tag/Nacht trennt fit() über die Uhrzeit.
+// Diagnose → Lernen (27.12.2026, Marco): von Hand getippte Grünbeginne sind sehr genau (Reaktion ca. 0,5 s). Eine einzelne Diagnose lernt NIE allein: sie wird nur vorgemerkt (o.dgP). Erst eine zweite Diagnose derselben Zufahrt mit gleichmäßigen Grünabständen (≤1 s Streuung), gleichem Umlauf (±1 s) UND passender Phase (±3 s) übernimmt beide als Grünbeginne (je 2-fach gewichtet) in den Schlüssel der belegten Zufahrt (sichere/gewählte, sonst nichts). Eine spätere ungleichmäßige oder phasenfremde Diagnose nimmt Übernommenes wieder zurück (o.dgC) – dann ist die Ampel verkehrsabhängig. Rot-Intervalle werden nie eingetragen (Rotdauer ist keine Wartezeit).
 function dgLearn(d){if(!d||!d.amp||d.sim||!d.start)return 0;const G=(d.tap||[]).filter(x=>x[1]==='gruen'&&!x[3]);if(G.length<3)return 0;
- const dif=G.slice(1).map((x,k)=>(x[0]-G[k][0])/1000);if(Math.max(...dif)-Math.min(...dif)>1)return 0;   // 27.12.: Abstände der Grünbeginne ungleich (verkehrsabhängige Ampel, Grün verlängert) → kein fester Takt, nichts lernen
- const zz=d.zufahrt&&d.zufahrt.sicher?d.zufahrt.z:'',sec=[],z=DG_DIR.indexOf(zz||d.zuf||'');if(z<0)return 0;sec.push(z);
- const gs=G.map(x=>+((d.start+x[0])/1000-.5).toFixed(1));let n=0;
- for(const sc of[...new Set(sec)]){const key=d.amp.id+'_'+sc,o=OBS[key]||(OBS[key]={g:[],p:[],r:[]});
-  for(const g of gs){if(o.g.some(t=>Math.abs(t-g)<2))continue;o.g.push(g,g);n++}
-  o.g=o.g.slice(-200);o.r=o.r.slice(-200)}
- if(n){saveObs();fitCache.clear();try{tripEv('diagLernen',d.amp.id,sec,gs.length)}catch(e){}}return n}
+ const zz=d.zufahrt&&d.zufahrt.sicher?d.zufahrt.z:'',z=DG_DIR.indexOf(zz||d.zuf||'');if(z<0)return 0;
+ const key=d.amp.id+'_'+z,o=OBS[key]||(OBS[key]={g:[],p:[],r:[]});
+ const gs=G.map(x=>+((d.start+x[0])/1000-.5).toFixed(1)),dif=gs.slice(1).map((t,k)=>t-gs[k]),C=dif.reduce((p,q)=>p+q,0)/dif.length;
+ const rev=()=>{if(o.dgC){const del=new Set(o.dgC);o.g=o.g.filter(t=>!del.has(t))}delete o.dgC;delete o.dgP;delete o.dgCy;saveObs();fitCache.clear();try{tripEv('diagLernen',d.amp.id,key,'zurück')}catch(e){}return 0};
+ if(Math.max(...dif)-Math.min(...dif)>1)return(o.dgC||o.dgP)?rev():0;
+ const base=o.dgP||(o.dgC?{g:o.dgC.filter((t,i)=>i%2===0),C:o.dgCy}:null);
+ if(!base){o.dgP={g:gs,C:+C.toFixed(2)};saveObs();return 0}
+ let dd=mod(gs[0]-base.g[base.g.length-1],base.C);if(dd>base.C/2)dd-=base.C;
+ if(Math.abs(C-base.C)>1||Math.abs(dd)>3){if(o.dgC)return rev();o.dgP={g:gs,C:+C.toFixed(2)};saveObs();return 0}
+ const add=o.dgP?[...o.dgP.g,...gs]:gs;let n=0;const C2=+((C+base.C)/2).toFixed(2);
+ for(const g of add){if(o.g.some(t=>Math.abs(t-g)<2))continue;o.g.push(g,g);(o.dgC||(o.dgC=[])).push(g,g);n++}
+ delete o.dgP;o.dgCy=C2;o.g=o.g.slice(-200);
+ if(n){saveObs();fitCache.clear();try{tripEv('diagLernen',d.amp.id,key,n)}catch(e){}}return n}
 function dgEnd(){if(!DG)return;DG.end=Date.now();try{DG.auswertung=dgAuswert(DG.tap)}catch(e){}try{const za=dgAutoZuf(),zw=$('dgZuf')&&$('dgZuf').value;DG.zufahrt=zw?{z:zw,quelle:'gewählt',sicher:1,kompass:dgKompass}:(za||DG.zufA||null)}catch(e){}try{DG.gelernt=dgLearn(DG)}catch(e){}clearInterval(dgT);dgT=null;dgSave();const d=DG;DG=null;closeSheets();dgRender();
  setTab('mehr');$('setSheet').classList.add('on');renderDgList();dgShare(DGS.indexOf(d))}
 // Beobachtung je Richtung (25.12.2026, Marco: Geradeaus/Links/Rechts getrennt, auch ohne Stadt-Gruppe): Tipp = [ms, Art, Gruppe, Richtung s|l|r, Zufahrt (Fahrtrichtung), GPS-Richtung °]
