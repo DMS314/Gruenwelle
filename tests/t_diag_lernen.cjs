@@ -13,7 +13,9 @@ ok('unsichere Zufahrt lernt nichts',L({...z2,zufahrt:{z:'Osten',sicher:0}})===0)
 const n2=L(z2);
 ok('3 Grünbeginne nur in der belegten Richtung',n2===3&&OBS['7_6'].g.length===3);
 ok('2-fach gewichtet, 0,5 s Reaktion',OBS['7_2'].g.filter(t=>Math.abs(t-((start+71129)/1000-.5))<.06).length===2);
-ok('Rot-Intervall dazu',OBS['7_2'].r.length===3&&OBS['7_6'].r.length===0);
+ok('keine Rot-Intervalle (Rotdauer ist keine Wartezeit)',OBS['7_2'].r.length===0);
+const uneb=[[22500,'gruen','x'],[80300,'gruen','x'],[134500,'gruen','x'],[183600,'gruen','x']];
+ok('ungleiche Abstände (verlängertes Grün) lernen nichts',L({amp:{id:7},start:start+1e6,tap:uneb,zufahrt:{z:'Osten',sicher:1}})===0);
 ok('Richtung ohne Beobachtungen bleibt leer',OBS['7_0'].g.length===0);
 ok('keine Doppelzählung',L(z2)===0);
 process.exit(f);

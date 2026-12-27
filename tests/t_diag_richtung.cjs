@@ -10,5 +10,6 @@ ok('Dauer Geradeaus 30–31 s',A.dauerGeradeaus.n===2&&A.dauerGeradeaus.min===30
 ok('Abstand Links 2,5 s',A.abstandLinks.n===2&&A.abstandLinks.min===2.5&&A.abstandLinks.max===2.5);
 ok('Links-Dauer 12,5 s',A.dauerLinks.n===1&&A.dauerLinks.min===12.5);
 ok('Tasten je Richtung im Blatt',['s','l','r'].every(k=>['gruen','gelb','rot'].every(a=>s.includes(`data-dgr="${k}:${a}"`))));
+ok('Taste Fußgänger',s.includes('data-dg="fuss"')&&s.includes("fuss:'Fußgänger"));
 ok('alte Tasten bleiben',s.includes('data-dg="bahnEin"')&&s.includes('data-dg="busAb"'));
 process.exit(f);
