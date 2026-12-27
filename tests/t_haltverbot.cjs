@@ -1,0 +1,21 @@
+// Haltverbot-Warnung fürs geparkte Auto (27.12.2026)
+const fs=require('fs'),vm=require('vm'),s=fs.readFileSync(__dirname+'/../index.html','utf8');let bad=0;const ok=(c,m)=>{console.log((c?'OK   ':'FAIL ')+m);if(!c)bad++};
+const i=s.indexOf('const HV_M='),j=s.indexOf('// „Meine Fahrten“ (26.12.2026): kleine'),code=s.slice(i,j);
+const now=new Date(2026,11,27,12).getTime(),ring=[[12.4,51.33],[12.4005,51.33],[12.4005,51.3301],[12.4,51.3301],[12.4,51.33]];
+const it=(o={})=>({id:'1',k:'Umzug',a:'Teststr. 4',b:'2026-12-29',e:'2026-12-29',p:[ring],...o}),car={id:'car',lat:51.33005,lon:12.4002,t:now};
+const T=vm.runInNewContext(code+';({hvFind,hvText,hvDist})',{Date,Math,String});
+ok(T.hvDist(51.33005,12.4002,ring)===0,'innen = 0 m');ok(Math.abs(T.hvDist(51.33019,12.4002,ring)-10)<1.5,'10 m daneben');
+ok(T.hvFind(car,[it()],now),'Umzug in 2 Tagen am Auto: Warnung');
+ok(!T.hvFind({...car,lat:51.3305},[it()],now),'45 m entfernt: keine');
+ok(!T.hvFind(car,[it({b:'2026-12-27'})],now),'begann schon beim Parken: keine (Schilder stehen)');
+ok(!T.hvFind(car,[it({b:'2027-01-20',e:'2027-01-20'})],now),'erst in über 14 Tagen: keine');
+ok(!T.hvFind({...car,t:now-9*864e5},[it({b:'2026-12-20',e:'2026-12-21'})],now),'vorbei: keine');
+ok(T.hvFind(car,[it({id:'b',b:'2027-01-05',e:'2027-01-05'}),it()],now).id==='1','frühestes zuerst');
+ok(T.hvText(it(),now)==='Haltverbot möglich ab 29.12. (Umzug, Teststr. 4). Schilder beachten.','Text');
+ok(/ab morgen bis 29\.12\./.test(T.hvText(it({b:'2026-12-28'}),now)),'„ab morgen“ mit Ende');
+(async()=>{const mk=()=>{const cx={Date:class extends Date{static now(){return now}},Math,String,URL,location:{href:'https://x.de/Gruenwelle/test/'},set:{carpos:1},FAV:[{...car}],n:0,t:[],urls:[],saveFav(){cx.n++},toast:m=>cx.t.push(m),tfetch:async u=>{cx.urls.push(u);return{ok:true,json:async()=>({items:[it()]})}}};return cx};
+ let cx=mk();const f=vm.runInNewContext(code+';hvCheck',cx);await f();await f();
+ ok(cx.t.length===1&&/Mein Auto/.test(cx.t[0])&&cx.FAV[0].hv,'eine Meldung am Tag, Hinweis steht am Eintrag');
+ ok(cx.urls.length===1&&!/12\.4|51\.33/.test(cx.urls[0])&&cx.urls[0]==='https://x.de/Gruenwelle/test/haltverbote.json','Abruf ohne Standort');
+ cx=mk();cx.set.carpos=0;await vm.runInNewContext(code+';hvCheck',cx)();ok(!cx.urls.length,'Schalter aus: kein Abruf');
+ ok(JSON.parse(fs.readFileSync(__dirname+'/../haltverbote.json','utf8')).items.every(x=>x.id&&x.k&&x.b&&x.e&&x.p.length),'Datendatei lesbar');process.exitCode=bad?1:0})();

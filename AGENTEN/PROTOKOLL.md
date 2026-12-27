@@ -2,6 +2,11 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 27.12.2026 · F17 Haltverbot-Warnung fürs geparkte Auto + Leipziger Datenquellen (Funktions-Agent, Marco: Funktionen speziell für Leipzig)
+- „Mein Auto“ wird beim Parken und beim Öffnen der App mit angekündigten Umzügen, Haltverbotszonen und Vollsperrungen der Stadt verglichen (nächste 14 Tage, 20 m). Hinweis als Meldung (einmal am Tag) und rot am Eintrag. Vergleich nur auf dem Gerät.
+- Grenzen: Die Stadt nennt nur die beantragte Fläche, kein bestätigtes Haltverbot → Text „möglich, Schilder beachten“. Keine Nachricht bei geschlossener App.
+- Neu: `tools/build_haltverbote.py` → `haltverbote.json` (283 Einträge, 72 KB). Live über den Job „Sperrungen Leipzig“ alle 2 h, erst nach Übernahme. Die Testversion bekommt die Datei bei jedem Testbau, sie kann also älter sein.
+- Test `t_haltverbot.cjs`, Bilder design/leipzig-2712/. Weitere geprüfte Quellen: AUFTRAEGE F18–F23.
 ## 26.12.2026 · Stau-Browsertests scheitern „bei Ampelprognose“ (Bereichs-Agent Debugging/Optimierung)
 - Geprüft auf `entwicklung` (b850dc4, nach Ruckel-Umbau PR 186 und PR 189): `t_stau` (14 OK) und `t_stau_tippen` (7 OK) bestehen, ebenso alle 31 Browser-Tests; der Workflow „Browser-Tests“ war auf PR 189 grün. Kein App-Fehler durch den Verkehrsumbau.
 - Ursache der Fehlmeldung: Ohne drittes Argument (Ordner mit `geojson-vt@3`/`vt-pbf@3`) brachen die Tests mit „Cannot find module 'undefined/geojson-vt'“ ab. Die Tests suchen die Pakete jetzt auch im Repo-`node_modules` und global. Aufruf: `npm i geojson-vt@3 vt-pbf@3` und `node tests/browser/alle.mjs`.
