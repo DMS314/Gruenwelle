@@ -75,6 +75,14 @@ Vorschlagsliste 24.12. (Marco wählt; „M“ = braucht Marco):
 - [x] F14 (26.12., Testversion, optional) Pausen-Erinnerung nach langer Fahrt mit nächster Tankstelle.
 - [x] F15 (26.12., Testversion) „Meine Fahrten“: Fahrtenliste mit Summen (nur Gerät).
 - [ ] F16 Ziel teilen als Link (öffnet die App mit Ziel): Nutzen mittel, Aufwand mittel, Fallen beim Auto-Update (?v=); später.
+- Leipzig-Ideen (27.12., Marco: „speziell für den Leipziger Raum“). Stadt-Geodienst `https://geodienste.leipzig.de/l3/OpenData/wfs` ist live geprüft, hat aber keine Freigabe für Abrufe aus dem Browser (kein CORS) → immer über einen GitHub-Job als Datei:
+- [x] F17 (27.12., Testversion) Haltverbot-Warnung fürs geparkte Auto (Ebene `verkehrsraumeinschraenkungen`, Umzug/Haltverbotszone/Vollsperrung ab morgen).
+- [ ] F18 Amtliche Verkehrszeichen (`verkehrszeichen`, 82.534 Zeilen, wöchentlich): Tempolimits (249 Pfosten mit Limit + Uhrzeit), 176 Grünpfeilschilder als Prüfung/Ergänzung zu OSM. Zuerst Abgleich; Fahrtrichtung der Schilder ist zu klären. Mit Navigation/Ampelprognose abstimmen.
+- [ ] F19 Spieltag-Hinweis RB Leipzig (OpenLigaDB, ODbL, ohne Schlüssel): Sperrkreis Waldstraßenviertel, Jahnallee stadtauswärts zu, P+R anbieten. Konzerte/Messe fehlen in der Quelle.
+- [ ] F20 Ladesäulen (`ladesaeule_bundesnetzagentur`, 752 Einrichtungen mit Leistung/Stecker, ohne Belegung). Live-Belegung der Stadtwerke evtl. über Mobilithek (Abo durch Marco, Bedingungen ungeprüft).
+- [ ] F21 Bewohnerparken: Hinweis am Ziel (`bewohnerparken`, 1.823 Adressen, Bereiche A–H).
+- [ ] F22 Vorschau „Sperrung ab …“ für eigene Ziele (gleiche Daten wie F17, 12 künftige Vollsperrungen am 27.12.).
+- [ ] F23 Unfallschwerpunkte (Unfallatlas, dl-de/by-2.0, jährlich): Sachsen-Abdeckung noch nicht belegt.
 - [M] F11 Fahrt live teilen (Link mit Position): Nutzen mittel, braucht Supabase + Datenschutz (Marco: „noch nicht“ bei Konten).
 - [M] F12 „Wann losfahren?“ mit Fahrzeitverlauf: braucht gesammelte Verkehrsdaten, später.
 - Verworfen/zurückgestellt von Marco: KI-Co-Pilot, „Aus/blinkt“-Meldung, Nutzerkonto, Funkempfang, Blitzer standardmäßig.
