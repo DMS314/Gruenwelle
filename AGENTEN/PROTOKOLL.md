@@ -2,6 +2,9 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 27.12.2026 · F18 niedrigere Dauerlimits, einzeln am Bild geprüft (Funktions-Agent, nur Testversion)
+- 80 Schilder mit niedrigerem Limit als OSM in Street View angesehen (Bilder 08/2022 bis 08/2023): 27 bestätigt (15 Straßen) und übernommen. 4 widerlegt (Bornaische Straße: „Ende 30“; Torgauer Straße 2×: 60 statt 50; Hersvelder Straße: 50 statt 70), 18 jünger als das Bild, 15 ohne Bild, 16 nicht gefunden. Diese 53 bleiben unverändert und stehen in der Übersicht (Artifact aus F18).
+- `tempo_zeit.json` enthält sie als `h:[0,24]`; Liste `GESEHEN` in `tools/build_tempo_zeit.py`. Ende: nächstes Limit-/Endeschild bis 1.000 m, sonst Gegenrichtung, sonst 200 m (Annahme, 5 Strecken). `tzLimit` nimmt bei zwei Treffern das niedrigere. Test `t_tempo_zeit.cjs`.
 ## 27.12.2026 · F18 „30 mit Uhrzeit“ aus dem Schilderverzeichnis der Stadt (Funktions-Agent, nur Testversion)
 - Prüfung in Street View (Bilder Aug. 2022 bis Aug. 2023): In 14 von 25 Straßen war das Schild zu sehen, jedes Mal „30, Mo-Fr 6–18 h“ wie in den Stadtdaten. Leipziger Straße und Lindenthaler Straße: Schild an der Stelle nicht zu sehen, weggelassen. Die übrigen 9 haben kein Bild oder ein Schild, das jünger ist als das Bild; übernommen, weil alle prüfbaren stimmten.
 - Dazu 5 Straßen, an denen OSM gar kein Limit nennt (Delitzscher, Friedrich-Bosse-, Markranstädter, Odermann-, Windscheidstraße), ebenfalls ohne Bildprüfung. Zusammen 28 Straßen, 79 Strecken.

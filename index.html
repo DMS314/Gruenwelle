@@ -641,7 +641,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <div class="sr"><div class="sl">Park+Ride: freie Plätze</div><div class="seg"><button class="chip" data-pr="1">An</button><button class="chip" data-pr="0">Aus</button></div><p class="small sx" id="prInfo">Zeigt auf der Karte die freien Plätze der Leipziger Park+Ride-Anlagen (Daten der Stadt Leipzig, alle 5 Minuten). Fehlen aktuelle Daten, steht ein graues „?“.</p></div>
    <div class="sr"><div class="sl">RB-Heimspiel: Hinweis am Stadion</div><div class="seg"><button class="chip" data-rb="1">An</button><button class="chip" data-rb="0">Aus</button></div><p class="small sx" id="rbInfo">An Heimspieltagen von RB Leipzig warnt die Routenvorschau, wenn deine Route durch das Waldstraßenviertel oder stadtauswärts über die Jahnallee führt, und bietet bei Zielen am Stadion Park+Ride an. Zeiten nach den bisherigen Ankündigungen der Stadt, es gelten die Schilder. Spielplan: OpenLigaDB (ODbL).</p></div>
    <div class="sr"><div class="sl">Tankstellen auf der Karte</div><div class="seg"><button class="chip" data-fuel="1">An</button><button class="chip" data-fuel="0">Aus</button></div><p class="small sx" id="fuelInfo">Zeigt Tankstellen (OpenStreetMap) ab Kartenmaßstab ~1 km, ohne Preise. Spritpreise gibt es noch nicht.</p></div>
-   <div class="sr"><div class="sl">Tempolimit zeigen<button class="si" aria-label="Erklärung zum Tempolimit" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-vlim="1">An</button><button class="chip" data-vlim="0">Aus</button></div><p class="small sx">Zeigt das erlaubte Tempo der Straße aus OpenStreetMap neben deiner Geschwindigkeit, auch zeitlich begrenzte Limits (z. B. 30 vor Schulen). In Leipzig kommen fehlende „30 mit Uhrzeit“ aus dem Schilderverzeichnis der Stadt. Fährst du mehr als 3 km/h schneller, wird deine Geschwindigkeit rot. Die Daten können fehlen oder veraltet sein, es gelten immer die Schilder.</p></div>
+   <div class="sr"><div class="sl">Tempolimit zeigen<button class="si" aria-label="Erklärung zum Tempolimit" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-vlim="1">An</button><button class="chip" data-vlim="0">Aus</button></div><p class="small sx">Zeigt das erlaubte Tempo der Straße aus OpenStreetMap neben deiner Geschwindigkeit, auch zeitlich begrenzte Limits (z. B. 30 vor Schulen). In Leipzig ergänzt das Schilderverzeichnis der Stadt fehlende Limits, vor allem „30 mit Uhrzeit“. Fährst du mehr als 3 km/h schneller, wird deine Geschwindigkeit rot. Die Daten können fehlen oder veraltet sein, es gelten immer die Schilder.</p></div>
    <div class="sr"><div class="sl">Blitzer<button class="si" aria-label="Erklärung und rechtlicher Hinweis zu Blitzern" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-blitz="1">An</button><button class="chip" data-blitz="0">Aus</button></div><p class="small sx">Zeigt feste Blitzer aus OpenStreetMap und von Nutzern gemeldete mobile Blitzer (3 Stunden sichtbar, länger wenn bestätigt) und warnt beim Annähern: immer auf dem Bildschirm, mit Ton nur, wenn du schneller als erlaubt fährst. <b>In Deutschland ist die Nutzung während der Fahrt für Fahrer verboten (§ 23 Abs. 1c StVO, Bußgeld und Punkt), auch über das Handy des Beifahrers.</b> Einschalten auf eigene Verantwortung, z. B. zur Planung vor der Fahrt. Amtlich angekündigte mobile Kontrollen gibt es für Leipzig nicht als freie Daten, die App zeigt deshalb keine.</p></div>
   </div>
  </section>
@@ -2723,14 +2723,14 @@ function matchVL(p,brg){if(!VL.segs.length)return null;const kx=111320*Math.cos(
 function defLim(hw,p){if(!hw)return null;if(/^motorway$/.test(hw))return{v:'none',imp:2};if(/_link$/.test(hw))return null;
  if(inBox(p,0)||/residential|service|unclassified/.test(hw))return{v:50,imp:2};return{v:100,imp:2}}
 // Tempo 30 mit Uhrzeit aus den amtlichen Schildern (27.12.2026, F18): tempo_zeit.json der Stadt Leipzig, nur Straßen, an denen OSM weder 30 noch ein Limit mit Uhrzeit kennt.
-// Stichprobe in Street View (Bilder 2022/2023): in 14 von 28 Straßen gesehen, alle richtig. Senkt das Limit nur, hebt es nie an; gilt nur auf der gleichnamigen Straße in Fahrtrichtung.
+// Stichprobe in Street View (Bilder 2022/2023): in 14 von 28 Straßen gesehen, alle richtig. Dazu Dauerlimits (h=[0,24]) aus 15 Straßen, die OSM zu hoch angibt; jedes Schild einzeln in Street View gesehen. Senkt das Limit nur, hebt es nie an; gilt nur auf der gleichnamigen Straße in Fahrtrichtung.
 let TZ=null,tzTry=0;
 async function tzLoad(){if(TZ||Date.now()-tzTry<6e4)return;tzTry=Date.now();try{const r=await tfetch(new URL('tempo_zeit.json',location.href).href,{cache:'no-cache'},15000);if(r.ok)TZ=(await r.json()).items||[]}catch(e){}}
 const tzJetzt=(x,d)=>{const w=d.getDay(),m=d.getHours()+d.getMinutes()/60,[a,b]=x.h;return(!x.d||(w>=1&&w<=5))&&(a<b?m>=a&&m<b:m>=a||m<b)};
-function tzLimit(items,p,brg,name,d){if(!items||!name||brg==null)return null;const kx=111320*Math.cos(p.lat*RAD),ky=110540;
+function tzLimit(items,p,brg,name,d){if(!items||!name||brg==null)return null;let r=null;const kx=111320*Math.cos(p.lat*RAD),ky=110540;
  for(const x of items){if(x.n!==name||!tzJetzt(x,d))continue;for(let k=1;k<x.l.length;k++){const a=x.l[k-1],b=x.l[k],ax=(a[1]-p.lon)*kx,ay=(a[0]-p.lat)*ky,bx=(b[1]-p.lon)*kx,by=(b[0]-p.lat)*ky;
-  if(projSeg(0,0,ax,ay,bx,by).d<=18&&Math.abs(adiff(brg,(Math.atan2(bx-ax,by-ay)*180/Math.PI+360)%360))<=45)return{v:x.v,cond:1,amt:1}}}
- return null}
+  if(projSeg(0,0,ax,ay,bx,by).d<=18&&Math.abs(adiff(brg,(Math.atan2(bx-ax,by-ay)*180/Math.PI+360)%360))<=45&&(!r||x.v<r.v)){r={v:x.v,amt:1};if(x.d||x.h[1]-x.h[0]<24)r.cond=1}}}
+ return r}
 function updateVL(p){const R=NAV,on=R&&!(R.offN>0),now=Date.now();let q=p,brg=heading,ahead=null;
  if(on){q=routeAt(R,R.s);brg=bearing(routeAt(R,Math.max(0,R.s-8)),routeAt(R,R.s+8));ahead=routeAt(R,R.s+300)}
  else if(heading!=null&&v>3)ahead=offsetPt(p,heading,300);
@@ -2743,7 +2743,7 @@ function updateVL(p){const R=NAV,on=R&&!(R.offN>0),now=Date.now();let q=p,brg=he
  if(!lim&&!m&&VL.cur&&now-(VL.seenT||0)<15000)lim=VL.cur;                             // kurz kein Treffer (Kreuzung, GPS): Schild stehen lassen
  if(!lim&&m)lim=defLim(m.tg.highway,p);
  if(m)VL.seenT=now;
- if(!TZ)tzLoad();else if(m&&!(lim&&typeof lim.v==='number'&&lim.v<=30)){const z=tzLimit(TZ,q,brg,m.tg.name,new Date());if(z)lim=z}
+ if(!TZ)tzLoad();else if(m){const z=tzLimit(TZ,q,brg,m.tg.name,new Date());if(z&&!(lim&&typeof lim.v==='number'&&lim.v<=z.v))lim=z}
  VL.cur=lim;renderVL();updStreet(p)}
 // Limit für Empfehlungen: bekanntes Straßenlimit, sonst Einstellung (beim Rad nie über der Einstellung)
 function effLim(){const x=VL.cur&&VL.cur.imp!==2&&VL.cur.v;if(x==='none')return set.mode==='rad'?set.limit:130;if(typeof x==='number')return set.mode==='rad'?Math.min(set.limit,x):x;return set.limit}
