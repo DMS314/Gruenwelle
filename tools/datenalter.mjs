@@ -3,7 +3,8 @@
 import {readFileSync} from 'node:fs';import {fileURLToPath} from 'node:url';
 const H=3600e3,D=24*H;
 // Datei, Feld, höchstes Alter. mobile.json ist absichtlich abgeschaltet (keine Quelle) und fehlt hier.
-export const REGELN=[['signals.json','updated',3*D],['cameras.json','updated',3*D],['parking.json','updated',3*D],['roadworks.json','updated',2*D],['closures.json','updated',12*H],['lsa_status.json','stand',9*D]];
+// lsa_status.json fehlt ebenfalls: Momentaufnahme von Hand, kein täglicher Job, das Alter sagt nichts über einen Fehler (Alarm 28.12.).
+export const REGELN=[['signals.json','updated',3*D],['cameras.json','updated',3*D],['parking.json','updated',3*D],['roadworks.json','updated',2*D],['closures.json','updated',12*H]];
 export function parseStand(s){s=String(s||'').trim();let m;
  if(m=s.match(/^(\d{4})-(\d\d)-(\d\d)(?: (\d\d):(\d\d))?/))return Date.UTC(+m[1],m[2]-1,+m[3],+(m[4]||12),+(m[5]||0));
  if(m=s.match(/^(\d\d)\.(\d\d)\.(\d{4})/))return Date.UTC(+m[3],m[2]-1,+m[1],12);
