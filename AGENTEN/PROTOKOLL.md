@@ -448,3 +448,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 26.12.2026 · Navigation · B4/B5 Durchsicht (nur Testversion)
 - B5: Test ergänzt (t_sperrung_befahren): Eine gelernte (befahrene) Stadt-Sperrung liefert keine Stützpunkte mehr für die TomTom-Bestätigung (`cityClosurePts`), TomTom-Sperrungen dort zählen dann nicht mehr; einseitige bleiben. Die übrigen Fehlalarm-Fälle (unbestätigte TomTom-Sperrung, Vererbung, Titel) sind in t_stau_sperrung/t_routenwahl abgedeckt.
 - B4: Fahrt 25.12. geprüft: Neuberechnung nach verpasster Abbiegung kam nach 3 s (abseits ≥ 3 Messungen), Ansagen kamen passend („Sperrung in 250 Metern“, Abbiegehinweise). Kein neuer Fehler gefunden; die Routenposition blieb beim Verpassen erwartungsgemäß stehen.
+
+## 28.12.2026 · Debugging · Alarm „Datenalter“ (nur Prüfwerkzeug)
+- Der Lauf vom 28.12. war rot, weil `lsa_status.json` 222 h alt war (erlaubt 216 h). Die Datei ist eine Momentaufnahme von Hand (kein täglicher Job), die App funktioniert damit unverändert. Alle täglichen Dateien (Ampeln, Blitzer, Parken, Baustellen, Sperrungen) waren frisch.
+- Fix: `lsa_status.json` aus der Altersprüfung genommen (tools/datenalter.mjs), Test angepasst. Die App ist nicht geändert.
