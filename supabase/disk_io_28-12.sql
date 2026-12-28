@@ -13,3 +13,9 @@ select jobname, schedule, active from cron.job order by jobname;
 -- Zurück auf jede Minute:
 -- select cron.alter_job((select jobid from cron.job where jobname = 'lsa-refresh'),        schedule := '* * * * *');
 -- select cron.alter_job((select jobid from cron.job where jobname = 'lsa-refresh-ersatz'), schedule := '* * * * *');
+
+-- OPTIONAL (nur wenn du die Auswertung von lsa_green_u nicht mehr brauchst): Der Mess-Job lief bis 22.12., die Tabelle ist ungenutzt und belegt
+-- 102 MB, fast so viel wie der ganze Rest (Datenbank 243 MB auf einer Instanz mit ~400 MB RAM). Weg damit = weniger Speicherdruck.
+-- Nicht umkehrbar (Rohdaten weg). Zuerst nur die erste Zeile (Größe prüfen), dann bei Bedarf die zweite:
+-- select pg_size_pretty(pg_total_relation_size('public.lsa_green_u'));
+-- drop table public.lsa_green_u cascade; drop function if exists public.lsa_green_u_take();
