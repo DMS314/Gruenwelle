@@ -9,5 +9,5 @@ t('closures 25 h alt = rot, Rest ok',alt.filter(x=>!x.ok).map(x=>x.datei).join()
 t('fehlende Datei = rot',pruefe(f=>{if(f==='signals.json')throw new Error('weg');return frisch(f)},jetzt).filter(x=>!x.ok)[0].datei==='signals.json');
 t('kaputtes JSON = rot',!pruefe(f=>'{x',jetzt)[0].ok);
 t('Zeitangabe fehlt = rot',!pruefe(f=>'{}',jetzt)[0].ok);
-t('alle Regeldateien geprüft',REGELN.length===6);
+t('alle Regeldateien geprüft',REGELN.length===5&&!REGELN.some(r=>r[0]==='lsa_status.json'));
 process.exitCode=bad?1:0})();
