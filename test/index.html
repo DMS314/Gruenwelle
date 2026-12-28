@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 113';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 114';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -2392,7 +2392,7 @@ function cityReport(){const H=CST.halt,D=CST.durch,W=CST.wid,pc=(a,b)=>b?Math.ro
 // passt (±3 s), sonst vorsichtig 5 s. Liefert die Stadt wieder, gilt sofort wieder die Stadt.
 let OWNS={at:0,lat:0,lon:0,list:[],busy:false};
 const OWN_MAX=900,OWN_G=5;
-function cityDown(){if(!CITY.at)return false;if(CITY.err)return true;const pub=CITY.pub?Date.parse(CITY.pub):0;return!pub||Date.now()-pub>180000}
+function cityDown(){if(!CITY.at)return false;if(CITY.err)return true;const pub=CITY.pub?Date.parse(CITY.pub):0;return!pub||Date.now()-pub>240000}   // 28.12.2026: 240 s statt 180 s, passend zu lsa-refresh alle 2 Min (supabase/disk_io_28-12.sql)
 // 09.12.: nicht nur bei Stadt-Ausfall, auch wenn die Stadt für die anstehende Ampel-Richtung gerade keine Gruppe liefert (Gruppe fällt zeitweise aus dem Datensatz)
 const cityLacks=a=>!a||!a.cs||!a.cs.length||!!a.cityNone||!a.cg||!a.cs[a.cs.length-1].G[a.cg];
 async function ownFetch(p){if(OWNS.busy||!CITY_BOX(p)||!(cityDown()||(appr&&cityLacks(appr))))return;if(Date.now()-OWNS.at<60000&&dist(p,OWNS)<250)return;OWNS.busy=true;
