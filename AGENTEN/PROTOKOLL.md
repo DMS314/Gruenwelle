@@ -18,6 +18,12 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · F24 Schnellsuche nach Kategorien (Funktions-Agent, eigene Idee, nur Testversion)
+- „Wohin?“ hat eine Zeile zum Antippen: Tanken, Parken, Laden, Supermarkt, Bäcker, Apotheke, Geldautomat, Imbiss, Toilette, Autowäsche. Ohne Route nach Entfernung, mit Route nur Orte bis 1,5 km neben der Reststrecke, kleiner Umweg zuerst („in 2,1 km, 80 m daneben“). „Parken“ sucht unterwegs am Ziel.
+- Öffnungszeiten aus OpenStreetMap: „geöffnet bis 22:00“ nur bei eindeutigen Angaben; an sächsischen Feiertagen nur mit Feiertagsregel, Heiligabend/Silvester nie. Geschlossenes steht unten.
+- Dabei gefunden und behoben: Bei offener Routenvorschau lag diese über der Suche und verdeckte die Treffer („+ Zwischenstopp“ und „Wohin?“).
+- Abruf über Overpass erst beim Antippen, 10 Minuten gemerkt. Von hier nur mit nachgestellten Antworten geprüft (Overpass gesperrt). Auf dem iPhone prüfen: Tempo und Treffer unterwegs. Test `t_schnellsuche.cjs`.
+
 ## 30.12.2026 · F20 Ladesäulen + F21 Bewohnerparken am Ziel (Funktions-Agent, nur Testversion)
 - F20: 418 Ladestandorte in Leipzig (752 Säulen aus dem Register der Bundesnetzagentur) als Kartensymbole, Schnelllader ab 50 kW orange. Einstellungen › Verkehr „Alle / Nur schnell / Aus“, Standard aus. Keine Belegung. Namen von Privatpersonen aus dem Register werden nicht übernommen.
 - F21: Die Routenvorschau nennt den Bewohnerparkbereich (A bis H), wenn das Ziel höchstens 35 m von einer Adresse des Bereichs liegt und die Route nicht zu einem Parkplatz führt. Standard an. Uhrzeiten und Gebühren stehen nicht in den Daten, deshalb „Schilder beachten“.
