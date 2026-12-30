@@ -18,6 +18,10 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · F25 „Mein Auto“: Notiz, eigenes Symbol, Fußweg (Funktions-Agent, eigene Idee, nur Testversion)
+- Stift am Eintrag „Mein Auto“ speichert eine Notiz („Ebene 3, Platz 214“), beim nächsten Parken beginnt sie leer. Auf der Karte steht ein Auto mit P statt des Sterns. Antippen bietet „Fußweg in der Karten-App“ (Apple Karten, sonst Google Maps); der Parkplatz geht erst dabei an die Karten-App.
+- Auf dem iPhone prüfen: öffnet sich Apple Karten aus der Home-Bildschirm-App. Test `t_auto_notiz.cjs`.
+
 ## 30.12.2026 · F24 Schnellsuche nach Kategorien (Funktions-Agent, eigene Idee, nur Testversion)
 - „Wohin?“ hat eine Zeile zum Antippen: Tanken, Parken, Laden, Supermarkt, Bäcker, Apotheke, Geldautomat, Imbiss, Toilette, Autowäsche. Ohne Route nach Entfernung, mit Route nur Orte bis 1,5 km neben der Reststrecke, kleiner Umweg zuerst („in 2,1 km, 80 m daneben“). „Parken“ sucht unterwegs am Ziel.
 - Öffnungszeiten aus OpenStreetMap: „geöffnet bis 22:00“ nur bei eindeutigen Angaben; an sächsischen Feiertagen nur mit Feiertagsregel, Heiligabend/Silvester nie. Geschlossenes steht unten.
