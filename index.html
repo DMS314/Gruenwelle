@@ -868,6 +868,8 @@ async function flowTest(){const k=flowKey(),u=flowUse();u.n++;u.mn++;LS.set('gw_
 // ---------- Verkehrsfluss auf der Route: nur Fahrtrichtung, Route selbst eingefärbt, Stau animiert ----------
 // Ordnet jedem Routenpunkt (alle 15 m, bis 6 km voraus) das TomTom-Segment derselben Fahrtrichtung zu (≤ 14 m, Richtung ±50°).
 var FR={t:0,on:false,tick:0,ph:[0,0,0,0]},RUCK={n:0,max:0};
+// Wandernde Striche = setPaintProperty(line-dasharray) alle 90 ms, jedes Mal baut MapLibre die Routenlinie neu (bei 8-fach gedrosselter CPU: 60 → 20–25 Bilder/s, Messung 30.12.). Auf langsamen Geräten nach 3 Bildrucklern aus, die Farben bleiben.
+function ruckAnim(){if(!FR.noAnim&&FR.on&&RUCK.n>=3){FR.noAnim=true;try{tripEv('animAus',RUCK.n)}catch(e){}}}
 const FR_COL=['#21b35b','#ff9800','#e53935','#8e1b1b','#6b6b6b'];
 function frClass(p){if(p.road_closure!=null&&p.road_closure!==false)return 4;const l=+p.traffic_level;if(!(l>=0))return-1;return l<.25?3:l<.5?2:l<.75?1:0}
 // Raster 0,001° über alle Segmente, dann je Routenpunkt das nächste Segment derselben Fahrtrichtung (≤ tol m, Richtung ±50°; `full` gilt für beide Richtungen)
@@ -917,7 +919,7 @@ async function flowRun(R,job){const t0=performance.now();let slice=t0,worst=0;
  const tot=performance.now()-t0;FR.last={t:Date.now(),tot:Math.round(tot),worst:Math.round(worst),dq:Math.round(dq),n:fs.length,in:nin};if(worst>60)try{tripEv('flowJob',FR.last.worst,FR.last.dq,FR.last.tot,fs.length,nin)}catch(e){}}
 // Animation: helle Striche wandern in Fahrtrichtung, je dichter der Verkehr desto langsamer
 const FR_DASH=[[0,4,3],[.5,4,2.5],[1,4,2],[1.5,4,1.5],[2,4,1],[2.5,4,.5],[3,4,0],[0,.5,3,3.5],[0,1,3,3],[0,1.5,3,2.5],[0,2,3,2],[0,2.5,3,1.5],[0,3,3,1],[0,3.5,3,.5]];
-setInterval(()=>{if(!FR.on||document.hidden||!mapReady)return;FR.tick++;
+setInterval(()=>{if(!FR.on||FR.noAnim||document.hidden||!mapReady)return;FR.tick++;
  for(const c of[1,2,3]){const ev=c===1?1:c===2?2:4;if(FR.tick%ev)continue;FR.ph[c]=(FR.ph[c]+1)%FR_DASH.length;try{map.setPaintProperty('flowRoute-a'+c,'line-dasharray',FR_DASH[FR.ph[c]])}catch(e){}}},90);
 setInterval(()=>flowOnRoute(),1000);
 // ---------- Verkehrsfluss in der Routenplanung ----------
@@ -1376,7 +1378,7 @@ function applyView(force){
 function smoothFrame(){requestAnimationFrame(smoothFrame);if(!SM.on||!cur)return;
  const now=performance.now(),gap=SM.last?now-SM.last:0,dt=Math.min(0.2,Math.max(0,(now-(SM.last||now))/1000));SM.last=now;
  // Bildlücken > 120 ms (nicht im Hintergrund) mitzählen und im Fahrtprotokoll mit dem letzten schweren Job festhalten
- if(gap>120&&gap<5000&&!document.hidden){RUCK.n++;RUCK.max=Math.max(RUCK.max,Math.round(gap));try{if(NAV||TRIP)tripEv('ruck',Math.round(gap),FR.last?FR.last.t>Date.now()-1500?'flow':'':'',ruckWhy())}catch(e){}}
+ if(gap>120&&gap<5000&&!document.hidden){RUCK.n++;RUCK.max=Math.max(RUCK.max,Math.round(gap));ruckAnim();try{if(NAV||TRIP)tripEv('ruck',Math.round(gap),FR.last?FR.last.t>Date.now()-1500?'flow':'':'',ruckWhy())}catch(e){}}
  if(!dt)return;
  if(SM.snap){SM.snap=false;SM.s=null;SM.lat=cur.lat;SM.lon=cur.lon}
  const lag=Math.min(1.3,(now-SM.fixT)/1000),kp=1-Math.exp(-dt/0.7),kb=1-Math.exp(-dt/0.35),moving=v>1.2;
