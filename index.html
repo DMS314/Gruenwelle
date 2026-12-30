@@ -511,6 +511,11 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 /* Schnellsuche: Treffer direkt unter den Knöpfen; Frost-Hinweis mit Abstand */
 #searchSheet:has([data-cat][aria-pressed=true]) #saveHere{display:none}#arrW{margin:10px 2px}
 #ptWarn{display:block;margin:0}#ptWarn:empty{display:none}#ptWarn small{display:block;font-size:14px;line-height:1.4;margin-top:4px}
+/* Querformat: Meldung neben der Navi-Karte, verdeckt weder Blitzer-Zeile noch Ampelfeld */
+@media (orientation:landscape) and (max-height:540px){.nav-on .toast{top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + var(--col) + 22px);right:calc(env(safe-area-inset-right) + 70px);transform:none;width:fit-content;max-width:none;margin:0 auto}}
+/* Wetterzeichen neben statt unter dem Menü-Reiter */
+@media (orientation:portrait){.nav-on #wx{left:44px;z-index:520}
+ .nav-on:has(.alert.on) .toast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 12px)}}
 </style></head><body>
 <div id="app">
  <div id="mapwrap"><div id="map"></div><div class="attr"><a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span id="attrTT" style="display:none"> · Verkehr © <a href="https://www.tomtom.com">TomTom</a></span></div></div>
@@ -1357,8 +1362,11 @@ const SM={on:false,lat:0,lon:0,brg:0,cam:0,s:null,fixT:0,last:0,easeUntil:0,cLat
 const normB=b=>(b%360+360)%360;
 function routeAt(R,s){const c=R.cum,n=c.length;s=Math.max(0,Math.min(s,c[n-1]));let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=s)lo=m;else hi=m}
  const u=c[hi]>c[lo]?(s-c[lo])/(c[hi]-c[lo]):0,a=R.ll[lo],b=R.ll[hi];return{lat:a[0]+(b[0]-a[0])*u,lon:a[1]+(b[1]-a[1])*u}}
+// Pfeil sitzt auf der Mitte zwischen diesem Rand und dem unteren Kartenrand; ist die Karte klein (SE mit Rückfrage), rutscht er so weit nach unten, dass die Navi-Karte ihn nicht verdeckt.
+// Unter 340 px Kartenhöhe flacher geneigt: sonst zeigt der Ausschnitt fast nur noch weit entfernte Ampeln am Horizont (und zeichnet entsprechend langsam)
+const padTop=(H,k,nb)=>Math.max(H*k,Math.min(2*(nb+34),2*H-56)-H);
 function camOpts(){const o=set.ori,three=o==='3d',H=$('map').clientHeight;
- return{pitch:three?60:0,zoom:three?17.2:(NAV?17:16.3),padding:{top:o==='nord'?0:H*(three?0.5:0.4),bottom:0,left:isLand()?Math.min(360,innerWidth*0.42)+20:0,right:0}}}
+ return{pitch:three?(H<340&&!isLand()?45:60):0,zoom:three?17.2:(NAV?17:16.3),padding:{top:o==='nord'?0:padTop(H,three?0.5:0.4,NAV&&!isLand()?$('nav').offsetTop+$('nav').offsetHeight:0),bottom:0,left:isLand()?Math.min(360,innerWidth*0.42)+20:0,right:0}}}
 function applyView(force){
  if(cur&&!SM.on){SM.on=true;SM.lat=cur.lat;SM.lon=cur.lon;SM.brg=heading??0;SM.cam=set.ori!=='nord'?SM.brg:0;SM.s=null;me.setLngLat([SM.lon,SM.lat]).setRotation(SM.brg)}
  if(cur&&!meOn){me.addTo(map);meOn=true}
@@ -1388,6 +1396,8 @@ function smoothFrame(){requestAnimationFrame(smoothFrame);if(!SM.on||!cur)return
  if(!follow||PREVIEW_ACTIVE()||now<SM.easeUntil||map.isMoving&&map.isMoving()&&!SM.jumping){drawMe();return}
  const camT=set.ori!=='nord'?SM.brg:0;SM.cam=normB(SM.cam+adiff(camT,SM.cam)*(1-Math.exp(-dt/0.6)));
  const o=camOpts();
+ // Feld unten gewachsen oder geschrumpft (Bahnzeile, Rückfrage), meist im Stand: Ausschnitt neu setzen, sonst rutscht der Pfeil an den Rand (30.12.2026)
+ if(SM.cP!==o.padding.top){const alt=SM.cP;SM.cP=o.padding.top;if(alt!=null&&Math.abs(alt-SM.cP)>8){applyView(true);drawMe();return}}
  if(Math.abs(SM.cLat-SM.lat)<2e-7&&Math.abs(SM.cLon-SM.lon)<2e-7&&Math.abs(adiff(SM.cam,SM.cB))<0.05&&SM.cZ===o.zoom){drawMe();return}
  SM.cLat=SM.lat;SM.cLon=SM.lon;SM.cB=SM.cam;SM.cZ=o.zoom;SM.jumping=true;
  // Karte sofort im selben Bild neu zeichnen, sonst hinkt sie dem Pfeil ein Bild hinterher (Zittern auf dem iPhone)
