@@ -59,6 +59,7 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [x] C3 [DES] (26.12., nur Testversion) Konsistenz im Comic-Stil: Abstände, Ecken, Farben vereinheitlichen (kein neuer Stil).
 - [x] C4 [DES] (26.12., nur Testversion) Rückfrage-Dialoge und Meldungen: weniger Text, klarere Knöpfe, auf SE ohne Umbruchfehler.
 - [M] C5 [DES] Neue Optik/Symbole/Logo: nur als Vorschlagsbilder.
+- [x] C6 [DES] (30.12.) Durchsicht der neuen Ansichten seit dem 26.12. auf iPhone SE und 15: feste Fußleisten in Routenvorschau und Diagnoseblatt, Meldungen unter der Navi-Karte, Kontraste; Einstellungen neu gruppiert, jede Erklärung mit „i“ erreichbar. Nur Testversion.
 
 ## D. Ampelprognose (Abdeckung wartet auf die Stadt)
 - [M] D1 [AMP] Wartet auf Antwort Hr. Schulz (Abdeckung ~270/460 Anlagen, Bahnanforderung, fehlende Gruppen). Seit 24.12. gibt es dafür einen eigenen Agenten; was er selbst darf, steht in `REGELN.md`.

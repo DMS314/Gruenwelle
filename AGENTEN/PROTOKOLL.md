@@ -19,6 +19,16 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · C6 Durchsicht der neuen Ansichten seit dem 26.12. [DES] (Marco: 5 Stunden selbstständig weiterarbeiten)
+- Aufgenommen und gemessen: iPhone SE und 15, hoch und quer, Tag und Nacht (Diagnoseblatt, Routenvorschau mit Spieltag-Hinweis, Haltverbot am Auto, Meine Fahrten, Pausen-Meldung, Rotdauer).
+- Routenvorschau: „Los“, „Simulieren“, „+ Zwischenstopp“ und „Abbrechen“ stehen in einer festen Fußleiste. Mit Spieltag-Hinweis lagen sie auf dem SE und im Querformat unterhalb des Bildschirms.
+- Diagnoseblatt: Fußleiste mit Rückgängig, Beenden, Ausblenden und dem letzten Tipp (vorher ganz unten, ohne Rückmeldung nach dem Tippen); „Andere Ampel“ oben neben dem Titel, Zufahrt und Signalgruppe nebeneinander, damit Grün/Gelb/Rot auch auf dem SE ohne Scrollen erreichbar sind. Hinweis „bitte oben wählen“ stimmte nicht, jetzt „unten“.
+- Schild „Diagnose läuft“ verdeckte „Wohin?“, sitzt jetzt darunter. Meldungen während der Fahrt lagen auf dem unteren Rand der Navi-Karte, jetzt darunter.
+- Kontrast: Haltverbot-Hinweis 3,1, Textlinks 2,9, „Mehr zur App“ 2,6, rote Diagnosetasten 3,3 bis 3,7; alle jetzt ab 4,5.
+- Zweiter Durchgang (Ziel als Link, Sperrungs-Vorschau, Ladesäulen, Bewohnerparken): In der Routenvorschau schaute beim Scrollen ein Streifen über der Kopfzeile hervor, behoben.
+- Einstellungen: 11 Schalter hatten eine Erklärung, aber kein „i“ zum Aufklappen (z. B. Pausen-Erinnerung, Ladesäulen, Parkplatz merken), jetzt alle. Der Reiter „Verkehr“ war auf 15 Einträge gewachsen und ist neu verteilt: Fahrt › „Hinweise beim Fahren“ (Tempolimit, Tempo-Warnton, Gleich Grün, Pause), Karte › „Auf der Karte“ (dazu Park+Ride, Tankstellen, Ladesäulen) und Symbol, Verkehr › „Am Ziel und am Parkplatz“. Neue Schalter bitte in die passende Gruppe und mit „i“ einbauen (Test prüft das). Keine Einstellung geändert oder entfernt.
+- Test `tests/browser/t_design3012.js`.
+- Auf dem iPhone prüfen: Routenvorschau und Diagnoseblatt (Fußleiste über dem Home-Balken).
 ## 30.12.2026 · Gegenprüfung F16 bis F26 (Funktions-Agent, nur Testversion)
 - Fremde oder kaputte Links in „Wohin?“ gingen als Text an den Suchdienst Photon. Jetzt Hinweis, kein Abruf.
 - Ziel aus einem Link ging ohne Standort verloren. Es steht jetzt sofort unter „Zuletzt gesucht“, mit Hinweis nach 90 s. Eine inzwischen gestartete Navigation bleibt.
