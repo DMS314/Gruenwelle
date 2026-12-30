@@ -23,6 +23,8 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Suche: ✕ bleibt beim Scrollen oben (vorher nur „Abbrechen“ unter bis zu 12 Treffern). Bei aktiver Schnellsuche rücken die Treffer hoch, „Aktuellen Standort speichern“ ist dann ausgeblendet; die Knopfreihe beginnt beim Öffnen wieder links.
 - Ortsblatt „Mein Auto“ zeigt jetzt auch Haltverbot und Frost (vorher nur in der Suchliste), gespeicherte Orte eine angekündigte Vollsperrung.
 - Kontrast: „geöffnet“ 3,4 und rote Löschen-Knöpfe 3,9, jetzt über 4,5. Test in `t_design3012.js`.
+## 30.12.2026 · Test `t_pfeil.js` mit fester Uhr (Funktions-Agent, App unverändert)
+- Der Test nahm die echte Uhrzeit und wurde kurz nach 6 Uhr rot, weil Tag und Nacht getrennt gelernt werden. Mit Uhr auf 6:04 nachgestellt (2 Fehler), 6:30, 15:00 und 22:04 grün. Jetzt feste Uhr 15:00.
 
 ## 30.12.2026 · C6 Durchsicht der neuen Ansichten seit dem 26.12. [DES] (Marco: 5 Stunden selbstständig weiterarbeiten)
 - Aufgenommen und gemessen: iPhone SE und 15, hoch und quer, Tag und Nacht (Diagnoseblatt, Routenvorschau mit Spieltag-Hinweis, Haltverbot am Auto, Meine Fahrten, Pausen-Meldung, Rotdauer).
