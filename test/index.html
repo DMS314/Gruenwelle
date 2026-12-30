@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 127';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 128';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -146,7 +146,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 .start .bar .btn.big{min-height:52px}.start #goSim{min-height:44px;font-size:16px}
 .start details{margin:0 0 6px}.start summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0;min-height:32px}
 .start details ul{margin-top:6px}
-#pvBw{margin:0 0 10px;color:var(--ink)}#pvBw:empty{display:none}.zlk:empty{display:none}.zlk{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:var(--card);border:2.5px solid var(--blue);color:var(--ink)}.zlk b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.zlk p{margin:4px 0 0!important;font-size:14px;line-height:1.4}.zlk .row{margin-top:10px}#zlGo{white-space:nowrap;padding:0 8px}
+#pvBw{margin:0 0 10px;color:var(--ink)}#pvBw:empty{display:none}.res small.oh{font-weight:700}.res small.oh.on{color:#2f9e44}:root[data-ui=night] .res small.oh.on{color:#69db7c}#catRow{margin:10px -4px 4px}.zlk:empty{display:none}.zlk{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:var(--card);border:2.5px solid var(--blue);color:var(--ink)}.zlk b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.zlk p{margin:4px 0 0!important;font-size:14px;line-height:1.4}.zlk .row{margin-top:10px}#zlGo{white-space:nowrap;padding:0 8px}
 .start .quick{display:flex;gap:8px;margin:0 0 8px}.start .quick:empty{display:none}.start .quick button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;line-height:1.2}.start .quick small{font-size:13px;color:var(--mute);font-weight:500}
 .start .safe{margin:10px 0 8px;padding:10px 12px;font-size:14px;line-height:1.35}
 .safe{background:color-mix(in srgb,var(--amber) 18%,transparent);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
@@ -549,6 +549,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 
 <div class="sheet" id="searchSheet"><h2>Wohin?</h2>
  <input type="search" id="q" placeholder="Adresse, Ort oder Karten-Link" autocomplete="off" enterkeyhint="search">
+ <div class="rcrit" id="catRow"></div>
  <button class="btn savebtn" id="saveHere"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffc83d" stroke="#b07d00" stroke-width="1.2" stroke-linejoin="round"/></svg>Aktuellen Standort speichern</button>
  <div class="res" id="res"></div><p class="small" id="resInfo"></p>
  <button class="btn big" data-close style="margin-top:10px">Abbrechen</button></div>
@@ -708,7 +709,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <li><b>Ampelzeiten:</b> Die App lernt die Schaltzeiten aus Fahrten: wo angehalten wird, wann es weitergeht und wo man bei Grün durchkommt. Zusätzlich nutzt sie die Ampelprognose der Stadt Leipzig (Mobilithek), die jede Minute für viele Ampeln neu kommt. Die Trefferquote siehst du in den Einstellungen.</li>
    <li><b>Zuhause und Arbeit:</b> Heißt ein gespeicherter Ort „Zuhause“ oder „Arbeit“ (Name ändern mit ✎ in der Suche), steht er hier oben als Schnellziel mit der Entfernung (Luftlinie). Die Fahrzeit siehst du nach dem Antippen.</li>
    <li><b>Alles sind Schätzungen.</b> Die echte Ampel hat immer Vorrang. Ampeln schalten je nach Tageszeit und Verkehr unterschiedlich, und nachts sind manche aus.</li>
-   <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Ein Ziel kannst du in der Routenvorschau als Link senden, und Links aus Google Maps oder Apple Karten lassen sich dort einfügen. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
+   <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Dort gibt es auch Schnellsuchen wie Tanken, Parken oder Apotheke, unterwegs passend zu deiner Route. Ein Ziel kannst du in der Routenvorschau als Link senden, und Links aus Google Maps oder Apple Karten lassen sich dort einfügen. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
    <li><b>Unterwegs:</b> Straßenbahnen nach Fahrplan, Wetterwarnungen, Verkehrsmeldungen und Meldungen anderer Nutzer. Blitzer sind standardmäßig aus.</li>
    <li><b>Gemeinsam lernen:</b> Gelernte Ampelzeiten und Meldungen werden anonym geteilt. Das kannst du in den Einstellungen unter „Daten mit allen teilen“ abschalten.</li>
    <li><b>Ausprobieren:</b> „Ohne GPS testen“ fährt eine Testroute mit erfundener Position ab. Dabei lernt und teilt die App nichts.</li>
@@ -3531,8 +3532,10 @@ function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);
 let qt,qn=0;
 function renderRecent(){const rec=LS.get('gw_recent',[]);$('res').innerHTML=(FAV.length?'<div class="rh">Gespeicherte Orte</div>'+favRows(FAV):'')+(rec.length?'<div class="rh">Zuletzt gesucht</div>':'')+rec.map((r,k)=>`<button data-r="${k}">${esc(r.name)}<small>${esc(r.sub||'Zuletzt')}</small></button>`).join('');$('resInfo').textContent=rec.length||FAV.length?'':'Tippe eine Adresse ein, z. B. „Augustusplatz“.';RES=rec;$('saveHere').style.display=cur?'':'none'}
 let RES=[];
-$('searchBtn').onclick=()=>{$('q').value='';renderRecent();if(!hvD)hvLoad().then(k=>{if(k&&FAV.length&&$('q').value.trim().length<3)renderRecent()}).catch(()=>{});$('searchSheet').classList.add('on');setTimeout(()=>$('q').focus(),250)};
-$('q').oninput=()=>{clearTimeout(qt);const q=$('q').value.trim();if(q.length<3){renderRecent();return}qt=setTimeout(()=>search(q),350)};
+// Die Routenvorschau lag über der Suche und verdeckte die Treffer (30.12.2026): solange ausblenden, bei „Abbrechen“ wieder zeigen
+let srchBack=false;
+$('searchBtn').onclick=()=>{srchBack=!!PREVIEW&&!NAV&&$('prevSheet').classList.contains('on');if(srchBack)$('prevSheet').classList.remove('on');$('q').value='';catReset();renderRecent();if(!hvD)hvLoad().then(k=>{if(k&&FAV.length&&$('q').value.trim().length<3)renderRecent()}).catch(()=>{});$('searchSheet').classList.add('on');setTimeout(()=>$('q').focus(),250)};
+$('q').oninput=()=>{clearTimeout(qt);if(CATON)catReset();const q=$('q').value.trim();if(q.length<3){renderRecent();return}qt=setTimeout(()=>search(q),350)};
 $('q').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(qt);const q=$('q').value.trim();if(q.length>=2)search(q)}};
 // ---------- Gespeicherte Orte ----------
 let FAV=LS.get('gw_fav',[]);const saveFav=()=>{LS.set('gw_fav',FAV);drawFavs();try{renderQuick()}catch(e){}};
@@ -3672,6 +3675,61 @@ const KIND_TXT={'amenity=fuel':'Tankstelle','shop=supermarket':'Supermarkt','ame
  'place=city':'Stadt','place=town':'Stadt','place=village':'Ort','place=suburb':'Stadtteil','place=quarter':'Stadtteil','place=neighbourhood':'Viertel'};
 // Unbekannte Arten lieber weglassen als das englische OSM-Wort zeigen (24.12.2026)
 const kindTxt=k=>KIND_TXT[k]||(/^shop=/.test(k||'')?'Geschäft':/^office=/.test(k||'')?'Büro':'');
+// ---------- Schnellsuche nach Kategorien (30.12.2026, F24) ----------
+// Tanken, Apotheke, Bäcker … aus OpenStreetMap (Overpass, nur beim Antippen), Parken und Laden aus den vorhandenen Dateien ohne Abruf.
+// Ohne Route: nach Entfernung. Mit Route (Navigation oder Stopp in der Vorschau): nur was höchstens 1,5 km neben der restlichen Strecke liegt, kleiner Umweg und bald erreichbar zuerst.
+// Parken sucht am Ziel. Geschlossenes steht unten; „geöffnet“ nur, wenn die Öffnungszeiten eindeutig lesbar sind.
+const CATS=[['fuel','⛽ Tanken','nwr[amenity=fuel]','amenity=fuel'],['parken','🅿 Parken'],['laden','⚡ Laden'],['super','🛒 Supermarkt','nwr[shop=supermarket]','shop=supermarket'],['back','🥐 Bäcker','nwr[shop=bakery]','shop=bakery'],['apo','💊 Apotheke','nwr[amenity=pharmacy]','amenity=pharmacy'],
+ ['atm','🏧 Geldautomat','nwr[amenity=atm];nwr[amenity=bank][atm=yes]','amenity=atm'],['imbiss','🍔 Imbiss','nwr[amenity=fast_food]','amenity=fast_food'],['wc','🚻 Toilette','nwr[amenity=toilets][access!=private][access!=customers]','amenity=toilets'],['wasch','🧽 Autowäsche','nwr[amenity=car_wash]','amenity=car_wash']];
+const CAT_OFF=1500,CAT_AHEAD=25000,CAT_NEAR=[3000,9000];
+// Gesetzliche Feiertage in Sachsen
+function feiertag(d){const y=d.getFullYear(),k=(d.getMonth()+1)*100+d.getDate();if([101,501,1003,1031,1225,1226].includes(k))return true;
+ const a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114,o=new Date(y,(n/31|0)-1,n%31+1);
+ const t=Math.round((Date.UTC(y,d.getMonth(),d.getDate())-Date.UTC(y,o.getMonth(),o.getDate()))/864e5);if([-2,1,39,50].includes(t))return true;
+ const x=new Date(y,10,22);x.setDate(22-(x.getDay()+4)%7);return d.getMonth()===10&&d.getDate()===x.getDate()}
+// Öffnungszeiten (OSM opening_hours), nur die einfachen, eindeutigen Formen; Heiligabend und Silvester nie (dann gelten fast überall Sonderzeiten). {o:true,bis} | {o:false,ab} | null = unbekannt
+const OH_T=['Su','Mo','Tu','We','Th','Fr','Sa'];
+function ohParse(t){t=String(t||'').trim();if(!t)return null;if(t==='24/7')return[{d:'all',r:[[0,1440]]}];if(/["|+]|week|sunrise|sunset|dawn|dusk|SH|easter|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\[|\d{4}/i.test(t))return null;
+ const out=[];for(let p of t.replace(/(\d\d:\d\d)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g,'$1;').split(';')){p=p.trim();if(!p)continue;
+  const m=p.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)*):?\s*(off|closed|(?:\d{1,2}:\d\d\s*-\s*\d{1,2}:\d\d\s*,?\s*)+)$/);if(!m)return null;
+  const D=new Set();for(const x of m[1].split(',')){const q=x.trim();if(!q)continue;if(q==='PH'){D.add('PH');continue}const[a,b]=q.split('-').map(z=>OH_T.indexOf(z.trim()));if(a<0)return null;if(b==null)D.add(a);else for(let i=a;;i=(i+1)%7){D.add(i);if(i===b)break}}
+  const R=[];if(!/^(off|closed)$/.test(m[2]))for(const x of m[2].split(',')){const k=x.match(/(\d+):(\d\d)\s*-\s*(\d+):(\d\d)/);if(!k){if(x.trim())return null;continue}let a=+k[1]*60+ +k[2],b=+k[3]*60+ +k[4];if(b<=a)b+=1440;R.push([a,b])}
+  out.push({d:D.size?D:'week',r:R})}return out.length?out:null}
+function ohState(t,now){const P=ohParse(t);if(!P)return null;const d=new Date(now),min=d.getHours()*60+d.getMinutes();if(P[0].d!=='all'&&d.getMonth()===11&&(d.getDate()===24||d.getDate()===31))return null;
+ const day=x=>{if(P[0].d==='all')return[[0,1440]];const f=feiertag(x);let r=[],ph=false;for(const p of P){if(p.d==='week')r=p.r;else if(f&&p.d.has('PH')){r=p.r;ph=true}else if(!(f&&ph)&&p.d.has(x.getDay()))r=p.r}return f&&!ph?null:r};
+ const T=day(d),y=new Date(d);y.setDate(d.getDate()-1);const Y=day(y),tm=new Date(d);tm.setDate(d.getDate()+1);if(T===null)return null;
+ const z=m=>m===1440?'24:00':String((m%1440)/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+ const R=[...(Y||[]).filter(q=>q[1]>1440).map(q=>[0,q[1]-1440]),...T],c=R.filter(q=>q[0]<=min&&min<q[1]).sort((a,b)=>b[1]-a[1])[0];
+ if(c){if(c[1]===1440){const n=day(tm);if(n&&n.some(q=>q[0]===0&&q[1]>=1440)&&c[0]===0)return{o:true,bis:''};const w=n&&n.find(q=>q[0]===0);if(w)return{o:true,bis:z(w[1])}}return{o:true,bis:z(c[1])}}
+ const nx=R.filter(q=>q[0]>min).sort((a,b)=>a[0]-b[0])[0];return{o:false,ab:nx?z(nx[0]):''}}
+function ohText(s){return!s?'':s.o?s.bis?`geöffnet bis ${s.bis}`:'rund um die Uhr geöffnet':s.ab?`geschlossen, öffnet ${s.ab}`:'geschlossen'}
+function catParse(j,cat){const L=[],nm=cat[1].replace(/^\S+ /,'');for(const e of(j&&j.elements)||[]){const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon,t=e.tags||{};if(la==null||lo==null)continue;
+  const name=(cat[0]==='atm'?t.operator||t.brand||t.name:t.name||t.brand||t.operator)||(cat[0]==='fuel'?'Tankstelle':cat[0]==='wasch'?'Waschanlage':nm);if(L.some(x=>x.name===name&&dist(x,{lat:la,lon:lo})<40))continue;
+  L.push({name,lat:la,lon:lo,kind:cat[3],adr:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),oh:t.opening_hours||''})}return L}
+// route: {R,s} oder null. Liefert sortierte Treffer mit Text t2
+function catRank(L,c,route,now){const out=[];for(const x of L){const st=x.oh?ohState(x.oh,now):null;let sc,t2;
+  if(route){const q=snap(route.R,x.lat,x.lon,route.i||0),a=q.s-route.s;if(q.d>CAT_OFF||a<100||a>CAT_AHEAD)continue;sc=a*.35+q.d*4;t2=`in ${fmt(a)}, ${q.d<60?'an der Route':fmt(q.d)+' daneben'}`}
+  else{const d=dist(c,x);sc=d;t2=fmt(d)}
+  out.push({...x,st,t2,sc:sc+(st&&!st.o?1e6:0)})}return out.sort((a,b)=>a.sc-b.sc).slice(0,12)}
+let CATON='',catC=new Map();
+function catReset(){CATON='';qn++;const el=$('catRow');if(el)el.innerHTML=CATS.filter(c=>c[0]!=='parken'||set.mode!=='rad').map(c=>`<button class="chip" data-cat="${c[0]}" aria-pressed="false">${c[1]}</button>`).join('')}
+function catRoute(){if(NAV)return{R:NAV,s:NAV.s,i:NAV.i||0};if(VIAPICK==='pv'&&PREVIEW)return{R:PREVIEW,s:0,i:0};return null}
+function catPts(route){const P=[],n=24,end=Math.min(route.R.total,route.s+CAT_AHEAD),st=Math.max(900,(end-route.s)/n);for(let s=route.s;s<=end;s+=st)P.push(routeAt(route.R,s));return P}
+async function catLoad(cat,c,route){if(cat[0]==='parken'){const j=await loadParking();if(!j)return null;return j.p.filter(p=>p[2]>=500&&dist(c,{lat:p[0],lon:p[1]})<1500).map(p=>({name:p[7]||(p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':'Parkplatz'),lat:p[5],lon:p[6],kind:'amenity=parking',adr:[p[7]?(p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':''):'',p[4]&8?'nur Kunden':''].filter(Boolean).join(', '),oh:''}))}
+ if(cat[0]==='laden'){if(!EV){const r=await tfetch(new URL('ladesaeulen.json',location.href).href,{cache:'no-cache'},15000);if(!r.ok)return null;EV=(await r.json()).items||[]}return EV.filter(x=>set.ev!==2||evFast(x)).map(x=>({name:x.t||x.o||'Ladesäule',lat:x.la,lon:x.lo,kind:'amenity=charging_station',adr:`bis ${evKw(x)}, ${x.n} Ladepunkt${x.n===1?'':'e'}${x.a?' · '+x.a:''}`,oh:''}))}
+ const key=cat[0]+(route?'r'+(route.s/2000|0)+route.R.t0:c.lat.toFixed(2)+c.lon.toFixed(2)),h=catC.get(key);if(h&&Date.now()-h.t<6e5)return h.L;
+ const ask=async a=>catParse(await overpass(`[out:json][timeout:15];(${cat[2].split(';').map(q=>q+a+';').join('')});out center tags 200;`,12000),cat);let L;
+ if(route)L=await ask(`(around:${CAT_OFF},${catPts(route).map(p=>p.lat.toFixed(4)+','+p.lon.toFixed(4)).join(',')})`);
+ else for(const m of CAT_NEAR){L=await ask(`(around:${m},${c.lat.toFixed(4)},${c.lon.toFixed(4)})`);if(L.length>=3)break}
+ catC.set(key,{t:Date.now(),L});return L}
+async function catGo(id){const cat=CATS.find(c=>c[0]===id);if(!cat)return;clearTimeout(qt);$('q').value='';$('q').blur();const my=++qn;CATON=id;document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===id));
+ const nv=NAV||(VIAPICK==='pv'?PREVIEW:null),am=id==='parken'&&nv?nv.final||nv.dest||PVD&&PVD.dest:null,route=am?null:catRoute(),c=am||cur||{lat:map.getCenter().lat,lon:map.getCenter().lng};
+ $('res').innerHTML='';RES=[];$('resInfo').textContent='Suche …';let L=null;try{L=await catLoad(cat,c,route)}catch(e){}if(my!==qn)return;
+ if(!L){$('resInfo').textContent=navigator.onLine===false?'Kein Netz.':'Suche gerade nicht erreichbar, bitte gleich noch einmal tippen.';return}
+ const M=catRank(L,c,route,Date.now());RES=M.map(x=>({name:x.name,sub:x.adr||cat[1].replace(/^\S+ /,''),lat:x.lat,lon:x.lon,kind:x.kind}));
+ $('res').innerHTML=`<div class="rh">${route?'Auf deiner Route':am?'Am Ziel':'In der Nähe'}</div>`+M.map((x,k)=>{const o=ohText(x.st);return`<button data-r="${k}"><span class="dk">${route?'':esc(x.t2)}</span>${esc(x.name)}<small>${esc([route?x.t2:'',x.adr].filter(Boolean).join(' · '))}</small>${o?`<small class="oh ${x.st.o?'on':''}">${esc(o)}</small>`:''}</button>`}).join('');
+ $('resInfo').textContent=M.length?(M.some(x=>x.st)?'Öffnungszeiten aus OpenStreetMap, ohne Gewähr.':''):route?'Nichts entlang der Route gefunden.':'Nichts in der Nähe gefunden.'}
+$('catRow').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;if(CATON===b.dataset.cat){catReset();renderRecent();return}catGo(b.dataset.cat)};
 // Suche: Treffer in der Nähe zuerst
 async function search(q){const my=++qn;const zl=zielParse(q);if(zl){if(zl.kurz){$('res').innerHTML='';RES=[];$('resInfo').textContent='Dieser Kurzlink enthält keine Koordinaten. Öffne ihn im Browser und kopiere die lange Adresse, oder tippe Name oder Straße ein.';return}
   if(zl.q)q=zl.q;else{RES=[zlDest(zl)];$('res').innerHTML=`<button data-r="0"><span class="dk">${cur?fmt(dist(cur,zl)):''}</span>${esc(RES[0].name)}<small>${esc(RES[0].sub)}</small></button>`;$('resInfo').textContent='Ziel aus dem eingefügten Link.';return}}
@@ -4070,6 +4128,7 @@ $('types').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;con
 let tt;const toast=(m,ms)=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2200)};
 const closeSheets=()=>{VIAPICK=null;if(typeof hideSperr==='function')hideSperr();{const h=document.querySelector('#searchSheet h2');if(h&&h.textContent!=='Wohin?')h.textContent='Wohin?'}document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));if(typeof healSoon==='function')healSoon()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
+document.querySelector('#searchSheet [data-close]').onclick=()=>{const b=srchBack&&PREVIEW&&!NAV;srchBack=false;closeSheets();if(b)$('prevSheet').classList.add('on')};
 $('searchSheet').addEventListener('click',e=>{if(e.target.matches('[data-close]')){clearTimeout(qt);qn++}});
 // Legende (14.12.2026): Tipp auf das Ampelsymbol, aber nicht während der Fahrt (ab ca. 11 km/h nur Hinweis), oder Einstellungen › Ampeln
 function openLeg(){const im=(lit,ring,o)=>`<img alt="" src="data:image/svg+xml;utf8,${encodeURIComponent(AMPEL(lit,ring))}"${o?` style="opacity:${o}"`:''}>`,A={l:[true,false],u:[false,false],t:[true,true],b:[false,false,.35]};
