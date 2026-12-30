@@ -489,3 +489,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 30.12.2026 · Navigation · Auswertung TomTom-Stufe gegen Tempo (Werkzeug, keine App-Änderung)
 - `tools/tomtom_abschnitte.mjs fahrt.json …` wertet `seg`/`segHalt` aus: je TomTom-Stufe (gesperrt, keine Daten, frei, leicht, mäßig, dicht) Anzahl 100-m-Abschnitte, Tempo in Fahrt, Stand je Abschnitt; Halte ab 4 s getrennt nach Ampel (ampel-Ereignis ≤ 20 s danach) und Rückstau; Durchfahrten durch gesperrte Abschnitte. Test: tests/t_tomtom_auswertung.cjs.
 - Erste Anwendung (Fahrt 25.12. abends, kaum Verkehr): 65 von 75 Abschnitten frei/leicht, Tempo 35–43 km/h; mäßig (4 Abschnitte) 33 km/h mit 11 s Stand je Abschnitt (Ampel).
+
+## 30.12.2026 · Navigation · Ansagetexte Wenden/Kreisverkehr (nur Testversion)
+- Aus allen Protokollen die Abbiegetexte gezählt: „Wenden halten auf …“ (3×, bei Manövern „weiter/Namenswechsel“ mit Wenden) und „Im Kreisverkehr geradeaus abbiegen“ (2×) klangen falsch. Jetzt „Wenden“ bzw. „Im Kreisverkehr geradeaus weiter auf …“, kleiner Kreisverkehr mit Wenden: „Im Kreisverkehr wenden“. Test: tests/t_wenden_text.cjs (Ausspracheliste bleibt grün).
