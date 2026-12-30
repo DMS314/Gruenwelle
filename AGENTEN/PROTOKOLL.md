@@ -506,3 +506,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 30.12.2026 · Navigation · Ansagetexte Wenden/Kreisverkehr (nur Testversion)
 - Aus allen Protokollen die Abbiegetexte gezählt: „Wenden halten auf …“ (3×, bei Manövern „weiter/Namenswechsel“ mit Wenden) und „Im Kreisverkehr geradeaus abbiegen“ (2×) klangen falsch. Jetzt „Wenden“ bzw. „Im Kreisverkehr geradeaus weiter auf …“, kleiner Kreisverkehr mit Wenden: „Im Kreisverkehr wenden“. Test: tests/t_wenden_text.cjs (Ausspracheliste bleibt grün).
+
+## 30.12.2026 · Debugging · Bildruckler in Fahrten 29.12. (Test 115) ausgewertet
+- Zwei Fahrten (5,2 und 5,6 km): 10 und 7 Bildruckler von 230–440 ms, etwa alle 1–3 Minuten. Nur 2 von 17 hängen an der Verkehrsberechnung (`flow`), es gibt keinen Eintrag `flowJob` (kein Block >60 ms). Der alte 4-s-Block ist weg, die Pfeil-Animation friert aber noch gelegentlich. Ruckler fallen nicht auf Ereignisse (Ampel, Ansage); in Fahrt 1 werden sie länger (255 → 438 ms).
+- Ursache bleibt offen. Verdächtig: Kartenkacheln laden/hochladen oder ein Zeitgeber. Neu in der Testversion: Das Ereignis `ruck` nennt jetzt die Ursache (`timer <ms> <name>` bei Zeitgebern über 40 ms, `karte <Quelle>` bei Kartendaten in den letzten 0,5 s). Test `t_ruck_ursache`.
