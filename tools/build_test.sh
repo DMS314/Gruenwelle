@@ -12,6 +12,8 @@ cp -r "$SRC/stimme" "$DST/"
 python3 "$SRC/tools/build_haltverbote.py" "$DST/haltverbote.json" || cp "$SRC/haltverbote.json" "$DST/"
 # Tempo 30 mit Uhrzeit (amtliche Schilder): Stand aus dem Zweig
 cp "$SRC/tempo_zeit.json" "$DST/"
+# Ladesäulen und Bewohnerparken (tools/build_stadtdaten.py): ebenso
+cp "$SRC/ladesaeulen.json" "$SRC/parkzonen.json" "$DST/"
 # RB-Heimspiele: ebenso
 python3 "$SRC/tools/build_spieltage.py" "$DST/spieltage.json" || cp "$SRC/spieltage.json" "$DST/"
 # Eigene Kennung in der Version, damit die Testversion sich nach jedem Lauf selbst aktualisiert

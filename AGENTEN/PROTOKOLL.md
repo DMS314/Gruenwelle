@@ -18,6 +18,11 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · F20 Ladesäulen + F21 Bewohnerparken am Ziel (Funktions-Agent, nur Testversion)
+- F20: 418 Ladestandorte in Leipzig (752 Säulen aus dem Register der Bundesnetzagentur) als Kartensymbole, Schnelllader ab 50 kW orange. Einstellungen › Verkehr „Alle / Nur schnell / Aus“, Standard aus. Keine Belegung. Namen von Privatpersonen aus dem Register werden nicht übernommen.
+- F21: Die Routenvorschau nennt den Bewohnerparkbereich (A bis H), wenn das Ziel höchstens 35 m von einer Adresse des Bereichs liegt und die Route nicht zu einem Parkplatz führt. Standard an. Uhrzeiten und Gebühren stehen nicht in den Daten, deshalb „Schilder beachten“.
+- Dateien von Hand gebaut: `tools/build_stadtdaten.py` → `ladesaeulen.json`, `parkzonen.json`. Test `t_laden_parkzone.cjs`.
+
 ## 30.12.2026 · F22 Vorschau „Vollsperrung ab …“ (Funktions-Agent, nur Testversion)
 - Routenvorschau zeigt angekündigte Vollsperrungen der Stadt, die heute oder in 14 Tagen beginnen und auf der Route (mind. 5 m durch die Fläche) oder am Ziel (bis 60 m) liegen. Gespeicherte Orte zeigen denselben Hinweis in der Liste „Wohin?“. Vergleich nur auf dem Gerät, Routing unverändert.
 - Keine Benachrichtigung von selbst: nur sichtbar, wenn man Route oder Liste öffnet. Test `t_sperrvorschau.cjs`.
