@@ -468,3 +468,8 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 28.12.2026 · Debugging · Alarm „Datenalter“ (nur Prüfwerkzeug)
 - Der Lauf vom 28.12. war rot, weil `lsa_status.json` 222 h alt war (erlaubt 216 h). Die Datei ist eine Momentaufnahme von Hand (kein täglicher Job), die App funktioniert damit unverändert. Alle täglichen Dateien (Ampeln, Blitzer, Parken, Baustellen, Sperrungen) waren frisch.
 - Fix: `lsa_status.json` aus der Altersprüfung genommen (tools/datenalter.mjs), Test angepasst. Die App ist nicht geändert.
+
+## 30.12.2026 · Navigation · Fahrzeit nachts kürzer (nur Testversion)
+- Befund aus 21 Fahrtprotokollen (Ziel erreicht): Auf derselben Strecke (13,4 km, 6 Nachtfahrten 02.12.–23.12.) war die tatsächliche Fahrzeit im Mittel 0,75 der angezeigten (0,70–0,83), tagsüber 0,94–1,07 (die Ausnahme 02.12. nachmittags: Stau). Angezeigte Zeit nachts also rund 30 % zu lang.
+- Neu: `ETA_NACHT = 0,8` in `timeAdj` für Routen, die nachts (22–5 Uhr, am Wochenende bis 8 Uhr) berechnet werden. Vorsichtig gewählt, weil die Stichprobe klein ist und nur eine Strecke betrifft; bei weiteren Nachtfahrten prüfen und ggf. durch gemessenen Wert ersetzen. Verkehrs-/Sperrzuschläge sind nicht betroffen.
+- Test: tests/t_nacht_eta.cjs.

@@ -3068,10 +3068,13 @@ function cityGrid(){if(CG.n===SIG.size)return CG.G;CG.n=SIG.size;const G=new Map
 // Stadtverkehr: mindestens 4 Ampeln der Ampeldatei im Umkreis von rund 1,5 km (3×3 Zellen à ~1 km)
 function cityPt(p){const G=cityGrid();if(!G)return true;const y=Math.floor(p.lat/.01),x=Math.floor(p.lon/.015);let n=0;
  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)n+=G.get((y+i)+'_'+(x+j))||0;return n>=4}
-function timeAdj(R,f){if(!R||R.tAdj||!R.steps)return R;R.tAdj=1;f=f>.6&&f<2.5?f:TF0;const osrm=R.src==='osrm';let d0=0,d1=0,tc=0;
+// Nachts (22–5 Uhr, am Wochenende bis 8) fährt man deutlich schneller als berechnet: 6 Nachtfahrten derselben Strecke (13,4 km, 02.12.–23.12.2026) brauchten
+// im Mittel 0,75 des angezeigten Werts (0,70–0,83), tagsüber 0,94–1,07. Stichprobe klein und nur eine Strecke → vorsichtiger Faktor, später durch eigene Messung ersetzen.
+const ETA_NACHT=0.8;
+function timeAdj(R,f){if(!R||R.tAdj||!R.steps)return R;R.tAdj=1;f=f>.6&&f<2.5?f:TF0;const osrm=R.src==='osrm';let d0=0,d1=0,tc=0;const nf=sigNight(Date.now()/1000)?ETA_NACHT:1;
  for(const x of R.steps){const st=x.st,L=st.distance||0,t=st.duration||0;if(!(t>0))continue;const n=Math.max(1,Math.round(L/250));let c=0;
-  for(let i=0;i<n;i++)if(cityPt(routeAt(R,x.s+(i+.5)*L/n)))c++;const fc=c/n,k=osrm?fc*f+(1-fc):fc+(1-fc)/f;d0+=t;d1+=t*k;tc+=t*fc;st.duration=t*k}
- if(d0>0)R.duration*=d1/d0;R.tCity=d0?+(tc/d0).toFixed(2):null;R.tf=+f.toFixed(3);return R}
+  for(let i=0;i<n;i++)if(cityPt(routeAt(R,x.s+(i+.5)*L/n)))c++;const fc=c/n,k=osrm?fc*f+(1-fc):fc+(1-fc)/f;d0+=t;d1+=t*k*nf;tc+=t*fc;st.duration=t*k*nf}
+ if(d0>0)R.duration*=d1/d0;R.tCity=d0?+(tc/d0).toFixed(2):null;R.tf=+f.toFixed(3);R.tNf=nf;return R}
 async function routeCands(a,b,o={}){const crit=o.crit,ms=o.ms||15000,L=incidents(),ex=exclPolys(a,b,L),want=k=>!crit||crit===k,BL=L.filter(x=>x.block);
  const jt=[];let rounds=0,fac=null;const fwOk=R=>{if(o.heading==null)return true;const b0=startBrg(R);return b0==null||Math.abs(adiff(b0,o.heading))<=110};
  const build=list=>{const Rs=[];for(const r of list){try{const R=buildRoute(r,b);R.src=r._src;Rs.push(R)}catch(e){}}return Rs};
