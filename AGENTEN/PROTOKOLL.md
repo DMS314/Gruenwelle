@@ -19,6 +19,15 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · Gegenprüfung F16 bis F26 (Funktions-Agent, nur Testversion)
+- Fremde oder kaputte Links in „Wohin?“ gingen als Text an den Suchdienst Photon. Jetzt Hinweis, kein Abruf.
+- Ziel aus einem Link ging ohne Standort verloren. Es steht jetzt sofort unter „Zuletzt gesucht“, mit Hinweis nach 90 s. Eine inzwischen gestartete Navigation bleibt.
+- Schnellsuche: Trefferliste war bei 200 Einträgen abgeschnitten (Innenstadt, lange Route), jetzt 1500. Kundenparkplätze stehen unten. Hinweise bei langsamem Dienst und fehlendem Standort.
+- Datenschutz: Standort und Route der Schnellsuche nur auf rund 100 m gerundet, Abruf in „Quellen und Lizenzen“ genannt, ebenso der Frost-Hinweis.
+- Google-Links ohne Ort nehmen die Kartenmitte; Klammern im geteilten Namen werden kodiert.
+
+Geprüft im Browser (320 px, Tag und Nacht): kein Standort, offline, Dienst langsam, fehlerhaft, leer, kaputter Link, Link während der Navigation. Test `t_neu_randfaelle.cjs`. Auf iPhone und im Auto ungeprüft.
+
 ## 30.12.2026 · F18 Grünpfeil: Daten für [AMP] vorbereitet (Funktions-Agent, App unverändert)
 - `tools/build_gruenpfeil.py` → `gruenpfeil.json`: 168 amtliche Schilder [lat, lon, Fahrtrichtung], ohne Rad-Grünpfeile und ohne quer geführte. Abstand zur nächsten Ampel der App im Mittel 7 m, höchstens 25 m. Richtung an Gustav-Adolf-/Waldstraße geometrisch geprüft. Test `t_gruenpfeil_daten.cjs`.
 - Einbau verändert Lernen und Anzeige an der Ampel (`appr.rtr`), deshalb als F18a an [AMP].
