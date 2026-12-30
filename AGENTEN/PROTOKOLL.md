@@ -482,6 +482,10 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Der Lauf vom 28.12. war rot, weil `lsa_status.json` 222 h alt war (erlaubt 216 h). Die Datei ist eine Momentaufnahme von Hand (kein täglicher Job), die App funktioniert damit unverändert. Alle täglichen Dateien (Ampeln, Blitzer, Parken, Baustellen, Sperrungen) waren frisch.
 - Fix: `lsa_status.json` aus der Altersprüfung genommen (tools/datenalter.mjs), Test angepasst. Die App ist nicht geändert.
 
+## 30.12.2026 · Debugging · B3 Speicher kaputt (nur Testversion)
+- Neuer Browser-Test `t_speicher_kaputt`: App startet mit falschen Werten (Text, Zahl, `null`, anderer Typ, halbe Objekte, Müll) in allen Speicherschlüsseln. Fand echte Abstürze: z. B. beim Start `.map is not a function`, `Cannot access 'SIM' before initialization`, kaputte Stadt-Zähler, Meldungen mit unbekanntem Typ, Beobachtungen ohne Grünliste.
+- Fix: `LS.get` gibt bei falschem Typ den Standardwert zurück; Stadt-Zähler, `gw_obs` (Einträge ohne `g` verworfen) und Meldungen (`TYPES`) geprüft. Normale Daten laufen unverändert.
+- `t_eigen` scheiterte nachts (22–6 Uhr, weil dann Nachtwerte gelernt werden) und war damit von der Tageszeit abhängig: Uhr im Test auf Mittag gelegt.
 ## 30.12.2026 · Navigation · Fahrzeit nachts kürzer (nur Testversion)
 - Befund aus 21 Fahrtprotokollen (Ziel erreicht): Auf derselben Strecke (13,4 km, 6 Nachtfahrten 02.12.–23.12.) war die tatsächliche Fahrzeit im Mittel 0,75 der angezeigten (0,70–0,83), tagsüber 0,94–1,07 (die Ausnahme 02.12. nachmittags: Stau). Angezeigte Zeit nachts also rund 30 % zu lang.
 - Neu: `ETA_NACHT = 0,8` in `timeAdj` für Routen, die nachts (22–5 Uhr, am Wochenende bis 8 Uhr) berechnet werden. Vorsichtig gewählt, weil die Stichprobe klein ist und nur eine Strecke betrifft; bei weiteren Nachtfahrten prüfen und ggf. durch gemessenen Wert ersetzen. Verkehrs-/Sperrzuschläge sind nicht betroffen.
