@@ -2910,15 +2910,15 @@ function stepText(st){const m=st.maneuver||{},mod=MODS[m.modifier]||'',on=st.nam
  switch(m.type){
   case'depart':return 'Losfahren'+on;
   case'arrive':return m.modifier&&/left|right/.test(m.modifier)?`Ziel liegt ${/left/.test(m.modifier)?'links':'rechts'}`:'Ziel erreicht';
-  case'turn':return m.modifier=='uturn'?'Wenden':m.modifier=='straight'?'Geradeaus weiter'+on:`${mod[0].toUpperCase()+mod.slice(1)} abbiegen${into}`;
-  case'new name':case'continue':return m.modifier=='uturn'?'Wenden':m.modifier&&!/straight/.test(m.modifier)?`${mod[0].toUpperCase()+mod.slice(1)} halten${on}`:'Weiter'+(on||' geradeaus');
-  case'end of road':return m.modifier=='uturn'?'Am Ende der Straße wenden':`Am Ende der Straße ${mod} abbiegen${into}`;   // nicht „wenden abbiegen“ (Fahrt 25.12.2026)
+  case'turn':return m.modifier=='uturn'?'Wenden':m.modifier=='straight'?'Geradeaus weiter'+on:mod?`${mod[0].toUpperCase()+mod.slice(1)} abbiegen${into}`:'Abbiegen'+into;   // ohne/unbekannte Richtung nicht abstürzen (30.12.2026)
+  case'new name':case'continue':return m.modifier=='uturn'?'Wenden':mod&&!/straight/.test(m.modifier)?`${mod[0].toUpperCase()+mod.slice(1)} halten${on}`:'Weiter'+(on||' geradeaus');
+  case'end of road':return m.modifier=='uturn'?'Am Ende der Straße wenden':!mod||m.modifier=='straight'?'Am Ende der Straße weiter'+on:`Am Ende der Straße ${mod} abbiegen${into}`;   // nicht „wenden abbiegen“ (Fahrt 25.12.2026)
   case'fork':return m.modifier=='uturn'?'Wenden':`An der Gabelung ${mod||'geradeaus'} halten${on}`;
   case'merge':return 'Einfädeln'+on;
-  case'on ramp':return `Auffahrt ${mod} nehmen${on}`;
-  case'off ramp':return `Ausfahrt ${mod} nehmen${on}`;
+  case'on ramp':return `Auffahrt${mod?' '+mod:''} nehmen${on}`;
+  case'off ramp':return `Ausfahrt${mod?' '+mod:''} nehmen${on}`;
   case'roundabout':case'rotary':return m.exit?`Im Kreisverkehr die ${m.exit}. Ausfahrt nehmen${into}`:'In den Kreisverkehr fahren';
-  case'roundabout turn':return m.modifier=='uturn'?'Im Kreisverkehr wenden':m.modifier=='straight'?'Im Kreisverkehr geradeaus weiter'+on:`Im Kreisverkehr ${mod} abbiegen${into}`;   // nicht „geradeaus abbiegen“, „wenden halten“ (Protokolle 12/2026)
+  case'roundabout turn':return m.modifier=='uturn'?'Im Kreisverkehr wenden':m.modifier=='straight'||!mod?'Im Kreisverkehr geradeaus weiter'+on:`Im Kreisverkehr ${mod} abbiegen${into}`;   // nicht „geradeaus abbiegen“, „wenden halten“ (Protokolle 12/2026)
   case'exit roundabout':case'exit rotary':return 'Kreisverkehr verlassen'+on;
   default:return mod?`${mod[0].toUpperCase()+mod.slice(1)}${on}`:'Weiter'+on}}
 // Abbiegepfeile: Linie mit Knick oder Kurve, Pfeilspitze in Fahrtrichtung (rechts gezeichnet, links gespiegelt)

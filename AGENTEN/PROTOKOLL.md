@@ -521,3 +521,9 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 30.12.2026 · Navigation · Ereignis „ankunft“ im Fahrtprotokoll (nur Testversion)
 - Beim Ziel schreibt die App `ankunft` [angezeigte Fahrzeit beim Start s, tatsächliche s, Neuberechnungen, Nachtfaktor, km]. Damit lässt sich die Annahme „nachts 0,8“ (ETA_NACHT) mit weiteren Fahrten prüfen und durch einen gemessenen Wert ersetzen. `tools/tomtom_abschnitte.mjs` gibt die Verhältnisse je Fahrt aus. Tests: t_nacht_eta, t_tomtom_auswertung.
+
+## 30.12.2026 · Navigation · Ansagetexte robust (nur Testversion)
+- Durchprobiert: alle Manöverarten × Richtungen (auch fehlend/unbekannt). Gefunden: „turn“/„weiter“ ohne Richtung stürzte ab (Fehler im Anweisungstext), „Am Ende der Straße geradeaus abbiegen“, doppelte Leerzeichen bei Auf-/Ausfahrt ohne Richtung. Alles behoben, Fuzz-Test in tests/t_wenden_text.cjs.
+
+## 30.12.2026 · Navigation · Browser-Tests unabhängig von der Uhrzeit (nur Tests)
+- Mehrere Browser-Tests prüfen Tagesverhalten und scheiterten abends/nachts/früh (t_nacht0312, t_rueckstau, t_eigen, t_pfeil; gemeinsam: zwischen 19 und 9 Uhr Berlin). Jetzt lädt `tests/browser/alle.mjs` für jeden Test `tests/browser/_zeit.cjs`: die Uhr der Seiten steht außerhalb 9–19 Uhr auf Mittag. Tests mit eigener Uhr bleiben unberührt. Geprüft: t_pfeil ohne eigenen Zeit-Fix scheitert um 06 Uhr ohne, besteht mit dem Hilfsmodul. t_pfeil und t_eigen haben zusätzlich ihren eigenen Fix (Aufruf einzeln ohne alle.mjs).
