@@ -3109,6 +3109,8 @@ async function routeCands(a,b,o={}){const crit=o.crit,ms=o.ms||15000,L=incidents
  if(o.heading!=null&&list.length>1){const fw=list.filter(fwOk);if(fw.length&&fw.length<list.length){tripEv('wende',list.length-fw.length);list=fw}}
  return{list,L,jt,rounds}}
 // Richtung der ersten rund 30 m einer Route
+// Ankunftszeit in der Routenkarte (30.12.2026): Uhrzeit, zu der man bei der angezeigten Fahrzeit ankommt (wie in der Navigation)
+const arrClock=sec=>new Date(Date.now()+sec*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 function startBrg(R){const ll=R&&R.ll;if(!ll||ll.length<2)return null;const a={lat:ll[0][0],lon:ll[0][1]};for(let i=1;i<ll.length;i++){const b={lat:ll[i][0],lon:ll[i][1]};if(dist(a,b)>=30||i==ll.length-1)return dist(a,b)<8?null:bearing(a,b)}return null}
 function rankRoutes(Rs0,L){Rs0.forEach(R=>routeMetrics(R,L));
  // gesperrt laut Stadt (block) oder laut TomTom (fcl, nicht als befahrbar gelernt): nur, wenn es keine Route ohne gibt (TomTom ab 14.12.2026)
@@ -3158,7 +3160,7 @@ function renderPreview(){const R=PREVIEW;if(!R)return;const L=incidents();const 
   const tr=m.tf==null?'':m.fcl?`<span class="w r sp" data-sp="c0">Sperrung laut TomTom${m.fclN&&m.fclN.length?' bei '+esc(m.fclN.join(', ')):''} (+${10*m.fcl} Min geschätzt) · Stelle zeigen${m.tfT>=60?` · Verkehr +${Math.round(m.tfT/60)} Min`:''}${x.stau?' · umfährt Stau':''}</span>`:m.tf>=60?`<span class="w${m.jams?' r':''}">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w g">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
   const unb=m.unc&&!m.fcl?`<span class="w sp" data-sp="u0">TomTom meldet Sperrung${m.uncN&&m.uncN.length?' bei '+esc(m.uncN.join(', ')):''}, von der Stadt nicht bestätigt · Stelle zeigen</span>`:'';
   const um=x.clUm&&!m.fcl?`<span class="w g">umfährt Sperrung</span>`:'';
-  return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span>${bdKrit(x.best,PVR.length,PVC).map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
+  return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span><span class="eta">an ${arrClock(m.t)}</span>${bdKrit(x.best,PVR.length,PVC).map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
    <div class="r2">${viaTxt(x)?`<span class="via">${esc(viaTxt(x))}</span>`:''}${esc(r2)}${tr}${unb}${um}${m.block.length?`<span class="w r">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
  const n=R.m?R.m.learned:0;
  $('pvLearn').textContent=loading?'Ampeln entlang der Routen werden geladen …':R.onRoute&&R.onRoute.length?(n===0&&sigNight(Date.now()/1000)?`Nachts (ab 22 Uhr) gelten eigene Schaltzeiten, die noch niemand gefahren ist. Deine Tageszeiten bleiben gespeichert. ${R.onRoute.length} Ampeln, die App lernt auf dieser Fahrt mit.`:`${n} von ${R.onRoute.length} Ampeln mit gelernten Schaltzeiten. Die übrigen lernt die App auf dieser Fahrt mit.`):'Keine Ampeln auf dieser Route gefunden.';
