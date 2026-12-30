@@ -19,5 +19,13 @@ r=H({fahrt:null,k:null,alt:1e9,arme,st:'abgelehnt'});
 ok('Abgelehnt: verständlicher Hinweis',/Kompass abgelehnt/.test(r.h)&&/Bewegung/.test(r.h));
 r=H({fahrt:null,k:null,alt:1e9,arme});
 ok('Kein Signal: Hinweis',/Kein Kompass-Signal/.test(r.h));
+// Randfälle (30.12.)
+r=H({fahrt:360,k:null,alt:0,arme});ok('360° = Norden',/fährst nach Norden/.test(r.h));
+r=H({fahrt:-10,k:null,alt:0,arme});ok('negativer Kurs gültig (Norden)',/fährst nach Norden/.test(r.h));
+r=H({fahrt:null,k:359.9,alt:100,acc:5,arme:[]});ok('ohne Arme: Blick ohne Vorschlag, kein Fehler',/schaust nach Norden/.test(r.h)&&!/dgKSug/.test(r.h));
+r=H({fahrt:null,k:0,alt:100,acc:5,arme});ok('Kompass 0° zählt als Signal (nicht „kein Signal“)',/schaust nach Norden/.test(r.h));
+r=H({fahrt:null,k:272,alt:100,acc:-1,arme});ok('Genauigkeit −1 (unkalibriert): ungenau, kein Vorschlag',/Kompass ungenau/.test(r.h)&&!/dgKSug/.test(r.h));
+r=H({fahrt:null,k:272,alt:5000,arme});ok('Kompasswert älter als 3 s: kein Blick mehr',!/schaust/.test(r.h));
+r=H({fahrt:null,k:272,alt:100,acc:null,arme});ok('Genauigkeit unbekannt: Vorschlag erlaubt',/dgKSug/.test(r.h));
 ok('Anzeige im Blatt',s.includes('id="dgKomp"'));
 process.exit(f);
