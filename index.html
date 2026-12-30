@@ -146,6 +146,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 .start .bar .btn.big{min-height:52px}.start #goSim{min-height:44px;font-size:16px}
 .start details{margin:0 0 6px}.start summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0;min-height:32px}
 .start details ul{margin-top:6px}
+.zlk:empty{display:none}.zlk{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:var(--card);border:2.5px solid var(--blue);color:var(--ink)}.zlk b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.zlk p{margin:4px 0 0!important;font-size:14px;line-height:1.4}.zlk .row{margin-top:10px}#zlGo{white-space:nowrap;padding:0 8px}
 .start .quick{display:flex;gap:8px;margin:0 0 8px}.start .quick:empty{display:none}.start .quick button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;line-height:1.2}.start .quick small{font-size:13px;color:var(--mute);font-weight:500}
 .start .safe{margin:10px 0 8px;padding:10px 12px;font-size:14px;line-height:1.35}
 .safe{background:color-mix(in srgb,var(--amber) 18%,transparent);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
@@ -368,7 +369,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 .toast{font-size:16px}
 .small{font-size:14px}
 .shx{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;margin:-18px -18px 6px;padding:14px 18px 8px;background:var(--card)}.shx h2{flex:1;min-width:0;margin:0}.shx .ibtn{flex:none;width:44px;height:44px;background:var(--line);box-shadow:none}
-.sheet:has(.shx){padding-top:0}.sheet .shx{margin-top:0}
+.sheet:has(.shx){padding-top:0}.sheet .shx{margin-top:0}:is(#prevSheet,#ptSheet) .shx{padding:12px 18px 0;margin-bottom:0}:is(#prevSheet,#ptSheet) .shx+p{margin-top:2px}
 .aqg{border-top:1px solid var(--line);padding:9px 0}.aqg b{display:block;font-size:16px}.aqg span{display:block;color:var(--mute)}
 .leg[hidden]{display:none}
 .leg .lr{display:flex;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
@@ -547,17 +548,17 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 <div class="sheet" id="repSheet"><h2>Was siehst du?</h2><p class="small">Nur melden, wenn du sicher stehst oder Beifahrer bist.</p><div class="types" id="types"></div><button class="btn big" data-close>Abbrechen</button></div>
 
 <div class="sheet" id="searchSheet"><h2>Wohin?</h2>
- <input type="search" id="q" placeholder="Adresse oder Ort in deiner Nähe" autocomplete="off" enterkeyhint="search">
+ <input type="search" id="q" placeholder="Adresse, Ort oder Karten-Link" autocomplete="off" enterkeyhint="search">
  <button class="btn savebtn" id="saveHere"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffc83d" stroke="#b07d00" stroke-width="1.2" stroke-linejoin="round"/></svg>Aktuellen Standort speichern</button>
  <div class="res" id="res"></div><p class="small" id="resInfo"></p>
  <button class="btn big" data-close style="margin-top:10px">Abbrechen</button></div>
 
-<div class="sheet" id="ptSheet"><h2 id="ptN">Ort</h2><p class="small" id="ptS"></p>
+<div class="sheet" id="ptSheet"><div class="shx"><h2 id="ptN">Ort</h2><button class="ibtn" id="ptShare" aria-label="Ziel als Link senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M7 11.5H5.5v9h13v-9H17" stroke-linejoin="round"/></svg></button></div><p class="small" id="ptS"></p>
  <div class="row" style="margin-top:12px"><button class="btn pri" id="ptGo" style="flex:1">Navigieren</button><button class="btn" id="ptSave" style="flex:1">Ort speichern</button></div>
  <div class="row" id="ptFavRow" style="margin-top:8px"><button class="btn" id="ptRen" style="flex:1">Umbenennen</button><button class="btn" id="ptDel" style="flex:1;background:#e5484d;color:#fff">Löschen</button></div>
  <button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
-<div class="sheet" id="prevSheet"><h2 id="pvName">Route</h2><p class="small" id="pvAddr"></p>
+<div class="sheet" id="prevSheet"><div class="shx"><h2 id="pvName">Route</h2><button class="ibtn" id="pvShare" aria-label="Ziel als Link senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M7 11.5H5.5v9h13v-9H17" stroke-linejoin="round"/></svg></button></div><p class="small" id="pvAddr"></p>
  <div id="pvRb" style="display:none"></div>
  <div class="rcrit" id="pvCrit"></div>
  <div class="rlist" id="pvRoutes"></div>
@@ -691,6 +692,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 
 <div class="start" id="start"><div class="sc"><div class="in">
  <h1>Grünwelle Live</h1>
+ <div class="zlk" id="zlBox"></div>
  <p>Ampel-Assistent und Navi für Leipzig: Wann wird die nächste Ampel grün, und mit welchem Tempo kommst du durch?</p>
  <ul>
   <li><b>Ampelzeiten</b> aus der Prognose der Stadt Leipzig und aus gelernten Fahrten. Alles Schätzungen, die echte Ampel hat Vorrang.</li>
@@ -702,7 +704,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <li><b>Ampelzeiten:</b> Die App lernt die Schaltzeiten aus Fahrten: wo angehalten wird, wann es weitergeht und wo man bei Grün durchkommt. Zusätzlich nutzt sie die Ampelprognose der Stadt Leipzig (Mobilithek), die jede Minute für viele Ampeln neu kommt. Die Trefferquote siehst du in den Einstellungen.</li>
    <li><b>Zuhause und Arbeit:</b> Heißt ein gespeicherter Ort „Zuhause“ oder „Arbeit“ (Name ändern mit ✎ in der Suche), steht er hier oben als Schnellziel mit der Entfernung (Luftlinie). Die Fahrzeit siehst du nach dem Antippen.</li>
    <li><b>Alles sind Schätzungen.</b> Die echte Ampel hat immer Vorrang. Ampeln schalten je nach Tageszeit und Verkehr unterschiedlich, und nachts sind manche aus.</li>
-   <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
+   <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Ein Ziel kannst du in der Routenvorschau als Link senden, und Links aus Google Maps oder Apple Karten lassen sich dort einfügen. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
    <li><b>Unterwegs:</b> Straßenbahnen nach Fahrplan, Wetterwarnungen, Verkehrsmeldungen und Meldungen anderer Nutzer. Blitzer sind standardmäßig aus.</li>
    <li><b>Gemeinsam lernen:</b> Gelernte Ampelzeiten und Meldungen werden anonym geteilt. Das kannst du in den Einstellungen unter „Daten mit allen teilen“ abschalten.</li>
    <li><b>Ausprobieren:</b> „Ohne GPS testen“ fährt eine Testroute mit erfundener Position ab. Dabei lernt und teilt die App nichts.</li>
@@ -3646,7 +3648,9 @@ const KIND_TXT={'amenity=fuel':'Tankstelle','shop=supermarket':'Supermarkt','ame
 // Unbekannte Arten lieber weglassen als das englische OSM-Wort zeigen (24.12.2026)
 const kindTxt=k=>KIND_TXT[k]||(/^shop=/.test(k||'')?'Geschäft':/^office=/.test(k||'')?'Büro':'');
 // Suche: Treffer in der Nähe zuerst
-async function search(q){const my=++qn;$('resInfo').textContent='Suche …';const c=cur||(map&&map.getCenter?{lat:map.getCenter().lat,lon:map.getCenter().lng}:{lat:51.3397,lon:12.3731});
+async function search(q){const my=++qn;const zl=zielParse(q);if(zl){if(zl.kurz){$('res').innerHTML='';RES=[];$('resInfo').textContent='Dieser Kurzlink enthält keine Koordinaten. Öffne ihn im Browser und kopiere die lange Adresse, oder tippe Name oder Straße ein.';return}
+  if(zl.q)q=zl.q;else{RES=[zlDest(zl)];$('res').innerHTML=`<button data-r="0"><span class="dk">${cur?fmt(dist(cur,zl)):''}</span>${esc(RES[0].name)}<small>${esc(RES[0].sub)}</small></button>`;$('resInfo').textContent='Ziel aus dem eingefügten Link.';return}}
+ $('resInfo').textContent='Suche …';const c=cur||(map&&map.getCenter?{lat:map.getCenter().lat,lon:map.getCenter().lng}:{lat:51.3397,lon:12.3731});
  const base=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&lang=de&location_bias_scale=0.1&zoom=12`,
   bb=[c.lon-0.45,c.lat-0.28,c.lon+0.45,c.lat+0.28].map(x=>x.toFixed(3)).join(',');
  const conv=f=>{const p=f.properties||{},[lon,lat]=f.geometry.coordinates,street=[p.street,p.housenumber].filter(Boolean).join(' ');
@@ -4209,6 +4213,50 @@ const quickPick=favs=>QUICK_RE.map(([re,l])=>{const f=(favs||[]).find(x=>!x.car&
 function quickDist(f){const o=cur||LS.get('gw_lastpos',null);return o&&isFinite(o.lat)&&isFinite(o.lon)?fmt(dist(o,f))+' Luftlinie':''}
 function renderQuick(){const el=$('quick');if(!el)return;const L=quickPick(FAV);el.innerHTML=L.map(q=>`<button class="btn" data-q="${esc(q.f.id)}"><b>${q.l}</b><small id="qt${esc(q.f.id)}">${esc(quickDist(q.f)||(q.f.name===q.l?'':q.f.name))}</small></button>`).join('')}
 function quickGo(id){const f=FAV.find(x=>x.id==id);if(!f)return;if(watch==null&&!SIM.on)$('go').onclick();let n=0;const iv=setInterval(()=>{if(cur){clearInterval(iv);preview({name:f.name,sub:f.sub,lat:f.lat,lon:f.lon})}else if(++n>90)clearInterval(iv)},1000)}
+// ---------- Ziel als Link (30.12.2026, F16) ----------
+// Der Link trägt nur Ziel-Koordinaten und Namen, hinter dem „#“: Dieser Teil wird nie an einen Server geschickt. Der eigene Standort ist nie enthalten.
+const zlNum=(a,b)=>{const lat=+a,lon=+b;return a!==''&&b!==''&&isFinite(lat)&&isFinite(lon)&&Math.abs(lat)<=85&&Math.abs(lon)<=180&&(lat||lon)?{lat,lon}:null};
+const zlName=t=>String(t||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+const zlDec=t=>{try{return decodeURIComponent(String(t).replace(/\+/g,' '))}catch(e){return String(t)}};
+function zielLink(d,base){return `${base}#ziel=${(+d.lat).toFixed(5)},${(+d.lon).toFixed(5)}${d.name?','+encodeURIComponent(zlName(d.name)):''}`}
+// Eigener Link, Koordinaten, geo:, Google Maps, Apple Karten, OpenStreetMap → {lat,lon,name}; Kurzlink oder nur Adresse → {q} bzw. {kurz}; sonst null
+function zielParse(txt){const t=String(txt||'').trim();if(!t)return null;const N='(-?\\d{1,3}\\.\\d+)',mk=(a,b,n)=>{const p=zlNum(a,b);return p&&{...p,name:zlName(n)}};let m;
+ if(m=t.match(/#ziel=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,([^\s&#]*))?/))return mk(m[1],m[2],zlDec(m[3]||''));
+ if(m=t.match(new RegExp('^'+N+'\\s*[,;\\s]\\s*'+N+'$')))return mk(m[1],m[2],'');
+ if(m=t.match(/^geo:(-?[\d.]+),(-?[\d.]+)(?:\?(.*))?/i)){const q=zlDec((/(?:^|&)q=([^&]*)/.exec(m[3]||'')||[])[1]||''),k=q.match(new RegExp('^'+N+','+N+'(?:\\((.*)\\))?$'));if(k)return mk(k[1],k[2],k[3]);const p=mk(m[1],m[2],q);return p||(q?{q}:null)}
+ const u=(t.match(/https?:\/\/\S+/i)||[])[0];if(!u)return null;const rest=zlName(t.replace(u,' '));let U;try{U=new URL(u)}catch(e){return null}
+ const h=U.hostname.toLowerCase(),P=k=>U.searchParams.get(k)||'',xy=v=>(v||'').match(new RegExp('^\\s*'+N+'\\s*,\\s*'+N+'\\s*$'));
+ const goo=/(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(h),app=h==='maps.apple.com',osm=/(^|\.)openstreetmap\.org$/.test(h);
+ if(/^(maps\.app\.goo\.gl|goo\.gl|maps\.apple)$/.test(h))return rest?{q:rest.replace(/^Ziel:\s*/,'')}:{kurz:1};
+ if(!goo&&!app&&!osm)return null;
+ if(osm){const k=xy(P('mlat')+','+P('mlon'))||(U.hash.match(/map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)/));return k?mk(k[1],k[2],rest):null}
+ const pl=zlDec((U.pathname.match(/\/place\/([^/@]+)/)||[])[1]||''),plXY=xy(pl),name=(plXY?'':pl)||P('name')||'';
+ const D=[...u.matchAll(/!3d(-?[\d.]+)!4d(-?[\d.]+)/g)].pop();if(D)return mk(D[1],D[2],name||rest);if(plXY)return mk(plXY[1],plXY[2],rest);
+ const Q=['destination','daddr','query','coordinate','q','ll'].map(P);
+ for(const v of Q){const k=xy(v);if(k)return mk(k[1],k[2],name||(app&&!xy(P('q'))?P('q'):'')||rest)}
+ const ad=P('address')||P('destination')||P('daddr')||P('query')||P('q')||name;if(goo&&(m=u.match(/@(-?[\d.]+),(-?[\d.]+)/))&&name)return mk(m[1],m[2],name);
+ return ad?{q:zlName(ad)}:rest?{q:rest}:{kurz:1}}
+// Name fürs Senden: Eigene Ortsnamen („Zuhause“, „Mein Auto“) bleiben privat, stattdessen die Adresse
+function zlSendName(d,favs){const f=(favs||[]).find(x=>dist(x,d)<15&&(x.name===d.name||x.car));if(!f)return zlName(d.name&&d.name!=='Ort auf der Karte'?d.name:String(d.sub||'').split(' · ')[0]);
+ const a=String(f.sub||'').split(' · ')[0];return /^(gespeichert|geparkt)\b/.test(a)?'':zlName(a)}
+async function zlSend(d){if(!d||!isFinite(d.lat))return;const n=zlSendName(d,FAV),url=zielLink({lat:d.lat,lon:d.lon,name:n},location.origin+location.pathname.replace(/index\.html$/,'')),text=n?'Ziel: '+n:'Ziel';
+ try{if(navigator.share){await navigator.share({text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text+'\n'+url);toast('Link kopiert, jetzt einfügen')}catch(e){toast(url,8000)}}
+$('pvShare').onclick=()=>{if(PVD)zlSend(PVD.dest)};$('ptShare').onclick=()=>{if(PT)zlSend(PT.fav?{...PT,name:PT.fav.name}:PT)};
+// Geöffneter Link: Karte auf der Startseite. Nichts startet von selbst; der Link bleibt in der Adresse, bis er genutzt oder verworfen ist (übersteht so auch das Auto-Update).
+let ZL=null;const zlDone=()=>{ZL=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}zlRender()};
+const zlDest=z=>({name:z.name||'Ziel aus Link',sub:z.name?'aus einem Link':`${z.lat.toFixed(5)}, ${z.lon.toFixed(5)}`,lat:z.lat,lon:z.lon});
+function zlRecent(d){LS.set('gw_recent',[d,...LS.get('gw_recent',[]).filter(r=>r.name!==d.name)].slice(0,6))}
+function zlRender(){const el=$('zlBox');if(!el)return;if(!ZL){el.innerHTML='';return}const d=zlDest(ZL);
+ el.innerHTML=`<span class="small">Ziel aus einem Link</span><b>${esc(d.name)}</b><div class="row"><button class="btn pri big" id="zlGo" style="flex:1">Route zeigen</button><button class="btn big" id="zlX" style="flex:none;width:auto;padding:0 12px">Verwerfen</button></div>`+(isStandalone()?'':'<p class="small">Grünwelle schon auf dem Home-Bildschirm? <button class="lnk" id="zlCp">Link kopieren</button> und dort unter „Wohin?“ einfügen.</p>');
+ $('zlGo').onclick=()=>{zlDone();zlStart(d)};$('zlX').onclick=zlDone;const c=$('zlCp');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('Link kopiert')}catch(e){toast('Kopieren nicht möglich')}}}
+function zlStart(d){if(watch==null&&!SIM.on)$('go').onclick();let n=0;const iv=setInterval(()=>{if(cur){clearInterval(iv);zlRecent(d);preview(d)}else if(++n>90)clearInterval(iv)},1000)}
+function zlOpen(){const z=/^#ziel=/.test(location.hash)?zielParse(location.hash):null;if(!z||!isFinite(z.lat))return;
+ // Läuft schon eine Navigation, wird sie nie unterbrochen
+ if(NAV){zlRecent(zlDest(z));zlDone();toast('Ziel aus dem Link steht unter „Wohin?“ bei „Zuletzt gesucht“',5000);return}
+ if($('start').style.display==='none'){const d=zlDest(z);zlDone();zlStart(d);return}
+ ZL=z;zlRender();$('start').querySelector('.sc').scrollTop=0}
+addEventListener('hashchange',zlOpen);
 $('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)quickGo(b.dataset.q)};
 renderQuick();
 $('go').onclick=()=>{if(!('geolocation' in navigator)){$('startInfo').textContent='Dieses Gerät bietet kein GPS im Browser.';return}
@@ -4291,10 +4339,10 @@ async function checkUpdate(){try{if(Date.now()-updT<600000)return;
  const r=await fetch('./?v='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-599'}});if(!r.ok)return;const t=await r.text();
  const m=t.match(/APP_VERSION='([^']+)'/);if(m&&m[1]===APP_VERSION)updT=Date.now();if(m&&m[1]!==APP_VERSION){if(cur&&(NAV||v>3)){toast('Neue Version: lädt nach der Fahrt');return}
   let n=0;try{n=+sessionStorage.getItem('gw_upd')||0}catch(e){}if(n>2)return;try{sessionStorage.setItem('gw_upd',n+1)}catch(e){}
-  location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
+  location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+(ZL?location.hash:''))}}catch(e){}}
 // Offline-Start (15.12.2026): Service Worker hält Seite, Karte, Schriften und Datendateien bereit (sw.js). Ohne Netz fehlen Kartenkacheln und Live-Daten.
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-setTimeout(checkUpdate,1500);setTimeout(hvCheck,5000);setTimeout(rbLoad,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();hvCheck();rbLoad()}});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
+zlOpen();setTimeout(checkUpdate,1500);setTimeout(hvCheck,5000);setTimeout(rbLoad,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();hvCheck();rbLoad()}});drawSignals();drawReps();renderLearn();loadFile();setBlitz();loadWorks();loadTrams();
 if(location.hostname=='gw.test')window.__gw={OPS,fz:{buildRoute,computeOnRoute,pendTurns,cur:()=>cur,SIG:()=>SIG},own:{cityFetch,waitSpan,spanP,ownSig,fitTurn,cityOwn,cityAlt,cityBad,CQ,trustRec,cityBed,CT:()=>CTRUST,setCT:x=>{CTRUST=x},HYS:()=>HYS,tramHint,setTgt:(t,a,c)=>{tgt=t;appr=a;cur=c},cityOwnCheck,finalizeAppr,turnSep,keyWithTurn,CITY:()=>CITY,OBS:()=>OBS,setOBS:o=>{OBS=o;fitCache.clear();ownCache.clear()},keyBase},wende:{wendeCheck,incidents,W:()=>WENDE,SPD:()=>SPD,setV:(x,h)=>{v=x;heading=h}},bd:{isBd,SIG,setH:h=>{heading=h}},flowR:R=>{const o=NAV;NAV=R;try{flowOnRoute(true)}finally{NAV=o}},sperrT:(R,s,h,p)=>{const o=NAV,oh=heading;NAV=R;if(R){R.s=s;R.offN=0}heading=h;sperrC=null;try{return sperrAhead(p||routeAt(R,s))}finally{NAV=o;heading=oh;sperrC=null}},fitJ:(om,key,ts)=>{OBS=om;fitCache.clear();return ts.map(t=>{const m=fit(key,t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,canAdvise(m)]})},sigDbg:(la,lo)=>sigClusters().filter(g=>g.some(x=>dist(x,{lat:la,lon:lo})<450)).map(g=>({rep:(r=>[r.id,+r.lat.toFixed(5),+r.lon.toFixed(5)])(sigRep(g)),m:g.map(x=>[+x.lat.toFixed(5),+x.lon.toFixed(5)])})),onFix:x=>onFix(x),addSig:(id,lat,lon)=>SIG.set(id,{id,lat,lon}),obs:()=>OBS,sig1:(la,lo)=>{let b=null;for(const x of SIG.values()){const d=dist({lat:la,lon:lo},x);if(!b||d<b.d)b={d,id:x.id,lat:x.lat,lon:x.lon}}return b},fitT:(o,ts)=>{OBS={'t_0':o};fitCache.clear();return ts.map(t=>{const m=fit('t_0',t);if(!m.ok)return null;return[phaseOf(m,t).st,m.C,typeof canAdvise==='function'?canAdvise(m):m.conf>0]})},works:()=>WORKS&&WORKS.length,workState:()=>workState,pvr:()=>PVR.map(R=>({km:R.total,t:R.duration,src:R.src,best:R.best,m:R.m&&{sig:R.m.sig,turns:R.m.turns,left:R.m.left,hw:R.m.hw,inc:R.m.inc.length,fuel:R.m.fuel},sel:R===PREVIEW})),navCrit:()=>NAV&&NAV.crit,navKm:()=>NAV&&NAV.total,reroute,preview,trips:()=>(tripSave(),TRIPS),renderTrips,cam:()=>({camState,n:CAMS?CAMS.length:0}),camReset:()=>{camTry=0},actx:()=>actx,audioState,WX:()=>WX,drawWx,VWD:()=>VWD,loadVwd,vwdAhead,VL,ANN:()=>ANN,annAt,condMs,wayLimit,OBS:()=>OBS,fit,drive,nav:()=>NAV,appr:()=>appr,map,SIM,arr:{set:o=>{if('cur'in o)cur=o.cur;if('t0'in o)navT0=o.t0;if('km'in o&&TRIP)TRIP.km=o.km},get:()=>({trip:TRIP,trips:TRIPS})},gps:()=>({cur,v,heading,weak:accWeak,SM:{on:SM.on,lat:SM.lat,lon:SM.lon}}),ft:{tileOf,STAU,FLOW,tT,set,parkingDest,flowBuf,flowRoute,routeCandsFlow,stauCheck,jamPass,jamInherit,setCur:p=>{cur=p},pv:()=>({PVR,PREVIEW}),clearPV:()=>{PREVIEW=null;PVR=[]},nav:()=>NAV,trip:()=>TRIP}};
 if(window.__gw)Object.assign(window.__gw,{pv:{set:R=>{PVR=R;PREVIEW=R[0]},fit:fitPreview,sperr:showSperr}});
 if(window.__gw)Object.assign(window.__gw,{vlAdd:(els,c)=>vlAdd(els,c,6000),str:()=>({...STR})});

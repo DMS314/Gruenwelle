@@ -14,6 +14,13 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · F16 Ziel als Link senden und einfügen (Funktions-Agent, nur Testversion)
+- Teilen-Knopf oben rechts in der Routenvorschau und im Orts-Blatt. Der Link trägt nur Ziel und Namen hinter dem „#“ (geht an keinen Server), nie den eigenen Standort. „Zuhause“/„Mein Auto“ werden als Adresse bzw. ohne Namen verschickt.
+- Öffnen: Karte „Ziel aus einem Link“ auf der Startseite, nichts startet von selbst; läuft eine Navigation, landet das Ziel nur unter „Zuletzt gesucht“. Der Link übersteht das Auto-Update.
+- „Wohin?“ nimmt auch Links aus Google Maps, Apple Karten, OpenStreetMap, geo: und Koordinaten an. Kurzlinks (maps.app.goo.gl) enthalten keine Koordinaten: mit Name wird danach gesucht, sonst Hinweis.
+- Grenze: iPhone öffnet Links in Safari, nicht in der Home-Bildschirm-App; dafür „Link kopieren“ auf der Karte. Test `t_ziel_link.cjs`.
+- Auf dem iPhone prüfen: Senden über das Teilen-Menü, Link aus Google Maps einfügen.
+
 ## 27.12.2026 · Stau-Browsertests „scheitern“ wieder (Test 108, Bereichs-Agent Debugging/Optimierung)
 - Auf `entwicklung` (0b597b8): `t_stau` 14 OK, `t_stau_tippen` 7 OK, alle 31 Browser-Tests grün. Kein App-Fehler. Bei frischer Umgebung ohne `geojson-vt`/`vt-pbf` stürzten die Tests mit einem Python-artigen Stapel ab, was wie ein Testfehler aussah.
 - Behoben: Fehlen die Pakete, sagt der Test „UMGEBUNG: Paket fehlt (kein App-Fehler)“ mit Anleitung; `node tests/browser/alle.mjs` installiert sie bei Bedarf selbst (ins Repo-`node_modules`, per `.gitignore` ausgeschlossen).
