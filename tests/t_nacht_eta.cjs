@@ -16,3 +16,4 @@ at(2026,11,30,6);R=T.timeAdj(mk(),1.2);ok('6 Uhr (werktags schon Tag): unveränd
 at(2026,11,26,7);R=T.timeAdj(mk(),1.2);ok('Samstag 7 Uhr: ×0,8',Math.abs(R.duration-160)<1e-6);
 at(2026,11,30,23);R=T.timeAdj(mk(),1.2);const d=R.duration;T.timeAdj(R,1.2);ok('zweiter Aufruf ändert nichts',R.duration===d);
 Date.now=()=>RD.now();
+ok('Protokoll „ankunft“: Start merkt angezeigte Fahrzeit, Ankunft schreibt Ereignis, Neuberechnungen werden gezählt',/navEta0=Math\.round\(tT\(R\)\)/.test(s)&&/tripEv\('ankunft',navEta0,Math\.round\(dur\/1000\),navRR,navNf/.test(s)&&/r\.crit=crit;navRR\+\+;/.test(s));

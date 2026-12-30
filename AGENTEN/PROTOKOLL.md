@@ -513,3 +513,6 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 30.12.2026 · Navigation · Ankunftszeit in der Routenkarte (nur Testversion)
 - In der Routenauswahl steht hinter der Strecke jetzt „an 21:57“ (Jetzt + angezeigte Fahrzeit, wie in der Navigation). Test: tests/t_ankunft_karte.cjs.
+
+## 30.12.2026 · Navigation · Ereignis „ankunft“ im Fahrtprotokoll (nur Testversion)
+- Beim Ziel schreibt die App `ankunft` [angezeigte Fahrzeit beim Start s, tatsächliche s, Neuberechnungen, Nachtfaktor, km]. Damit lässt sich die Annahme „nachts 0,8“ (ETA_NACHT) mit weiteren Fahrten prüfen und durch einen gemessenen Wert ersetzen. `tools/tomtom_abschnitte.mjs` gibt die Verhältnisse je Fahrt aus. Tests: t_nacht_eta, t_tomtom_auswertung.
