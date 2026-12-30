@@ -14,6 +14,15 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · C6 Durchsicht der neuen Ansichten seit dem 26.12. [DES] (Marco: 5 Stunden selbstständig weiterarbeiten)
+- Aufgenommen und gemessen: iPhone SE und 15, hoch und quer, Tag und Nacht (Diagnoseblatt, Routenvorschau mit Spieltag-Hinweis, Haltverbot am Auto, Meine Fahrten, Pausen-Meldung, Rotdauer).
+- Routenvorschau: „Los“, „Simulieren“, „+ Zwischenstopp“ und „Abbrechen“ stehen in einer festen Fußleiste. Mit Spieltag-Hinweis lagen sie auf dem SE und im Querformat unterhalb des Bildschirms.
+- Diagnoseblatt: Fußleiste mit Rückgängig, Beenden, Ausblenden und dem letzten Tipp (vorher ganz unten, ohne Rückmeldung nach dem Tippen); „Andere Ampel“ oben neben dem Titel, Zufahrt und Signalgruppe nebeneinander, damit Grün/Gelb/Rot auch auf dem SE ohne Scrollen erreichbar sind. Hinweis „bitte oben wählen“ stimmte nicht, jetzt „unten“.
+- Schild „Diagnose läuft“ verdeckte „Wohin?“, sitzt jetzt darunter. Meldungen während der Fahrt lagen auf dem unteren Rand der Navi-Karte, jetzt darunter.
+- Kontrast: Haltverbot-Hinweis 3,1, Textlinks 2,9, „Mehr zur App“ 2,6, rote Diagnosetasten 3,3 bis 3,7; alle jetzt ab 4,5.
+- Test `tests/browser/t_design3012.js`. `t_eigen.js` schlug nachts (22 bis 6 Uhr) fehl, weil die App dann getrennt lernt; der Test stellt jetzt eine Tageszeit ein. Kein App-Fehler.
+- Auf dem iPhone prüfen: Routenvorschau und Diagnoseblatt (Fußleiste über dem Home-Balken).
+
 ## 27.12.2026 · Stau-Browsertests „scheitern“ wieder (Test 108, Bereichs-Agent Debugging/Optimierung)
 - Auf `entwicklung` (0b597b8): `t_stau` 14 OK, `t_stau_tippen` 7 OK, alle 31 Browser-Tests grün. Kein App-Fehler. Bei frischer Umgebung ohne `geojson-vt`/`vt-pbf` stürzten die Tests mit einem Python-artigen Stapel ab, was wie ein Testfehler aussah.
 - Behoben: Fehlen die Pakete, sagt der Test „UMGEBUNG: Paket fehlt (kein App-Fehler)“ mit Anleitung; `node tests/browser/alle.mjs` installiert sie bei Bedarf selbst (ins Repo-`node_modules`, per `.gitignore` ausgeschlossen).
