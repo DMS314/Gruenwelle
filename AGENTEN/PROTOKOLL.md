@@ -18,6 +18,10 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · F18 Grünpfeil: Daten für [AMP] vorbereitet (Funktions-Agent, App unverändert)
+- `tools/build_gruenpfeil.py` → `gruenpfeil.json`: 168 amtliche Schilder [lat, lon, Fahrtrichtung], ohne Rad-Grünpfeile und ohne quer geführte. Abstand zur nächsten Ampel der App im Mittel 7 m, höchstens 25 m. Richtung an Gustav-Adolf-/Waldstraße geometrisch geprüft. Test `t_gruenpfeil_daten.cjs`.
+- Einbau verändert Lernen und Anzeige an der Ampel (`appr.rtr`), deshalb als F18a an [AMP].
+
 ## 30.12.2026 · F26 Frost-Hinweis nach dem Parken (Funktions-Agent, eigene Idee, nur Testversion)
 - Wer nach 12 Uhr parkt, sieht auf der Ankunftskarte und bei „Mein Auto“, ob bis 10 Uhr am nächsten Morgen Frost (ab rund 0 °C), Reif (klare Nacht bis 3 °C), Schnee oder Hagel vorhergesagt ist. Vorhersage: DWD über Bright Sky (derselbe Dienst wie die Wetterwarnungen), Ort nur auf rund 1 km gerundet. Schalter „Frost-Hinweis nach dem Parken“, Standard an. Keine Ansage.
 - Schwellen für Reif sind eine Faustregel, im Alltag prüfen. Von hier nur mit nachgestellten Antworten getestet. Test `t_frost.cjs`.
