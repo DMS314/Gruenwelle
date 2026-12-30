@@ -560,6 +560,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 
 <div class="sheet" id="prevSheet"><div class="shx"><h2 id="pvName">Route</h2><button class="ibtn" id="pvShare" aria-label="Ziel als Link senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M7 11.5H5.5v9h13v-9H17" stroke-linejoin="round"/></svg></button></div><p class="small" id="pvAddr"></p>
  <div id="pvRb" style="display:none"></div>
+ <div id="pvSv" style="display:none"></div>
  <div class="rcrit" id="pvCrit"></div>
  <div class="rlist" id="pvRoutes"></div>
  <p class="small" id="pvLearn"></p>
@@ -3154,7 +3155,7 @@ function renderPreview(){const R=PREVIEW;if(!R)return;const L=incidents();const 
    <div class="r2">${viaTxt(x)?`<span class="via">${esc(viaTxt(x))}</span>`:''}${esc(r2)}${tr}${unb}${um}${m.block.length?`<span class="w r">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
  const n=R.m?R.m.learned:0;
  $('pvLearn').textContent=loading?'Ampeln entlang der Routen werden geladen …':R.onRoute&&R.onRoute.length?(n===0&&sigNight(Date.now()/1000)?`Nachts (ab 22 Uhr) gelten eigene Schaltzeiten, die noch niemand gefahren ist. Deine Tageszeiten bleiben gespeichert. ${R.onRoute.length} Ampeln, die App lernt auf dieser Fahrt mit.`:`${n} von ${R.onRoute.length} Ampeln mit gelernten Schaltzeiten. Die übrigen lernt die App auf dieser Fahrt mit.`):'Keine Ampeln auf dieser Route gefunden.';
- rbRender(R);drawAlts()}
+ rbRender(R);svRender(R);drawAlts()}
 // „über Torgauer Straße, Rostocker Straße“: die zwei Straßen mit der längsten Strecke auf der Route, in Fahrtreihenfolge
 function viaTxt(R){const st=R.steps||[],A=new Map();st.forEach((x,i)=>{const n=x.st&&x.st.name,d=x.st&&x.st.distance;if(n&&d)A.set(n,{d:(A.get(n)?A.get(n).d:0)+d,i:A.get(n)?A.get(n).i:i})});
  const top=[...A.entries()].sort((a,b)=>b[1].d-a[1].d).slice(0,2).filter(e=>e[1].d>=800).sort((a,b)=>a[1].i-b[1].i).map(e=>e[0]);return top.length?'über '+top.join(', '):''}
@@ -3526,7 +3527,7 @@ function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);
 let qt,qn=0;
 function renderRecent(){const rec=LS.get('gw_recent',[]);$('res').innerHTML=(FAV.length?'<div class="rh">Gespeicherte Orte</div>'+favRows(FAV):'')+(rec.length?'<div class="rh">Zuletzt gesucht</div>':'')+rec.map((r,k)=>`<button data-r="${k}">${esc(r.name)}<small>${esc(r.sub||'Zuletzt')}</small></button>`).join('');$('resInfo').textContent=rec.length||FAV.length?'':'Tippe eine Adresse ein, z. B. „Augustusplatz“.';RES=rec;$('saveHere').style.display=cur?'':'none'}
 let RES=[];
-$('searchBtn').onclick=()=>{$('q').value='';renderRecent();$('searchSheet').classList.add('on');setTimeout(()=>$('q').focus(),250)};
+$('searchBtn').onclick=()=>{$('q').value='';renderRecent();if(!hvD)hvLoad().then(k=>{if(k&&FAV.length&&$('q').value.trim().length<3)renderRecent()}).catch(()=>{});$('searchSheet').classList.add('on');setTimeout(()=>$('q').focus(),250)};
 $('q').oninput=()=>{clearTimeout(qt);const q=$('q').value.trim();if(q.length<3){renderRecent();return}qt=setTimeout(()=>search(q),350)};
 $('q').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(qt);const q=$('q').value.trim();if(q.length>=2)search(q)}};
 // ---------- Gespeicherte Orte ----------
@@ -3542,7 +3543,7 @@ async function revGeo(lat,lon){try{const r=await tfetch(`https://photon.komoot.i
 async function addFav(lat,lon,label){const f={id:Date.now()*1000+Math.floor(Math.random()*1000),name:label||'Gespeicherter Ort',sub:'',lat,lon,t:Date.now(),when:nowTxt()};FAV.unshift(f);FAV=FAV.slice(0,40);saveFav();toast('Ort gespeichert');
  const g=await revGeo(lat,lon);if(g.name&&!label)f.name=g.name;f.sub=[g.sub||'',`gespeichert ${f.when}`].filter(Boolean).join(' · ');saveFav();if($('searchSheet').classList.contains('on')&&$('q').value.trim().length<3)renderRecent();return f}
 $('saveHere').onclick=async()=>{if(!cur){toast('Noch kein GPS-Signal');return}await addFav(cur.lat,cur.lon,'Mein Standort '+hm())};
-function favRows(L){return L.map(f=>`<div class="fv"><button data-f="${esc(f.id)}"><span class="dk">${cur?fmt(dist(cur,f)):''}</span>${f.car?'🚗':'★'} ${esc(f.name)}<small>${esc(f.sub||'')}</small>${f.car&&f.hv?`<small class="hv">⚠ ${esc(f.hv)}</small>`:''}</button><button class="mini" data-fren="${esc(f.id)}" aria-label="Umbenennen">✎</button><button class="mini" data-fdel="${esc(f.id)}" aria-label="Löschen">✕</button></div>`).join('')}
+function favRows(L){return L.map(f=>`<div class="fv"><button data-f="${esc(f.id)}"><span class="dk">${cur?fmt(dist(cur,f)):''}</span>${f.car?'🚗':'★'} ${esc(f.name)}<small>${esc(f.sub||'')}</small>${f.car&&f.hv?`<small class="hv">⚠ ${esc(f.hv)}</small>`:''}${(t=>t?`<small class="hv">🚧 ${esc(t)}</small>`:'')(svFav(f,Date.now()))}</button><button class="mini" data-fren="${esc(f.id)}" aria-label="Umbenennen">✎</button><button class="mini" data-fdel="${esc(f.id)}" aria-label="Löschen">✕</button></div>`).join('')}
 function renameFav(id){const f=FAV.find(x=>x.id==id);if(!f)return;const n=prompt('Name für diesen Ort',f.name);if(n&&n.trim()){f.name=n.trim().slice(0,60);saveFav()}}
 function delFav(id){FAV=FAV.filter(x=>x.id!=id);saveFav();toast('Ort gelöscht')}
 // Ort auf der Karte: antippen zeigt Adresse, Navigation und Speichern
@@ -3714,8 +3715,25 @@ function hvFind(c,items,now){const heute=hvTag(now),max=hvTag(now+HV_TAGE*864e5)
  return(items||[]).filter(x=>x.b>park&&x.e>=heute&&x.b<=max&&x.p.some(r=>hvDist(c.lat,c.lon,r)<=HV_M)).sort((a,b)=>a.b<b.b?-1:1)[0]||null}
 function hvText(x,now){const de=s=>s.slice(8,10)+'.'+s.slice(5,7)+'.',h=hvTag(now),wann=x.b<=h?'jetzt':x.b===hvTag(now+864e5)?'ab morgen':'ab '+de(x.b);
  return`${x.k==='Vollsperrung'?'Straße gesperrt':'Haltverbot möglich'} ${wann}${x.e>x.b?' bis '+de(x.e):''} (${x.k==='Umzug'?'Umzug, ':''}${x.a}). Schilder beachten.`}
+async function hvLoad(){if(!hvD||Date.now()-hvT>36e5){const r=await tfetch(new URL('haltverbote.json',location.href).href,{cache:'no-cache'},20000);if(!r.ok)return false;hvD=await r.json();hvT=Date.now()}return true}
+// Vorschau „Vollsperrung ab …“ (30.12.2026, F22): dieselbe Datei, nur Vollsperrungen, die heute oder in den nächsten 14 Tagen beginnen. Verglichen wird auf dem Gerät.
+// Auf der Route zählt nur, wo sie mindestens 5 m durch die Fläche führt (Nebenstraße oder Gehweg daneben also nicht); am Ziel bis 60 m Abstand. Das Routing bleibt unverändert.
+const SV_ZIEL=60,SV_WEG=5;
+const svSoon=(items,now)=>(items||[]).filter(x=>x.k==='Vollsperrung'&&x.b>=hvTag(now)&&x.b<=hvTag(now+HV_TAGE*864e5));
+function svOnWay(ll,x){let on=0;for(const r of x.p){let a=9e9,b=-9e9,c=9e9,d=-9e9;for(const[lo,la]of r){a=Math.min(a,la);b=Math.max(b,la);c=Math.min(c,lo);d=Math.max(d,lo)}
+  for(let i=1;i<ll.length;i++){const[p,q]=ll[i-1],[u,w]=ll[i];if(Math.max(p,u)<a||Math.min(p,u)>b||Math.max(q,w)<c||Math.min(q,w)>d)continue;
+   const L=Math.hypot((u-p)*111195,(w-q)*111320*Math.cos(p*Math.PI/180)),n=Math.max(1,Math.ceil(L/2));for(let k=0;k<n;k++){const f=(k+.5)/n;if(hvDist(p+(u-p)*f,q+(w-q)*f,r)===0)on+=L/n}}}return on>=SV_WEG}
+function svFind(ll,dest,items,now){const out=[];for(const x of svSoon(items,now)){const w=ll&&svOnWay(ll,x),z=dest&&x.p.some(r=>hvDist(dest.lat,dest.lon,r)<=SV_ZIEL);if(w||z)out.push({x,wo:w?'auf dieser Route':'am Ziel'})}return out.sort((a,b)=>a.x.b<b.x.b?-1:1)}
+const svDe=s=>s.slice(8,10)+'.'+s.slice(5,7)+'.';
+function svWann(x,now){return x.b===hvTag(now)?'ab heute':x.b===hvTag(now+864e5)?'ab morgen':'ab '+svDe(x.b)}
+function svRender(R){const el=$('pvSv');if(!el)return;el.style.display='none';el.innerHTML='';if(!R||!R.ll)return;
+ const show=()=>{if(!hvD||PREVIEW!==R)return;const now=Date.now(),d=PVD&&!PVD.via?PVD.dest:null,L=svFind(R.ll,d,hvD.items,now);if(!L.length)return;
+  el.className='rbbox';el.innerHTML=L.slice(0,2).map(({x,wo})=>`<b>🚧 Vollsperrung ${svWann(x,now)}</b><span>${esc(x.a)}, ${wo}${x.e>x.b?', bis '+svDe(x.e):''}</span>`).join('')+(L.length>2?`<span>und ${L.length-2} weitere</span>`:'');el.style.display=''};
+ if(hvD&&Date.now()-hvT<36e5)show();else hvLoad().then(show).catch(()=>{})}
+// Gespeicherte Orte: kurzer Hinweis in der Liste (nur wenn die Datei schon geladen ist)
+function svFav(f,now){if(!hvD||f.car)return'';const L=svFind(null,f,hvD.items,now);return L.length?`Vollsperrung ${svWann(L[0].x,now)}: ${L[0].x.a}`:''}
 async function hvCheck(){try{const c=FAV.find(x=>x.id==='car');if(!set.carpos||!c||!c.t)return;
- if(!hvD||Date.now()-hvT>36e5){const r=await tfetch(new URL('haltverbote.json',location.href).href,{cache:'no-cache'},20000);if(!r.ok)return;hvD=await r.json();hvT=Date.now()}
+ if(!await hvLoad())return;
  if(!FAV.includes(c))return;const now=Date.now(),x=hvFind(c,hvD.items,now),txt=x?hvText(x,now):'';if((c.hv||'')!==txt){c.hv=txt;saveFav()}
  if(x&&c.hvN!==x.id+hvTag(now)){c.hvN=x.id+hvTag(now);saveFav();toast('🚗 Mein Auto: '+txt)}}catch(e){}}
 // „Meine Fahrten“ (26.12.2026): kleine Fahrtenliste nur auf diesem Gerät (die Fahrtprotokolle behalten nur die letzten 3). Je Fahrt Datum, Dauer, Strecke, Ampeln.

@@ -16,6 +16,11 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · F22 Vorschau „Vollsperrung ab …“ (Funktions-Agent, nur Testversion)
+- Routenvorschau zeigt angekündigte Vollsperrungen der Stadt, die heute oder in 14 Tagen beginnen und auf der Route (mind. 5 m durch die Fläche) oder am Ziel (bis 60 m) liegen. Gespeicherte Orte zeigen denselben Hinweis in der Liste „Wohin?“. Vergleich nur auf dem Gerät, Routing unverändert.
+- Keine Benachrichtigung von selbst: nur sichtbar, wenn man Route oder Liste öffnet. Test `t_sperrvorschau.cjs`.
+- Prüfen: ab 04.01. z. B. Dürrstraße, Walter-Günther-Weg (Stadtdaten vom 29.12.).
+
 ## 30.12.2026 · F16 Ziel als Link senden und einfügen (Funktions-Agent, nur Testversion)
 - Teilen-Knopf oben rechts in der Routenvorschau und im Orts-Blatt. Der Link trägt nur Ziel und Namen hinter dem „#“ (geht an keinen Server), nie den eigenen Standort. „Zuhause“/„Mein Auto“ werden als Adresse bzw. ohne Namen verschickt.
 - Öffnen: Karte „Ziel aus einem Link“ auf der Startseite, nichts startet von selbst; läuft eine Navigation, landet das Ziel nur unter „Zuletzt gesucht“. Der Link übersteht das Auto-Update.

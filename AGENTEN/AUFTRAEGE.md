@@ -81,7 +81,7 @@ Vorschlagsliste 24.12. (Marco wählt; „M“ = braucht Marco):
 - [x] F19 (27.12., Testversion) Spieltag-Hinweis RB Leipzig in der Routenvorschau mit P+R-Vorschlag (OpenLigaDB). Konzerte/Messe fehlen in der Quelle.
 - [ ] F20 Ladesäulen (`ladesaeule_bundesnetzagentur`, 752 Einrichtungen mit Leistung/Stecker, ohne Belegung). Live-Belegung der Stadtwerke evtl. über Mobilithek (Abo durch Marco, Bedingungen ungeprüft).
 - [ ] F21 Bewohnerparken: Hinweis am Ziel (`bewohnerparken`, 1.823 Adressen, Bereiche A–H).
-- [ ] F22 Vorschau „Sperrung ab …“ für eigene Ziele (gleiche Daten wie F17, 12 künftige Vollsperrungen am 27.12.).
+- [x] F22 Vorschau „Vollsperrung ab …“ auf Route, am Ziel und an gespeicherten Orten (30.12., nur Testversion).
 - [ ] F23 Unfallschwerpunkte (Unfallatlas, dl-de/by-2.0, jährlich): Sachsen-Abdeckung noch nicht belegt.
 - [M] F11 Fahrt live teilen (Link mit Position): Nutzen mittel, braucht Supabase + Datenschutz (Marco: „noch nicht“ bei Konten).
 - [M] F12 „Wann losfahren?“ mit Fahrzeitverlauf: braucht gesammelte Verkehrsdaten, später.
