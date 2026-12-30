@@ -3813,6 +3813,7 @@ function dgLearn(d){if(!d||!d.amp||d.sim||!d.start)return 0;
  const G=(d.tap||[]).filter(x=>x[1]==='gruen'&&!x[3]);if(G.length<3)return 0;
  const gs=G.map(x=>+((d.start+x[0])/1000-.5).toFixed(1)),dif=gs.slice(1).map((t,k)=>t-gs[k]),C=dif.reduce((p,q)=>p+q,0)/dif.length;
  const rev=()=>{if(o.dgC){const del=new Set(o.dgC);o.g=o.g.filter(t=>!del.has(t))}delete o.dgC;delete o.dgP;delete o.dgCy;saveObs();fitCache.clear();try{tripEv('diagLernen',d.amp.id,key,'zurück')}catch(e){}return 0};
+ if(!(C>=20&&C<=300))return 0;   // Doppeltipp/Unsinn: kein Umlauf (30.12.)
  if(Math.max(...dif)-Math.min(...dif)>1)return(o.dgC||o.dgP)?rev():0;
  const base=o.dgP||(o.dgC?{g:o.dgC.filter((t,i)=>i%2===0),C:o.dgCy}:null);
  if(!base){o.dgP={g:gs,C:+C.toFixed(2)};saveObs();return 0}

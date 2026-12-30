@@ -34,4 +34,11 @@ ok('Wartespanne „höchstens 25 s“ ohne Standzeit',W(1,0,0).max===1&&W(1,0,0)
 ok('Standzeit 10 s → höchstens 15 s',W(1,0,10).hi===15);
 ok('Standzeit über Obergrenze → ausgeblendet',W(1,0,30)===null);
 ok('Nacht: nur wenn dort gemessen',(()=>{const w2=ws(()=>O9,()=>true,(x,u)=>u(x/5)*5,6,()=>({w:[10,20,30]}));return !w2(1,0,0)||!w2(1,0,0).rot})());
+// Randfälle (30.12.): Doppeltipps (Umlauf 0) und winzige/riesige Abstände lernen nichts, keine NaN-Zeiten
+{const O={'5_2':{g:[],p:[],r:[]}};const L2=mk(O,['Norden','Nordosten','Osten','Südosten','Süden','Südwesten','Westen','Nordwesten'],mod,()=>{},new Map(),()=>{},()=>false);
+ const B=(C)=>({amp:{id:5},start:1.8e12,tap:[0,1,2,3].map(k=>[k*C*1000,'gruen','x']),zufahrt:Z});
+ L2(B(0));L2(B(0));ok('Doppeltipps (gleiche Zeit) lernen nie',O['5_2'].g.length===0&&!O['5_2'].dgP);
+ L2(B(3));L2(B(3));ok('Abstand 3 s lernt nie',O['5_2'].g.length===0&&!O['5_2'].dgP);
+ L2(B(900));ok('Abstand 15 min lernt nie',O['5_2'].g.length===0&&!O['5_2'].dgP);
+ ok('keine NaN-Zeiten',O['5_2'].g.every(Number.isFinite))}
 process.exit(f);
