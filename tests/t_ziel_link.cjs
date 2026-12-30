@@ -1,0 +1,25 @@
+// F16 Ziel als Link (30.12.2026): Erzeugen, Lesen fremder Karten-Links, Datenschutz, Verdrahtung.
+const fs=require('fs'),vm=require('vm');const s=fs.readFileSync(__dirname+'/../index.html','utf8');let bad=0;const ok=(c,m)=>{console.log((c?'OK   ':'FAIL ')+m);if(!c)bad++};
+const i=s.indexOf('const zlNum='),j=s.indexOf('async function zlSend(');if(i<0||j<0)throw new Error('fehlt');
+const dist=(a,b)=>Math.hypot((a.lat-b.lat)*111195,(a.lon-b.lon)*69500);
+const {zielLink,zielParse,zlSendName}=vm.runInNewContext(s.slice(i,j)+';({zielLink,zielParse,zlSendName})',{URL,dist});
+const is=(t,lat,lon,name,m)=>{const z=zielParse(t);ok(z&&Math.abs(z.lat-lat)<1e-4&&Math.abs(z.lon-lon)<1e-4&&(name==null||z.name===name),m+': '+JSON.stringify(z))};
+const B='https://x.github.io/Gruenwelle/',L=zielLink({lat:51.3403,lon:12.35,name:'Café Müller, Hof & Garten #2'},B);
+ok(L.startsWith(B+'#ziel=51.34030,12.35000,')&&!/\s/.test(L),'Link: '+L);is(L,51.3403,12.35,'Café Müller, Hof & Garten #2','Hin und zurück');
+is('Ziel: Zoo\n'+zielLink({lat:51.35,lon:12.37,name:'Zoo'},B),51.35,12.37,'Zoo','ganze Nachricht eingefügt');is('#ziel=51.35,12.37',51.35,12.37,'','ohne Namen');
+is('#ziel=51,12,Ort%',51,12,'Ort%','kaputte Kodierung');ok(zielParse('#ziel=91,12')===null&&zielParse('#ziel=0,0')===null&&zielParse('#ziel=abc')===null,'ungültige Koordinaten');
+is('#ziel=51.3,12.3,'+encodeURIComponent('A\u202e\n\u0000B'+'x'.repeat(200)),51.3,12.3,('A B'+'x'.repeat(200)).slice(0,60),'Steuerzeichen weg, Name gekürzt');
+is('51.3403, 12.3500',51.3403,12.35,'','Koordinaten');is('geo:51.3403,12.35',51.3403,12.35,'','geo:');is('geo:0,0?q=51.34,12.35(Halle%207)',51.34,12.35,'Halle 7','geo mit Name');
+is('https://www.google.com/maps/place/Zoo+Leipzig/@51.30,12.30,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d51.3488!4d12.3711!16s',51.3488,12.3711,'Zoo Leipzig','Google Ort: Pin vor Kartenmitte');
+is('https://www.google.de/maps/search/?api=1&query=51.34%2C12.35',51.34,12.35,'','Google query');is('https://maps.google.com/?q=51.34,12.35',51.34,12.35,'','Google q');
+is('https://maps.apple.com/?ll=51.34,12.35&q=Rathaus',51.34,12.35,'Rathaus','Apple alt');is('https://maps.apple.com/place?address=Teststr.%201&coordinate=51.34,12.35&name=Laden',51.34,12.35,'Laden','Apple neu');
+is('https://www.openstreetmap.org/?mlat=51.34&mlon=12.35#map=17/51.3/12.3',51.34,12.35,'','OpenStreetMap');
+ok(zielParse('https://maps.app.goo.gl/AbC').kurz===1,'Kurzlink allein: Hinweis');ok(zielParse('Zoo Leipzig\nhttps://maps.app.goo.gl/AbC').q==='Zoo Leipzig','Kurzlink mit Name: danach suchen');
+ok(zielParse('https://maps.apple.com/?address=Teststr.%201').q==='Teststr. 1','nur Adresse: danach suchen');
+ok(['Augustusplatz 5','04109 Leipzig','Straße des 18. Oktober 12','https://example.com/@51.3,12.3','https://google.com.evil.de/?q=51.3,12.3',''].every(t=>zielParse(t)===null),'normale Suche und fremde Seiten unberührt');
+const F=[{name:'Zuhause',sub:'Musterweg 1, 04109 Leipzig · gespeichert 01.12., 10:00',lat:51.3,lon:12.3},{name:'Mein Auto',car:1,sub:'geparkt 01.12.',lat:51.4,lon:12.4}];
+ok(zlSendName({name:'Zuhause',lat:51.3,lon:12.3},F)==='Musterweg 1, 04109 Leipzig','„Zuhause“ geht als Adresse raus');ok(zlSendName({name:'Mein Auto',lat:51.4,lon:12.4},F)==='','„Mein Auto“ ohne Namen');
+ok(zlSendName({name:'Zoo',lat:51.35,lon:12.37},F)==='Zoo'&&zlSendName({name:'Ort auf der Karte',sub:'Ring 3 · x',lat:51.35,lon:12.37},F)==='Ring 3','sonst Name bzw. Adresse');
+const o=s.slice(s.indexOf('function zlOpen('),s.indexOf("addEventListener('hashchange',zlOpen)"));ok(/if\(NAV\)\{[^}]*return\}/.test(o)&&!/preview\(/.test(o.split('if(NAV)')[1].split('return}')[0]),'laufende Navigation wird nie unterbrochen');
+ok(/\+\(ZL\?location\.hash:''\)/.test(s),'Auto-Update behält den Link');ok(/<b>\$\{esc\(d\.name\)\}<\/b>/.test(s),'Name wird entschärft');
+ok(!/cur\b/.test(s.slice(s.indexOf('async function zlSend('),s.indexOf("$('pvShare')"))),'eigener Standort nicht im Link');process.exitCode=bad?1:0;

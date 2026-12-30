@@ -10,9 +10,10 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
   - Anzeigewortlaut/-regeln seit dem Test geändert (Absicht: Tendenz statt Sekunden 10.12., Rückstau-Text, Spannen-Texte PR 84/85, Sekunden seit 24.12. wieder sichtbar): `t_anzeigeregel`, `t_nachtunbekannt`, `t_rueckfall`, `t_rueckstau`, `t_spanne`. Erwartungen neu festlegen, gehört zum Bereich Ampelprognose.
   - Grünpfeil-/Tastenlogik seit 03.12. geändert (Taste bei Grünpfeil verworfen, eigene Abbiegeampel): `t_eigen`. Ebenso Ampelprognose. (26.12. [AMP]: `t_eigen` nach `tests/browser/` geholt, Erwartungen auf den heutigen Stand gebracht: Halt+Taste bei Stadt-Rot = Grünpfeil, eigene Abbiegeampel nach der 2. Durchfahrt bei Stadt-Rot, alle 13 Prüfungen grün. Alle Ampel-Browser-Tests aus A2 [AMP] sind damit grün, 28 von 28 im Lauf.)
   - Fahrplan kommt in der Testumgebung nicht an („Fahrplan noch nicht verfügbar“, Quelle raw.githubusercontent.com ist gesperrt): `t_bahn`, `t_bahnvoraus`, `t_bus`. Mit nachgestelltem Fahrplan statt Netz neu aufsetzen.
+    - 30.12. [AMP]: feste Beispielkachel `tests/fixtures/fahrplan/v2/` (Kachel 2567_414, Stand 30.12.2026, Uhr fest auf Di 05.01.2027). Damit laufen jetzt `tests/browser/t_bahn.js` (Erwartung an die Regel seit 22.12. angepasst: Plan-Bahn ohne Echtzeit → Zeile „Plan“, kein „Bahn kommt“) und `t_bahn_richtung.js`. `t_bahnvoraus` entfällt (Funktion seit PR #189 weg). `t_bus` und `t_steig` offen. Hinweis: Die Kachel gilt nur für die feste Uhr, sie muss nicht erneuert werden.
   - Test liest echte Tagesdaten statt fester Beispieldaten (Zahl der einseitigen Sperrungen ändert sich): `t_wende`; `t_wende.cjs` (B4) deckt das schon ab, alter Test kann entfallen.
   - `t_umbruch` (24.12. neu geschrieben, jetzt grün in `tests/browser/`): Der alte Test maß mit `scrollHeight` und schlug schon bei 1–3 px Schriftunterschied an. Neu wird der sichtbare Text gegen den Rahmen gemessen, Startseite geschlossen; auf SE und Max ist nichts abgeschnitten (Bild geprüft). Ein absichtlich zu niedriges Feld wird erkannt.
-  - `t_mehrampeln` (1 Fall „kurze Sicht schlecht: gesperrt“): Ursache nicht geklärt, Bereich Ampelprognose.
+  - `t_mehrampeln`: geklärt (30.12. [AMP]): kein Fehler, seit 18.12. (Weg D) gibt es bei schlechter kurzer Sicht nur die Spanne statt Sperre; Erwartung angepasst, Test grün.
   - 20 brechen vor dem Test ab (fehlende Hilfsdateien oder Module `geojson-vt`, `lib.json`): `t_stau`, `t_stau_tippen`, `t_sperrung`, `t_schilder`, `t_flow*`, `t_steig`, `t_rt`, `t_fein`, `t_gruen`, `t_dir`, `t_diag`, `t_arr`, `t_bahn_richtung`, `t_fahrt1012`, `t_rueck`, `t_ziel`, `t_routeschnell`: Hilfsdateien aus dem Projektordner nachziehen oder neu schreiben.
   - Folge: Es gibt keinen Befund, der vor dem nächsten „Übernehmen“ behoben sein müsste. Unsicher bleibt nur der Block der 20 nicht ausführbaren Tests.
 - [x] A3 [AMP] (26.12.: alle drei seit PR #65 im Code, jetzt durch `t_a3_fahrt1012.cjs` abgesichert) Fehler aus Fahrt 10.12. nachprüfen, ob behoben: Geister-Durchfahrten abseits der Route, Kreuzungs-Doppelknoten sperrt Gruppe, Richtung von Route. Je Fall Test + Fix.
@@ -75,14 +76,14 @@ Vorschlagsliste 24.12. (Marco wählt; „M“ = braucht Marco):
 - [x] F13 (24.12., Testversion) Eigenes Positionssymbol wählbar (Pfeil/Fahrzeuge) + Größe.
 - [x] F14 (26.12., Testversion, optional) Pausen-Erinnerung nach langer Fahrt mit nächster Tankstelle.
 - [x] F15 (26.12., Testversion) „Meine Fahrten“: Fahrtenliste mit Summen (nur Gerät).
-- [ ] F16 Ziel teilen als Link (öffnet die App mit Ziel): Nutzen mittel, Aufwand mittel, Fallen beim Auto-Update (?v=); später.
+- [x] F16 Ziel als Link senden, öffnen und fremde Karten-Links einfügen (30.12., nur Testversion).
 - Leipzig-Ideen (27.12., Marco: „speziell für den Leipziger Raum“). Stadt-Geodienst `https://geodienste.leipzig.de/l3/OpenData/wfs` ist live geprüft, hat aber keine Freigabe für Abrufe aus dem Browser (kein CORS) → immer über einen GitHub-Job als Datei:
 - [x] F17 (27.12., Testversion) Haltverbot-Warnung fürs geparkte Auto (Ebene `verkehrsraumeinschraenkungen`, Umzug/Haltverbotszone/Vollsperrung ab morgen).
 - [ ] F18 Amtliche Verkehrszeichen: Abgleich mit OSM am 27.12. fertig (Übersicht https://claude.ai/artifact/JGYgggBHDBwrfHkBL9k7nj), „30 mit Uhrzeit“ seit 27.12. in der Testversion (28 Straßen). 165 von 1.215 Tempo-Schildern weichen ab, davon 71 „30 mit Uhrzeit“ (25 Straßen). 176 Grünpfeilschilder der Stadt, in OSM 1. 80 niedrigere Limits am Bild geprüft: 27 übernommen, 53 nicht. Offen: Grünpfeil mit Ampelprognose abstimmen.
 - [x] F19 (27.12., Testversion) Spieltag-Hinweis RB Leipzig in der Routenvorschau mit P+R-Vorschlag (OpenLigaDB). Konzerte/Messe fehlen in der Quelle.
-- [ ] F20 Ladesäulen (`ladesaeule_bundesnetzagentur`, 752 Einrichtungen mit Leistung/Stecker, ohne Belegung). Live-Belegung der Stadtwerke evtl. über Mobilithek (Abo durch Marco, Bedingungen ungeprüft).
-- [ ] F21 Bewohnerparken: Hinweis am Ziel (`bewohnerparken`, 1.823 Adressen, Bereiche A–H).
-- [ ] F22 Vorschau „Sperrung ab …“ für eigene Ziele (gleiche Daten wie F17, 12 künftige Vollsperrungen am 27.12.).
+- [x] F20 Ladesäulen auf der Karte, Standard aus (30.12., nur Testversion). Live-Belegung der Stadtwerke evtl. über Mobilithek (Abo durch Marco, Bedingungen ungeprüft).
+- [x] F21 Bewohnerparken-Hinweis am Ziel (30.12., nur Testversion).
+- [x] F22 Vorschau „Vollsperrung ab …“ auf Route, am Ziel und an gespeicherten Orten (30.12., nur Testversion).
 - [ ] F23 Unfallschwerpunkte (Unfallatlas, dl-de/by-2.0, jährlich): Sachsen-Abdeckung noch nicht belegt.
 - [M] F11 Fahrt live teilen (Link mit Position): Nutzen mittel, braucht Supabase + Datenschutz (Marco: „noch nicht“ bei Konten).
 - [M] F12 „Wann losfahren?“ mit Fahrzeitverlauf: braucht gesammelte Verkehrsdaten, später.

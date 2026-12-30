@@ -1,4 +1,8 @@
 # Protokoll der Agentenläufe
+- 30.12. [AMP] Fahrten 29.12. (zwei Tagfahrten, Test 115, n klein) ausgewertet: Stadt-Ansage 6/6 richtig, Tendenz 4/5, Spannen 3/3 drin (aber sehr breit), 1 Bahnfrage „nicht“ (Linie 15, Plan ohne Echtzeit). Auffällig: Schönbachstr. (12312937265) zeigte „Takt meist stabil, Grün in 14 s“, real Halt 8 s (Abweichung ~6 s); ein Fall, keine App-Änderung. Kleines Flackern an 7881858511_16. Bericht `fahrt-2912/Auswertung_Tagfahrten_29-12-2026.md`. Außerdem `t_eigen` fest auf Tageszeit gesetzt (war nachts rot, weil die App nachts anders lernt). Browser-Tests 33/33.
+- 30.12. [AMP] A2: nachgestellter Fahrplan `tests/fixtures/fahrplan/v2/` (eine echte Kachel, 200 kB, feste Uhr 05.01.2027); `t_bahn` und `t_bahn_richtung` laufen wieder in `tests/browser/` (t_bahn: Erwartung an die Regel seit 22.12. angepasst). Nur Tests, keine App-Änderung.
+- 30.12. [AMP] Randfälle Diagnose-Lernen/Kompass durchgesehen: **Fehler gefunden und behoben**: zwei Diagnosen mit Doppeltipps (gleiche Zeit, Umlauf 0) hätten über eine NaN-Phase „übereinstimmend“ gelernt. `dgLearn` lernt jetzt nur bei Umlauf 20–300 s. Neue Tests (Doppeltipp, 3 s, 15 min, NaN) und Kompass-Randfälle (360°, −10°, Genauigkeit −1/unbekannt, alter Wert, ohne Arme). `t_mehrampeln`-Rest in AUFTRAEGE als geklärt vermerkt (Weg D vom 18.12.). Test 64/64, nur Testversion, im Auto ungetestet.
+- 30.12. [AMP] Fünf-Stunden-Auftrag: neue Fahrtprotokolle seit 26.12. gibt es nicht (A7/A10/B6 warten auf Daten, nur 3 Kam-Antworten in 28 Protokollen). `tests/t_bahn_plan.cjs` um 5 funktionale Fälle für Plan-Bahnen an der Starthaltestelle erweitert (15 s Spielraum, nach 30 s weg, Zwischenhalt wie bisher, Echtzeit unverändert) statt nur Quelltext-Prüfung. Alte Fahrplan-Browser-Tests (`t_bahn`, `t_bus`, `t_bahn_richtung`) bleiben aus, weil sie echte Fahrplan-Kacheln mit festen Daten aus Dezember brauchen (Fahrplan gilt nur 21 Tage), Neuaufbau mit festen Beispielkacheln wäre ein eigener Auftrag. Nichts in Supabase angefasst. Test 64/64.
 - 28.12. [AMP] Disk-IO Messung (Marco-Ja zum Lesen, nur Statistik-Abfragen, lsa_green_h nicht durchsucht): WAL jetzt ~7 KB/s (0,64 GB/Tag; gesamt 35 GB seit 13.11., 19.12. waren es 22 GB → ~1,2 GB/Tag im Schnitt), Cache-Trefferquote ~100 %, kaum Lesezugriffe. Größter Schreiber: RPC `lsa_put` (lsa-refresh jede Minute, ~2 Mio. dirty Blöcke von ~2,4 Mio.). Datenbank 243 MB, davon `lsa_green_u` 102 MB ungenutzt (Mess-Job seit 22.12. aus), `lsa_green_h` 68 MB, `lsa_profil` 30 MB. Folgerung: weniger Datenschreibe-Last als Ursache, eher Speicherdruck der Nano-Instanz (~400 MB RAM, siehe 14.12.); aus SQL nicht beweisbar (Dashboard-Diagramme Speicher/Swap nötig). `supabase/disk_io_28-12.sql` um optionales `drop table lsa_green_u` ergänzt. Cron-Jobs aktuell: lsa-refresh und lsa-refresh-ersatz noch `* * * * *`.
 - 28.12. [AMP] Disk-IO erneut gemeldet (Marco): Option 2 aus dem 19.12. vorbereitet, nichts in Supabase gelesen oder geändert. `supabase/disk_io_28-12.sql` stellt `lsa-refresh` UND den Ersatz-Job `lsa-refresh-ersatz` auf alle 2 Min (der Ersatz-Job ruft sonst bei fehlendem Stand jede Minute erneut auf). Marco führt es im SQL-Editor aus. App: `cityDown` Schwelle 180 → 240 s (Testversion, live erst nach „Übernehmen“). Folge 2-Min-Takt: Stand im Schnitt 1 Min älter (Prognose gilt ~4,5 Min voraus), kurze Sicht (lsa_kurz 1–2 Min voraus) trifft etwas seltener.
 - 27.12. [AMP] Richtungsvorschlag korrigiert (Koordination): Blick = Fahrtrichtung (wer Grün/Gelb/Rot sehen will, schaut wie der Fahrer aufs Signal). Blick nach Westen schlägt jetzt „Fahrt nach Westen, auf X-Straße“ vor (vorher um 180° verdreht). Lage-Schätzung im Stand passt dazu (östlich der Ampel = Fahrt nach Westen). Test angepasst. Nur Testversion.
@@ -20,8 +24,24 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Diagnoseblatt: Fußleiste mit Rückgängig, Beenden, Ausblenden und dem letzten Tipp (vorher ganz unten, ohne Rückmeldung nach dem Tippen); „Andere Ampel“ oben neben dem Titel, Zufahrt und Signalgruppe nebeneinander, damit Grün/Gelb/Rot auch auf dem SE ohne Scrollen erreichbar sind. Hinweis „bitte oben wählen“ stimmte nicht, jetzt „unten“.
 - Schild „Diagnose läuft“ verdeckte „Wohin?“, sitzt jetzt darunter. Meldungen während der Fahrt lagen auf dem unteren Rand der Navi-Karte, jetzt darunter.
 - Kontrast: Haltverbot-Hinweis 3,1, Textlinks 2,9, „Mehr zur App“ 2,6, rote Diagnosetasten 3,3 bis 3,7; alle jetzt ab 4,5.
-- Test `tests/browser/t_design3012.js`. `t_eigen.js` schlug nachts (22 bis 6 Uhr) fehl, weil die App dann getrennt lernt; der Test stellt jetzt eine Tageszeit ein. Kein App-Fehler.
+- Test `tests/browser/t_design3012.js`.
 - Auf dem iPhone prüfen: Routenvorschau und Diagnoseblatt (Fußleiste über dem Home-Balken).
+## 30.12.2026 · F20 Ladesäulen + F21 Bewohnerparken am Ziel (Funktions-Agent, nur Testversion)
+- F20: 418 Ladestandorte in Leipzig (752 Säulen aus dem Register der Bundesnetzagentur) als Kartensymbole, Schnelllader ab 50 kW orange. Einstellungen › Verkehr „Alle / Nur schnell / Aus“, Standard aus. Keine Belegung. Namen von Privatpersonen aus dem Register werden nicht übernommen.
+- F21: Die Routenvorschau nennt den Bewohnerparkbereich (A bis H), wenn das Ziel höchstens 35 m von einer Adresse des Bereichs liegt und die Route nicht zu einem Parkplatz führt. Standard an. Uhrzeiten und Gebühren stehen nicht in den Daten, deshalb „Schilder beachten“.
+- Dateien von Hand gebaut: `tools/build_stadtdaten.py` → `ladesaeulen.json`, `parkzonen.json`. Test `t_laden_parkzone.cjs`.
+
+## 30.12.2026 · F22 Vorschau „Vollsperrung ab …“ (Funktions-Agent, nur Testversion)
+- Routenvorschau zeigt angekündigte Vollsperrungen der Stadt, die heute oder in 14 Tagen beginnen und auf der Route (mind. 5 m durch die Fläche) oder am Ziel (bis 60 m) liegen. Gespeicherte Orte zeigen denselben Hinweis in der Liste „Wohin?“. Vergleich nur auf dem Gerät, Routing unverändert.
+- Keine Benachrichtigung von selbst: nur sichtbar, wenn man Route oder Liste öffnet. Test `t_sperrvorschau.cjs`.
+- Prüfen: ab 04.01. z. B. Dürrstraße, Walter-Günther-Weg (Stadtdaten vom 29.12.).
+
+## 30.12.2026 · F16 Ziel als Link senden und einfügen (Funktions-Agent, nur Testversion)
+- Teilen-Knopf oben rechts in der Routenvorschau und im Orts-Blatt. Der Link trägt nur Ziel und Namen hinter dem „#“ (geht an keinen Server), nie den eigenen Standort. „Zuhause“/„Mein Auto“ werden als Adresse bzw. ohne Namen verschickt.
+- Öffnen: Karte „Ziel aus einem Link“ auf der Startseite, nichts startet von selbst; läuft eine Navigation, landet das Ziel nur unter „Zuletzt gesucht“. Der Link übersteht das Auto-Update.
+- „Wohin?“ nimmt auch Links aus Google Maps, Apple Karten, OpenStreetMap, geo: und Koordinaten an. Kurzlinks (maps.app.goo.gl) enthalten keine Koordinaten: mit Name wird danach gesucht, sonst Hinweis.
+- Grenze: iPhone öffnet Links in Safari, nicht in der Home-Bildschirm-App; dafür „Link kopieren“ auf der Karte. Test `t_ziel_link.cjs`.
+- Auf dem iPhone prüfen: Senden über das Teilen-Menü, Link aus Google Maps einfügen.
 
 ## 27.12.2026 · Stau-Browsertests „scheitern“ wieder (Test 108, Bereichs-Agent Debugging/Optimierung)
 - Auf `entwicklung` (0b597b8): `t_stau` 14 OK, `t_stau_tippen` 7 OK, alle 31 Browser-Tests grün. Kein App-Fehler. Bei frischer Umgebung ohne `geojson-vt`/`vt-pbf` stürzten die Tests mit einem Python-artigen Stapel ab, was wie ein Testfehler aussah.
@@ -463,3 +483,13 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 28.12.2026 · Debugging · Alarm „Datenalter“ (nur Prüfwerkzeug)
 - Der Lauf vom 28.12. war rot, weil `lsa_status.json` 222 h alt war (erlaubt 216 h). Die Datei ist eine Momentaufnahme von Hand (kein täglicher Job), die App funktioniert damit unverändert. Alle täglichen Dateien (Ampeln, Blitzer, Parken, Baustellen, Sperrungen) waren frisch.
 - Fix: `lsa_status.json` aus der Altersprüfung genommen (tools/datenalter.mjs), Test angepasst. Die App ist nicht geändert.
+
+## 30.12.2026 · Navigation · Fahrzeit nachts kürzer (nur Testversion)
+- Befund aus 21 Fahrtprotokollen (Ziel erreicht): Auf derselben Strecke (13,4 km, 6 Nachtfahrten 02.12.–23.12.) war die tatsächliche Fahrzeit im Mittel 0,75 der angezeigten (0,70–0,83), tagsüber 0,94–1,07 (die Ausnahme 02.12. nachmittags: Stau). Angezeigte Zeit nachts also rund 30 % zu lang.
+- Neu: `ETA_NACHT = 0,8` in `timeAdj` für Routen, die nachts (22–5 Uhr, am Wochenende bis 8 Uhr) berechnet werden. Vorsichtig gewählt, weil die Stichprobe klein ist und nur eine Strecke betrifft; bei weiteren Nachtfahrten prüfen und ggf. durch gemessenen Wert ersetzen. Verkehrs-/Sperrzuschläge sind nicht betroffen.
+- Test: tests/t_nacht_eta.cjs.
+
+## 30.12.2026 · Navigation · Sperrung lernen strenger (nur Testversion)
+- Eine Stadt-Sperrung gilt erst als befahren, wenn die zügige Durchfahrt (≥ 25 km/h) mindestens 40 m lang ist (bisher nur 3 Messungen). Das bloße Kreuzen einer Querstraße am Rand der Sperrung zählt so nicht. Test: t_sperrung_befahren (Kreuzen ~17 m: noch gesperrt, 50 m: gelernt).
+## 30.12.2026 · Navigation · Ansage beim Wenden (nur Testversion)
+- Fahrt 25.12. 19:44: Die App sagte „In 150 Metern am Ende der Straße wenden abbiegen in …“. Jetzt „Am Ende der Straße wenden“ (auch an Gabelungen nur „Wenden“). Test: tests/t_wenden_text.cjs.

@@ -1,8 +1,9 @@
 // Test: eigene Abbiegeampel, die in den Stadtdaten fehlt, automatisch erkennen (Fahrt 03.12.2026 BMW-Allee → rechts Am Schenkberg). Aufruf: node t_eigen.js <repo>
 const {chromium}=require('playwright');const fs=require('fs');const repo=process.argv[2];
 const ok=(c,m)=>{console.log((c?'OK   ':'FEHL ')+m);if(!c)process.exitCode=1};
-(async()=>{const b=await chromium.launch();// Zeitzone so wählen, dass es im Test etwa 14 Uhr ist: nachts lernt die App getrennt, der Test schlug sonst zwischen 22 und 6 Uhr fehl (30.12.2026)
- const v=14-new Date().getUTCHours(),z=v>14?v-24:v,pg=await b.newPage({timezoneId:z?'Etc/GMT'+(z>0?'-'+z:'+'+-z):'UTC'});
+(async()=>{const b=await chromium.launch();const pg=await b.newPage();
+ await pg.addInitScript(()=>{const RD=Date,b=new RD(new RD().toLocaleString('en-US',{timeZone:'Europe/Berlin'})),h=b.getHours()+b.getMinutes()/60,off=h>=9&&h<19?0:(12-h)*3600e3;   // Tageszeit festhalten: Test prüft Tagesverhalten (30.12.2026, nachts rot)
+  if(off)window.Date=class extends RD{constructor(...a){if(a.length)super(...a);else super(RD.now()+off)}static now(){return RD.now()+off}}});
  await pg.addInitScript(()=>{const mk=()=>{const f=function(){return P};const P=new Proxy(f,{get:(t,k)=>k==='then'?undefined:k===Symbol.toPrimitive?(()=>0):P,apply:()=>P,construct:()=>P});return P};window.maplibregl=mk()});
  const errs=[];pg.on('pageerror',e=>errs.push(e.message));
  await pg.route('**/*',r=>{const u=new URL(r.request().url());
