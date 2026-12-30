@@ -85,7 +85,8 @@ Vorschlagsliste 24.12. (Marco wählt; „M“ = braucht Marco):
 - [x] F22 Vorschau „Vollsperrung ab …“ auf Route, am Ziel und an gespeicherten Orten (30.12., nur Testversion).
 - [x] F24 Schnellsuche nach Kategorien mit „geöffnet“-Anzeige, unterwegs nach Umweg sortiert (30.12., eigene Idee, nur Testversion).
 - [x] F25 „Mein Auto“: Notiz, eigenes Kartensymbol, Fußweg in der Karten-App (30.12., eigene Idee, nur Testversion).
-- [ ] F23 Unfallschwerpunkte (Unfallatlas, dl-de/by-2.0, jährlich): Sachsen-Abdeckung noch nicht belegt.
+- [x] F26 Frost-Hinweis nach dem Parken, abschaltbar (30.12., eigene Idee, nur Testversion).
+- [ ] F23 Unfallschwerpunkte (Unfallatlas, dl-de/by-2.0, jährlich): Sachsen-Abdeckung noch nicht belegt; am 30.12. von hier nicht prüfbar (opengeodata.nrw.de und unfallatlas.statistikportal.de sind in der Umgebung nicht freigegeben, Marco müsste sie erlauben). Warnung beim Fahren nur mit Marcos Ja, sonst höchstens Kartenebene.
 - [M] F11 Fahrt live teilen (Link mit Position): Nutzen mittel, braucht Supabase + Datenschutz (Marco: „noch nicht“ bei Konten).
 - [M] F12 „Wann losfahren?“ mit Fahrzeitverlauf: braucht gesammelte Verkehrsdaten, später.
 - Verworfen/zurückgestellt von Marco: KI-Co-Pilot, „Aus/blinkt“-Meldung, Nutzerkonto, Funkempfang, Blitzer standardmäßig.
