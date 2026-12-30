@@ -476,3 +476,5 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 30.12.2026 · Navigation · Sperrung lernen strenger (nur Testversion)
 - Eine Stadt-Sperrung gilt erst als befahren, wenn die zügige Durchfahrt (≥ 25 km/h) mindestens 40 m lang ist (bisher nur 3 Messungen). Das bloße Kreuzen einer Querstraße am Rand der Sperrung zählt so nicht. Test: t_sperrung_befahren (Kreuzen ~17 m: noch gesperrt, 50 m: gelernt).
+## 30.12.2026 · Navigation · Ansage beim Wenden (nur Testversion)
+- Fahrt 25.12. 19:44: Die App sagte „In 150 Metern am Ende der Straße wenden abbiegen in …“. Jetzt „Am Ende der Straße wenden“ (auch an Gabelungen nur „Wenden“). Test: tests/t_wenden_text.cjs.
