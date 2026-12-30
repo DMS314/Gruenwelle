@@ -563,3 +563,8 @@ Geprüft im Browser (320 px, Tag und Nacht): kein Standort, offline, Dienst lang
 
 ## 30.12.2026 · Navigation · Browser-Tests unabhängig von der Uhrzeit (nur Tests)
 - Mehrere Browser-Tests prüfen Tagesverhalten und scheiterten abends/nachts/früh (t_nacht0312, t_rueckstau, t_eigen, t_pfeil; gemeinsam: zwischen 19 und 9 Uhr Berlin). Jetzt lädt `tests/browser/alle.mjs` für jeden Test `tests/browser/_zeit.cjs`: die Uhr der Seiten steht außerhalb 9–19 Uhr auf Mittag. Tests mit eigener Uhr bleiben unberührt. Geprüft: t_pfeil ohne eigenen Zeit-Fix scheitert um 06 Uhr ohne, besteht mit dem Hilfsmodul. t_pfeil und t_eigen haben zusätzlich ihren eigenen Fix (Aufruf einzeln ohne alle.mjs).
+
+## 30.12.2026 · Debugging · Ruckeln: Ursache Strich-Animation (nur Testversion)
+- Fahrten 30.12. (Test 144): 11 und 27 Bildruckler (230–430 ms, ein Mal 868 und 1254 ms bei Neuberechnung). Kein Zeitgeber über 40 ms, kein `flowJob`: die eigene Rechenarbeit ist es nicht. In Fahrt 1 steht bei 9 von 11 `karte flowRoute`.
+- Messung im Browser (echte MapLibre, CPU 8-fach gedrosselt wie ein iPhone): Die wandernden Verkehrsstriche (`setPaintProperty line-dasharray` alle 90 ms bis zu 3 Linien) bauen die Routenlinie jedes Mal neu (566 Kartendaten-Ereignisse in 8 s statt 32). Bilddauer im Mittel 16,7 ms ohne, 39–51 ms mit Animation, mit Spitzen bis 100 ms. Ohne Drosselung kein Unterschied (16,7 ms).
+- Fix: Nach 3 Bildrucklern schaltet die App die Strich-Animation für diese Sitzung ab (Ereignis `animAus`), die Farben der Verkehrslinie bleiben. Schnelle Geräte behalten die Animation. Test `t_strich_anim`. Ob damit die Ruckler auf dem iPhone verschwinden, zeigt erst die nächste Fahrt (Test 145 oder neuer: Ereignis `animAus`, danach weniger `ruck`).
