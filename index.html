@@ -2898,8 +2898,8 @@ function stepText(st){const m=st.maneuver||{},mod=MODS[m.modifier]||'',on=st.nam
   case'arrive':return m.modifier&&/left|right/.test(m.modifier)?`Ziel liegt ${/left/.test(m.modifier)?'links':'rechts'}`:'Ziel erreicht';
   case'turn':return m.modifier=='uturn'?'Wenden':m.modifier=='straight'?'Geradeaus weiter'+on:`${mod[0].toUpperCase()+mod.slice(1)} abbiegen${into}`;
   case'new name':case'continue':return m.modifier&&!/straight/.test(m.modifier)?`${mod[0].toUpperCase()+mod.slice(1)} halten${on}`:'Weiter'+(on||' geradeaus');
-  case'end of road':return `Am Ende der Straße ${mod} abbiegen${into}`;
-  case'fork':return `An der Gabelung ${mod||'geradeaus'} halten${on}`;
+  case'end of road':return m.modifier=='uturn'?'Am Ende der Straße wenden':`Am Ende der Straße ${mod} abbiegen${into}`;   // nicht „wenden abbiegen“ (Fahrt 25.12.2026)
+  case'fork':return m.modifier=='uturn'?'Wenden':`An der Gabelung ${mod||'geradeaus'} halten${on}`;
   case'merge':return 'Einfädeln'+on;
   case'on ramp':return `Auffahrt ${mod} nehmen${on}`;
   case'off ramp':return `Ausfahrt ${mod} nehmen${on}`;
