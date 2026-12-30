@@ -28,6 +28,16 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Einstellungen: 11 Schalter hatten eine Erklärung, aber kein „i“ zum Aufklappen (z. B. Pausen-Erinnerung, Ladesäulen, Parkplatz merken), jetzt alle. Der Reiter „Verkehr“ war auf 15 Einträge gewachsen und ist neu verteilt: Fahrt › „Hinweise beim Fahren“ (Tempolimit, Tempo-Warnton, Gleich Grün, Pause), Karte › „Auf der Karte“ (dazu Park+Ride, Tankstellen, Ladesäulen) und Symbol, Verkehr › „Am Ziel und am Parkplatz“. Neue Schalter bitte in die passende Gruppe und mit „i“ einbauen (Test prüft das). Keine Einstellung geändert oder entfernt.
 - Test `tests/browser/t_design3012.js`.
 - Auf dem iPhone prüfen: Routenvorschau und Diagnoseblatt (Fußleiste über dem Home-Balken).
+## 30.12.2026 · F25 „Mein Auto“: Notiz, eigenes Symbol, Fußweg (Funktions-Agent, eigene Idee, nur Testversion)
+- Stift am Eintrag „Mein Auto“ speichert eine Notiz („Ebene 3, Platz 214“), beim nächsten Parken beginnt sie leer. Auf der Karte steht ein Auto mit P statt des Sterns. Antippen bietet „Fußweg in der Karten-App“ (Apple Karten, sonst Google Maps); der Parkplatz geht erst dabei an die Karten-App.
+- Auf dem iPhone prüfen: öffnet sich Apple Karten aus der Home-Bildschirm-App. Test `t_auto_notiz.cjs`.
+
+## 30.12.2026 · F24 Schnellsuche nach Kategorien (Funktions-Agent, eigene Idee, nur Testversion)
+- „Wohin?“ hat eine Zeile zum Antippen: Tanken, Parken, Laden, Supermarkt, Bäcker, Apotheke, Geldautomat, Imbiss, Toilette, Autowäsche. Ohne Route nach Entfernung, mit Route nur Orte bis 1,5 km neben der Reststrecke, kleiner Umweg zuerst („in 2,1 km, 80 m daneben“). „Parken“ sucht unterwegs am Ziel.
+- Öffnungszeiten aus OpenStreetMap: „geöffnet bis 22:00“ nur bei eindeutigen Angaben; an sächsischen Feiertagen nur mit Feiertagsregel, Heiligabend/Silvester nie. Geschlossenes steht unten.
+- Dabei gefunden und behoben: Bei offener Routenvorschau lag diese über der Suche und verdeckte die Treffer („+ Zwischenstopp“ und „Wohin?“).
+- Abruf über Overpass erst beim Antippen, 10 Minuten gemerkt. Von hier nur mit nachgestellten Antworten geprüft (Overpass gesperrt). Auf dem iPhone prüfen: Tempo und Treffer unterwegs. Test `t_schnellsuche.cjs`.
+
 ## 30.12.2026 · F20 Ladesäulen + F21 Bewohnerparken am Ziel (Funktions-Agent, nur Testversion)
 - F20: 418 Ladestandorte in Leipzig (752 Säulen aus dem Register der Bundesnetzagentur) als Kartensymbole, Schnelllader ab 50 kW orange. Einstellungen › Verkehr „Alle / Nur schnell / Aus“, Standard aus. Keine Belegung. Namen von Privatpersonen aus dem Register werden nicht übernommen.
 - F21: Die Routenvorschau nennt den Bewohnerparkbereich (A bis H), wenn das Ziel höchstens 35 m von einer Adresse des Bereichs liegt und die Route nicht zu einem Parkplatz führt. Standard an. Uhrzeiten und Gebühren stehen nicht in den Daten, deshalb „Schilder beachten“.
@@ -486,6 +496,10 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Der Lauf vom 28.12. war rot, weil `lsa_status.json` 222 h alt war (erlaubt 216 h). Die Datei ist eine Momentaufnahme von Hand (kein täglicher Job), die App funktioniert damit unverändert. Alle täglichen Dateien (Ampeln, Blitzer, Parken, Baustellen, Sperrungen) waren frisch.
 - Fix: `lsa_status.json` aus der Altersprüfung genommen (tools/datenalter.mjs), Test angepasst. Die App ist nicht geändert.
 
+## 30.12.2026 · Debugging · B3 Speicher kaputt (nur Testversion)
+- Neuer Browser-Test `t_speicher_kaputt`: App startet mit falschen Werten (Text, Zahl, `null`, anderer Typ, halbe Objekte, Müll) in allen Speicherschlüsseln. Fand echte Abstürze: z. B. beim Start `.map is not a function`, `Cannot access 'SIM' before initialization`, kaputte Stadt-Zähler, Meldungen mit unbekanntem Typ, Beobachtungen ohne Grünliste.
+- Fix: `LS.get` gibt bei falschem Typ den Standardwert zurück; Stadt-Zähler, `gw_obs` (Einträge ohne `g` verworfen) und Meldungen (`TYPES`) geprüft. Normale Daten laufen unverändert.
+- `t_eigen` scheiterte nachts (22–6 Uhr, weil dann Nachtwerte gelernt werden) und war damit von der Tageszeit abhängig: Uhr im Test auf Mittag gelegt.
 ## 30.12.2026 · Navigation · Fahrzeit nachts kürzer (nur Testversion)
 - Befund aus 21 Fahrtprotokollen (Ziel erreicht): Auf derselben Strecke (13,4 km, 6 Nachtfahrten 02.12.–23.12.) war die tatsächliche Fahrzeit im Mittel 0,75 der angezeigten (0,70–0,83), tagsüber 0,94–1,07 (die Ausnahme 02.12. nachmittags: Stau). Angezeigte Zeit nachts also rund 30 % zu lang.
 - Neu: `ETA_NACHT = 0,8` in `timeAdj` für Routen, die nachts (22–5 Uhr, am Wochenende bis 8 Uhr) berechnet werden. Vorsichtig gewählt, weil die Stichprobe klein ist und nur eine Strecke betrifft; bei weiteren Nachtfahrten prüfen und ggf. durch gemessenen Wert ersetzen. Verkehrs-/Sperrzuschläge sind nicht betroffen.
@@ -495,3 +509,10 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Eine Stadt-Sperrung gilt erst als befahren, wenn die zügige Durchfahrt (≥ 25 km/h) mindestens 40 m lang ist (bisher nur 3 Messungen). Das bloße Kreuzen einer Querstraße am Rand der Sperrung zählt so nicht. Test: t_sperrung_befahren (Kreuzen ~17 m: noch gesperrt, 50 m: gelernt).
 ## 30.12.2026 · Navigation · Ansage beim Wenden (nur Testversion)
 - Fahrt 25.12. 19:44: Die App sagte „In 150 Metern am Ende der Straße wenden abbiegen in …“. Jetzt „Am Ende der Straße wenden“ (auch an Gabelungen nur „Wenden“). Test: tests/t_wenden_text.cjs.
+
+## 30.12.2026 · Navigation · Auswertung TomTom-Stufe gegen Tempo (Werkzeug, keine App-Änderung)
+- `tools/tomtom_abschnitte.mjs fahrt.json …` wertet `seg`/`segHalt` aus: je TomTom-Stufe (gesperrt, keine Daten, frei, leicht, mäßig, dicht) Anzahl 100-m-Abschnitte, Tempo in Fahrt, Stand je Abschnitt; Halte ab 4 s getrennt nach Ampel (ampel-Ereignis ≤ 20 s danach) und Rückstau; Durchfahrten durch gesperrte Abschnitte. Test: tests/t_tomtom_auswertung.cjs.
+- Erste Anwendung (Fahrt 25.12. abends, kaum Verkehr): 65 von 75 Abschnitten frei/leicht, Tempo 35–43 km/h; mäßig (4 Abschnitte) 33 km/h mit 11 s Stand je Abschnitt (Ampel).
+
+## 30.12.2026 · Navigation · Ansagetexte Wenden/Kreisverkehr (nur Testversion)
+- Aus allen Protokollen die Abbiegetexte gezählt: „Wenden halten auf …“ (3×, bei Manövern „weiter/Namenswechsel“ mit Wenden) und „Im Kreisverkehr geradeaus abbiegen“ (2×) klangen falsch. Jetzt „Wenden“ bzw. „Im Kreisverkehr geradeaus weiter auf …“, kleiner Kreisverkehr mit Wenden: „Im Kreisverkehr wenden“. Test: tests/t_wenden_text.cjs (Ausspracheliste bleibt grün).

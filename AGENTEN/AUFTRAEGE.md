@@ -84,6 +84,8 @@ Vorschlagsliste 24.12. (Marco wählt; „M“ = braucht Marco):
 - [x] F20 Ladesäulen auf der Karte, Standard aus (30.12., nur Testversion). Live-Belegung der Stadtwerke evtl. über Mobilithek (Abo durch Marco, Bedingungen ungeprüft).
 - [x] F21 Bewohnerparken-Hinweis am Ziel (30.12., nur Testversion).
 - [x] F22 Vorschau „Vollsperrung ab …“ auf Route, am Ziel und an gespeicherten Orten (30.12., nur Testversion).
+- [x] F24 Schnellsuche nach Kategorien mit „geöffnet“-Anzeige, unterwegs nach Umweg sortiert (30.12., eigene Idee, nur Testversion).
+- [x] F25 „Mein Auto“: Notiz, eigenes Kartensymbol, Fußweg in der Karten-App (30.12., eigene Idee, nur Testversion).
 - [ ] F23 Unfallschwerpunkte (Unfallatlas, dl-de/by-2.0, jährlich): Sachsen-Abdeckung noch nicht belegt.
 - [M] F11 Fahrt live teilen (Link mit Position): Nutzen mittel, braucht Supabase + Datenschutz (Marco: „noch nicht“ bei Konten).
 - [M] F12 „Wann losfahren?“ mit Fahrzeitverlauf: braucht gesammelte Verkehrsdaten, später.
