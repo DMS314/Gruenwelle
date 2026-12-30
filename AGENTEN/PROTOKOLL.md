@@ -18,6 +18,14 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · F18 Grünpfeil: Daten für [AMP] vorbereitet (Funktions-Agent, App unverändert)
+- `tools/build_gruenpfeil.py` → `gruenpfeil.json`: 168 amtliche Schilder [lat, lon, Fahrtrichtung], ohne Rad-Grünpfeile und ohne quer geführte. Abstand zur nächsten Ampel der App im Mittel 7 m, höchstens 25 m. Richtung an Gustav-Adolf-/Waldstraße geometrisch geprüft. Test `t_gruenpfeil_daten.cjs`.
+- Einbau verändert Lernen und Anzeige an der Ampel (`appr.rtr`), deshalb als F18a an [AMP].
+
+## 30.12.2026 · F26 Frost-Hinweis nach dem Parken (Funktions-Agent, eigene Idee, nur Testversion)
+- Wer nach 12 Uhr parkt, sieht auf der Ankunftskarte und bei „Mein Auto“, ob bis 10 Uhr am nächsten Morgen Frost (ab rund 0 °C), Reif (klare Nacht bis 3 °C), Schnee oder Hagel vorhergesagt ist. Vorhersage: DWD über Bright Sky (derselbe Dienst wie die Wetterwarnungen), Ort nur auf rund 1 km gerundet. Schalter „Frost-Hinweis nach dem Parken“, Standard an. Keine Ansage.
+- Schwellen für Reif sind eine Faustregel, im Alltag prüfen. Von hier nur mit nachgestellten Antworten getestet. Test `t_frost.cjs`.
+
 ## 30.12.2026 · F25 „Mein Auto“: Notiz, eigenes Symbol, Fußweg (Funktions-Agent, eigene Idee, nur Testversion)
 - Stift am Eintrag „Mein Auto“ speichert eine Notiz („Ebene 3, Platz 214“), beim nächsten Parken beginnt sie leer. Auf der Karte steht ein Auto mit P statt des Sterns. Antippen bietet „Fußweg in der Karten-App“ (Apple Karten, sonst Google Maps); der Parkplatz geht erst dabei an die Karten-App.
 - Auf dem iPhone prüfen: öffnet sich Apple Karten aus der Home-Bildschirm-App. Test `t_auto_notiz.cjs`.
@@ -510,3 +518,5 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 30.12.2026 · Debugging · Bildruckler in Fahrten 29.12. (Test 115) ausgewertet
 - Zwei Fahrten (5,2 und 5,6 km): 10 und 7 Bildruckler von 230–440 ms, etwa alle 1–3 Minuten. Nur 2 von 17 hängen an der Verkehrsberechnung (`flow`), es gibt keinen Eintrag `flowJob` (kein Block >60 ms). Der alte 4-s-Block ist weg, die Pfeil-Animation friert aber noch gelegentlich. Ruckler fallen nicht auf Ereignisse (Ampel, Ansage); in Fahrt 1 werden sie länger (255 → 438 ms).
 - Ursache bleibt offen. Verdächtig: Kartenkacheln laden/hochladen oder ein Zeitgeber. Neu in der Testversion: Das Ereignis `ruck` nennt jetzt die Ursache (`timer <ms> <name>` bei Zeitgebern über 40 ms, `karte <Quelle>` bei Kartendaten in den letzten 0,5 s). Test `t_ruck_ursache`.
+## 30.12.2026 · Navigation · Ankunftszeit in der Routenkarte (nur Testversion)
+- In der Routenauswahl steht hinter der Strecke jetzt „an 21:57“ (Jetzt + angezeigte Fahrzeit, wie in der Navigation). Test: tests/t_ankunft_karte.cjs.
