@@ -12,4 +12,4 @@ ok(!f(durch,null,[it({k:'Umzug'})]).length,'Umzug zählt nicht');ok(!f(durch,nul
 ok(f(durch,null,[it({id:'b',b:'2027-01-09'}),it()])[0].x.id==='1','früheste zuerst');
 ok(T.svWann(it(),now)==='ab 04.01.'&&T.svWann(it({b:'2026-12-31'}),now)==='ab morgen'&&T.svWann(it({b:'2026-12-30'}),now)==='ab heute','Datumstext über den Jahreswechsel');
 const o={lat:51.33005,lon:12.4002};ok(T.svFav(o,now)==='','ohne Daten still');T.setD({items:[it()]});ok(T.svFav(o,now)==='Vollsperrung ab 04.01.: Teststr. 4'&&T.svFav({...o,car:1},now)==='','gespeicherter Ort, „Mein Auto“ hat eigene Warnung');
-ok(/svRender\(R\);drawAlts/.test(s)&&/id="pvSv"/.test(s)&&/PREVIEW!==R/.test(s),'verdrahtet, alte Antwort überschreibt neue Route nicht');process.exitCode=bad?1:0;
+ok(/rbRender\(R\);svRender\(R\);/.test(s)&&/id="pvSv"/.test(s)&&/PREVIEW!==R/.test(s),'verdrahtet, alte Antwort überschreibt neue Route nicht');process.exitCode=bad?1:0;
