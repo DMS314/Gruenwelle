@@ -19,6 +19,11 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · C6 dritter Durchgang: Schnellsuche, Auto-Notiz, Frost-Hinweis, Ankunft [DES]
+- Suche: ✕ bleibt beim Scrollen oben (vorher nur „Abbrechen“ unter bis zu 12 Treffern). Bei aktiver Schnellsuche rücken die Treffer hoch, „Aktuellen Standort speichern“ ist dann ausgeblendet; die Knopfreihe beginnt beim Öffnen wieder links.
+- Ortsblatt „Mein Auto“ zeigt jetzt auch Haltverbot und Frost (vorher nur in der Suchliste), gespeicherte Orte eine angekündigte Vollsperrung.
+- Kontrast: „geöffnet“ 3,4 und rote Löschen-Knöpfe 3,9, jetzt über 4,5. Test in `t_design3012.js`.
+
 ## 30.12.2026 · C6 Durchsicht der neuen Ansichten seit dem 26.12. [DES] (Marco: 5 Stunden selbstständig weiterarbeiten)
 - Aufgenommen und gemessen: iPhone SE und 15, hoch und quer, Tag und Nacht (Diagnoseblatt, Routenvorschau mit Spieltag-Hinweis, Haltverbot am Auto, Meine Fahrten, Pausen-Meldung, Rotdauer).
 - Routenvorschau: „Los“, „Simulieren“, „+ Zwischenstopp“ und „Abbrechen“ stehen in einer festen Fußleiste. Mit Spieltag-Hinweis lagen sie auf dem SE und im Querformat unterhalb des Bildschirms.
