@@ -18,6 +18,18 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · F22 Vorschau „Vollsperrung ab …“ (Funktions-Agent, nur Testversion)
+- Routenvorschau zeigt angekündigte Vollsperrungen der Stadt, die heute oder in 14 Tagen beginnen und auf der Route (mind. 5 m durch die Fläche) oder am Ziel (bis 60 m) liegen. Gespeicherte Orte zeigen denselben Hinweis in der Liste „Wohin?“. Vergleich nur auf dem Gerät, Routing unverändert.
+- Keine Benachrichtigung von selbst: nur sichtbar, wenn man Route oder Liste öffnet. Test `t_sperrvorschau.cjs`.
+- Prüfen: ab 04.01. z. B. Dürrstraße, Walter-Günther-Weg (Stadtdaten vom 29.12.).
+
+## 30.12.2026 · F16 Ziel als Link senden und einfügen (Funktions-Agent, nur Testversion)
+- Teilen-Knopf oben rechts in der Routenvorschau und im Orts-Blatt. Der Link trägt nur Ziel und Namen hinter dem „#“ (geht an keinen Server), nie den eigenen Standort. „Zuhause“/„Mein Auto“ werden als Adresse bzw. ohne Namen verschickt.
+- Öffnen: Karte „Ziel aus einem Link“ auf der Startseite, nichts startet von selbst; läuft eine Navigation, landet das Ziel nur unter „Zuletzt gesucht“. Der Link übersteht das Auto-Update.
+- „Wohin?“ nimmt auch Links aus Google Maps, Apple Karten, OpenStreetMap, geo: und Koordinaten an. Kurzlinks (maps.app.goo.gl) enthalten keine Koordinaten: mit Name wird danach gesucht, sonst Hinweis.
+- Grenze: iPhone öffnet Links in Safari, nicht in der Home-Bildschirm-App; dafür „Link kopieren“ auf der Karte. Test `t_ziel_link.cjs`.
+- Auf dem iPhone prüfen: Senden über das Teilen-Menü, Link aus Google Maps einfügen.
+
 ## 27.12.2026 · Stau-Browsertests „scheitern“ wieder (Test 108, Bereichs-Agent Debugging/Optimierung)
 - Auf `entwicklung` (0b597b8): `t_stau` 14 OK, `t_stau_tippen` 7 OK, alle 31 Browser-Tests grün. Kein App-Fehler. Bei frischer Umgebung ohne `geojson-vt`/`vt-pbf` stürzten die Tests mit einem Python-artigen Stapel ab, was wie ein Testfehler aussah.
 - Behoben: Fehlen die Pakete, sagt der Test „UMGEBUNG: Paket fehlt (kein App-Fehler)“ mit Anleitung; `node tests/browser/alle.mjs` installiert sie bei Bedarf selbst (ins Repo-`node_modules`, per `.gitignore` ausgeschlossen).
@@ -458,3 +470,8 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 28.12.2026 · Debugging · Alarm „Datenalter“ (nur Prüfwerkzeug)
 - Der Lauf vom 28.12. war rot, weil `lsa_status.json` 222 h alt war (erlaubt 216 h). Die Datei ist eine Momentaufnahme von Hand (kein täglicher Job), die App funktioniert damit unverändert. Alle täglichen Dateien (Ampeln, Blitzer, Parken, Baustellen, Sperrungen) waren frisch.
 - Fix: `lsa_status.json` aus der Altersprüfung genommen (tools/datenalter.mjs), Test angepasst. Die App ist nicht geändert.
+
+## 30.12.2026 · Navigation · Fahrzeit nachts kürzer (nur Testversion)
+- Befund aus 21 Fahrtprotokollen (Ziel erreicht): Auf derselben Strecke (13,4 km, 6 Nachtfahrten 02.12.–23.12.) war die tatsächliche Fahrzeit im Mittel 0,75 der angezeigten (0,70–0,83), tagsüber 0,94–1,07 (die Ausnahme 02.12. nachmittags: Stau). Angezeigte Zeit nachts also rund 30 % zu lang.
+- Neu: `ETA_NACHT = 0,8` in `timeAdj` für Routen, die nachts (22–5 Uhr, am Wochenende bis 8 Uhr) berechnet werden. Vorsichtig gewählt, weil die Stichprobe klein ist und nur eine Strecke betrifft; bei weiteren Nachtfahrten prüfen und ggf. durch gemessenen Wert ersetzen. Verkehrs-/Sperrzuschläge sind nicht betroffen.
+- Test: tests/t_nacht_eta.cjs.
