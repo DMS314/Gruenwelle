@@ -146,7 +146,7 @@ html.ios-short,.ios-short body{background:var(--card)!important}   /* Streifen u
 .start .bar .btn.big{min-height:52px}.start #goSim{min-height:44px;font-size:16px}
 .start details{margin:0 0 6px}.start summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0;min-height:32px}
 .start details ul{margin-top:6px}
-.zlk:empty{display:none}.zlk{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:var(--card);border:2.5px solid var(--blue);color:var(--ink)}.zlk b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.zlk p{margin:4px 0 0!important;font-size:14px;line-height:1.4}.zlk .row{margin-top:10px}#zlGo{white-space:nowrap;padding:0 8px}
+#pvBw{margin:0 0 10px;color:var(--ink)}#pvBw:empty{display:none}#arrW{margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.35}#arrW:empty{display:none}.res small.nt{color:var(--ink);font-weight:700}.res small.oh{font-weight:700}.res small.oh.on{color:#2f9e44}:root[data-ui=night] .res small.oh.on{color:#69db7c}#catRow{margin:10px -4px 4px}.zlk:empty{display:none}.zlk{margin:4px 0 14px;padding:12px 14px;border-radius:16px;background:var(--card);border:2.5px solid var(--blue);color:var(--ink)}.zlk b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.zlk p{margin:4px 0 0!important;font-size:14px;line-height:1.4}.zlk .row{margin-top:10px}#zlGo{white-space:nowrap;padding:0 8px}
 .start .quick{display:flex;gap:8px;margin:0 0 8px}.start .quick:empty{display:none}.start .quick button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 8px;line-height:1.2}.start .quick small{font-size:13px;color:var(--mute);font-weight:500}
 .start .safe{margin:10px 0 8px;padding:10px 12px;font-size:14px;line-height:1.35}
 .safe{background:color-mix(in srgb,var(--amber) 18%,transparent);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px}
@@ -495,7 +495,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <div class="cur" id="navCur" aria-live="off"><svg viewBox="0 0 24 24"><path d="M7 21L10 3M17 21L14 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 6v2.2M12 11v2.2M12 16v2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="navCurT"></span><span class="then" id="navThen"></span></div>
   <div class="lanes" id="lanes"><div class="ln" id="laneBox"></div><div class="lt"><b id="laneT"></b><span id="laneS"></span></div></div></div>
   <div class="more"><div id="navSteps"></div><div class="acts"><button class="btn" id="navOv">Übersicht</button><button class="btn" id="navVia">+ Stopp</button><button class="btn" id="navShare">Ankunft senden</button><button class="btn" id="navX">Beenden</button></div></div></div>
- <div id="arr" role="dialog" aria-labelledby="arrT" aria-describedby="arrF"><div class="hd"><div class="fl"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><pattern id="arrChk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#1f1f1f"/><rect x="5" y="5" width="5" height="5" fill="#1f1f1f"/></pattern></defs><ellipse cx="15" cy="60" rx="8" ry="2.2" fill="#0004"/><g class="sw"><path d="M15 59V6" stroke="#1f1f1f" stroke-width="4.5" stroke-linecap="round"/><path d="M15 59V6" stroke="#c9ced3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="5" r="3.4" fill="#ffc72c" stroke="#1f1f1f" stroke-width="1.6"/><path fill="url(#arrChk)" stroke="#1f1f1f" stroke-width="2.2" stroke-linejoin="round" d="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"><animate attributeName="d" dur=".9s" repeatCount="indefinite" values="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z;M16 8C27 14 37 2 58 10L58 36C37 29 27 41 16 34Z;M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"/></path><path d="M20 9.5C26 6.5 31 9 35 10.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></g></svg></div><div style="min-width:0;flex:1"><b id="arrT">Ziel erreicht</b><span class="s" id="arrS"></span><span class="s" id="arrF"></span></div></div><div class="q">Fahrt beendet. Weitere Route starten?</div><div class="acts"><button class="btn pri" id="arrNew">Neues Ziel</button><button class="btn" id="arrBack">Rückfahrt</button><button class="btn" id="arrNo">Nein</button></div></div>
+ <div id="arr" role="dialog" aria-labelledby="arrT" aria-describedby="arrF"><div class="hd"><div class="fl"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><pattern id="arrChk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#1f1f1f"/><rect x="5" y="5" width="5" height="5" fill="#1f1f1f"/></pattern></defs><ellipse cx="15" cy="60" rx="8" ry="2.2" fill="#0004"/><g class="sw"><path d="M15 59V6" stroke="#1f1f1f" stroke-width="4.5" stroke-linecap="round"/><path d="M15 59V6" stroke="#c9ced3" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="5" r="3.4" fill="#ffc72c" stroke="#1f1f1f" stroke-width="1.6"/><path fill="url(#arrChk)" stroke="#1f1f1f" stroke-width="2.2" stroke-linejoin="round" d="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"><animate attributeName="d" dur=".9s" repeatCount="indefinite" values="M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z;M16 8C27 14 37 2 58 10L58 36C37 29 27 41 16 34Z;M16 8C27 2 37 14 58 7L58 33C37 40 27 28 16 34Z"/></path><path d="M20 9.5C26 6.5 31 9 35 10.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></g></svg></div><div style="min-width:0;flex:1"><b id="arrT">Ziel erreicht</b><span class="s" id="arrS"></span><span class="s" id="arrF"></span></div></div><div id="arrW"></div><div class="q">Fahrt beendet. Weitere Route starten?</div><div class="acts"><button class="btn pri" id="arrNew">Neues Ziel</button><button class="btn" id="arrBack">Rückfahrt</button><button class="btn" id="arrNo">Nein</button></div></div>
  <div id="blitz"><div class="lim" id="bLim">–</div><div><b id="bT">Blitzer</b><span id="bD"></span></div></div>
  <div id="simBar"><span id="simT">Simulation</span><button id="simP" aria-label="Pause">❚❚</button><button id="simF">1×</button><button id="simX">Ende</button></div>
  <button id="wx" aria-label="Wetterwarnung anzeigen"></button>
@@ -549,18 +549,21 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 
 <div class="sheet" id="searchSheet"><h2>Wohin?</h2>
  <input type="search" id="q" placeholder="Adresse, Ort oder Karten-Link" autocomplete="off" enterkeyhint="search">
+ <div class="rcrit" id="catRow"></div>
  <button class="btn savebtn" id="saveHere"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffc83d" stroke="#b07d00" stroke-width="1.2" stroke-linejoin="round"/></svg>Aktuellen Standort speichern</button>
  <div class="res" id="res"></div><p class="small" id="resInfo"></p>
  <button class="btn big" data-close style="margin-top:10px">Abbrechen</button></div>
 
 <div class="sheet" id="ptSheet"><div class="shx"><h2 id="ptN">Ort</h2><button class="ibtn" id="ptShare" aria-label="Ziel als Link senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M7 11.5H5.5v9h13v-9H17" stroke-linejoin="round"/></svg></button></div><p class="small" id="ptS"></p>
  <div class="row" style="margin-top:12px"><button class="btn pri" id="ptGo" style="flex:1">Navigieren</button><button class="btn" id="ptSave" style="flex:1">Ort speichern</button></div>
+ <div class="row" id="ptCarRow" style="margin-top:8px;display:none"><a class="btn" id="ptWalk" target="_blank" rel="noopener" style="flex:1;display:grid;place-items:center;text-decoration:none">Fußweg in der Karten-App</a></div>
  <div class="row" id="ptFavRow" style="margin-top:8px"><button class="btn" id="ptRen" style="flex:1">Umbenennen</button><button class="btn" id="ptDel" style="flex:1;background:#e5484d;color:#fff">Löschen</button></div>
  <button class="btn big" data-close style="margin-top:8px">Schließen</button></div>
 
 <div class="sheet" id="prevSheet"><div class="shx"><h2 id="pvName">Route</h2><button class="ibtn" id="pvShare" aria-label="Ziel als Link senden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M7 11.5H5.5v9h13v-9H17" stroke-linejoin="round"/></svg></button></div><p class="small" id="pvAddr"></p>
  <div id="pvRb" style="display:none"></div>
  <div id="pvSv" style="display:none"></div>
+ <p class="small" id="pvBw"></p>
  <div class="rcrit" id="pvCrit"></div>
  <div class="rlist" id="pvRoutes"></div>
  <p class="small" id="pvLearn"></p>
@@ -637,13 +640,16 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   </div>
   <div class="sg">
    <div class="sr col"><div class="sl">Symbol für deine Position</div><div class="carsel" id="carIcoSel" role="group" aria-label="Symbol für deine Position"></div><div class="seg" role="group" aria-label="Größe des Symbols"><button class="chip" data-carsz="0.8">Klein</button><button class="chip" data-carsz="1">Mittel</button><button class="chip" data-carsz="1.3">Groß</button></div><div class="small sx" style="margin-top:8px">Farbe (Regenbogen = je Fahrzeug eigene Farbe)</div><div class="carcols" id="carColSel" role="group" aria-label="Farbe des Symbols"></div><p class="small sx">Das Symbol zeigt dich auf der Karte, die Spitze oder Front zeigt in Fahrtrichtung. Bei ungenauem GPS siehst du wie bisher einen Kreis mit Punkt.</p></div>
-   <div class="sr"><div class="sl">Parkplatz des Autos merken</div><div class="seg"><button class="chip" data-carpos="1">An</button><button class="chip" data-carpos="0">Aus</button></div><p class="small sx">Nach jeder Fahrt (länger als 300 m) merkt sich die App, wo du ausgestiegen bist, und zeigt „Mein Auto“ oben in der Suche. Tippen führt dich dorthin zurück, ✕ löscht den Eintrag. Der Ort bleibt auf diesem Gerät und wird nie geteilt. In Leipzig warnt die App dazu, wenn die Stadt am Parkplatz in den nächsten 14 Tagen einen Umzug, eine Haltverbotszone oder eine Vollsperrung führt. Geprüft wird beim Parken und beim Öffnen der App, eine Nachricht bei geschlossener App ist nicht möglich.</p></div>
+   <div class="sr"><div class="sl">Parkplatz des Autos merken</div><div class="seg"><button class="chip" data-carpos="1">An</button><button class="chip" data-carpos="0">Aus</button></div><p class="small sx">Nach jeder Fahrt (länger als 300 m) merkt sich die App, wo du ausgestiegen bist, und zeigt „Mein Auto“ oben in der Suche. Tippen führt dich dorthin zurück, ✕ löscht den Eintrag. Tippst du das Auto auf der Karte an, kannst du eine Notiz wie „Ebene 3“ speichern oder den Fußweg in der Karten-App öffnen. Der genaue Ort bleibt auf diesem Gerät und wird nie geteilt. In Leipzig warnt die App dazu, wenn die Stadt am Parkplatz in den nächsten 14 Tagen einen Umzug, eine Haltverbotszone oder eine Vollsperrung führt. Geprüft wird beim Parken und beim Öffnen der App, eine Nachricht bei geschlossener App ist nicht möglich.</p></div>
+   <div class="sr"><div class="sl">Frost-Hinweis nach dem Parken</div><div class="seg"><button class="chip" data-frost="1">An</button><button class="chip" data-frost="0">Aus</button></div><p class="small sx">Parkst du nach 12 Uhr und sind bis zum nächsten Morgen Frost, Reif, Schnee oder Hagel vorhergesagt, steht das nach der Fahrt auf der Ankunftskarte und bei „Mein Auto“. Braucht „Parkplatz des Autos merken“. Für die Vorhersage (Deutscher Wetterdienst über Bright Sky) wird der Ort nur auf rund 1 km genau übertragen.</p></div>
    <div class="sr"><div class="sl">„Gleich Grün · Motor an“ (Standard aus)</div><div class="seg"><button class="chip" data-motor="1">An</button><button class="chip" data-motor="0">Aus</button></div><p class="small sx">Stehst du an einer roten Ampel und die Stadt-Prognose sagt Grün in höchstens 5 Sekunden, erscheint „Gleich Grün · Motor an“ (für Autos, deren Start-Stopp den Motor im Stand ausschaltet). Nur bei einer sicheren Stadt-Prognose, nie bei breiter Zeitspanne oder gelernter Schätzung. Die echte Ampel hat Vorrang.</p></div>
    <div class="sr"><div class="sl">Warnton bei zu schnell</div><div class="seg"><button class="chip" data-vwarn="0">Aus</button><button class="chip" data-vwarn="5">+5</button><button class="chip" data-vwarn="10">+10</button><button class="chip" data-vwarn="15">+15</button><button class="chip" data-vwarn="20">+20</button></div><p class="small sx"><b id="vwarnEx"></b> Ein kurzer Dreifach-Ton und die Ansage „Tempolimit 30“, wenn du 4 Sekunden lang so viel km/h über dem Limit fährst, wie eingestellt ist. Erst nach 45 Sekunden wieder, außer das Limit wechselt. Nur bei eingetragenen Limits, nicht bei vermuteten. Es gelten immer die Schilder. Standard aus.</p></div>
    <div class="sr"><div class="sl">Pausen-Erinnerung (Standard aus)</div><div class="seg"><button class="chip" data-pause="0">Aus</button><button class="chip" data-pause="90">1,5 h</button><button class="chip" data-pause="120">2 h</button><button class="chip" data-pause="180">3 h</button></div><p class="small sx">Nach so langer Fahrt ohne Halt (länger als 10 Minuten Stand zählt als Pause) sagt die App „Zeit für eine Pause?“ an und nennt die nächste Tankstelle, falls sie auf der Karte geladen ist. Danach erinnert sie stündlich erneut.</p></div>
    <div class="sr"><div class="sl">Park+Ride: freie Plätze</div><div class="seg"><button class="chip" data-pr="1">An</button><button class="chip" data-pr="0">Aus</button></div><p class="small sx" id="prInfo">Zeigt auf der Karte die freien Plätze der Leipziger Park+Ride-Anlagen (Daten der Stadt Leipzig, alle 5 Minuten). Fehlen aktuelle Daten, steht ein graues „?“.</p></div>
    <div class="sr"><div class="sl">RB-Heimspiel: Hinweis am Stadion</div><div class="seg"><button class="chip" data-rb="1">An</button><button class="chip" data-rb="0">Aus</button></div><p class="small sx" id="rbInfo">An Heimspieltagen von RB Leipzig warnt die Routenvorschau, wenn deine Route durch das Waldstraßenviertel oder stadtauswärts über die Jahnallee führt, und bietet bei Zielen am Stadion Park+Ride an. Zeiten nach den bisherigen Ankündigungen der Stadt, es gelten die Schilder. Spielplan: OpenLigaDB (ODbL).</p></div>
    <div class="sr"><div class="sl">Tankstellen auf der Karte</div><div class="seg"><button class="chip" data-fuel="1">An</button><button class="chip" data-fuel="0">Aus</button></div><p class="small sx" id="fuelInfo">Zeigt Tankstellen (OpenStreetMap) ab Kartenmaßstab ~1 km, ohne Preise. Spritpreise gibt es noch nicht.</p></div>
+   <div class="sr"><div class="sl">Ladesäulen auf der Karte (Standard aus)</div><div class="seg"><button class="chip" data-ev="1">Alle</button><button class="chip" data-ev="2">Nur schnell</button><button class="chip" data-ev="0">Aus</button></div><p class="small sx">Zeigt öffentliche Ladesäulen in Leipzig mit Leistung und Stecker (Bundesnetzagentur), Schnelllader ab 50 kW in Orange. Ob eine Säule gerade frei ist, weiß die App nicht.</p></div>
+   <div class="sr"><div class="sl">Bewohnerparken am Ziel</div><div class="seg"><button class="chip" data-bwp="1">An</button><button class="chip" data-bwp="0">Aus</button></div><p class="small sx">Die Routenvorschau sagt, wenn dein Ziel in Leipzig in einem Bewohnerparkbereich liegt (Daten der Stadt Leipzig). Welche Regel in der Straße gilt, steht nur auf den Schildern.</p></div>
    <div class="sr"><div class="sl">Tempolimit zeigen<button class="si" aria-label="Erklärung zum Tempolimit" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-vlim="1">An</button><button class="chip" data-vlim="0">Aus</button></div><p class="small sx">Zeigt das erlaubte Tempo der Straße aus OpenStreetMap neben deiner Geschwindigkeit, auch zeitlich begrenzte Limits (z. B. 30 vor Schulen). In Leipzig ergänzt das Schilderverzeichnis der Stadt fehlende Limits, vor allem „30 mit Uhrzeit“. Fährst du mehr als 3 km/h schneller, wird deine Geschwindigkeit rot. Die Daten können fehlen oder veraltet sein, es gelten immer die Schilder.</p></div>
    <div class="sr"><div class="sl">Blitzer<button class="si" aria-label="Erklärung und rechtlicher Hinweis zu Blitzern" aria-expanded="false">i</button></div><div class="seg"><button class="chip" data-blitz="1">An</button><button class="chip" data-blitz="0">Aus</button></div><p class="small sx">Zeigt feste Blitzer aus OpenStreetMap und von Nutzern gemeldete mobile Blitzer (3 Stunden sichtbar, länger wenn bestätigt) und warnt beim Annähern: immer auf dem Bildschirm, mit Ton nur, wenn du schneller als erlaubt fährst. <b>In Deutschland ist die Nutzung während der Fahrt für Fahrer verboten (§ 23 Abs. 1c StVO, Bußgeld und Punkt), auch über das Handy des Beifahrers.</b> Einschalten auf eigene Verantwortung, z. B. zur Planung vor der Fahrt. Amtlich angekündigte mobile Kontrollen gibt es für Leipzig nicht als freie Daten, die App zeigt deshalb keine.</p></div>
   </div>
@@ -687,7 +693,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <details class="sdt" id="histBox"><summary>Meine Fahrten</summary><p class="small">Kleine Übersicht deiner letzten Fahrten (bis zu 100). Bleibt nur auf diesem Gerät.</p><div id="hist" class="small" style="line-height:1.6"></div></details>
   <details class="sdt" id="tripsBox"><summary>Fahrtprotokoll</summary><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div></details>
   <details class="sdt"><summary>Diagnose</summary><div id="diag" class="small" style="line-height:1.5"></div></details>
-  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. <span id="licPiper">Natürliche Stimme (wenn geladen): Piper (MIT) mit der Stimme „Ramona“ (M-AILABS Speech Dataset), ONNX Runtime (MIT), Aussprache vorab berechnet, Straßennamen darin © OpenStreetMap-Mitwirkende.</span> Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
+  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Ladesäulen: Bundesnetzagentur.de, CC BY 4.0, Leipziger Auszug über die Stadt Leipzig (zusammengefasst). Bewohnerparken: Stadt Leipzig (opendata.leipzig.de). Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. <span id="licPiper">Natürliche Stimme (wenn geladen): Piper (MIT) mit der Stimme „Ramona“ (M-AILABS Speech Dataset), ONNX Runtime (MIT), Aussprache vorab berechnet, Straßennamen darin © OpenStreetMap-Mitwirkende.</span> Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
  </section>
  </div></div>
 
@@ -705,7 +711,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
    <li><b>Ampelzeiten:</b> Die App lernt die Schaltzeiten aus Fahrten: wo angehalten wird, wann es weitergeht und wo man bei Grün durchkommt. Zusätzlich nutzt sie die Ampelprognose der Stadt Leipzig (Mobilithek), die jede Minute für viele Ampeln neu kommt. Die Trefferquote siehst du in den Einstellungen.</li>
    <li><b>Zuhause und Arbeit:</b> Heißt ein gespeicherter Ort „Zuhause“ oder „Arbeit“ (Name ändern mit ✎ in der Suche), steht er hier oben als Schnellziel mit der Entfernung (Luftlinie). Die Fahrzeit siehst du nach dem Antippen.</li>
    <li><b>Alles sind Schätzungen.</b> Die echte Ampel hat immer Vorrang. Ampeln schalten je nach Tageszeit und Verkehr unterschiedlich, und nachts sind manche aus.</li>
-   <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Ein Ziel kannst du in der Routenvorschau als Link senden, und Links aus Google Maps oder Apple Karten lassen sich dort einfügen. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
+   <li><b>Navigation:</b> Ziel über „Wohin?“ oben eingeben. Dort gibt es auch Schnellsuchen wie Tanken, Parken oder Apotheke, unterwegs passend zu deiner Route. Ein Ziel kannst du in der Routenvorschau als Link senden, und Links aus Google Maps oder Apple Karten lassen sich dort einfügen. Es gibt Abbiegehinweise mit Ansage, Routen um Staus, Sperrungen und Baustellen herum (Verkehrsfluss von TomTom) und eine neue Route, wenn du abweichst.</li>
    <li><b>Unterwegs:</b> Straßenbahnen nach Fahrplan, Wetterwarnungen, Verkehrsmeldungen und Meldungen anderer Nutzer. Blitzer sind standardmäßig aus.</li>
    <li><b>Gemeinsam lernen:</b> Gelernte Ampelzeiten und Meldungen werden anonym geteilt. Das kannst du in den Einstellungen unter „Daten mit allen teilen“ abschalten.</li>
    <li><b>Ausprobieren:</b> „Ohne GPS testen“ fährt eine Testroute mit erfundener Position ab. Dabei lernt und teilt die App nichts.</li>
@@ -733,7 +739,7 @@ const $=id=>document.getElementById(id);
 // Speicher (26.12.2026): Ist der Browserspeicher voll (iPhone ca. 5 MB), ging das Speichern gelernter Daten früher still verloren.
 // Jetzt weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), dann wird einmal neu versucht; ein endgültiger Fehlschlag wird gezählt und gemeldet.
 const LSX={fail:0,key:'',t:0};
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){let t;try{t=JSON.stringify(v)}catch(e){return false}
+const LS={get(k,d){try{const v=localStorage.getItem(k);if(!v)return d;const x=JSON.parse(v);if(d!=null&&(x==null||typeof x!==typeof d||Array.isArray(x)!==Array.isArray(d)))return d;return x}catch(e){return d}},set(k,v){let t;try{t=JSON.stringify(v)}catch(e){return false}
  for(let i=0;i<4;i++){try{localStorage.setItem(k,t);return true}catch(e){let freed=false;
    if(!/^gw_trip/.test(k)){try{const o=TRIPS&&TRIPS.find(x=>x!==TRIP);if(o){TRIPS.splice(TRIPS.indexOf(o),1);localStorage.removeItem(tripKey(o));freed=true}}catch(x){}}
    if(!freed)break}}
@@ -755,8 +761,8 @@ const adiff=(a,b)=>((a-b+540)%360)-180;
 const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
-const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1,ampq:0,carpos:1,motor:0,vwarn:0,pr:1,fuel:1,rb:1,pause:0,carIco:'pfeil',carSz:1,carCol:''},LS.get('gw_set',{}));if(set.vwarn===1)set.vwarn=5;if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
-let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
+const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1,ampq:0,carpos:1,motor:0,vwarn:0,pr:1,fuel:1,rb:1,ev:0,bwp:1,frost:1,pause:0,carIco:'pfeil',carSz:1,carCol:''},LS.get('gw_set',{}));if(set.vwarn===1)set.vwarn=5;if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
+let OBS=LS.get('gw_obs',{});for(const k of Object.keys(OBS)){const o=OBS[k];if(!o||typeof o!=='object'||!Array.isArray(o.g))delete OBS[k]}   // kaputte Einträge verwerfen (t_speicher_kaputt)
 // Taste „Grün!“ entfernt (14.12.2026): vorgemerkte Tastendrücke (o.k) und Tasten-Zähler (gw_grn) aufräumen
 for(const k in OBS)if(OBS[k]&&OBS[k].k)delete OBS[k].k;try{localStorage.removeItem('gw_grn')}catch(e){}
 // Einmalig: vier Halte an ausgeschalteten Ampeln vom 28.11.2026 05:04–05:26 Uhr entfernen (fälschlich als Rot gelernt)
@@ -937,16 +943,16 @@ async function flowRoute(R,s0=0,s1=Infinity,ms=5000){if(!flowOn()||FLOW.stop||!R
 const CLOK_MS=14*864e5;let CLOK=LS.get("gw_clok",[]).filter(x=>Date.now()-x.t<CLOK_MS);
 const clOk=(lat,lon,br)=>CLOK.some(x=>dist(x,{lat,lon})<40&&(x.br==null||br==null||Math.abs(adiff(x.br,br))<60));
 // Befahrene Stadt-Sperrungen (Fahrt 25.12.2026, Prager Straße): Die Stadt meldete noch eine Vollsperrung bis 08.01.2027, die Straße war aber frei (37–40 km/h
-// hindurch). Fährt man zügig (≥ 25 km/h) auf mindestens 3 aufeinanderfolgenden Messungen durch eine Vollsperrung der Stadt (Fläche/Linie ≤ 12 m, ohne
-// Richtungsangabe), gilt sie 14 Tage nicht mehr; sie fehlt dann auch in Hinweisen und beim Routing. Einseitige Sperrungen und TomTom-Sperrungen bleiben
+// hindurch). Fährt man zügig (≥ 25 km/h) auf mindestens 3 aufeinanderfolgenden Messungen und mindestens 40 m weit durch eine Vollsperrung der Stadt (Fläche/Linie ≤ 12 m, ohne
+// Richtungsangabe; so zählt das bloße Kreuzen einer Querstraße nicht), gilt sie 14 Tage nicht mehr; sie fehlt dann auch in Hinweisen und beim Routing. Einseitige Sperrungen und TomTom-Sperrungen bleiben
 // wie bisher (TomTom: clPass). Nur Testversion, die Stadt-Datei selbst wird nicht verändert.
 const WKOK_MS=14*864e5;let WKOK=LS.get("gw_wkok",[]).filter(x=>Date.now()-x.t<WKOK_MS),WKIN={};
 function wkOk(w){return !!w.id&&WKOK.some(x=>x.id===w.id)}
 function wkNear(w,p){const P=(w.poly&&w.poly.length?w.poly:w.line)||[];if(P.length<2)return false;const kx=Math.cos(p.lat*RAD)*111320,ky=110540;
  for(let i=0;i<P.length-1;i++){const[x1,y1]=P[i],[x2,y2]=P[i+1],ax=(x1-p.lon)*kx,ay=(y1-p.lat)*ky,bx=(x2-p.lon)*kx,by=(y2-p.lat)*ky,dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0;if(Math.hypot(ax+t*dx,ay+t*dy)<=12)return true}return false}
 function wkPass(p){if(!WORKS||SIM.on||(p.acc||0)>25)return;const seen=new Set();
- if(v>=6.9)for(const w of WORKS){if(w.src!=='leipzig'||!w.blocked||w.dirs||!w.id||!wkNear(w,p))continue;seen.add(w.id);WKIN[w.id]=(WKIN[w.id]||0)+1;
-  if(WKIN[w.id]>=3&&!wkOk(w)){WKOK.push({id:w.id,t:Date.now()});WKOK=WKOK.filter(x=>Date.now()-x.t<WKOK_MS).slice(-60);LS.set("gw_wkok",WKOK);tripEv('sperrungBefahren','stadt',w.id,w.title||'',Math.round(v*3.6));
+ if(v>=6.9)for(const w of WORKS){if(w.src!=='leipzig'||!w.blocked||w.dirs||!w.id||!wkNear(w,p))continue;seen.add(w.id);const K=WKIN[w.id]||(WKIN[w.id]={n:0,p:{lat:p.lat,lon:p.lon}});K.n++;
+  if(K.n>=3&&dist(K.p,p)>=40&&!wkOk(w)){WKOK.push({id:w.id,t:Date.now()});WKOK=WKOK.filter(x=>Date.now()-x.t<WKOK_MS).slice(-60);LS.set("gw_wkok",WKOK);tripEv('sperrungBefahren','stadt',w.id,w.title||'',Math.round(v*3.6));
    WORKS=WORKS_ALL.filter(x=>workOn(x));try{drawWorks()}catch(e){}}}
  for(const k in WKIN)if(!seen.has(k))delete WKIN[k]}
 let CLSEEN=[];   // zuletzt gemeldete Sperrpunkte aller berechneten Routen: [lon, lat, Richtung, Zeit]
@@ -1080,13 +1086,14 @@ map.on('load',()=>{
  map.addSource('trams',{type:'geojson',data:EMPTY});
  map.addLayer({id:'trams',type:'symbol',source:'trams',minzoom:14,layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],14,0.45,16,0.7,18,0.9],'icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport',
   'text-field':['step',['zoom'],'',16,['case',['==',['get','m'],1],['get','n'],'']],'text-size':11,'text-offset':[0,1.5],'text-anchor':'top','text-optional':true,'text-font':['Noto Sans Regular']},paint:{'text-color':'#0b5fa0','text-halo-color':'#ffffff','text-halo-width':1.5}});
- map.addSource('favs',{type:'geojson',data:EMPTY});map.addSource('fuelPt',{type:'geojson',data:EMPTY});map.addSource('prPt',{type:'geojson',data:EMPTY});
+ map.addSource('favs',{type:'geojson',data:EMPTY});map.addSource('fuelPt',{type:'geojson',data:EMPTY});map.addSource('evPt',{type:'geojson',data:EMPTY});map.addSource('prPt',{type:'geojson',data:EMPTY});
+ map.addLayer({id:'ev',type:'symbol',source:'evPt',minzoom:12,layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],12,0.36,15,0.52,17,0.72],'icon-anchor':'bottom','icon-allow-overlap':false,'icon-padding':3,'symbol-sort-key':['get','pri'],'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}},'works');
  map.addLayer({id:'fuel',type:'symbol',source:'fuelPt',minzoom:12,layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],12,0.4,15,0.55,17,0.75],'icon-anchor':'bottom','icon-allow-overlap':false,'icon-padding':3,'symbol-sort-key':['get','pri'],'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}},'works');
  map.addLayer({id:'pr',type:'symbol',source:'prPt',layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],8,0.34,12,0.5,16,0.75],'icon-anchor':'bottom','icon-allow-overlap':true,'icon-ignore-placement':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}},'works');
- map.on('click','pr',e=>{const f=e.features&&e.features[0],p=f&&PR.list.find(x=>String(x.id)===f.properties.id);if(p)showPr(p)});map.on('click','fuel',e=>{const f=e.features&&e.features[0],x=f&&FUEL.by.get(f.properties.id);if(x)showFuel(x)});
- map.addLayer({id:'favs',type:'symbol',source:'favs',layout:{'icon-image':'ico-fav','icon-size':['interpolate',['linear'],['zoom'],11,0.4,16,0.62],'icon-allow-overlap':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
+ map.on('click','pr',e=>{const f=e.features&&e.features[0],p=f&&PR.list.find(x=>String(x.id)===f.properties.id);if(p)showPr(p)});map.on('click','fuel',e=>{const f=e.features&&e.features[0],x=f&&FUEL.by.get(f.properties.id);if(x)showFuel(x)});map.on('click','ev',e=>{const f=e.features&&e.features[0],x=f&&EV&&EV[+f.properties.i];if(x)showEv(x)});
+ map.addLayer({id:'favs',type:'symbol',source:'favs',layout:{'icon-image':['get','ico'],'icon-size':['interpolate',['linear'],['zoom'],11,0.4,16,0.62],'icon-allow-overlap':true,'icon-pitch-alignment':'viewport','icon-rotation-alignment':'viewport'}});
  map.on('click','favs',e=>{const f=e.features&&e.features[0];if(f)showFav(f.properties.id)});
- map.on('click',e=>{const hit=map.queryRenderedFeatures([[e.point.x-10,e.point.y-10],[e.point.x+10,e.point.y+10]],{layers:['alt-line','favs','pr','fuel','reps','vwd','vwd-line','trams','works','works-line','cams','lsaq','sigs'].filter(id=>map.getLayer(id))});if(!hit.length)showPoint(e.lngLat.lat,e.lngLat.lng)});
+ map.on('click',e=>{const hit=map.queryRenderedFeatures([[e.point.x-10,e.point.y-10],[e.point.x+10,e.point.y+10]],{layers:['alt-line','favs','pr','fuel','ev','reps','vwd','vwd-line','trams','works','works-line','cams','lsaq','sigs'].filter(id=>map.getLayer(id))});if(!hit.length)showPoint(e.lngLat.lat,e.lngLat.lng)});
  map.on('click','reps',e=>{const f=e.features&&e.features[0];if(f)showRep(f.properties.rid)});
  map.on('click','trams',e=>{const f=e.features&&e.features[0];if(f)showTram(f.properties.i)});
  for(const id of['works','trams','reps','favs'])map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');
@@ -1383,7 +1390,7 @@ const visRep=r=>r.type!=='mob'||set.blitz;
 let HIDE=LS.get('gw_hide',{});{const c=Date.now()-2*864e5;for(const k in HIDE)if(HIDE[k]<c)delete HIDE[k]}
 const allReps=()=>{if(!set.share)return REPS;const mine=new Map(REPS.filter(r=>r.sid).map(r=>[r.sid,r]));return[...SHREPS.filter(r=>!HIDE[r.sid]).map(r=>mine.get(r.sid)?Object.assign(mine.get(r.sid),{up:r.up}):r),...REPS.filter(r=>!r.sid||!SHREPS.some(x=>x.sid===r.sid))]};
 const isMine=r=>REPS.includes(r)||REPS.some(x=>x.sid&&x.sid===r.sid);
-const drawReps=()=>{const now=Date.now();REPS=REPS.filter(r=>now-r.t<TYPES[r.type].h*3600e3);
+const drawReps=()=>{const now=Date.now();REPS=REPS.filter(r=>r&&TYPES[r.type]&&now-r.t<TYPES[r.type].h*3600e3);
  src('reps',{type:'FeatureCollection',features:allReps().filter(visRep).map(r=>({type:'Feature',geometry:{type:'Point',coordinates:[r.lon,r.lat]},properties:{icon:'ico-'+r.type,rid:String(r.id)}}))});if($('setSheet').classList.contains('on'))renderMyReps()};
 const renderTypes=()=>{$('types').innerHTML=Object.entries(TYPES).filter(([k])=>k!=='mob'||set.blitz).map(([k,t])=>`<button data-t="${k}"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ICONS['ico-'+k])}" width="40" height="40" alt="">${t.n}</button>`).join('')};renderTypes();
 // ---------- Ampeln laden (Overpass) ----------
@@ -2209,7 +2216,7 @@ function hitInfo(){const el=$('hitInfo');if(!el)return;if(!HITS.n){el.textConten
 const CITY_BOX=p=>p&&Math.abs(p.lat-51.34)<.2&&Math.abs(p.lon-12.37)<.3;
 let CITY={at:0,lat:0,lon:0,list:[],pub:null,busy:false,err:''};
 const CST0=()=>({since:Date.now(),halt:{n:0,ok:0,best:0,sa:0},durch:{n:0,ok:0,best:0},keine:0,aussen:0,obs:0,wid:{n:0,w:0,ex:[]},anl:{}});
-let CST=LS.get('gw_city',null)||CST0();
+let CST=(o=>o&&typeof o==='object'&&!Array.isArray(o)&&o.anl&&typeof o.anl==='object'?o:CST0())(LS.get('gw_city',null));
 // Unscharfe Prognose (02.12.): nachts/verkehrsabhängig liefert die Stadt oft nur Wahrscheinlichkeiten zwischen 0,1 und 0,9 → nicht lernen, nicht anzeigen, im Bericht getrennt
 function cFuzzy(g){const n=Math.floor(g.e-g.b);if(n<10)return true;let f=0,mx=0;for(let k=0;k<=n;k++){const p=cP(g,g.b+k);if(p==null)continue;if(p>.1&&p<.9)f++;if(k>=5&&p>mx)mx=p}return f/(n+1)>.3||mx<.9}
 const cP=(g,t)=>{if(t<g.b-.5||t>g.e+.5)return null;const sec=t-g.b;let p=g.v[1]??0;for(let i=0;i<g.v.length;i+=2){if(g.v[i]<=sec)p=g.v[i+1];else break}return p};
@@ -2900,14 +2907,14 @@ function stepText(st){const m=st.maneuver||{},mod=MODS[m.modifier]||'',on=st.nam
   case'depart':return 'Losfahren'+on;
   case'arrive':return m.modifier&&/left|right/.test(m.modifier)?`Ziel liegt ${/left/.test(m.modifier)?'links':'rechts'}`:'Ziel erreicht';
   case'turn':return m.modifier=='uturn'?'Wenden':m.modifier=='straight'?'Geradeaus weiter'+on:`${mod[0].toUpperCase()+mod.slice(1)} abbiegen${into}`;
-  case'new name':case'continue':return m.modifier&&!/straight/.test(m.modifier)?`${mod[0].toUpperCase()+mod.slice(1)} halten${on}`:'Weiter'+(on||' geradeaus');
-  case'end of road':return `Am Ende der Straße ${mod} abbiegen${into}`;
-  case'fork':return `An der Gabelung ${mod||'geradeaus'} halten${on}`;
+  case'new name':case'continue':return m.modifier=='uturn'?'Wenden':m.modifier&&!/straight/.test(m.modifier)?`${mod[0].toUpperCase()+mod.slice(1)} halten${on}`:'Weiter'+(on||' geradeaus');
+  case'end of road':return m.modifier=='uturn'?'Am Ende der Straße wenden':`Am Ende der Straße ${mod} abbiegen${into}`;   // nicht „wenden abbiegen“ (Fahrt 25.12.2026)
+  case'fork':return m.modifier=='uturn'?'Wenden':`An der Gabelung ${mod||'geradeaus'} halten${on}`;
   case'merge':return 'Einfädeln'+on;
   case'on ramp':return `Auffahrt ${mod} nehmen${on}`;
   case'off ramp':return `Ausfahrt ${mod} nehmen${on}`;
   case'roundabout':case'rotary':return m.exit?`Im Kreisverkehr die ${m.exit}. Ausfahrt nehmen${into}`:'In den Kreisverkehr fahren';
-  case'roundabout turn':return `Im Kreisverkehr ${mod} abbiegen${into}`;
+  case'roundabout turn':return m.modifier=='uturn'?'Im Kreisverkehr wenden':m.modifier=='straight'?'Im Kreisverkehr geradeaus weiter'+on:`Im Kreisverkehr ${mod} abbiegen${into}`;   // nicht „geradeaus abbiegen“, „wenden halten“ (Protokolle 12/2026)
   case'exit roundabout':case'exit rotary':return 'Kreisverkehr verlassen'+on;
   default:return mod?`${mod[0].toUpperCase()+mod.slice(1)}${on}`:'Weiter'+on}}
 // Abbiegepfeile: Linie mit Knick oder Kurve, Pfeilspitze in Fahrtrichtung (rechts gezeichnet, links gespiegelt)
@@ -3102,6 +3109,8 @@ async function routeCands(a,b,o={}){const crit=o.crit,ms=o.ms||15000,L=incidents
  if(o.heading!=null&&list.length>1){const fw=list.filter(fwOk);if(fw.length&&fw.length<list.length){tripEv('wende',list.length-fw.length);list=fw}}
  return{list,L,jt,rounds}}
 // Richtung der ersten rund 30 m einer Route
+// Ankunftszeit in der Routenkarte (30.12.2026): Uhrzeit, zu der man bei der angezeigten Fahrzeit ankommt (wie in der Navigation)
+const arrClock=sec=>new Date(Date.now()+sec*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 function startBrg(R){const ll=R&&R.ll;if(!ll||ll.length<2)return null;const a={lat:ll[0][0],lon:ll[0][1]};for(let i=1;i<ll.length;i++){const b={lat:ll[i][0],lon:ll[i][1]};if(dist(a,b)>=30||i==ll.length-1)return dist(a,b)<8?null:bearing(a,b)}return null}
 function rankRoutes(Rs0,L){Rs0.forEach(R=>routeMetrics(R,L));
  // gesperrt laut Stadt (block) oder laut TomTom (fcl, nicht als befahrbar gelernt): nur, wenn es keine Route ohne gibt (TomTom ab 14.12.2026)
@@ -3151,11 +3160,11 @@ function renderPreview(){const R=PREVIEW;if(!R)return;const L=incidents();const 
   const tr=m.tf==null?'':m.fcl?`<span class="w r sp" data-sp="c0">Sperrung laut TomTom${m.fclN&&m.fclN.length?' bei '+esc(m.fclN.join(', ')):''} (+${10*m.fcl} Min geschätzt) · Stelle zeigen${m.tfT>=60?` · Verkehr +${Math.round(m.tfT/60)} Min`:''}${x.stau?' · umfährt Stau':''}</span>`:m.tf>=60?`<span class="w${m.jams?' r':''}">${m.jams?'Stau':'Zäher Verkehr'}: +${Math.round(m.tf/60)} Min${x.stau?' · umfährt Stau':''}</span>`:`<span class="w g">Verkehr frei${x.stau?' · umfährt Stau':''}</span>`;
   const unb=m.unc&&!m.fcl?`<span class="w sp" data-sp="u0">TomTom meldet Sperrung${m.uncN&&m.uncN.length?' bei '+esc(m.uncN.join(', ')):''}, von der Stadt nicht bestätigt · Stelle zeigen</span>`:'';
   const um=x.clUm&&!m.fcl?`<span class="w g">umfährt Sperrung</span>`:'';
-  return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span>${bdKrit(x.best,PVR.length,PVC).map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
+  return `<button class="rcard" data-ri="${i}" aria-pressed="${x===R}"><div class="r1"><b>${fmtDur(m.t)}</b><span>${fmt(x.total)}</span><span class="eta">an ${arrClock(m.t)}</span>${bdKrit(x.best,PVR.length,PVC).map(k=>`<i class="bd">${esc(critN(k))}</i>`).join('')}</div>
    <div class="r2">${viaTxt(x)?`<span class="via">${esc(viaTxt(x))}</span>`:''}${esc(r2)}${tr}${unb}${um}${m.block.length?`<span class="w r">Führt durch ${m.block.some(y=>y.dir==null)?'Vollsperrung':'einseitige Sperrung'}: ${esc(m.block.map(y=>(y.title||'').replace(/^(Einseitige )?Sperrung: /,'')).join(', '))}</span>`:''}${inc?`<span class="w">${inc} Störung${inc==1?'':'en'}: ${esc([...new Set(m.inc.map(y=>y.n))].join(', '))}</span>`:''}</div></button>`}).join('');
  const n=R.m?R.m.learned:0;
  $('pvLearn').textContent=loading?'Ampeln entlang der Routen werden geladen …':R.onRoute&&R.onRoute.length?(n===0&&sigNight(Date.now()/1000)?`Nachts (ab 22 Uhr) gelten eigene Schaltzeiten, die noch niemand gefahren ist. Deine Tageszeiten bleiben gespeichert. ${R.onRoute.length} Ampeln, die App lernt auf dieser Fahrt mit.`:`${n} von ${R.onRoute.length} Ampeln mit gelernten Schaltzeiten. Die übrigen lernt die App auf dieser Fahrt mit.`):'Keine Ampeln auf dieser Route gefunden.';
- rbRender(R);svRender(R);drawAlts()}
+ rbRender(R);svRender(R);bwRender();drawAlts()}
 // „über Torgauer Straße, Rostocker Straße“: die zwei Straßen mit der längsten Strecke auf der Route, in Fahrtreihenfolge
 function viaTxt(R){const st=R.steps||[],A=new Map();st.forEach((x,i)=>{const n=x.st&&x.st.name,d=x.st&&x.st.distance;if(n&&d)A.set(n,{d:(A.get(n)?A.get(n).d:0)+d,i:A.get(n)?A.get(n).i:i})});
  const top=[...A.entries()].sort((a,b)=>b[1].d-a[1].d).slice(0,2).filter(e=>e[1].d>=800).sort((a,b)=>a[1].i-b[1].i).map(e=>e[0]);return top.length?'über '+top.join(', '):''}
@@ -3177,7 +3186,7 @@ function showSperr(R,kind){const ft=R.ft;if(!ft)return;const S=(kind==='c0'?ft.c
 function hideSperr(){if(spMark){spMark.remove()}}
 $('pvRoutes').onclick=e=>{const sp=e.target.closest('[data-sp]');if(sp){const card=sp.closest('[data-ri]');const R=card&&PVR[+card.dataset.ri];if(R)showSperr(R,sp.dataset.sp);return}const b=e.target.closest('[data-ri]');if(b){hideSperr();pickRoute(+b.dataset.ri)}};
 async function preview(dest,via){if(!cur){toast('Erst Fahrt starten');return}closeSheets();toast('Routen werden berechnet …');const t0=Date.now(),seq=++PVseq;await loadWorks();
- const tW=Date.now(),dest0=dest;dest=via?via:await parkingDest(dest);PVD={dest:dest0,via:via||null};const tP=Date.now(),hd0=v>3?heading:null,late=[];let shown=false;
+ const tW=Date.now(),dest0=dest;dest=via?via:await parkingDest(dest);PVD={dest:dest0,via:via||null,park:!!dest.park};const tP=Date.now(),hd0=v>3?heading:null,late=[];let shown=false;
  const rc=await routeCands(cur,dest,{heading:hd0,soft:2500,late:(Rs,k)=>{tripEv('routeSpaet',k,Date.now()-t0);if(shown)previewAdd(seq,Rs);else late.push(...Rs)}}),{list}=rc;
  tripEv('routeZeit',tW-t0,tP-tW,Date.now()-tP,rc.rounds,rc.jt);
  if(seq!==PVseq)return;list.push(...late.splice(0));if(!list.length){toast(navigator.onLine===false?'Keine Route gefunden: kein Netz':'Keine Route gefunden');return}
@@ -3292,6 +3301,7 @@ function arrived(said,title){if(NAV&&NAV.final){viaSwitch(NAV,NAV.final,null,'Zw
  const from=navFrom,name=d.name||d.label||'';announce('arrive',said+'. Fahrt beendet. Möchtest du eine weitere Route starten?',0);
  tripEv('nav','ziel erreicht',name,Math.round(dur/1000),Math.round(km*10)/10);SIM.keep=SIM.on;try{endNav(true)}finally{SIM.keep=false}tripEnd();navT0=0;navFrom=null;
  $('arrT').textContent=title;$('arrS').textContent=name;$('arrS').style.display=name?'':'none';
+ $('arrW').textContent='';{const c=FAV.find(x=>x.id==='car');if(c&&c.fr&&!SIM.keep&&Date.now()-c.t<6e4)$('arrW').textContent='❄️ '+c.fr.t}
  $('arrF').textContent=[dur>30e3?fmtDur(dur/1000)+' unterwegs':'',km>0?fmt(km*1000)+' gefahren':''].filter(Boolean).join(' · ');
  arrFrom=from&&cur&&dist(from,cur)>400?from:null;$('arrBack').style.display=arrFrom?'':'none';
  $('arr').classList.add('on');clearTimeout(arrT);arrT=setTimeout(hideArr,3*60e3)}
@@ -3527,12 +3537,15 @@ function renderNav(){const R=NAV;if(!R)return;const el=$('nav');blitzHome(true);
 let qt,qn=0;
 function renderRecent(){const rec=LS.get('gw_recent',[]);$('res').innerHTML=(FAV.length?'<div class="rh">Gespeicherte Orte</div>'+favRows(FAV):'')+(rec.length?'<div class="rh">Zuletzt gesucht</div>':'')+rec.map((r,k)=>`<button data-r="${k}">${esc(r.name)}<small>${esc(r.sub||'Zuletzt')}</small></button>`).join('');$('resInfo').textContent=rec.length||FAV.length?'':'Tippe eine Adresse ein, z. B. „Augustusplatz“.';RES=rec;$('saveHere').style.display=cur?'':'none'}
 let RES=[];
-$('searchBtn').onclick=()=>{$('q').value='';renderRecent();if(!hvD)hvLoad().then(k=>{if(k&&FAV.length&&$('q').value.trim().length<3)renderRecent()}).catch(()=>{});$('searchSheet').classList.add('on');setTimeout(()=>$('q').focus(),250)};
-$('q').oninput=()=>{clearTimeout(qt);const q=$('q').value.trim();if(q.length<3){renderRecent();return}qt=setTimeout(()=>search(q),350)};
+// Die Routenvorschau lag über der Suche und verdeckte die Treffer (30.12.2026): solange ausblenden, bei „Abbrechen“ wieder zeigen
+let srchBack=false;
+$('searchBtn').onclick=()=>{srchBack=!!PREVIEW&&!NAV&&$('prevSheet').classList.contains('on');if(srchBack)$('prevSheet').classList.remove('on');$('q').value='';catReset();renderRecent();if(!hvD)hvLoad().then(k=>{if(k&&FAV.length&&$('q').value.trim().length<3)renderRecent()}).catch(()=>{});$('searchSheet').classList.add('on');setTimeout(()=>$('q').focus(),250)};
+$('q').oninput=()=>{clearTimeout(qt);if(CATON)catReset();const q=$('q').value.trim();if(q.length<3){renderRecent();return}qt=setTimeout(()=>search(q),350)};
 $('q').onkeydown=e=>{if(e.key=='Enter'){clearTimeout(qt);const q=$('q').value.trim();if(q.length>=2)search(q)}};
 // ---------- Gespeicherte Orte ----------
 let FAV=LS.get('gw_fav',[]);const saveFav=()=>{LS.set('gw_fav',FAV);drawFavs();try{renderQuick()}catch(e){}};
-function drawFavs(){src('favs',{type:'FeatureCollection',features:FAV.map(f=>({type:'Feature',geometry:{type:'Point',coordinates:[f.lon,f.lat]},properties:{id:f.id}}))})}
+const MYCAR_SVG=()=>SVGH+'<ellipse cx="32" cy="57" rx="23" ry="3" fill="#000" opacity=".22" stroke="none"/><rect x="10" y="46" width="9" height="11" rx="3" fill="#495057"/><rect x="45" y="46" width="9" height="11" rx="3" fill="#495057"/><path d="M15 30l5-12q1.500-4 6-4h12q4.500 0 6 4l5 12" fill="#a5d8ff"/><rect x="7" y="29" width="50" height="21" rx="7" fill="#4dabf7"/><circle cx="16" cy="39" r="4" fill="#ffe066"/><circle cx="48" cy="39" r="4" fill="#ffe066"/><path d="M26 42h12" fill="none"/><circle cx="50" cy="14" r="11" fill="#1c7ed6"/><text x="50" y="19.500" font-size="15" '+SANS+' fill="#fff">P</text></svg>';
+function drawFavs(){if(mapReady&&FAV.some(f=>f.car))ensureIcon('ico-mycar',MYCAR_SVG());src('favs',{type:'FeatureCollection',features:FAV.map(f=>({type:'Feature',geometry:{type:'Point',coordinates:[f.lon,f.lat]},properties:{id:f.id,ico:f.car?'ico-mycar':'ico-fav'}}))})}
 const nowTxt=()=>new Date(Date.now()).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const REV_MAX_M=400;
 async function revGeo(lat,lon){try{const r=await tfetch(`https://photon.komoot.io/reverse?lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}&lang=de&limit=1`,{},8000);const j=await r.json();const f0=j.features&&j.features[0]||{},c0=f0.geometry&&f0.geometry.coordinates,p=f0.properties||{};
@@ -3543,8 +3556,8 @@ async function revGeo(lat,lon){try{const r=await tfetch(`https://photon.komoot.i
 async function addFav(lat,lon,label){const f={id:Date.now()*1000+Math.floor(Math.random()*1000),name:label||'Gespeicherter Ort',sub:'',lat,lon,t:Date.now(),when:nowTxt()};FAV.unshift(f);FAV=FAV.slice(0,40);saveFav();toast('Ort gespeichert');
  const g=await revGeo(lat,lon);if(g.name&&!label)f.name=g.name;f.sub=[g.sub||'',`gespeichert ${f.when}`].filter(Boolean).join(' · ');saveFav();if($('searchSheet').classList.contains('on')&&$('q').value.trim().length<3)renderRecent();return f}
 $('saveHere').onclick=async()=>{if(!cur){toast('Noch kein GPS-Signal');return}await addFav(cur.lat,cur.lon,'Mein Standort '+hm())};
-function favRows(L){return L.map(f=>`<div class="fv"><button data-f="${esc(f.id)}"><span class="dk">${cur?fmt(dist(cur,f)):''}</span>${f.car?'🚗':'★'} ${esc(f.name)}<small>${esc(f.sub||'')}</small>${f.car&&f.hv?`<small class="hv">⚠ ${esc(f.hv)}</small>`:''}${(t=>t?`<small class="hv">🚧 ${esc(t)}</small>`:'')(svFav(f,Date.now()))}</button><button class="mini" data-fren="${esc(f.id)}" aria-label="Umbenennen">✎</button><button class="mini" data-fdel="${esc(f.id)}" aria-label="Löschen">✕</button></div>`).join('')}
-function renameFav(id){const f=FAV.find(x=>x.id==id);if(!f)return;const n=prompt('Name für diesen Ort',f.name);if(n&&n.trim()){f.name=n.trim().slice(0,60);saveFav()}}
+function favRows(L){return L.map(f=>`<div class="fv"><button data-f="${esc(f.id)}"><span class="dk">${cur?fmt(dist(cur,f)):''}</span>${f.car?'🚗':'★'} ${esc(f.name)}${f.car&&f.note?`<small class="nt">📝 ${esc(f.note)}</small>`:''}<small>${esc(f.sub||'')}</small>${f.car&&f.fr&&f.fr.bis>Date.now()?`<small class="nt">❄️ ${esc(f.fr.t)}</small>`:''}${f.car&&f.hv?`<small class="hv">⚠ ${esc(f.hv)}</small>`:''}${(t=>t?`<small class="hv">🚧 ${esc(t)}</small>`:'')(svFav(f,Date.now()))}</button><button class="mini" data-fren="${esc(f.id)}" aria-label="${f.car?'Notiz':'Umbenennen'}">✎</button><button class="mini" data-fdel="${esc(f.id)}" aria-label="Löschen">✕</button></div>`).join('')}
+function renameFav(id){const f=FAV.find(x=>x.id==id);if(!f)return;if(f.car){const t=prompt('Notiz zum Parkplatz, z. B. „Ebene 3, Platz 214“',f.note||'');if(t!==null){f.note=carNote(t);saveFav()}return}const n=prompt('Name für diesen Ort',f.name);if(n&&n.trim()){f.name=n.trim().slice(0,60);saveFav()}}
 function delFav(id){FAV=FAV.filter(x=>x.id!=id);saveFav();toast('Ort gelöscht')}
 // Ort auf der Karte: antippen zeigt Adresse, Navigation und Speichern
 
@@ -3626,6 +3639,23 @@ async function fuelUpdate(){if(!mapReady)return;if(!set.fuel){fuelDraw();return}
  if(!want.length)return;const[k]=want,[ia,io]=k.split('_').map(Number),bb=`${ia/10},${io/10},${(ia+1)/10},${(io+1)/10}`;FUEL.busy=true;FUEL.last=Date.now();
  try{const j=await overpass(`[out:json][timeout:20];nwr["amenity"="fuel"](${bb});out center tags;`,15000);FUEL.cells.set(k,fuelParse(j));fuelDraw()}catch(e){tripEv('tankFehler',String(e&&e.message||e).slice(0,60))}finally{FUEL.busy=false}}
 whenMap(()=>{prLoad(true);fuelUpdate();map.on('moveend',fuelUpdate)});
+// Ladesäulen (30.12.2026, F20): ladesaeulen.json (Register der Bundesnetzagentur, Leipziger Auszug, tools/build_stadtdaten.py). Eine Datei für die ganze Stadt, kein Abruf je Kartenausschnitt.
+let EV=null,evT=0;const evFast=x=>x.kw>=50,evKw=x=>String(x.kw).replace('.',',')+' kW';
+const evIconSvg=f=>SVGH+`<ellipse cx="32" cy="60" rx="19" ry="2.6" fill="#000" opacity=".22" stroke="none"/><rect x="15" y="5" width="28" height="51" rx="6" fill="${f?'#ff9f1c':'#38d9a9'}"/><rect x="11" y="52" width="36" height="7" rx="2.5" fill="#ced4da"/><path d="M31 11l-9 15h7l-3 12 11-16h-8z" fill="#fff" stroke-width="2.4"/><path d="M43 27h4a4 4 0 0 1 4 4v11" fill="none"/><path d="M47 42h8v5a4 4 0 0 1-8 0z" fill="#4dabf7" stroke-width="2.4"/><path d="M18 9.5q1.5-1.5 4-1.5" stroke="#fff" stroke-width="2" opacity=".8"/></svg>`;
+function evText(x){return[x.a,x.o,`bis ${evKw(x)}`,`${x.n} Ladepunkt${x.n===1?'':'e'}${x.s&&x.s<x.n?`, davon ${x.s} schnell`:''}`,(x.st||[]).join(', '),x.k?'nur für Kunden':'',x.z?'eingeschränkte Zeiten':'','ob frei, ist nicht bekannt'].filter(Boolean).join(' · ')}
+function showEv(x){closeSheets();pin.remove();const n=x.t||(evFast(x)?'Schnellladesäule':'Ladesäule');PT={lat:x.la,lon:x.lo,fav:null,name:n,sub:x.a||''};$('ptN').textContent='⚡ '+n;
+ $('ptS').textContent=[evText(x),cur?fmt(dist(cur,{lat:x.la,lon:x.lo}))+' entfernt':''].filter(Boolean).join(' · ');$('ptGo').style.display='';$('ptSave').style.display='none';$('ptFavRow').style.display='none';$('ptSheet').classList.add('on')}
+async function evDraw(){if(!mapReady)return;if(set.ev&&!EV&&Date.now()-evT>3e4){evT=Date.now();try{const r=await tfetch(new URL('ladesaeulen.json',location.href).href,{cache:'no-cache'},15000);if(r.ok)EV=(await r.json()).items||[]}catch(e){}}
+ const F=[];if(set.ev&&EV)EV.forEach((x,i)=>{const f=evFast(x);if(set.ev===2&&!f)return;const ico=f?'ico-ev-s':'ico-ev-n';ensureIcon(ico,evIconSvg(f));F.push({type:'Feature',geometry:{type:'Point',coordinates:[x.lo,x.la]},properties:{i,ico,pri:f?0:1}})});
+ src('evPt',{type:'FeatureCollection',features:F})}
+whenMap(()=>{evDraw();map.on('moveend',()=>{if(set.ev&&!EV)evDraw()})});
+// Bewohnerparken am Ziel (30.12.2026, F21): parkzonen.json = Adressen mit Bewohnerparkbereich (auf ~11 m gerundet). Vergleich nur auf dem Gerät. Hinweis nur, wenn die Route
+// bis zum Ziel selbst führt, nicht zu einem Parkplatz. Welche Regel gilt (Bewohner, Parkschein, Mischform), steht nicht in den Daten: deshalb nur „Schilder beachten“.
+const BW_M=35;let BWZ=null,bwT=0;
+function bwZone(d,z){let b=null,m=BW_M;const kx=11.132*Math.cos(d.lat*Math.PI/180);for(const k in z||{})for(const[a,o]of z[k]){const y=Math.hypot((a-d.lat*1e4)*11.1195,(o-d.lon*1e4)*kx);if(y<=m){m=y;b=k}}return b}
+function bwRender(){const el=$('pvBw');if(!el)return;el.textContent='';const D=PVD;if(!set.bwp||set.mode==='rad'||!D||D.via||!PREVIEW||D.park||/^P\+R /.test(D.dest.name||'')||D.dest.kind==='amenity=parking')return;
+ const show=()=>{if(PVD!==D||!BWZ)return;const k=bwZone(D.dest,BWZ);el.textContent=k?`🅿 Am Ziel ist Bewohnerparken (Bereich ${k}). Schilder beachten.`:''};
+ if(BWZ)show();else if(Date.now()-bwT>3e4){bwT=Date.now();tfetch(new URL('parkzonen.json',location.href).href,{cache:'no-cache'},15000).then(r=>r.ok?r.json():null).then(j=>{if(j)BWZ=j.z||{};show()}).catch(()=>{})}}
 let PT=null;const pinEl=document.createElement('div');pinEl.className='pin';
 pinEl.innerHTML='<svg viewBox="0 0 30 40"><path d="M15 39C15 39 28 24 28 14A13 13 0 0 0 2 14C2 24 15 39 15 39z" fill="#e5484d" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="#fff"/></svg>';
 const pin=new maplibregl.Marker({element:pinEl,anchor:'bottom'});
@@ -3634,8 +3664,12 @@ async function showPoint(lat,lon,isMe){closeSheets();const me=isMe||(cur&&dist(c
  $('ptN').textContent=me?'Dein Standort':'Ort auf der Karte';$('ptS').textContent='Adresse wird gesucht …';$('ptGo').style.display=me?'none':'';$('ptSheet').classList.add('on');
  const g=await revGeo(lat,lon);if(PT&&PT.lat===lat&&PT.lon===lon){PT.name=g.name;PT.sub=g.sub;
   if(!me&&g.name)$('ptN').textContent=g.name;$('ptS').textContent=[me&&g.name?g.name:'',g.sub,!me&&cur?fmt(dist(cur,{lat,lon}))+' entfernt':''].filter(Boolean).join(' · ')||'Keine Adresse gefunden'}}
+// „Mein Auto“ (30.12.2026, F25): Notiz („Ebene 3, Platz 214“) und Fußweg in der Karten-App des Handys. Die Koordinate geht erst beim Antippen an die Karten-App.
+const carNote=t=>String(t||'').replace(/\s+/g,' ').trim().slice(0,80);
+const walkUrl=(f,ua)=>/iPhone|iPad|Macintosh/.test(ua)?`https://maps.apple.com/?daddr=${f.lat.toFixed(6)},${f.lon.toFixed(6)}&dirflg=w`:`https://www.google.com/maps/dir/?api=1&destination=${f.lat.toFixed(6)},${f.lon.toFixed(6)}&travelmode=walking`;
+new MutationObserver(()=>{const f=PT&&PT.fav,c=!!(f&&f.car);$('ptCarRow').style.display=c?'':'none';$('ptRen').textContent=c?f.note?'Notiz ändern':'Notiz':'Umbenennen';if(c){$('ptWalk').href=walkUrl(f,navigator.userAgent)}}).observe($('ptSheet'),{attributes:true,attributeFilter:['class']});
 function showFav(id){const f=FAV.find(x=>x.id==id);if(!f)return;closeSheets();PT={lat:f.lat,lon:f.lon,fav:f,name:f.name,sub:f.sub};pin.remove();
- $('ptN').textContent='★ '+f.name;$('ptS').textContent=[f.sub,cur?fmt(dist(cur,f))+' entfernt':''].filter(Boolean).join(' · ');$('ptGo').style.display='';$('ptSave').style.display='none';$('ptFavRow').style.display='';$('ptSheet').classList.add('on')}
+ $('ptN').textContent=(f.car?'🚗 ':'★ ')+f.name;$('ptS').textContent=[f.car&&f.note?'📝 '+f.note:'',f.sub,cur?fmt(dist(cur,f))+' entfernt':''].filter(Boolean).join(' · ');$('ptGo').style.display='';$('ptSave').style.display='none';$('ptFavRow').style.display='';$('ptSheet').classList.add('on')}
 $('ptGo').onclick=()=>{if(!PT)return;const d={name:PT.fav?PT.fav.name:(PT.name||'Ort auf der Karte'),sub:PT.sub||'',lat:PT.lat,lon:PT.lon};closeSheets();pin.remove();preview(d)};
 $('ptSave').onclick=async()=>{if(!PT)return;const P0=PT;closeSheets();pin.remove();await addFav(P0.lat,P0.lon,P0.me?'Mein Standort '+hm():(P0.name||''))};
 $('ptRen').onclick=()=>{if(PT&&PT.fav){renameFav(PT.fav.id);showFav(PT.fav.id)}};
@@ -3651,6 +3685,61 @@ const KIND_TXT={'amenity=fuel':'Tankstelle','shop=supermarket':'Supermarkt','ame
  'place=city':'Stadt','place=town':'Stadt','place=village':'Ort','place=suburb':'Stadtteil','place=quarter':'Stadtteil','place=neighbourhood':'Viertel'};
 // Unbekannte Arten lieber weglassen als das englische OSM-Wort zeigen (24.12.2026)
 const kindTxt=k=>KIND_TXT[k]||(/^shop=/.test(k||'')?'Geschäft':/^office=/.test(k||'')?'Büro':'');
+// ---------- Schnellsuche nach Kategorien (30.12.2026, F24) ----------
+// Tanken, Apotheke, Bäcker … aus OpenStreetMap (Overpass, nur beim Antippen), Parken und Laden aus den vorhandenen Dateien ohne Abruf.
+// Ohne Route: nach Entfernung. Mit Route (Navigation oder Stopp in der Vorschau): nur was höchstens 1,5 km neben der restlichen Strecke liegt, kleiner Umweg und bald erreichbar zuerst.
+// Parken sucht am Ziel. Geschlossenes steht unten; „geöffnet“ nur, wenn die Öffnungszeiten eindeutig lesbar sind.
+const CATS=[['fuel','⛽ Tanken','nwr[amenity=fuel]','amenity=fuel'],['parken','🅿 Parken'],['laden','⚡ Laden'],['super','🛒 Supermarkt','nwr[shop=supermarket]','shop=supermarket'],['back','🥐 Bäcker','nwr[shop=bakery]','shop=bakery'],['apo','💊 Apotheke','nwr[amenity=pharmacy]','amenity=pharmacy'],
+ ['atm','🏧 Geldautomat','nwr[amenity=atm];nwr[amenity=bank][atm=yes]','amenity=atm'],['imbiss','🍔 Imbiss','nwr[amenity=fast_food]','amenity=fast_food'],['wc','🚻 Toilette','nwr[amenity=toilets][access!=private][access!=customers]','amenity=toilets'],['wasch','🧽 Autowäsche','nwr[amenity=car_wash]','amenity=car_wash']];
+const CAT_OFF=1500,CAT_AHEAD=25000,CAT_NEAR=[3000,9000];
+// Gesetzliche Feiertage in Sachsen
+function feiertag(d){const y=d.getFullYear(),k=(d.getMonth()+1)*100+d.getDate();if([101,501,1003,1031,1225,1226].includes(k))return true;
+ const a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114,o=new Date(y,(n/31|0)-1,n%31+1);
+ const t=Math.round((Date.UTC(y,d.getMonth(),d.getDate())-Date.UTC(y,o.getMonth(),o.getDate()))/864e5);if([-2,1,39,50].includes(t))return true;
+ const x=new Date(y,10,22);x.setDate(22-(x.getDay()+4)%7);return d.getMonth()===10&&d.getDate()===x.getDate()}
+// Öffnungszeiten (OSM opening_hours), nur die einfachen, eindeutigen Formen; Heiligabend und Silvester nie (dann gelten fast überall Sonderzeiten). {o:true,bis} | {o:false,ab} | null = unbekannt
+const OH_T=['Su','Mo','Tu','We','Th','Fr','Sa'];
+function ohParse(t){t=String(t||'').trim();if(!t)return null;if(t==='24/7')return[{d:'all',r:[[0,1440]]}];if(/["|+]|week|sunrise|sunset|dawn|dusk|SH|easter|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\[|\d{4}/i.test(t))return null;
+ const out=[];for(let p of t.replace(/(\d\d:\d\d)\s*,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)\b)/g,'$1;').split(';')){p=p.trim();if(!p)continue;
+  const m=p.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)*):?\s*(off|closed|(?:\d{1,2}:\d\d\s*-\s*\d{1,2}:\d\d\s*,?\s*)+)$/);if(!m)return null;
+  const D=new Set();for(const x of m[1].split(',')){const q=x.trim();if(!q)continue;if(q==='PH'){D.add('PH');continue}const[a,b]=q.split('-').map(z=>OH_T.indexOf(z.trim()));if(a<0)return null;if(b==null)D.add(a);else for(let i=a;;i=(i+1)%7){D.add(i);if(i===b)break}}
+  const R=[];if(!/^(off|closed)$/.test(m[2]))for(const x of m[2].split(',')){const k=x.match(/(\d+):(\d\d)\s*-\s*(\d+):(\d\d)/);if(!k){if(x.trim())return null;continue}let a=+k[1]*60+ +k[2],b=+k[3]*60+ +k[4];if(b<=a)b+=1440;R.push([a,b])}
+  out.push({d:D.size?D:'week',r:R})}return out.length?out:null}
+function ohState(t,now){const P=ohParse(t);if(!P)return null;const d=new Date(now),min=d.getHours()*60+d.getMinutes();if(P[0].d!=='all'&&d.getMonth()===11&&(d.getDate()===24||d.getDate()===31))return null;
+ const day=x=>{if(P[0].d==='all')return[[0,1440]];const f=feiertag(x);let r=[],ph=false;for(const p of P){if(p.d==='week')r=p.r;else if(f&&p.d.has('PH')){r=p.r;ph=true}else if(!(f&&ph)&&p.d.has(x.getDay()))r=p.r}return f&&!ph?null:r};
+ const T=day(d),y=new Date(d);y.setDate(d.getDate()-1);const Y=day(y),tm=new Date(d);tm.setDate(d.getDate()+1);if(T===null)return null;
+ const z=m=>m===1440?'24:00':String((m%1440)/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+ const R=[...(Y||[]).filter(q=>q[1]>1440).map(q=>[0,q[1]-1440]),...T],c=R.filter(q=>q[0]<=min&&min<q[1]).sort((a,b)=>b[1]-a[1])[0];
+ if(c){if(c[1]===1440){const n=day(tm);if(n&&n.some(q=>q[0]===0&&q[1]>=1440)&&c[0]===0)return{o:true,bis:''};const w=n&&n.find(q=>q[0]===0);if(w)return{o:true,bis:z(w[1])}}return{o:true,bis:z(c[1])}}
+ const nx=R.filter(q=>q[0]>min).sort((a,b)=>a[0]-b[0])[0];return{o:false,ab:nx?z(nx[0]):''}}
+function ohText(s){return!s?'':s.o?s.bis?`geöffnet bis ${s.bis}`:'rund um die Uhr geöffnet':s.ab?`geschlossen, öffnet ${s.ab}`:'geschlossen'}
+function catParse(j,cat){const L=[],nm=cat[1].replace(/^\S+ /,'');for(const e of(j&&j.elements)||[]){const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon,t=e.tags||{};if(la==null||lo==null)continue;
+  const name=(cat[0]==='atm'?t.operator||t.brand||t.name:t.name||t.brand||t.operator)||(cat[0]==='fuel'?'Tankstelle':cat[0]==='wasch'?'Waschanlage':nm);if(L.some(x=>x.name===name&&dist(x,{lat:la,lon:lo})<40))continue;
+  L.push({name,lat:la,lon:lo,kind:cat[3],adr:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),oh:t.opening_hours||''})}return L}
+// route: {R,s} oder null. Liefert sortierte Treffer mit Text t2
+function catRank(L,c,route,now){const out=[];for(const x of L){const st=x.oh?ohState(x.oh,now):null;let sc,t2;
+  if(route){const q=snap(route.R,x.lat,x.lon,route.i||0),a=q.s-route.s;if(q.d>CAT_OFF||a<100||a>CAT_AHEAD)continue;sc=a*.35+q.d*4;t2=`in ${fmt(a)}, ${q.d<60?'an der Route':fmt(q.d)+' daneben'}`}
+  else{const d=dist(c,x);sc=d;t2=fmt(d)}
+  out.push({...x,st,t2,sc:sc+(st&&!st.o?1e6:0)})}return out.sort((a,b)=>a.sc-b.sc).slice(0,12)}
+let CATON='',catC=new Map();
+function catReset(){CATON='';qn++;const el=$('catRow');if(el)el.innerHTML=CATS.filter(c=>c[0]!=='parken'||set.mode!=='rad').map(c=>`<button class="chip" data-cat="${c[0]}" aria-pressed="false">${c[1]}</button>`).join('')}
+function catRoute(){if(NAV)return{R:NAV,s:NAV.s,i:NAV.i||0};if(VIAPICK==='pv'&&PREVIEW)return{R:PREVIEW,s:0,i:0};return null}
+function catPts(route){const P=[],n=24,end=Math.min(route.R.total,route.s+CAT_AHEAD),st=Math.max(900,(end-route.s)/n);for(let s=route.s;s<=end;s+=st)P.push(routeAt(route.R,s));return P}
+async function catLoad(cat,c,route){if(cat[0]==='parken'){const j=await loadParking();if(!j)return null;return j.p.filter(p=>p[2]>=500&&dist(c,{lat:p[0],lon:p[1]})<1500).map(p=>({name:p[7]||(p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':'Parkplatz'),lat:p[5],lon:p[6],kind:'amenity=parking',adr:[p[7]?(p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':''):'',p[4]&8?'nur Kunden':''].filter(Boolean).join(', '),oh:''}))}
+ if(cat[0]==='laden'){if(!EV){const r=await tfetch(new URL('ladesaeulen.json',location.href).href,{cache:'no-cache'},15000);if(!r.ok)return null;EV=(await r.json()).items||[]}return EV.filter(x=>set.ev!==2||evFast(x)).map(x=>({name:x.t||x.o||'Ladesäule',lat:x.la,lon:x.lo,kind:'amenity=charging_station',adr:`bis ${evKw(x)}, ${x.n} Ladepunkt${x.n===1?'':'e'}${x.a?' · '+x.a:''}`,oh:''}))}
+ const key=cat[0]+(route?'r'+(route.s/2000|0)+route.R.t0:c.lat.toFixed(2)+c.lon.toFixed(2)),h=catC.get(key);if(h&&Date.now()-h.t<6e5)return h.L;
+ const ask=async a=>catParse(await overpass(`[out:json][timeout:15];(${cat[2].split(';').map(q=>q+a+';').join('')});out center tags 200;`,12000),cat);let L;
+ if(route)L=await ask(`(around:${CAT_OFF},${catPts(route).map(p=>p.lat.toFixed(4)+','+p.lon.toFixed(4)).join(',')})`);
+ else for(const m of CAT_NEAR){L=await ask(`(around:${m},${c.lat.toFixed(4)},${c.lon.toFixed(4)})`);if(L.length>=3)break}
+ catC.set(key,{t:Date.now(),L});return L}
+async function catGo(id){const cat=CATS.find(c=>c[0]===id);if(!cat)return;clearTimeout(qt);$('q').value='';$('q').blur();const my=++qn;CATON=id;document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===id));
+ const nv=NAV||(VIAPICK==='pv'?PREVIEW:null),am=id==='parken'&&nv?nv.final||nv.dest||PVD&&PVD.dest:null,route=am?null:catRoute(),c=am||cur||{lat:map.getCenter().lat,lon:map.getCenter().lng};
+ $('res').innerHTML='';RES=[];$('resInfo').textContent='Suche …';let L=null;try{L=await catLoad(cat,c,route)}catch(e){}if(my!==qn)return;
+ if(!L){$('resInfo').textContent=navigator.onLine===false?'Kein Netz.':'Suche gerade nicht erreichbar, bitte gleich noch einmal tippen.';return}
+ const M=catRank(L,c,route,Date.now());RES=M.map(x=>({name:x.name,sub:x.adr||cat[1].replace(/^\S+ /,''),lat:x.lat,lon:x.lon,kind:x.kind}));
+ $('res').innerHTML=`<div class="rh">${route?'Auf deiner Route':am?'Am Ziel':'In der Nähe'}</div>`+M.map((x,k)=>{const o=ohText(x.st);return`<button data-r="${k}"><span class="dk">${route?'':esc(x.t2)}</span>${esc(x.name)}<small>${esc([route?x.t2:'',x.adr].filter(Boolean).join(' · '))}</small>${o?`<small class="oh ${x.st.o?'on':''}">${esc(o)}</small>`:''}</button>`}).join('');
+ $('resInfo').textContent=M.length?(M.some(x=>x.st)?'Öffnungszeiten aus OpenStreetMap, ohne Gewähr.':''):route?'Nichts entlang der Route gefunden.':'Nichts in der Nähe gefunden.'}
+$('catRow').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;if(CATON===b.dataset.cat){catReset();renderRecent();return}catGo(b.dataset.cat)};
 // Suche: Treffer in der Nähe zuerst
 async function search(q){const my=++qn;const zl=zielParse(q);if(zl){if(zl.kurz){$('res').innerHTML='';RES=[];$('resInfo').textContent='Dieser Kurzlink enthält keine Koordinaten. Öffne ihn im Browser und kopiere die lange Adresse, oder tippe Name oder Straße ein.';return}
   if(zl.q)q=zl.q;else{RES=[zlDest(zl)];$('res').innerHTML=`<button data-r="0"><span class="dk">${cur?fmt(dist(cur,zl)):''}</span>${esc(RES[0].name)}<small>${esc(RES[0].sub)}</small></button>`;$('resInfo').textContent='Ziel aus dem eingefügten Link.';return}}
@@ -3699,7 +3788,17 @@ var TRIP_MOVE=2.8;
 const TRIP_REST=120000;
 // Parkplatz merken (24.12.2026, neue Funktion): Beim Fahrtende wird die letzte Position als Eintrag „Mein Auto“ unter den gespeicherten Orten abgelegt (ein Eintrag, wird überschrieben).
 const CAR_MIN_KM=0.3;
-function carSave(){if(!set.carpos||SIM.on||!TRIP||!cur||!(TRIP.km>=CAR_MIN_KM))return;const when=nowTxt(),f={id:'car',name:'Mein Auto',sub:`geparkt ${when}`,lat:cur.lat,lon:cur.lon,t:Date.now(),when,car:1};FAV=FAV.filter(x=>x.id!=='car');FAV.unshift(f);FAV=FAV.slice(0,40);saveFav();hvCheck();
+// Frost-Hinweis (30.12.2026, F26): Wer nach 12 Uhr parkt, sieht, ob bis 10 Uhr am nächsten Morgen Frost, Reif, Schnee oder Hagel vorhergesagt ist (DWD über Bright Sky,
+// wie die Wetterwarnungen). Der Ort geht nur auf rund 1 km gerundet hinaus. Keine Ansage, keine Meldung beim Fahren.
+function frBis(now){const d=new Date(now);if(d.getHours()<12)return 0;d.setDate(d.getDate()+1);d.setHours(10,0,0,0);return d.getTime()}
+function frText(W,now){const bis=frBis(now);if(!bis)return'';const L=(W||[]).filter(w=>{const t=Date.parse(w.timestamp);return t>now+36e5&&t<=bis}),T=L.filter(w=>isFinite(w.temperature)&&w.temperature!==null);if(T.length<6)return'';
+ const min=Math.min(...T.map(w=>w.temperature)),g=Math.round(min),grad=(g<0?'−'+-g:String(Math.abs(g)))+' °C',sn=L.filter(w=>/^(snow|sleet)$/.test(w.condition)).reduce((a,w)=>a+(w.precipitation||0),0),hg=L.some(w=>w.condition==='hail');
+ const reif=min<=3&&T.some(w=>w.temperature<=3&&w.cloud_cover!=null&&w.cloud_cover<40&&w.dew_point!=null&&w.temperature-w.dew_point<2.5);
+ const a=[];if(hg)a.push('Hagel möglich');if(sn>=.5)a.push('Schnee');if(min<=0.5)a.push(`Frost bis ${grad}`);else if(reif)a.push(`Reif möglich (${grad})`);if(!a.length)return'';
+ return`Bis morgen früh: ${a.join(', ')}. ${hg?'Wenn möglich unter ein Dach stellen.':'Scheibe abdecken lohnt sich.'}`}
+async function frCheck(f){const now=Date.now(),bis=frBis(now);if(!set.frost||!bis||SIM.on)return;try{const r=await tfetch(`https://api.brightsky.dev/weather?lat=${f.lat.toFixed(2)}&lon=${f.lon.toFixed(2)}&date=${new Date(now).toISOString().slice(0,13)}:00Z&last_date=${new Date(bis).toISOString().slice(0,13)}:00Z`,{},15000);
+  if(!r.ok)return;const t=frText((await r.json()).weather,now);if(!t||!FAV.includes(f))return;f.fr={t,bis};saveFav();const el=$('arrW');if(el&&$('arr').classList.contains('on'))el.textContent='❄️ '+t;else if(!NAV)toast('❄️ '+t,7000)}catch(e){}}
+function carSave(){if(!set.carpos||SIM.on||!TRIP||!cur||!(TRIP.km>=CAR_MIN_KM))return;const when=nowTxt(),f={id:'car',name:'Mein Auto',sub:`geparkt ${when}`,lat:cur.lat,lon:cur.lon,t:Date.now(),when,car:1};FAV=FAV.filter(x=>x.id!=='car');FAV.unshift(f);FAV=FAV.slice(0,40);saveFav();hvCheck();frCheck(f);
  revGeo(f.lat,f.lon).then(g=>{if(g&&g.name&&FAV.includes(f)){f.sub=`${g.name} · geparkt ${when}`;saveFav()}}).catch(()=>{})}
 // Haltverbot-Warnung fürs geparkte Auto (27.12.2026): haltverbote.json (Stadt Leipzig, angekündigte Umzüge/Haltverbotszonen/Vollsperrungen) wird nur auf dem Gerät mit
 // „Mein Auto“ verglichen, der Parkplatz verlässt das Gerät nicht. Gewarnt wird nur, was nach dem Parken beginnt; sonst stehen die Schilder schon.
@@ -4049,6 +4148,7 @@ $('types').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;con
 let tt;const toast=(m,ms)=>{const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2200)};
 const closeSheets=()=>{VIAPICK=null;if(typeof hideSperr==='function')hideSperr();{const h=document.querySelector('#searchSheet h2');if(h&&h.textContent!=='Wohin?')h.textContent='Wohin?'}document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));if(typeof healSoon==='function')healSoon()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
+document.querySelector('#searchSheet [data-close]').onclick=()=>{const b=srchBack&&PREVIEW&&!NAV;srchBack=false;closeSheets();if(b)$('prevSheet').classList.add('on')};
 $('searchSheet').addEventListener('click',e=>{if(e.target.matches('[data-close]')){clearTimeout(qt);qn++}});
 // Legende (14.12.2026): Tipp auf das Ampelsymbol, aber nicht während der Fahrt (ab ca. 11 km/h nur Hinweis), oder Einstellungen › Ampeln
 function openLeg(){const im=(lit,ring,o)=>`<img alt="" src="data:image/svg+xml;utf8,${encodeURIComponent(AMPEL(lit,ring))}"${o?` style="opacity:${o}"`:''}>`,A={l:[true,false],u:[false,false],t:[true,true],b:[false,false,.35]};
@@ -4086,10 +4186,10 @@ const renderSet=()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.setAt
  try{const e=$('prInfo');if(e)e.textContent='Zeigt auf der Karte die freien Plätze der Leipziger Park+Ride-Anlagen (Daten der Stadt Leipzig, alle 5 Minuten). Fehlen aktuelle Daten, steht ein graues „?“.'+(PR.state?' Stand: '+PR.state+'.':'')}catch(e){}
  {const el=$('carIcoSel');if(el){if(!el.dataset.built){el.innerHTML=CAR_ICOS.map(([id,n])=>`<button data-carico="${id}" aria-label="${n}">${carSvg(id)}<span>${n}</span></button>`).join('');el.dataset.built=1}el.querySelectorAll('[data-carico]').forEach(b=>{b.querySelector('svg').outerHTML=carSvg(b.dataset.carico)});const cc=$('carColSel');if(cc){if(!cc.dataset.built){cc.innerHTML=CAR_COLS.map(([c,n])=>`<button data-carcol="${c}" aria-label="${n}" title="${n}" style="background:${c||'conic-gradient(#e5392f,#ffd23f,#2fa84f,#2f80ed,#8e44ad,#e5392f)'}"></button>`).join('');cc.dataset.built=1}cc.querySelectorAll('[data-carcol]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.carcol===(set.carCol||'')))}el.querySelectorAll('[data-carico]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.carico===(CAR_ICOS.some(x=>x[0]===set.carIco)?set.carIco:'pfeil')))}}
  document.querySelectorAll('[data-carsz]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.carsz===carSz()));
- document.querySelectorAll('[data-rb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rb==set.rb));document.querySelectorAll('[data-pr]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pr==set.pr));document.querySelectorAll('[data-fuel]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fuel==set.fuel));
+ document.querySelectorAll('[data-rb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rb==set.rb));document.querySelectorAll('[data-pr]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pr==set.pr));document.querySelectorAll('[data-fuel]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fuel==set.fuel));document.querySelectorAll('[data-ev]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ev==set.ev));document.querySelectorAll('[data-bwp]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bwp==set.bwp));
  document.querySelectorAll('[data-pause]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.pause===(+set.pause||0)));document.querySelectorAll('[data-vwarn]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vwarn===(set.vwarn>0?set.vwarn:0)));{const e=$('vwarnEx');if(e)e.textContent=set.vwarn>0?`Beispiel: Bei Tempo 50 warnt es ab ${50+set.vwarn} km/h.`:'Aus: kein Ton.'}
  document.querySelectorAll('[data-motor]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.motor==set.motor));
- document.querySelectorAll('[data-carpos]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.carpos==set.carpos));
+ document.querySelectorAll('[data-carpos]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.carpos==set.carpos));document.querySelectorAll('[data-frost]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.frost==set.frost));
  hitInfo();
  document.querySelectorAll('[data-park]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.park==set.park));
  document.querySelectorAll('[data-city]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.city==set.city));cityInfo();
@@ -4118,6 +4218,7 @@ document.addEventListener('click',e=>{const nqb=e.target.closest('[data-nq]');if
  if(e.target.closest('#ttSave')){const v=$('ttKey').value.trim();if(!/^[A-Za-z0-9]{20,64}$/.test(v)){toast('Das sieht nicht wie ein TomTom-Schlüssel aus');return}LS.set('gw_ttkey',v);$('ttKey').value='';FLOW.stop='';FLOW.err='';set.flow=1;saveSet();renderSet();drawFlow();flowTest()}
  if(e.target.closest('#ttDel')){LS.set('gw_ttkey','');try{localStorage.removeItem('gw_ttkey')}catch(x){}FLOW.stop='';drawFlow();toast('Schlüssel gelöscht')}
  if(e.target.closest('#ttTest'))flowTest();
+ const fro=e.target.closest('[data-frost]');if(fro){set.frost=+fro.dataset.frost;saveSet();renderSet()}
  const cp=e.target.closest('[data-carpos]');if(cp){set.carpos=+cp.dataset.carpos;saveSet();renderSet();if(!set.carpos&&FAV.some(x=>x.id==='car'))delFav('car')}
  const mo=e.target.closest('[data-motor]');if(mo){set.motor=+mo.dataset.motor;saveSet();renderSet();motorUpdate()}
  const cib=e.target.closest('[data-carico]');if(cib){set.carIco=cib.dataset.carico;saveSet();applyCar();renderSet()}
@@ -4125,6 +4226,8 @@ document.addEventListener('click',e=>{const nqb=e.target.closest('[data-nq]');if
  const csb=e.target.closest('[data-carsz]');if(csb){set.carSz=+csb.dataset.carsz;saveSet();applyCar();renderSet()}
  const rbb=e.target.closest('[data-rb]');if(rbb){set.rb=+rbb.dataset.rb;saveSet();renderSet();rbLoad()}
  const prb=e.target.closest('[data-pr]');if(prb){set.pr=+prb.dataset.pr;saveSet();renderSet();prLoad(true)}
+ const evb=e.target.closest('[data-ev]');if(evb){set.ev=+evb.dataset.ev;saveSet();renderSet();evT=0;evDraw()}
+ const bwb=e.target.closest('[data-bwp]');if(bwb){set.bwp=+bwb.dataset.bwp;saveSet();renderSet()}
  const fub=e.target.closest('[data-fuel]');if(fub){set.fuel=+fub.dataset.fuel;saveSet();renderSet();fuelUpdate()}
  const pab=e.target.closest('[data-pause]');if(pab){set.pause=+pab.dataset.pause;saveSet();PAUS.t0=0;renderSet()}
  const vwb=e.target.closest('[data-vwarn]');if(vwb){set.vwarn=+vwb.dataset.vwarn;saveSet();renderSet()}
