@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 137';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 138';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -693,7 +693,7 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
   <details class="sdt" id="histBox"><summary>Meine Fahrten</summary><p class="small">Kleine Übersicht deiner letzten Fahrten (bis zu 100). Bleibt nur auf diesem Gerät.</p><div id="hist" class="small" style="line-height:1.6"></div></details>
   <details class="sdt" id="tripsBox"><summary>Fahrtprotokoll</summary><p class="small">Zeichnet jede Fahrt auf (Position, Tempo, Anzeigen, Ansagen, Ladefehler). Bleibt nur auf diesem Gerät, bis du es teilst. Die letzten 3 Fahrten werden aufgehoben.</p><div id="trips" class="small" style="line-height:1.6"></div></details>
   <details class="sdt"><summary>Diagnose</summary><div id="diag" class="small" style="line-height:1.5"></div></details>
-  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Ladesäulen: Bundesnetzagentur.de, CC BY 4.0, Leipziger Auszug über die Stadt Leipzig (zusammengefasst). Bewohnerparken: Stadt Leipzig (opendata.leipzig.de). Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Wetterwarnungen: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. <span id="licPiper">Natürliche Stimme (wenn geladen): Piper (MIT) mit der Stimme „Ramona“ (M-AILABS Speech Dataset), ONNX Runtime (MIT), Aussprache vorab berechnet, Straßennamen darin © OpenStreetMap-Mitwirkende.</span> Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
+  <details class="sdt"><summary>Quellen und Lizenzen</summary><p class="small">Karte, Ampelstandorte und Routen: © OpenStreetMap-Mitwirkende. Suche: Photon (komoot). Routing: OSRM und Valhalla über FOSSGIS. Sperrungen und Baustellen in Leipzig: Stadt Leipzig, Verkehrs- und Tiefbauamt (opendata.leipzig.de). Park+Ride-Belegung: Stadt Leipzig (opendata.leipzig.de, ODbL, © OpenStreetMap contributors). Tankstellen: © OpenStreetMap-Mitwirkende. Ladesäulen: Bundesnetzagentur.de, CC BY 4.0, Leipziger Auszug über die Stadt Leipzig (zusammengefasst). Bewohnerparken: Stadt Leipzig (opendata.leipzig.de). Straßenbahn- und Bus-Fahrplan: DELFI e.V. über gtfs.de, CC BY 4.0. Echtzeit-Abfahrten: gtfs.de, CC BY-SA 4.0. Ampelprognosen und Haltelinien: Stadt Leipzig, Verkehrs- und Tiefbauamt, über die <a href="https://mobilithek.info" target="_blank" rel="noopener">Mobilithek</a>, BMVI / MDM (Daten verändert), Datenlizenz Deutschland Namensnennung. Schnellsuche und Öffnungszeiten: © OpenStreetMap-Mitwirkende; beim Antippen gehen dein Standort oder der Verlauf der Route auf rund 100 m gerundet an einen öffentlichen OpenStreetMap-Abfrageserver (Overpass), bei „Parken“ und „Laden“ nicht. Wetterwarnungen und Frost-Hinweis: Deutscher Wetterdienst über Bright Sky. Verkehrsmeldungen: Verkehrswarndienst über die Autobahn GmbH des Bundes. Verkehrsfluss (wenn eingeschaltet): © TomTom. All rights reserved. <span id="licPiper">Natürliche Stimme (wenn geladen): Piper (MIT) mit der Stimme „Ramona“ (M-AILABS Speech Dataset), ONNX Runtime (MIT), Aussprache vorab berechnet, Straßennamen darin © OpenStreetMap-Mitwirkende.</span> Gelernte Daten und Meldungen verlassen das Gerät nur, wenn „Daten mit allen teilen“ an ist.</p></details>
  </section>
  </div></div>
 
@@ -3729,28 +3729,32 @@ function catParse(j,cat){const L=[],nm=cat[1].replace(/^\S+ /,'');for(const e of
 function catRank(L,c,route,now){const out=[];for(const x of L){const st=x.oh?ohState(x.oh,now):null;let sc,t2;
   if(route){const q=snap(route.R,x.lat,x.lon,route.i||0),a=q.s-route.s;if(q.d>CAT_OFF||a<100||a>CAT_AHEAD)continue;sc=a*.35+q.d*4;t2=`in ${fmt(a)}, ${q.d<60?'an der Route':fmt(q.d)+' daneben'}`}
   else{const d=dist(c,x);sc=d;t2=fmt(d)}
-  out.push({...x,st,t2,sc:sc+(st&&!st.o?1e6:0)})}return out.sort((a,b)=>a.sc-b.sc).slice(0,12)}
+  out.push({...x,st,t2,sc:sc+(st&&!st.o?1e6:0)+(x.nk?1e5:0)})}return out.sort((a,b)=>a.sc-b.sc).slice(0,12)}
 let CATON='',catC=new Map();
 function catReset(){CATON='';qn++;const el=$('catRow');if(el)el.innerHTML=CATS.filter(c=>c[0]!=='parken'||set.mode!=='rad').map(c=>`<button class="chip" data-cat="${c[0]}" aria-pressed="false">${c[1]}</button>`).join('')}
 function catRoute(){if(NAV)return{R:NAV,s:NAV.s,i:NAV.i||0};if(VIAPICK==='pv'&&PREVIEW)return{R:PREVIEW,s:0,i:0};return null}
 function catPts(route){const P=[],n=24,end=Math.min(route.R.total,route.s+CAT_AHEAD),st=Math.max(900,(end-route.s)/n);for(let s=route.s;s<=end;s+=st)P.push(routeAt(route.R,s));return P}
-async function catLoad(cat,c,route){if(cat[0]==='parken'){const j=await loadParking();if(!j)return null;return j.p.filter(p=>p[2]>=500&&dist(c,{lat:p[0],lon:p[1]})<1500).map(p=>({name:p[7]||(p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':'Parkplatz'),lat:p[5],lon:p[6],kind:'amenity=parking',adr:[p[7]?(p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':''):'',p[4]&8?'nur Kunden':''].filter(Boolean).join(', '),oh:''}))}
+async function catLoad(cat,c,route){if(cat[0]==='parken'){const j=await loadParking();if(!j)return null;return j.p.filter(p=>p[2]>=500&&dist(c,{lat:p[0],lon:p[1]})<1500).map(p=>({name:p[7]||(p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':'Parkplatz'),lat:p[5],lon:p[6],kind:'amenity=parking',adr:[p[7]?(p[4]&1?'Parkhaus':p[4]&2?'Tiefgarage':''):'',p[4]&8?'nur Kunden':''].filter(Boolean).join(', '),oh:'',nk:p[4]&8?1:0}))}
  if(cat[0]==='laden'){if(!EV){const r=await tfetch(new URL('ladesaeulen.json',location.href).href,{cache:'no-cache'},15000);if(!r.ok)return null;EV=(await r.json()).items||[]}return EV.filter(x=>set.ev!==2||evFast(x)).map(x=>({name:x.t||x.o||'Ladesäule',lat:x.la,lon:x.lo,kind:'amenity=charging_station',adr:`bis ${evKw(x)}, ${x.n} Ladepunkt${x.n===1?'':'e'}${x.a?' · '+x.a:''}`,oh:''}))}
  const key=cat[0]+(route?'r'+(route.s/2000|0)+route.R.t0:c.lat.toFixed(2)+c.lon.toFixed(2)),h=catC.get(key);if(h&&Date.now()-h.t<6e5)return h.L;
- const ask=async a=>catParse(await overpass(`[out:json][timeout:15];(${cat[2].split(';').map(q=>q+a+';').join('')});out center tags 200;`,12000),cat);let L;
- if(route)L=await ask(`(around:${CAT_OFF},${catPts(route).map(p=>p.lat.toFixed(4)+','+p.lon.toFixed(4)).join(',')})`);
- else for(const m of CAT_NEAR){L=await ask(`(around:${m},${c.lat.toFixed(4)},${c.lon.toFixed(4)})`);if(L.length>=3)break}
+ const ask=async a=>catParse(await overpass(`[out:json][timeout:15];(${cat[2].split(';').map(q=>q+a+';').join('')});out center tags 1500;`,12000),cat);let L;
+ if(route)L=await ask(`(around:${CAT_OFF},${catPts(route).map(p=>p.lat.toFixed(3)+','+p.lon.toFixed(3)).join(',')})`);
+ else for(const m of CAT_NEAR){L=await ask(`(around:${m},${c.lat.toFixed(3)},${c.lon.toFixed(3)})`);if(L.length>=3)break}
  catC.set(key,{t:Date.now(),L});return L}
 async function catGo(id){const cat=CATS.find(c=>c[0]===id);if(!cat)return;clearTimeout(qt);$('q').value='';$('q').blur();const my=++qn;CATON=id;document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===id));
- const nv=NAV||(VIAPICK==='pv'?PREVIEW:null),am=id==='parken'&&nv?nv.final||nv.dest||PVD&&PVD.dest:null,route=am?null:catRoute(),c=am||cur||{lat:map.getCenter().lat,lon:map.getCenter().lng};
- $('res').innerHTML='';RES=[];$('resInfo').textContent='Suche …';let L=null;try{L=await catLoad(cat,c,route)}catch(e){}if(my!==qn)return;
+ const nv=NAV||(VIAPICK==='pv'?PREVIEW:null),am=id==='parken'&&nv?nv.final||nv.dest||PVD&&PVD.dest:null,route=am?null:catRoute(),c=am||cur||(map&&map.getCenter?{lat:map.getCenter().lat,lon:map.getCenter().lng}:{lat:51.3397,lon:12.3731});
+ $('res').innerHTML='';RES=[];$('resInfo').textContent='Suche …';const lt=setTimeout(()=>{if(my===qn)$('resInfo').textContent='Der Suchdienst antwortet langsam, einen Moment noch …'},6000);
+ let L=null;try{L=await catLoad(cat,c,route)}catch(e){}clearTimeout(lt);if(my!==qn)return;
  if(!L){$('resInfo').textContent=navigator.onLine===false?'Kein Netz.':'Suche gerade nicht erreichbar, bitte gleich noch einmal tippen.';return}
  const M=catRank(L,c,route,Date.now());RES=M.map(x=>({name:x.name,sub:x.adr||cat[1].replace(/^\S+ /,''),lat:x.lat,lon:x.lon,kind:x.kind}));
- $('res').innerHTML=`<div class="rh">${route?'Auf deiner Route':am?'Am Ziel':'In der Nähe'}</div>`+M.map((x,k)=>{const o=ohText(x.st);return`<button data-r="${k}"><span class="dk">${route?'':esc(x.t2)}</span>${esc(x.name)}<small>${esc([route?x.t2:'',x.adr].filter(Boolean).join(' · '))}</small>${o?`<small class="oh ${x.st.o?'on':''}">${esc(o)}</small>`:''}</button>`}).join('');
+ $('res').innerHTML=`<div class="rh">${route?'Auf deiner Route':am?'Am Ziel':cur?'In der Nähe':'Rund um die Kartenmitte (kein Standort)'}</div>`+M.map((x,k)=>{const o=ohText(x.st);return`<button data-r="${k}"><span class="dk">${route?'':esc(x.t2)}</span>${esc(x.name)}<small>${esc([route?x.t2:'',x.adr].filter(Boolean).join(' · '))}</small>${o?`<small class="oh ${x.st.o?'on':''}">${esc(o)}</small>`:''}</button>`}).join('');
  $('resInfo').textContent=M.length?(M.some(x=>x.st)?'Öffnungszeiten aus OpenStreetMap, ohne Gewähr.':''):route?'Nichts entlang der Route gefunden.':'Nichts in der Nähe gefunden.'}
 $('catRow').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;if(CATON===b.dataset.cat){catReset();renderRecent();return}catGo(b.dataset.cat)};
 // Suche: Treffer in der Nähe zuerst
-async function search(q){const my=++qn;const zl=zielParse(q);if(zl){if(zl.kurz){$('res').innerHTML='';RES=[];$('resInfo').textContent='Dieser Kurzlink enthält keine Koordinaten. Öffne ihn im Browser und kopiere die lange Adresse, oder tippe Name oder Straße ein.';return}
+async function search(q){const my=++qn;const zl=zielParse(q);
+ // Fremde oder kaputte Links nie an den Suchdienst schicken (sie können Persönliches enthalten)
+ if(!zl&&/\b(https?:\/\/|geo:)/i.test(q)){$('res').innerHTML='';RES=[];$('resInfo').textContent='In diesem Link steckt kein lesbares Ziel. Tippe Name oder Straße ein.';return}
+ if(zl){if(zl.kurz){$('res').innerHTML='';RES=[];$('resInfo').textContent='Dieser Link enthält keine Koordinaten. Öffne ihn im Browser und kopiere die lange Adresse, oder tippe Name oder Straße ein.';return}
   if(zl.q)q=zl.q;else{RES=[zlDest(zl)];$('res').innerHTML=`<button data-r="0"><span class="dk">${cur?fmt(dist(cur,zl)):''}</span>${esc(RES[0].name)}<small>${esc(RES[0].sub)}</small></button>`;$('resInfo').textContent='Ziel aus dem eingefügten Link.';return}}
  $('resInfo').textContent='Suche …';const c=cur||(map&&map.getCenter?{lat:map.getCenter().lat,lon:map.getCenter().lng}:{lat:51.3397,lon:12.3731});
  const base=`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat.toFixed(4)}&lon=${c.lon.toFixed(4)}&lang=de&location_bias_scale=0.1&zoom=12`,
@@ -4352,7 +4356,7 @@ function quickGo(id){const f=FAV.find(x=>x.id==id);if(!f)return;if(watch==null&&
 const zlNum=(a,b)=>{const lat=+a,lon=+b;return a!==''&&b!==''&&isFinite(lat)&&isFinite(lon)&&Math.abs(lat)<=85&&Math.abs(lon)<=180&&(lat||lon)?{lat,lon}:null};
 const zlName=t=>String(t||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
 const zlDec=t=>{try{return decodeURIComponent(String(t).replace(/\+/g,' '))}catch(e){return String(t)}};
-function zielLink(d,base){return `${base}#ziel=${(+d.lat).toFixed(5)},${(+d.lon).toFixed(5)}${d.name?','+encodeURIComponent(zlName(d.name)):''}`}
+function zielLink(d,base){return `${base}#ziel=${(+d.lat).toFixed(5)},${(+d.lon).toFixed(5)}${d.name?','+encodeURIComponent(zlName(d.name)).replace(/[!'()*.]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()):''}`}
 // Eigener Link, Koordinaten, geo:, Google Maps, Apple Karten, OpenStreetMap → {lat,lon,name}; Kurzlink oder nur Adresse → {q} bzw. {kurz}; sonst null
 function zielParse(txt){const t=String(txt||'').trim();if(!t)return null;const N='(-?\\d{1,3}\\.\\d+)',mk=(a,b,n)=>{const p=zlNum(a,b);return p&&{...p,name:zlName(n)}};let m;
  if(m=t.match(/#ziel=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:,([^\s&#]*))?/))return mk(m[1],m[2],zlDec(m[3]||''));
@@ -4368,7 +4372,7 @@ function zielParse(txt){const t=String(txt||'').trim();if(!t)return null;const N
  const D=[...u.matchAll(/!3d(-?[\d.]+)!4d(-?[\d.]+)/g)].pop();if(D)return mk(D[1],D[2],name||rest);if(plXY)return mk(plXY[1],plXY[2],rest);
  const Q=['destination','daddr','query','coordinate','q','ll'].map(P);
  for(const v of Q){const k=xy(v);if(k)return mk(k[1],k[2],name||(app&&!xy(P('q'))?P('q'):'')||rest)}
- const ad=P('address')||P('destination')||P('daddr')||P('query')||P('q')||name;if(goo&&(m=u.match(/@(-?[\d.]+),(-?[\d.]+)/))&&name)return mk(m[1],m[2],name);
+ const ad=P('address')||P('destination')||P('daddr')||P('query')||P('q')||name;if(goo&&(m=u.match(/@(-?[\d.]+),(-?[\d.]+)/))&&(name||!ad))return mk(m[1],m[2],name||rest);
  return ad?{q:zlName(ad)}:rest?{q:rest}:{kurz:1}}
 // Name fürs Senden: Eigene Ortsnamen („Zuhause“, „Mein Auto“) bleiben privat, stattdessen die Adresse
 function zlSendName(d,favs){const f=(favs||[]).find(x=>dist(x,d)<15&&(x.name===d.name||x.car));if(!f)return zlName(d.name&&d.name!=='Ort auf der Karte'?d.name:String(d.sub||'').split(' · ')[0]);
@@ -4384,8 +4388,10 @@ function zlRecent(d){LS.set('gw_recent',[d,...LS.get('gw_recent',[]).filter(r=>r
 function zlRender(){const el=$('zlBox');if(!el)return;if(!ZL){el.innerHTML='';return}const d=zlDest(ZL);
  el.innerHTML=`<span class="small">Ziel aus einem Link</span><b>${esc(d.name)}</b><div class="row"><button class="btn pri big" id="zlGo" style="flex:1">Route zeigen</button><button class="btn big" id="zlX" style="flex:none;width:auto;padding:0 12px">Verwerfen</button></div>`+(isStandalone()?'':'<p class="small">Grünwelle schon auf dem Home-Bildschirm? <button class="lnk" id="zlCp">Link kopieren</button> und dort unter „Wohin?“ einfügen.</p>');
  $('zlGo').onclick=()=>{zlDone();zlStart(d)};$('zlX').onclick=zlDone;const c=$('zlCp');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('Link kopiert')}catch(e){toast('Kopieren nicht möglich')}}}
-function zlStart(d){if(watch==null&&!SIM.on)$('go').onclick();let n=0;const iv=setInterval(()=>{if(cur){clearInterval(iv);zlRecent(d);preview(d)}else if(++n>90)clearInterval(iv)},1000)}
-function zlOpen(){const z=/^#ziel=/.test(location.hash)?zielParse(location.hash):null;if(!z||!isFinite(z.lat))return;
+// Sofort unter „Zuletzt gesucht“ merken: ohne Standort (nicht erlaubt, Tiefgarage) ginge das Ziel sonst verloren. Startet inzwischen eine andere Route, bleibt die.
+let zlIv=null;function zlStart(d){zlRecent(d);clearInterval(zlIv);if(watch==null&&!SIM.on)$('go').onclick();let n=0;
+ zlIv=setInterval(()=>{if(NAV||$('start').style.display!=='none'){clearInterval(zlIv);return}if(cur){clearInterval(zlIv);preview(d)}else if(++n>90){clearInterval(zlIv);toast('Noch kein Standort. Das Ziel steht unter „Wohin?“ bei „Zuletzt gesucht“',7000)}},1000)}
+function zlOpen(){if(!/^#ziel=/.test(location.hash))return;const z=zielParse(location.hash);if(!z||!isFinite(z.lat)){zlDone();toast('Der Link ist unvollständig, das Ziel fehlt',5000);return}
  // Läuft schon eine Navigation, wird sie nie unterbrochen
  if(NAV){zlRecent(zlDest(z));zlDone();toast('Ziel aus dem Link steht unter „Wohin?“ bei „Zuletzt gesucht“',5000);return}
  if($('start').style.display==='none'){const d=zlDest(z);zlDone();zlStart(d);return}
