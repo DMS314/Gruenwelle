@@ -485,3 +485,7 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Eine Stadt-Sperrung gilt erst als befahren, wenn die zügige Durchfahrt (≥ 25 km/h) mindestens 40 m lang ist (bisher nur 3 Messungen). Das bloße Kreuzen einer Querstraße am Rand der Sperrung zählt so nicht. Test: t_sperrung_befahren (Kreuzen ~17 m: noch gesperrt, 50 m: gelernt).
 ## 30.12.2026 · Navigation · Ansage beim Wenden (nur Testversion)
 - Fahrt 25.12. 19:44: Die App sagte „In 150 Metern am Ende der Straße wenden abbiegen in …“. Jetzt „Am Ende der Straße wenden“ (auch an Gabelungen nur „Wenden“). Test: tests/t_wenden_text.cjs.
+
+## 30.12.2026 · Navigation · Auswertung TomTom-Stufe gegen Tempo (Werkzeug, keine App-Änderung)
+- `tools/tomtom_abschnitte.mjs fahrt.json …` wertet `seg`/`segHalt` aus: je TomTom-Stufe (gesperrt, keine Daten, frei, leicht, mäßig, dicht) Anzahl 100-m-Abschnitte, Tempo in Fahrt, Stand je Abschnitt; Halte ab 4 s getrennt nach Ampel (ampel-Ereignis ≤ 20 s danach) und Rückstau; Durchfahrten durch gesperrte Abschnitte. Test: tests/t_tomtom_auswertung.cjs.
+- Erste Anwendung (Fahrt 25.12. abends, kaum Verkehr): 65 von 75 Abschnitten frei/leicht, Tempo 35–43 km/h; mäßig (4 Abschnitte) 33 km/h mit 11 s Stand je Abschnitt (Ampel).
