@@ -733,6 +733,9 @@ textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--
 
 <script src="vendor/maplibre-gl.js"></script>
 <script>
+/* Ursache für Bildruckler finden: lange Zeitgeber (>40 ms) und Karten-Datenladen merken, das Ruckel-Ereignis nennt sie (30.12.) */
+var LT={t:0,d:0,n:''},MD={t:0,s:''};{const _si=window.setInterval;window.setInterval=function(f,t,...a){if(typeof f!=='function')return _si.call(window,f,t,...a);return _si.call(window,function(){const s0=performance.now();try{return f.apply(this,arguments)}finally{const d=performance.now()-s0;if(d>40){LT.t=Date.now();LT.d=Math.round(d);LT.n=(f.name||String(f).replace(/\s+/g,' ').slice(0,40))}}},t,...a)}}
+function ruckWhy(){const n=Date.now();return n-LT.t<1500?'timer '+LT.d+'ms '+LT.n:n-MD.t<500?'karte '+MD.s:''}
 {
 const $=id=>document.getElementById(id);
 // APP_VERSION steht ganz oben im <head> (eigener Script-Block in den ersten Bytes der Datei), damit die Update-Prüfung nur den Dateianfang laden muss.
@@ -1066,6 +1069,7 @@ map.on('load',()=>{
  map.addLayer({id:'flowRoute',type:'line',source:'flowRoute',layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':['match',['get','c'],0,FR_COL[0],1,FR_COL[1],2,FR_COL[2],3,FR_COL[3],FR_COL[4]],'line-width':['interpolate',['linear'],['zoom'],12,4,18,15]}},before);
  for(const c of[1,2,3])map.addLayer({id:'flowRoute-a'+c,type:'line',source:'flowRoute',filter:['==',['get','c'],c],layout:{'line-join':'round','line-cap':'butt'},paint:{'line-color':'rgba(255,255,255,.55)','line-width':['interpolate',['linear'],['zoom'],12,1.5,18,5],'line-dasharray':FR_DASH[0]}},before);
  map.on('sourcedata',e=>{if(e.sourceId==='flow'&&e.isSourceLoaded&&NAV){FR.dirty=true;flowOnRoute()}});
+ map.on('sourcedata',e=>{MD.t=Date.now();MD.s=e.sourceId||''});
  // Baustellen-Symbole: nahe beieinander liegende zu einer Bake zusammenfassen (Cluster ~46 px), Sperrung gewinnt
  map.addSource('works',{type:'geojson',data:EMPTY});
  map.addSource('worksPt',{type:'geojson',data:EMPTY,cluster:true,clusterRadius:46,clusterMaxZoom:19,clusterProperties:{b:['max',['get','b']],a:['max',['get','a']]}});
@@ -1334,7 +1338,7 @@ function applyView(force){
 function smoothFrame(){requestAnimationFrame(smoothFrame);if(!SM.on||!cur)return;
  const now=performance.now(),gap=SM.last?now-SM.last:0,dt=Math.min(0.2,Math.max(0,(now-(SM.last||now))/1000));SM.last=now;
  // Bildlücken > 120 ms (nicht im Hintergrund) mitzählen und im Fahrtprotokoll mit dem letzten schweren Job festhalten
- if(gap>120&&gap<5000&&!document.hidden){RUCK.n++;RUCK.max=Math.max(RUCK.max,Math.round(gap));try{if(NAV||TRIP)tripEv('ruck',Math.round(gap),FR.last?FR.last.t>Date.now()-1500?'flow':'':'')}catch(e){}}
+ if(gap>120&&gap<5000&&!document.hidden){RUCK.n++;RUCK.max=Math.max(RUCK.max,Math.round(gap));try{if(NAV||TRIP)tripEv('ruck',Math.round(gap),FR.last?FR.last.t>Date.now()-1500?'flow':'':'',ruckWhy())}catch(e){}}
  if(!dt)return;
  if(SM.snap){SM.snap=false;SM.s=null;SM.lat=cur.lat;SM.lon=cur.lon}
  const lag=Math.min(1.3,(now-SM.fixT)/1000),kp=1-Math.exp(-dt/0.7),kb=1-Math.exp(-dt/0.35),moving=v>1.2;
