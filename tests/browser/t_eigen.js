@@ -1,7 +1,8 @@
 // Test: eigene Abbiegeampel, die in den Stadtdaten fehlt, automatisch erkennen (Fahrt 03.12.2026 BMW-Allee → rechts Am Schenkberg). Aufruf: node t_eigen.js <repo>
 const {chromium}=require('playwright');const fs=require('fs');const repo=process.argv[2];
 const ok=(c,m)=>{console.log((c?'OK   ':'FEHL ')+m);if(!c)process.exitCode=1};
-(async()=>{const b=await chromium.launch();const pg=await b.newPage();
+(async()=>{const b=await chromium.launch();const pg=await b.newPage();await pg.clock.setFixedTime(new Date('2026-12-30T13:00:00+01:00'));   // feste Tageszeit: nachts (22–6 Uhr) lernt die App anders, der Test war nachts rot (30.12.)
+ 
  await pg.addInitScript(()=>{const mk=()=>{const f=function(){return P};const P=new Proxy(f,{get:(t,k)=>k==='then'?undefined:k===Symbol.toPrimitive?(()=>0):P,apply:()=>P,construct:()=>P});return P};window.maplibregl=mk()});
  const errs=[];pg.on('pageerror',e=>errs.push(e.message));
  await pg.route('**/*',r=>{const u=new URL(r.request().url());
