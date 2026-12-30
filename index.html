@@ -941,16 +941,16 @@ async function flowRoute(R,s0=0,s1=Infinity,ms=5000){if(!flowOn()||FLOW.stop||!R
 const CLOK_MS=14*864e5;let CLOK=LS.get("gw_clok",[]).filter(x=>Date.now()-x.t<CLOK_MS);
 const clOk=(lat,lon,br)=>CLOK.some(x=>dist(x,{lat,lon})<40&&(x.br==null||br==null||Math.abs(adiff(x.br,br))<60));
 // Befahrene Stadt-Sperrungen (Fahrt 25.12.2026, Prager Straße): Die Stadt meldete noch eine Vollsperrung bis 08.01.2027, die Straße war aber frei (37–40 km/h
-// hindurch). Fährt man zügig (≥ 25 km/h) auf mindestens 3 aufeinanderfolgenden Messungen durch eine Vollsperrung der Stadt (Fläche/Linie ≤ 12 m, ohne
-// Richtungsangabe), gilt sie 14 Tage nicht mehr; sie fehlt dann auch in Hinweisen und beim Routing. Einseitige Sperrungen und TomTom-Sperrungen bleiben
+// hindurch). Fährt man zügig (≥ 25 km/h) auf mindestens 3 aufeinanderfolgenden Messungen und mindestens 40 m weit durch eine Vollsperrung der Stadt (Fläche/Linie ≤ 12 m, ohne
+// Richtungsangabe; so zählt das bloße Kreuzen einer Querstraße nicht), gilt sie 14 Tage nicht mehr; sie fehlt dann auch in Hinweisen und beim Routing. Einseitige Sperrungen und TomTom-Sperrungen bleiben
 // wie bisher (TomTom: clPass). Nur Testversion, die Stadt-Datei selbst wird nicht verändert.
 const WKOK_MS=14*864e5;let WKOK=LS.get("gw_wkok",[]).filter(x=>Date.now()-x.t<WKOK_MS),WKIN={};
 function wkOk(w){return !!w.id&&WKOK.some(x=>x.id===w.id)}
 function wkNear(w,p){const P=(w.poly&&w.poly.length?w.poly:w.line)||[];if(P.length<2)return false;const kx=Math.cos(p.lat*RAD)*111320,ky=110540;
  for(let i=0;i<P.length-1;i++){const[x1,y1]=P[i],[x2,y2]=P[i+1],ax=(x1-p.lon)*kx,ay=(y1-p.lat)*ky,bx=(x2-p.lon)*kx,by=(y2-p.lat)*ky,dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0;if(Math.hypot(ax+t*dx,ay+t*dy)<=12)return true}return false}
 function wkPass(p){if(!WORKS||SIM.on||(p.acc||0)>25)return;const seen=new Set();
- if(v>=6.9)for(const w of WORKS){if(w.src!=='leipzig'||!w.blocked||w.dirs||!w.id||!wkNear(w,p))continue;seen.add(w.id);WKIN[w.id]=(WKIN[w.id]||0)+1;
-  if(WKIN[w.id]>=3&&!wkOk(w)){WKOK.push({id:w.id,t:Date.now()});WKOK=WKOK.filter(x=>Date.now()-x.t<WKOK_MS).slice(-60);LS.set("gw_wkok",WKOK);tripEv('sperrungBefahren','stadt',w.id,w.title||'',Math.round(v*3.6));
+ if(v>=6.9)for(const w of WORKS){if(w.src!=='leipzig'||!w.blocked||w.dirs||!w.id||!wkNear(w,p))continue;seen.add(w.id);const K=WKIN[w.id]||(WKIN[w.id]={n:0,p:{lat:p.lat,lon:p.lon}});K.n++;
+  if(K.n>=3&&dist(K.p,p)>=40&&!wkOk(w)){WKOK.push({id:w.id,t:Date.now()});WKOK=WKOK.filter(x=>Date.now()-x.t<WKOK_MS).slice(-60);LS.set("gw_wkok",WKOK);tripEv('sperrungBefahren','stadt',w.id,w.title||'',Math.round(v*3.6));
    WORKS=WORKS_ALL.filter(x=>workOn(x));try{drawWorks()}catch(e){}}}
  for(const k in WKIN)if(!seen.has(k))delete WKIN[k]}
 let CLSEEN=[];   // zuletzt gemeldete Sperrpunkte aller berechneten Routen: [lon, lat, Richtung, Zeit]
