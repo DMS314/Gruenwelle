@@ -35,5 +35,9 @@ const ok=(n,c,x='')=>{console.log((c?'OK  ':'FAIL')+' '+n+(x?' ('+x+')':''));if(
   const T=await p.evaluate(()=>[document.getElementById('nav').getBoundingClientRect().bottom,document.getElementById('toast').getBoundingClientRect().top,document.getElementById('toast').getBoundingClientRect().bottom,innerHeight].map(Math.round));
   ok(id+': Meldung liegt unter der Navi-Karte',T[1]>=T[0]&&T[2]<T[3],T.join('/'));
   k=await p.evaluate(()=>{const d=document.createElement('div');d.className='fv';d.innerHTML='<small class="hv" id="tHv">x</small>';document.getElementById('searchSheet').appendChild(d)});k=await kontrast(['#tHv']);ok(id+': Haltverbot-Hinweis lesbar',!k.length,k.join());
+  // Einstellungen: jede ausgeblendete Erklärung hat ein „i“, Reiter ohne waagerechtes Überlaufen
+  await q(`document.body.classList.remove('nav-on');closeSheets();renderSet();$('setSheet').classList.add('on');1`);
+  const ohne=await p.evaluate(()=>[...document.querySelectorAll('#setSheet .sr')].filter(r=>r.querySelector(':scope>.sx')&&!r.querySelector('.si')).map(r=>r.querySelector('.sl').textContent));ok(id+': jede Erklärung in den Einstellungen erreichbar',!ohne.length,ohne.join());
+  for(const t of['fahrt','karte','warn']){await q(`setTab('${t}');1`);await p.waitForTimeout(80);const z=await p.evaluate(()=>[...document.querySelectorAll('#setSheet .sr')].filter(e=>e.offsetParent&&(e.scrollWidth>e.clientWidth+1||[...e.querySelectorAll('.chip')].some(c=>c.scrollWidth>c.clientWidth+1))).map(e=>e.querySelector('.sl').textContent));ok(id+': Reiter '+t+' passt in die Breite',!z.length,z.join())}
   ok(id+': keine Seitenfehler',!errs.length,errs.join('; '));await c.close()}
  await b.close()})();
