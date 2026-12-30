@@ -2,11 +2,15 @@
 const {chromium}=require('playwright');const fs=require('fs');const repo=process.argv[2];
 const ok=(c,m)=>{console.log((c?'OK   ':'FEHL ')+m);if(!c)process.exitCode=1};
 (async()=>{const b=await chromium.launch();const pg=await b.newPage();
+ await pg.addInitScript(()=>{const RD=Date,b=new RD(new RD().toLocaleString('en-US',{timeZone:'Europe/Berlin'})),h=b.getHours()+b.getMinutes()/60,off=h>=9&&h<19?0:(12-h)*3600e3;   // Tageszeit festhalten: Test prüft Tagesverhalten (30.12.2026)
+  if(off)window.Date=class extends RD{constructor(...a){if(a.length)super(...a);else super(RD.now()+off)}static now(){return RD.now()+off}}});
  await pg.addInitScript(()=>{const mk=()=>{const f=function(){return P};const P=new Proxy(f,{get:(t,k)=>k==='then'?undefined:k===Symbol.toPrimitive?(()=>0):P,apply:()=>P,construct:()=>P});return P};window.maplibregl=mk()});
  const errs=[];pg.on('pageerror',e=>errs.push(e.message));
  await pg.route('**/*',r=>{const u=new URL(r.request().url());
   if(u.hostname==='gw.test'){if(/(closures|roadworks|mobile|cameras|parking)\.json/.test(u.pathname))return r.fulfill({json:{items:[]}});const f=repo+(u.pathname==='/'?'/index.html':u.pathname);if(fs.existsSync(f))return r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.html')?'text/html':'application/json'});return r.fulfill({status:404,body:''})}
   if(/unpkg/.test(u.hostname))return r.fulfill({body:'',contentType:'text/javascript'});return r.fulfill({status:503,body:''})});
+ // Feste Uhr (15 Uhr Ortszeit): kurz nach 6 Uhr liegen die 50 min Lerndaten sonst im Nachtbetrieb und der Test wird rot (30.12., 6:04)
+ await pg.clock.setFixedTime(new Date('2026-12-30T14:00:00Z'));
  await pg.goto('http://gw.test/');await pg.waitForTimeout(2500);
  const R=await pg.evaluate(()=>{const O=__gw.own,out={};
   // Hauptampel: Umlauf 100 s, Grün 30 s, gelernt aus Halten heute Nachmittag (15 Uhr Ortszeit)

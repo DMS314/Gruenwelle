@@ -19,6 +19,38 @@
 - 26.12. [AMP] „Bahn voraus“ entfernt (Marco 18:51: Bahn-/Busanzeige nur für die Ampel direkt davor, Hintergrund deren Prognose). `tramAhead()` liefert nichts mehr, keine Zeile und kein Fahrtlog `bahnVoraus` mehr; Ziel-Ampel-Hinweis (`tramHint`, Fenster PR #179) bleibt. Keine Ansage/kein Schalter hing daran. Tests 57/57; Browser 26/28 (t_stau, t_stau_tippen scheitern auch ohne diese Änderung). Nur Testversion.
 Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
+## 30.12.2026 · C7 Fahrtansicht mit mehreren Hinweisen gleichzeitig [DES]
+- Fehler: Stand man an der Ampel und unten kam die Bahnzeile oder eine Rückfrage dazu, blieb der Kartenausschnitt auf der alten Höhe. Der Pfeil rutschte an den Rand, oben drängten sich weit entfernte Ampeln (SE: bis zu 72 Kartenbilder in 5 s, nur nachgestellt gemessen). Jetzt wird der Ausschnitt neu gesetzt.
+- Ist die Karte sehr klein (SE mit Spuren, Bahnzeile und Rückfrage), bleibt der Pfeil zwischen Navi-Karte und Feld sichtbar; die Karte ist dann mit 45° statt 60° geneigt.
+- Wetterzeichen lag im Hochformat unter dem Menü-Reiter und auf dem SE über „Noch da“, jetzt daneben bzw. dahinter. Kurze Meldungen verdecken keine offene Frage mehr; im Querformat stehen sie rechts neben der Navi-Karte (vorher über der Blitzer-Zeile).
+- Test in `t_design3012.js`. Im Auto prüfen: Halt an einer Ampel mit Bahnzeile, Pfeil bleibt sichtbar?
+
+## 30.12.2026 · C6 dritter Durchgang: Schnellsuche, Auto-Notiz, Frost-Hinweis, Ankunft [DES]
+- Suche: ✕ bleibt beim Scrollen oben (vorher nur „Abbrechen“ unter bis zu 12 Treffern). Bei aktiver Schnellsuche rücken die Treffer hoch, „Aktuellen Standort speichern“ ist dann ausgeblendet; die Knopfreihe beginnt beim Öffnen wieder links.
+- Ortsblatt „Mein Auto“ zeigt jetzt auch Haltverbot und Frost (vorher nur in der Suchliste), gespeicherte Orte eine angekündigte Vollsperrung.
+- Kontrast: „geöffnet“ 3,4 und rote Löschen-Knöpfe 3,9, jetzt über 4,5. Test in `t_design3012.js`.
+## 30.12.2026 · Test `t_pfeil.js` mit fester Uhr (Funktions-Agent, App unverändert)
+- Der Test nahm die echte Uhrzeit und wurde kurz nach 6 Uhr rot, weil Tag und Nacht getrennt gelernt werden. Mit Uhr auf 6:04 nachgestellt (2 Fehler), 6:30, 15:00 und 22:04 grün. Jetzt feste Uhr 15:00.
+
+## 30.12.2026 · C6 Durchsicht der neuen Ansichten seit dem 26.12. [DES] (Marco: 5 Stunden selbstständig weiterarbeiten)
+- Aufgenommen und gemessen: iPhone SE und 15, hoch und quer, Tag und Nacht (Diagnoseblatt, Routenvorschau mit Spieltag-Hinweis, Haltverbot am Auto, Meine Fahrten, Pausen-Meldung, Rotdauer).
+- Routenvorschau: „Los“, „Simulieren“, „+ Zwischenstopp“ und „Abbrechen“ stehen in einer festen Fußleiste. Mit Spieltag-Hinweis lagen sie auf dem SE und im Querformat unterhalb des Bildschirms.
+- Diagnoseblatt: Fußleiste mit Rückgängig, Beenden, Ausblenden und dem letzten Tipp (vorher ganz unten, ohne Rückmeldung nach dem Tippen); „Andere Ampel“ oben neben dem Titel, Zufahrt und Signalgruppe nebeneinander, damit Grün/Gelb/Rot auch auf dem SE ohne Scrollen erreichbar sind. Hinweis „bitte oben wählen“ stimmte nicht, jetzt „unten“.
+- Schild „Diagnose läuft“ verdeckte „Wohin?“, sitzt jetzt darunter. Meldungen während der Fahrt lagen auf dem unteren Rand der Navi-Karte, jetzt darunter.
+- Kontrast: Haltverbot-Hinweis 3,1, Textlinks 2,9, „Mehr zur App“ 2,6, rote Diagnosetasten 3,3 bis 3,7; alle jetzt ab 4,5.
+- Zweiter Durchgang (Ziel als Link, Sperrungs-Vorschau, Ladesäulen, Bewohnerparken): In der Routenvorschau schaute beim Scrollen ein Streifen über der Kopfzeile hervor, behoben.
+- Einstellungen: 11 Schalter hatten eine Erklärung, aber kein „i“ zum Aufklappen (z. B. Pausen-Erinnerung, Ladesäulen, Parkplatz merken), jetzt alle. Der Reiter „Verkehr“ war auf 15 Einträge gewachsen und ist neu verteilt: Fahrt › „Hinweise beim Fahren“ (Tempolimit, Tempo-Warnton, Gleich Grün, Pause), Karte › „Auf der Karte“ (dazu Park+Ride, Tankstellen, Ladesäulen) und Symbol, Verkehr › „Am Ziel und am Parkplatz“. Neue Schalter bitte in die passende Gruppe und mit „i“ einbauen (Test prüft das). Keine Einstellung geändert oder entfernt.
+- Test `tests/browser/t_design3012.js`.
+- Auf dem iPhone prüfen: Routenvorschau und Diagnoseblatt (Fußleiste über dem Home-Balken).
+## 30.12.2026 · Gegenprüfung F16 bis F26 (Funktions-Agent, nur Testversion)
+- Fremde oder kaputte Links in „Wohin?“ gingen als Text an den Suchdienst Photon. Jetzt Hinweis, kein Abruf.
+- Ziel aus einem Link ging ohne Standort verloren. Es steht jetzt sofort unter „Zuletzt gesucht“, mit Hinweis nach 90 s. Eine inzwischen gestartete Navigation bleibt.
+- Schnellsuche: Trefferliste war bei 200 Einträgen abgeschnitten (Innenstadt, lange Route), jetzt 1500. Kundenparkplätze stehen unten. Hinweise bei langsamem Dienst und fehlendem Standort.
+- Datenschutz: Standort und Route der Schnellsuche nur auf rund 100 m gerundet, Abruf in „Quellen und Lizenzen“ genannt, ebenso der Frost-Hinweis.
+- Google-Links ohne Ort nehmen die Kartenmitte; Klammern im geteilten Namen werden kodiert.
+
+Geprüft im Browser (320 px, Tag und Nacht): kein Standort, offline, Dienst langsam, fehlerhaft, leer, kaputter Link, Link während der Navigation. Test `t_neu_randfaelle.cjs`. Auf iPhone und im Auto ungeprüft.
+
 ## 30.12.2026 · F18 Grünpfeil: Daten für [AMP] vorbereitet (Funktions-Agent, App unverändert)
 - `tools/build_gruenpfeil.py` → `gruenpfeil.json`: 168 amtliche Schilder [lat, lon, Fahrtrichtung], ohne Rad-Grünpfeile und ohne quer geführte. Abstand zur nächsten Ampel der App im Mittel 7 m, höchstens 25 m. Richtung an Gustav-Adolf-/Waldstraße geometrisch geprüft. Test `t_gruenpfeil_daten.cjs`.
 - Einbau verändert Lernen und Anzeige an der Ampel (`appr.rtr`), deshalb als F18a an [AMP].
@@ -516,5 +548,17 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 30.12.2026 · Navigation · Ansagetexte Wenden/Kreisverkehr (nur Testversion)
 - Aus allen Protokollen die Abbiegetexte gezählt: „Wenden halten auf …“ (3×, bei Manövern „weiter/Namenswechsel“ mit Wenden) und „Im Kreisverkehr geradeaus abbiegen“ (2×) klangen falsch. Jetzt „Wenden“ bzw. „Im Kreisverkehr geradeaus weiter auf …“, kleiner Kreisverkehr mit Wenden: „Im Kreisverkehr wenden“. Test: tests/t_wenden_text.cjs (Ausspracheliste bleibt grün).
 
+## 30.12.2026 · Debugging · Bildruckler in Fahrten 29.12. (Test 115) ausgewertet
+- Zwei Fahrten (5,2 und 5,6 km): 10 und 7 Bildruckler von 230–440 ms, etwa alle 1–3 Minuten. Nur 2 von 17 hängen an der Verkehrsberechnung (`flow`), es gibt keinen Eintrag `flowJob` (kein Block >60 ms). Der alte 4-s-Block ist weg, die Pfeil-Animation friert aber noch gelegentlich. Ruckler fallen nicht auf Ereignisse (Ampel, Ansage); in Fahrt 1 werden sie länger (255 → 438 ms).
+- Ursache bleibt offen. Verdächtig: Kartenkacheln laden/hochladen oder ein Zeitgeber. Neu in der Testversion: Das Ereignis `ruck` nennt jetzt die Ursache (`timer <ms> <name>` bei Zeitgebern über 40 ms, `karte <Quelle>` bei Kartendaten in den letzten 0,5 s). Test `t_ruck_ursache`.
 ## 30.12.2026 · Navigation · Ankunftszeit in der Routenkarte (nur Testversion)
 - In der Routenauswahl steht hinter der Strecke jetzt „an 21:57“ (Jetzt + angezeigte Fahrzeit, wie in der Navigation). Test: tests/t_ankunft_karte.cjs.
+
+## 30.12.2026 · Navigation · Ereignis „ankunft“ im Fahrtprotokoll (nur Testversion)
+- Beim Ziel schreibt die App `ankunft` [angezeigte Fahrzeit beim Start s, tatsächliche s, Neuberechnungen, Nachtfaktor, km]. Damit lässt sich die Annahme „nachts 0,8“ (ETA_NACHT) mit weiteren Fahrten prüfen und durch einen gemessenen Wert ersetzen. `tools/tomtom_abschnitte.mjs` gibt die Verhältnisse je Fahrt aus. Tests: t_nacht_eta, t_tomtom_auswertung.
+
+## 30.12.2026 · Navigation · Ansagetexte robust (nur Testversion)
+- Durchprobiert: alle Manöverarten × Richtungen (auch fehlend/unbekannt). Gefunden: „turn“/„weiter“ ohne Richtung stürzte ab (Fehler im Anweisungstext), „Am Ende der Straße geradeaus abbiegen“, doppelte Leerzeichen bei Auf-/Ausfahrt ohne Richtung. Alles behoben, Fuzz-Test in tests/t_wenden_text.cjs.
+
+## 30.12.2026 · Navigation · Browser-Tests unabhängig von der Uhrzeit (nur Tests)
+- Mehrere Browser-Tests prüfen Tagesverhalten und scheiterten abends/nachts/früh (t_nacht0312, t_rueckstau, t_eigen, t_pfeil; gemeinsam: zwischen 19 und 9 Uhr Berlin). Jetzt lädt `tests/browser/alle.mjs` für jeden Test `tests/browser/_zeit.cjs`: die Uhr der Seiten steht außerhalb 9–19 Uhr auf Mittag. Tests mit eigener Uhr bleiben unberührt. Geprüft: t_pfeil ohne eigenen Zeit-Fix scheitert um 06 Uhr ohne, besteht mit dem Hilfsmodul. t_pfeil und t_eigen haben zusätzlich ihren eigenen Fix (Aufruf einzeln ohne alle.mjs).

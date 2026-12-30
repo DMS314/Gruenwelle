@@ -26,7 +26,7 @@ const ok=(n,c,x='')=>{console.log((c?'OK  ':'FAIL')+' '+n+(x?' ('+x+')':''));if(
   await q(`$('nav').classList.add('open');1`);await p.waitForTimeout(200);
   const over=await p.evaluate(()=>[...document.querySelectorAll('#nav .acts button')].filter(e=>e.scrollWidth>e.clientWidth||e.getBoundingClientRect().height<43.5).map(e=>e.textContent));
   ok(id+': Text der vier Knöpfe unter der Navi-Karte passt hinein',!over.length,over.join(', '));
-  await q(`closeSheets();renderSet();$('setSheet').classList.add('on');setTab('warn');1`);await p.waitForTimeout(400);
+  await q(`closeSheets();renderSet();$('setSheet').classList.add('on');setTab('karte');1`);await p.waitForTimeout(400);
   const car=await p.evaluate(()=>{const B=[...document.querySelectorAll('#carIcoSel button')];return{n:B.length,sp:new Set(B.map(e=>Math.round(e.getBoundingClientRect().left))).size,zu:B.filter(e=>{const s=e.querySelector('span'),g=document.createRange();g.selectNodeContents(s);return g.getBoundingClientRect().width>e.clientWidth}).map(e=>e.textContent)}});
   ok(id+': Fahrzeugauswahl in mindestens 3 Spalten, Namen passen',car.n>0&&car.sp>=3&&!car.zu.length,car.sp+' Spalten '+car.zu.join(', '));
   ok(id+': keine Seitenfehler',!errs.length,errs.join('; '));await c.close()}

@@ -16,3 +16,8 @@ ok('gesperrt: 1 Abschnitt, 45 km/h',/\| gesperrt \| 1 \| 45 km\/h \|/.test(out))
 ok('keine Daten: 2 Abschnitte (xx und fehlendes Profil)',/\| keine Daten \| 2 \|/.test(out));
 ok('Halte: 1 an Ampel (Median 30 s), 1 sonst (12 s), kurzer Halt zählt nicht',/1 an Ampeln \(Median 30 s\), 1 sonst, z\. B\. Rückstau \(Median 12 s\)/.test(out));
 ok('Durchfahrt durch Sperrung wird genannt',/Durchfahrten durch laut TomTom gesperrte Abschnitte: 1/.test(out));
+// Fahrzeit-Zeile aus dem Ereignis „ankunft“
+const d2={ev:[[1,'ankunft',1200,900,0,0.8,13.4],[2,'ankunft',600,720,2,1,5.0]]};const f2=path.join(os.tmpdir(),'t_tomtom2_'+process.pid+'.json');fs.writeFileSync(f2,JSON.stringify(d2));
+const o2=execFileSync(process.execPath,['tools/tomtom_abschnitte.mjs',f2],{encoding:'utf8'});fs.unlinkSync(f2);
+ok('Fahrzeit: 20 Min angezeigt, 15 Min gefahren, Verhältnis 0,75, Nachtfaktor',/13\.4 km: angezeigt 20 Min, gefahren 15 Min, Verhältnis 0\.75, Nachtfaktor 0\.8/.test(o2));
+ok('Fahrzeit: Neuberechnungen werden genannt',/Verhältnis 1\.20, 2× neu berechnet/.test(o2));

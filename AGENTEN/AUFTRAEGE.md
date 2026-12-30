@@ -41,6 +41,9 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [x] B3 [OPT] (26.12.) Speicher: `LS.set` verschluckte volle Speicher still (gelernte Daten gingen verloren). Jetzt weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), Fehlschlag wird gezählt, einmal gemeldet; Diagnose zeigt „Speicher (Browser)“ mit Summe und größten Einträgen. Offen: echte Größen auf Marcos iPhone ablesen (Einstellungen > Diagnose).
 - [x] B4 [NAV] Navigation: Neuberechnung, Sprachansagen, Wende-Logik an nachgestellten Routen (tools/zeitleiste/route*.json) auf Plausibilität prüfen.
 - [x] B5 [NAV] Stau-/Fluss-Routing: Fehlalarme (vgl. Sperrung Zuckelhäuser Str.) per Test absichern.
+- [ ] B8 [NAV] (30.12.) Nachtfaktor `ETA_NACHT` (0,8, aus 6 Nachtfahrten einer Strecke) prüfen, sobald weitere Nachtfahrten mit Ereignis `ankunft` vorliegen: `node tools/tomtom_abschnitte.mjs fahrt.json …` zeigt das Verhältnis angezeigt/gefahren. Abweichung > 10 % → Wert anpassen.
+- [ ] B9 [NAV] (30.12.) TomTom-Verkehrsdichte gegen echtes Tempo (Marco: Am Schenkberg melde TomTom oft starken Verkehr): braucht eine Fahrt zur Stoßzeit mit Abschnittsprotokoll (`seg`/`segHalt`), Auswertung mit tools/tomtom_abschnitte.mjs. Bisher nur eine ruhige Abendfahrt (65 von 75 Abschnitten frei).
+- [M] B10 [NAV] (30.12., bei Marco) Sperrung „Prager Straße“ (Stadtdaten, Vollsperrung bis 08.01.2027, laut Marco nicht mehr vorhanden) der Stadt melden; Regel „befahrene Stadt-Sperrung 14 Tage ignorieren“ ist in der Testversion.
 - [ ] B6 [AMP] Bahn/Bus-Hinweis: Trefferquote aus Protokollen messen (Ankunftsschätzung, Platzhalter). (26.12.: erst 3 Kam-Antworten in 28 Protokollen (Bus 70 und 84 „kam“, 74 ohne Antwort), zu wenig für eine Quote; Bahn nie gefragt, weil Marco nicht wartete. Einzelfall Linie 4 25.12. siehe PROTOKOLL.)
 - [M] B7 [NEU] Ideen von Marco, noch nicht gebaut: dichter Verkehr/Abstandstipps, Ampeln ohne Daten per Nachbar-Versatz, mobile Kontrollen (keine Quelle), Park+Ride-Belegung. Agent liefert nur Entwurf mit Optionen.
 
@@ -59,6 +62,8 @@ Status: [ ] offen · [~] begonnen · [x] fertig · [M] braucht Marco.
 - [x] C3 [DES] (26.12., nur Testversion) Konsistenz im Comic-Stil: Abstände, Ecken, Farben vereinheitlichen (kein neuer Stil).
 - [x] C4 [DES] (26.12., nur Testversion) Rückfrage-Dialoge und Meldungen: weniger Text, klarere Knöpfe, auf SE ohne Umbruchfehler.
 - [M] C5 [DES] Neue Optik/Symbole/Logo: nur als Vorschlagsbilder.
+- [x] C6 [DES] (30.12.) Durchsicht der neuen Ansichten seit dem 26.12. auf iPhone SE und 15: feste Fußleisten in Routenvorschau und Diagnoseblatt, Meldungen unter der Navi-Karte, Kontraste; Einstellungen neu gruppiert, jede Erklärung mit „i“ erreichbar. Nur Testversion.
+- [x] C7 [DES] (30.12.) Fahrtansicht mit mehreren Hinweisen: Kartenausschnitt folgt dem wachsenden Feld auch im Stand, Pfeil auf dem SE sichtbar, Meldungen verdecken keine Fragen. Nur Testversion.
 
 ## D. Ampelprognose (Abdeckung wartet auf die Stadt)
 - [M] D1 [AMP] Wartet auf Antwort Hr. Schulz (Abdeckung ~270/460 Anlagen, Bahnanforderung, fehlende Gruppen). Seit 24.12. gibt es dafür einen eigenen Agenten; was er selbst darf, steht in `REGELN.md`.
