@@ -454,3 +454,8 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 ## 28.12.2026 · Debugging · Alarm „Datenalter“ (nur Prüfwerkzeug)
 - Der Lauf vom 28.12. war rot, weil `lsa_status.json` 222 h alt war (erlaubt 216 h). Die Datei ist eine Momentaufnahme von Hand (kein täglicher Job), die App funktioniert damit unverändert. Alle täglichen Dateien (Ampeln, Blitzer, Parken, Baustellen, Sperrungen) waren frisch.
 - Fix: `lsa_status.json` aus der Altersprüfung genommen (tools/datenalter.mjs), Test angepasst. Die App ist nicht geändert.
+
+## 30.12.2026 · Debugging · B3 Speicher kaputt (nur Testversion)
+- Neuer Browser-Test `t_speicher_kaputt`: App startet mit falschen Werten (Text, Zahl, `null`, anderer Typ, halbe Objekte, Müll) in allen Speicherschlüsseln. Fand echte Abstürze: z. B. beim Start `.map is not a function`, `Cannot access 'SIM' before initialization`, kaputte Stadt-Zähler, Meldungen mit unbekanntem Typ, Beobachtungen ohne Grünliste.
+- Fix: `LS.get` gibt bei falschem Typ den Standardwert zurück; Stadt-Zähler, `gw_obs` (Einträge ohne `g` verworfen) und Meldungen (`TYPES`) geprüft. Normale Daten laufen unverändert.
+- `t_eigen` scheiterte nachts (22–6 Uhr, weil dann Nachtwerte gelernt werden) und war damit von der Tageszeit abhängig: Uhr im Test auf Mittag gelegt.

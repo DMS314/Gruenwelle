@@ -730,7 +730,7 @@ const $=id=>document.getElementById(id);
 // Speicher (26.12.2026): Ist der Browserspeicher voll (iPhone ca. 5 MB), ging das Speichern gelernter Daten früher still verloren.
 // Jetzt weichen zuerst die ältesten Fahrtprotokolle (nie das laufende), dann wird einmal neu versucht; ein endgültiger Fehlschlag wird gezählt und gemeldet.
 const LSX={fail:0,key:'',t:0};
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){let t;try{t=JSON.stringify(v)}catch(e){return false}
+const LS={get(k,d){try{const v=localStorage.getItem(k);if(!v)return d;const x=JSON.parse(v);if(d!=null&&(x==null||typeof x!==typeof d||Array.isArray(x)!==Array.isArray(d)))return d;return x}catch(e){return d}},set(k,v){let t;try{t=JSON.stringify(v)}catch(e){return false}
  for(let i=0;i<4;i++){try{localStorage.setItem(k,t);return true}catch(e){let freed=false;
    if(!/^gw_trip/.test(k)){try{const o=TRIPS&&TRIPS.find(x=>x!==TRIP);if(o){TRIPS.splice(TRIPS.indexOf(o),1);localStorage.removeItem(tripKey(o));freed=true}}catch(x){}}
    if(!freed)break}}
@@ -753,7 +753,8 @@ const mod=(a,b)=>((a%b)+b)%b;
 // ---------- Einstellungen & Speicher ----------
 const MODES={auto:{vmin:15,limits:[30,50,60,70],def:50},rad:{vmin:8,limits:[20,25,30],def:25}};
 const set=Object.assign({mode:'auto',limit:50,vlim:1,vwd:1,flow:0,audio:'ton',vol:'alle',ori:'3d',theme:'auto',blitz:0,works:1,share:1,tram:1,bus:1,rt:1,wx:1,city:1,park:1,ampq:0,carpos:1,motor:0,vwarn:0,pr:1,fuel:1,rb:1,pause:0,carIco:'pfeil',carSz:1,carCol:''},LS.get('gw_set',{}));if(set.vwarn===1)set.vwarn=5;if(!set.city9){set.city=1;set.city9=1}if(!set.v3d){set.ori='3d';set.v3d=1}if(!set.flow2){set.flow=1;set.flow2=1}
-let OBS=LS.get('gw_obs',{});            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
+let OBS=LS.get('gw_obs',{});for(const k of Object.keys(OBS)){const o=OBS[k];if(!o||typeof o!=='object'||!Array.isArray(o.g))delete OBS[k]}   // kaputte Einträge verwerfen (t_speicher_kaputt)
+            // key -> {g:[], p:[], r:[[a,b]]}  Zeiten in Sekunden
 // Taste „Grün!“ entfernt (14.12.2026): vorgemerkte Tastendrücke (o.k) und Tasten-Zähler (gw_grn) aufräumen
 for(const k in OBS)if(OBS[k]&&OBS[k].k)delete OBS[k].k;try{localStorage.removeItem('gw_grn')}catch(e){}
 // Einmalig: vier Halte an ausgeschalteten Ampeln vom 28.11.2026 05:04–05:26 Uhr entfernen (fälschlich als Rot gelernt)
@@ -1380,7 +1381,7 @@ const visRep=r=>r.type!=='mob'||set.blitz;
 let HIDE=LS.get('gw_hide',{});{const c=Date.now()-2*864e5;for(const k in HIDE)if(HIDE[k]<c)delete HIDE[k]}
 const allReps=()=>{if(!set.share)return REPS;const mine=new Map(REPS.filter(r=>r.sid).map(r=>[r.sid,r]));return[...SHREPS.filter(r=>!HIDE[r.sid]).map(r=>mine.get(r.sid)?Object.assign(mine.get(r.sid),{up:r.up}):r),...REPS.filter(r=>!r.sid||!SHREPS.some(x=>x.sid===r.sid))]};
 const isMine=r=>REPS.includes(r)||REPS.some(x=>x.sid&&x.sid===r.sid);
-const drawReps=()=>{const now=Date.now();REPS=REPS.filter(r=>now-r.t<TYPES[r.type].h*3600e3);
+const drawReps=()=>{const now=Date.now();REPS=REPS.filter(r=>r&&TYPES[r.type]&&now-r.t<TYPES[r.type].h*3600e3);
  src('reps',{type:'FeatureCollection',features:allReps().filter(visRep).map(r=>({type:'Feature',geometry:{type:'Point',coordinates:[r.lon,r.lat]},properties:{icon:'ico-'+r.type,rid:String(r.id)}}))});if($('setSheet').classList.contains('on'))renderMyReps()};
 const renderTypes=()=>{$('types').innerHTML=Object.entries(TYPES).filter(([k])=>k!=='mob'||set.blitz).map(([k,t])=>`<button data-t="${k}"><img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ICONS['ico-'+k])}" width="40" height="40" alt="">${t.n}</button>`).join('')};renderTypes();
 // ---------- Ampeln laden (Overpass) ----------
@@ -2206,7 +2207,7 @@ function hitInfo(){const el=$('hitInfo');if(!el)return;if(!HITS.n){el.textConten
 const CITY_BOX=p=>p&&Math.abs(p.lat-51.34)<.2&&Math.abs(p.lon-12.37)<.3;
 let CITY={at:0,lat:0,lon:0,list:[],pub:null,busy:false,err:''};
 const CST0=()=>({since:Date.now(),halt:{n:0,ok:0,best:0,sa:0},durch:{n:0,ok:0,best:0},keine:0,aussen:0,obs:0,wid:{n:0,w:0,ex:[]},anl:{}});
-let CST=LS.get('gw_city',null)||CST0();
+let CST=(o=>o&&typeof o==='object'&&!Array.isArray(o)&&o.anl&&typeof o.anl==='object'?o:CST0())(LS.get('gw_city',null));
 // Unscharfe Prognose (02.12.): nachts/verkehrsabhängig liefert die Stadt oft nur Wahrscheinlichkeiten zwischen 0,1 und 0,9 → nicht lernen, nicht anzeigen, im Bericht getrennt
 function cFuzzy(g){const n=Math.floor(g.e-g.b);if(n<10)return true;let f=0,mx=0;for(let k=0;k<=n;k++){const p=cP(g,g.b+k);if(p==null)continue;if(p>.1&&p<.9)f++;if(k>=5&&p>mx)mx=p}return f/(n+1)>.3||mx<.9}
 const cP=(g,t)=>{if(t<g.b-.5||t>g.e+.5)return null;const sec=t-g.b;let p=g.v[1]??0;for(let i=0;i<g.v.length;i+=2){if(g.v[i]<=sec)p=g.v[i+1];else break}return p};
