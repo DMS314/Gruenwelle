@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 134';</script>
+<html lang="de"><head><meta charset="utf-8"><script>const APP_VERSION='25.12.2026 · 2 · Test 135';</script>
 <script>/* Testversion (Pfad …/test/): eigener Speicher (Präfix gwt:), nichts wird an Supabase geteilt, rotes Schild. In der Live-App ohne Wirkung. */
 const GW_TEST=/\/test\/(index\.html)?$/.test(location.pathname);
 if(GW_TEST){try{const R=window.localStorage,P='gwt:',ks=()=>{const a=[];for(let i=0;i<R.length;i++){const k=R.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length))}return a};
@@ -1902,6 +1902,10 @@ function routeTurn(R,o){const st=(R.steps||[]).find(x=>x.s>=o.s-10&&x.s<=o.s+40&
  const m=st.st.maneuver;if(/roundabout|rotary/.test(m.type))return's';let ex=m.bearing_after;
  if(ex==null){const a=routeAt(R,st.s+5),b=routeAt(R,st.s+30);ex=bearing(a,b)}return turnOfDeg(ex-o.brg)}
 // Grünpfeil-Schild (Zeichen 720) laut OpenStreetMap an der Straße, auf der man gerade fährt (red_turn:right, auch :forward/:backward)
+// Amtliche Grünpfeilschilder (30.12.2026, F18a): gruenpfeil.json der Stadt [lat, lon, Fahrtrichtung]; ein Schild ≤ 40 m von der Ampel mit Richtung ±40° zur eigenen Fahrtrichtung gilt wie das OSM-Schild (OSM kennt nur eines von 168).
+let GP=null,gpTry=0;
+async function gpLoad(){if(GP||Date.now()-gpTry<6e4)return;gpTry=Date.now();try{const r=await tfetch(new URL('gruenpfeil.json',location.href).href,{cache:'no-cache'},15000);if(r.ok)GP=(await r.json()).items||[]}catch(e){}}
+function gpSchild(items,s,hd){if(!items||!s||hd==null)return false;const kx=111195*Math.cos(s.lat*Math.PI/180);for(const g of items){if(Math.abs(g[0]-s.lat)*111195>40)continue;if(Math.hypot((g[0]-s.lat)*111195,(g[1]-s.lon)*kx/1)>40)continue;if(Math.abs(((g[2]-hd+540)%360)-180)<=40)return true}return false}
 const rtrTag=m=>{const g=m&&m.tg;return!!g&&(g['red_turn:right']==='yes'||g['red_turn:right:'+(m.fwd?'forward':'backward')]==='yes')};
 // Fit für einen Abbieger-Schlüssel: solange er selbst nichts weiß und die Stadt kein eigenes Signal kennt, gilt (unsicherer) der Takt von geradeaus
 // Eigenes Abbiegesignal (Licht-Grünpfeil), Fahrt 02.12.2026 Rostocker/Torgauer Str.: Abbieger fahren ohne Halt durch, während die
@@ -2524,7 +2528,7 @@ function onFix(pos){
   if(appr.stopT&&appr.departT&&v<1&&d>15&&t-appr.departT>3){appr.stopT=t;appr.stopD=d;appr.sp=p;appr.departT=0;appr.past=pastSig(appr,p,s,d);appr.zebra=appr.zebra||zebraNear(p)}
   if(d<80&&!appr.str&&STR.name)appr.str=STR.name;   // Straße für die Liste am Ziel
   if(!appr.stopT){if(d>40&&d<250)appr.v0=Math.max(appr.v0,v);if(d<70){if(appr.vmin==null||v<appr.vmin-.15){appr.vmin=v;appr.tmin=t;appr.dmin=d}else if(v<=appr.vmin+.15){appr.vmin=Math.min(appr.vmin,v);appr.tmin=t;appr.dmin=d}}}}
- if(appr){cityAttach(appr);if(OWNS.list.length&&!appr.ogG)ownAttach(appr);cityFetch(p);const s=SIG.get(appr.id),d=s?dist(p,s):1e9;if(!appr.rtr&&d>12&&d<150&&!appr.stopT&&rtrTag(VL.m))appr.rtr=1}
+ if(appr){cityAttach(appr);if(OWNS.list.length&&!appr.ogG)ownAttach(appr);cityFetch(p);const s=SIG.get(appr.id),d=s?dist(p,s):1e9;if(!appr.rtr&&d>12&&d<150&&!appr.stopT&&rtrTag(VL.m))appr.rtr=1;if(!appr.rtr&&d<150&&!appr.stopT){if(!GP)gpLoad();else if(s&&gpSchild(GP,s,heading))appr.rtr=1}}
  // Vorab laden (13.12.2026, C): Mit Route schon vor der Annäherung im Takt abholen, damit beim Erkennen der nächsten Ampel ein frischer Stand
  // da ist und die Sekunden sofort erscheinen (vorher erst nach dem ersten Abruf, oft mit einem Stand aus einer anderen Gegend)
  else if(NAV&&set.city&&!SIM.on)cityFetch(p);
