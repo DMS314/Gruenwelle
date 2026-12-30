@@ -12,6 +12,8 @@ cp -r "$SRC/stimme" "$DST/"
 python3 "$SRC/tools/build_haltverbote.py" "$DST/haltverbote.json" || cp "$SRC/haltverbote.json" "$DST/"
 # Tempo 30 mit Uhrzeit (amtliche Schilder): Stand aus dem Zweig
 cp "$SRC/tempo_zeit.json" "$DST/"
+# Amtliche Grünpfeilschilder (F18a): Stand aus dem Zweig
+cp "$SRC/gruenpfeil.json" "$DST/"
 # Ladesäulen und Bewohnerparken (tools/build_stadtdaten.py): ebenso
 cp "$SRC/ladesaeulen.json" "$SRC/parkzonen.json" "$DST/"
 # RB-Heimspiele: ebenso

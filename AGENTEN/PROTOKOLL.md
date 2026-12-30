@@ -1,4 +1,5 @@
 # Protokoll der Agentenläufe
+- 30.12. [AMP] F18a: amtliche Grünpfeilschilder (`gruenpfeil.json`, 168 Schilder) in der App: Schild ≤ 40 m von der Ampel und Richtung ±40° zur Fahrtrichtung setzt `appr.rtr=1` wie das OSM-Schild (Rechtsabbiegen bei Rot wird nicht als Grünbeginn gelernt, Zeile „Grünpfeil: nach Halt rechts frei“). Datei wird einmal geladen (wie tempo_zeit), in `tools/build_test.sh` mitkopiert. Nur Testversion, im Auto ungetestet. Test 76/76.
 - 30.12. [AMP] Fahrten 29.12. (zwei Tagfahrten, Test 115, n klein) ausgewertet: Stadt-Ansage 6/6 richtig, Tendenz 4/5, Spannen 3/3 drin (aber sehr breit), 1 Bahnfrage „nicht“ (Linie 15, Plan ohne Echtzeit). Auffällig: Schönbachstr. (12312937265) zeigte „Takt meist stabil, Grün in 14 s“, real Halt 8 s (Abweichung ~6 s); ein Fall, keine App-Änderung. Kleines Flackern an 7881858511_16. Bericht `fahrt-2912/Auswertung_Tagfahrten_29-12-2026.md`. Außerdem `t_eigen` fest auf Tageszeit gesetzt (war nachts rot, weil die App nachts anders lernt). Browser-Tests 33/33.
 - 30.12. [AMP] A2: nachgestellter Fahrplan `tests/fixtures/fahrplan/v2/` (eine echte Kachel, 200 kB, feste Uhr 05.01.2027); `t_bahn` und `t_bahn_richtung` laufen wieder in `tests/browser/` (t_bahn: Erwartung an die Regel seit 22.12. angepasst). Nur Tests, keine App-Änderung.
 - 30.12. [AMP] Randfälle Diagnose-Lernen/Kompass durchgesehen: **Fehler gefunden und behoben**: zwei Diagnosen mit Doppeltipps (gleiche Zeit, Umlauf 0) hätten über eine NaN-Phase „übereinstimmend“ gelernt. `dgLearn` lernt jetzt nur bei Umlauf 20–300 s. Neue Tests (Doppeltipp, 3 s, 15 min, NaN) und Kompass-Randfälle (360°, −10°, Genauigkeit −1/unbekannt, alter Wert, ohne Arme). `t_mehrampeln`-Rest in AUFTRAEGE als geklärt vermerkt (Weg D vom 18.12.). Test 64/64, nur Testversion, im Auto ungetestet.
@@ -28,6 +29,23 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 - Einstellungen: 11 Schalter hatten eine Erklärung, aber kein „i“ zum Aufklappen (z. B. Pausen-Erinnerung, Ladesäulen, Parkplatz merken), jetzt alle. Der Reiter „Verkehr“ war auf 15 Einträge gewachsen und ist neu verteilt: Fahrt › „Hinweise beim Fahren“ (Tempolimit, Tempo-Warnton, Gleich Grün, Pause), Karte › „Auf der Karte“ (dazu Park+Ride, Tankstellen, Ladesäulen) und Symbol, Verkehr › „Am Ziel und am Parkplatz“. Neue Schalter bitte in die passende Gruppe und mit „i“ einbauen (Test prüft das). Keine Einstellung geändert oder entfernt.
 - Test `tests/browser/t_design3012.js`.
 - Auf dem iPhone prüfen: Routenvorschau und Diagnoseblatt (Fußleiste über dem Home-Balken).
+## 30.12.2026 · Gegenprüfung F16 bis F26 (Funktions-Agent, nur Testversion)
+- Fremde oder kaputte Links in „Wohin?“ gingen als Text an den Suchdienst Photon. Jetzt Hinweis, kein Abruf.
+- Ziel aus einem Link ging ohne Standort verloren. Es steht jetzt sofort unter „Zuletzt gesucht“, mit Hinweis nach 90 s. Eine inzwischen gestartete Navigation bleibt.
+- Schnellsuche: Trefferliste war bei 200 Einträgen abgeschnitten (Innenstadt, lange Route), jetzt 1500. Kundenparkplätze stehen unten. Hinweise bei langsamem Dienst und fehlendem Standort.
+- Datenschutz: Standort und Route der Schnellsuche nur auf rund 100 m gerundet, Abruf in „Quellen und Lizenzen“ genannt, ebenso der Frost-Hinweis.
+- Google-Links ohne Ort nehmen die Kartenmitte; Klammern im geteilten Namen werden kodiert.
+
+Geprüft im Browser (320 px, Tag und Nacht): kein Standort, offline, Dienst langsam, fehlerhaft, leer, kaputter Link, Link während der Navigation. Test `t_neu_randfaelle.cjs`. Auf iPhone und im Auto ungeprüft.
+
+## 30.12.2026 · F18 Grünpfeil: Daten für [AMP] vorbereitet (Funktions-Agent, App unverändert)
+- `tools/build_gruenpfeil.py` → `gruenpfeil.json`: 168 amtliche Schilder [lat, lon, Fahrtrichtung], ohne Rad-Grünpfeile und ohne quer geführte. Abstand zur nächsten Ampel der App im Mittel 7 m, höchstens 25 m. Richtung an Gustav-Adolf-/Waldstraße geometrisch geprüft. Test `t_gruenpfeil_daten.cjs`.
+- Einbau verändert Lernen und Anzeige an der Ampel (`appr.rtr`), deshalb als F18a an [AMP].
+
+## 30.12.2026 · F26 Frost-Hinweis nach dem Parken (Funktions-Agent, eigene Idee, nur Testversion)
+- Wer nach 12 Uhr parkt, sieht auf der Ankunftskarte und bei „Mein Auto“, ob bis 10 Uhr am nächsten Morgen Frost (ab rund 0 °C), Reif (klare Nacht bis 3 °C), Schnee oder Hagel vorhergesagt ist. Vorhersage: DWD über Bright Sky (derselbe Dienst wie die Wetterwarnungen), Ort nur auf rund 1 km gerundet. Schalter „Frost-Hinweis nach dem Parken“, Standard an. Keine Ansage.
+- Schwellen für Reif sind eine Faustregel, im Alltag prüfen. Von hier nur mit nachgestellten Antworten getestet. Test `t_frost.cjs`.
+
 ## 30.12.2026 · F25 „Mein Auto“: Notiz, eigenes Symbol, Fußweg (Funktions-Agent, eigene Idee, nur Testversion)
 - Stift am Eintrag „Mein Auto“ speichert eine Notiz („Ebene 3, Platz 214“), beim nächsten Parken beginnt sie leer. Auf der Karte steht ein Auto mit P statt des Sterns. Antippen bietet „Fußweg in der Karten-App“ (Apple Karten, sonst Google Maps); der Parkplatz geht erst dabei an die Karten-App.
 - Auf dem iPhone prüfen: öffnet sich Apple Karten aus der Home-Bildschirm-App. Test `t_auto_notiz.cjs`.
@@ -516,3 +534,12 @@ Neueste zuerst. Einträge: Datum · Auftrag · PR · Ergebnis · im Auto prüfen
 
 ## 30.12.2026 · Navigation · Ansagetexte Wenden/Kreisverkehr (nur Testversion)
 - Aus allen Protokollen die Abbiegetexte gezählt: „Wenden halten auf …“ (3×, bei Manövern „weiter/Namenswechsel“ mit Wenden) und „Im Kreisverkehr geradeaus abbiegen“ (2×) klangen falsch. Jetzt „Wenden“ bzw. „Im Kreisverkehr geradeaus weiter auf …“, kleiner Kreisverkehr mit Wenden: „Im Kreisverkehr wenden“. Test: tests/t_wenden_text.cjs (Ausspracheliste bleibt grün).
+
+## 30.12.2026 · Debugging · Bildruckler in Fahrten 29.12. (Test 115) ausgewertet
+- Zwei Fahrten (5,2 und 5,6 km): 10 und 7 Bildruckler von 230–440 ms, etwa alle 1–3 Minuten. Nur 2 von 17 hängen an der Verkehrsberechnung (`flow`), es gibt keinen Eintrag `flowJob` (kein Block >60 ms). Der alte 4-s-Block ist weg, die Pfeil-Animation friert aber noch gelegentlich. Ruckler fallen nicht auf Ereignisse (Ampel, Ansage); in Fahrt 1 werden sie länger (255 → 438 ms).
+- Ursache bleibt offen. Verdächtig: Kartenkacheln laden/hochladen oder ein Zeitgeber. Neu in der Testversion: Das Ereignis `ruck` nennt jetzt die Ursache (`timer <ms> <name>` bei Zeitgebern über 40 ms, `karte <Quelle>` bei Kartendaten in den letzten 0,5 s). Test `t_ruck_ursache`.
+## 30.12.2026 · Navigation · Ankunftszeit in der Routenkarte (nur Testversion)
+- In der Routenauswahl steht hinter der Strecke jetzt „an 21:57“ (Jetzt + angezeigte Fahrzeit, wie in der Navigation). Test: tests/t_ankunft_karte.cjs.
+
+## 30.12.2026 · Navigation · Ereignis „ankunft“ im Fahrtprotokoll (nur Testversion)
+- Beim Ziel schreibt die App `ankunft` [angezeigte Fahrzeit beim Start s, tatsächliche s, Neuberechnungen, Nachtfaktor, km]. Damit lässt sich die Annahme „nachts 0,8“ (ETA_NACHT) mit weiteren Fahrten prüfen und durch einen gemessenen Wert ersetzen. `tools/tomtom_abschnitte.mjs` gibt die Verhältnisse je Fahrt aus. Tests: t_nacht_eta, t_tomtom_auswertung.

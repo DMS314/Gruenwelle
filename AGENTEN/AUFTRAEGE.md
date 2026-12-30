@@ -79,14 +79,16 @@ Vorschlagsliste 24.12. (Marco wählt; „M“ = braucht Marco):
 - [x] F16 Ziel als Link senden, öffnen und fremde Karten-Links einfügen (30.12., nur Testversion).
 - Leipzig-Ideen (27.12., Marco: „speziell für den Leipziger Raum“). Stadt-Geodienst `https://geodienste.leipzig.de/l3/OpenData/wfs` ist live geprüft, hat aber keine Freigabe für Abrufe aus dem Browser (kein CORS) → immer über einen GitHub-Job als Datei:
 - [x] F17 (27.12., Testversion) Haltverbot-Warnung fürs geparkte Auto (Ebene `verkehrsraumeinschraenkungen`, Umzug/Haltverbotszone/Vollsperrung ab morgen).
-- [ ] F18 Amtliche Verkehrszeichen: Abgleich mit OSM am 27.12. fertig (Übersicht https://claude.ai/artifact/JGYgggBHDBwrfHkBL9k7nj), „30 mit Uhrzeit“ seit 27.12. in der Testversion (28 Straßen). 165 von 1.215 Tempo-Schildern weichen ab, davon 71 „30 mit Uhrzeit“ (25 Straßen). 176 Grünpfeilschilder der Stadt, in OSM 1. 80 niedrigere Limits am Bild geprüft: 27 übernommen, 53 nicht. Offen: Grünpfeil mit Ampelprognose abstimmen.
+- [x] F18 Amtliche Verkehrszeichen: Abgleich mit OSM am 27.12. fertig (Übersicht https://claude.ai/artifact/JGYgggBHDBwrfHkBL9k7nj), „30 mit Uhrzeit“ seit 27.12. in der Testversion (28 Straßen). 165 von 1.215 Tempo-Schildern weichen ab, davon 71 „30 mit Uhrzeit“ (25 Straßen). 176 Grünpfeilschilder der Stadt, in OSM 1. 80 niedrigere Limits am Bild geprüft: 27 übernommen, 53 nicht. Grünpfeil: Daten liegen seit 30.12. als `gruenpfeil.json` bereit, Einbau siehe F18a.
+- [x] F18a [AMP] (30.12., Testversion, im Auto ungetestet; `gpSchild`, Test `t_gruenpfeil_nutzen.cjs`, Datei in `build_test.sh`) `gruenpfeil.json` nutzen (168 Schilder [lat, lon, Fahrtrichtung]): `appr.rtr=1`, wenn ein Schild höchstens 40 m von der Ampel steht und die Richtung auf ±40° passt. Wirkung: Rechtsabbiegen bei Rot wird nicht als Grünbeginn gelernt, Zeile „Grünpfeil: nach Halt rechts frei“. OSM kennt nur 1 Schild. Datei dann in `tools/build_test.sh` mitkopieren.
 - [x] F19 (27.12., Testversion) Spieltag-Hinweis RB Leipzig in der Routenvorschau mit P+R-Vorschlag (OpenLigaDB). Konzerte/Messe fehlen in der Quelle.
 - [x] F20 Ladesäulen auf der Karte, Standard aus (30.12., nur Testversion). Live-Belegung der Stadtwerke evtl. über Mobilithek (Abo durch Marco, Bedingungen ungeprüft).
 - [x] F21 Bewohnerparken-Hinweis am Ziel (30.12., nur Testversion).
 - [x] F22 Vorschau „Vollsperrung ab …“ auf Route, am Ziel und an gespeicherten Orten (30.12., nur Testversion).
 - [x] F24 Schnellsuche nach Kategorien mit „geöffnet“-Anzeige, unterwegs nach Umweg sortiert (30.12., eigene Idee, nur Testversion).
 - [x] F25 „Mein Auto“: Notiz, eigenes Kartensymbol, Fußweg in der Karten-App (30.12., eigene Idee, nur Testversion).
-- [ ] F23 Unfallschwerpunkte (Unfallatlas, dl-de/by-2.0, jährlich): Sachsen-Abdeckung noch nicht belegt.
+- [x] F26 Frost-Hinweis nach dem Parken, abschaltbar (30.12., eigene Idee, nur Testversion).
+- [ ] F23 Unfallschwerpunkte (Unfallatlas, dl-de/by-2.0, jährlich): Sachsen-Abdeckung noch nicht belegt; am 30.12. von hier nicht prüfbar (opengeodata.nrw.de und unfallatlas.statistikportal.de sind in der Umgebung nicht freigegeben, Marco müsste sie erlauben). Warnung beim Fahren nur mit Marcos Ja, sonst höchstens Kartenebene.
 - [M] F11 Fahrt live teilen (Link mit Position): Nutzen mittel, braucht Supabase + Datenschutz (Marco: „noch nicht“ bei Konten).
 - [M] F12 „Wann losfahren?“ mit Fahrzeitverlauf: braucht gesammelte Verkehrsdaten, später.
 - Verworfen/zurückgestellt von Marco: KI-Co-Pilot, „Aus/blinkt“-Meldung, Nutzerkonto, Funkempfang, Blitzer standardmäßig.
